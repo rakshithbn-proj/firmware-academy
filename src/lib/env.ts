@@ -33,7 +33,9 @@ let cached: Env | undefined;
 /** Validated environment. Parsed lazily so `next build` does not need runtime secrets. */
 export function env(): Env {
   if (cached) return cached;
-  const parsed = envSchema.safeParse(process.env);
+  // Empty values (e.g. `RUNNER_URL=` or an unset ${VAR} in docker compose) mean "not set".
+  const raw = Object.fromEntries(Object.entries(process.env).filter(([, v]) => v !== ""));
+  const parsed = envSchema.safeParse(raw);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`).join("\n");
     throw new Error(`Invalid environment configuration:\n${issues}`);
