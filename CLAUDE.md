@@ -1,0 +1,110 @@
+# Firmware Academy — Project Guide for Claude
+
+Private, **single-user**, mobile-first AI learning platform for firmware / embedded-systems
+engineering. The owner manages development from a phone via Claude Code on the web, so every
+workflow must run inside a fresh cloud container with no local machine.
+
+@AGENTS.md
+
+## Hard rules
+
+1. **This repository is PUBLIC.** Never commit credentials, API keys, password hashes, session
+   secrets, private keys, `.env*` files (except `.env.example`), database dumps, or production
+   data. Only placeholder values belong in examples. Before every commit run
+   `npm run check:secrets` (also enforced in CI).
+2. **Do not touch production infrastructure** (the Hostinger VPS, its Docker/Traefik stack, DNS)
+   unless the owner explicitly approves that specific action in the current conversation.
+   Deployment files live in `deploy/` and are documentation/config only.
+3. Ask the owner only for real permission, security, billing, or irreversible production
+   decisions. Otherwise decide, document the decision in `docs/DECISIONS.md`, and proceed.
+4. AI calls cost money. Every Anthropic call goes through `src/lib/ai/client.ts`, which records
+   usage and enforces the monthly budget (`AI_MONTHLY_BUDGET_USD`). Tests and E2E always run with
+   `AI_MOCK=1` — never against the real API.
+5. Keep `docs/PROGRESS.md` updated at the end of each phase / work session.
+
+## Stack
+
+- Next.js 16 (App Router, `src/`), React 19, TypeScript (strict)
+- Tailwind CSS v4 (CSS-first config in `src/app/globals.css`)
+- PostgreSQL 16 + Drizzle ORM (`postgres` driver), migrations in `drizzle/`
+- Anthropic TypeScript SDK (`@anthropic-ai/sdk`), default model `claude-opus-5-5`
+- PWA: `src/app/manifest.ts` + hand-written `public/sw.js`
+- Tests: Vitest (unit + DB integration), Playwright (E2E, Chromium)
+
+Next.js 16 differs from older versions: `middleware.ts` is now **`src/proxy.ts`**; `params`,
+`searchParams`, `cookies()`, `headers()` are async. Read `node_modules/next/dist/docs/` before
+using an unfamiliar API. `cacheComponents` is intentionally **off** (see DECISIONS.md, ADR-003).
+
+## Layout
+
+```
+src/app/            routes (App Router). (app)/ = authenticated shell, login/ = public
+src/app/api/        route handlers (health, AI streaming)
+src/components/     UI components (server by default; "use client" only when needed)
+src/lib/            server logic
+  env.ts            zod-validated environment (import this, never process.env directly)
+  db/               drizzle client, schema, queries
+  auth/             password hashing, session JWT, rate limiting, DAL (requireSession)
+  ai/               Anthropic client wrapper, mock, prompts, pricing, budget
+  learning/         SRS (SM-2), progress, streaks, quiz scoring — pure functions
+src/proxy.ts        optimistic auth redirect (real check happens in the DAL)
+drizzle/            generated SQL migrations (commit these)
+scripts/            dev-setup, seed, migrate, hash-password, secret scan
+tests/unit/         vitest unit tests (no DB)
+tests/integration/  vitest tests against a real Postgres (DATABASE_URL)
+tests/e2e/          playwright specs (run against `next start` with AI_MOCK=1)
+deploy/             Dockerfile notes, docker-compose.prod.yml, runbook (NOT applied)
+docs/               ARCHITECTURE, IMPLEMENTATION_PLAN, PROGRESS, DECISIONS
+```
+
+## Starting a cloud session
+
+```bash
+bash scripts/dev-setup.sh     # idempotent: npm ci, start Postgres, create DB, migrate, seed, .env.local
+npm run dev                   # http://localhost:3000  (dev password: see .env.local, generated locally)
+```
+
+`dev-setup.sh` writes a throwaway `.env.local` (git-ignored) with a random session secret, a
+random dev password (printed once) and `AI_MOCK=1` unless `ANTHROPIC_API_KEY` is present.
+
+## Commands
+
+| Command | Purpose |
+|---|---|
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Vitest unit + integration (integration needs DATABASE_URL) |
+| `npm run test:unit` | Unit tests only (no DB) |
+| `npm run test:e2e` | Build + Playwright E2E (needs DB; uses AI_MOCK=1) |
+| `npm run db:generate` | Generate a migration after editing `src/lib/db/schema.ts` |
+| `npm run db:migrate` | Apply migrations |
+| `npm run db:seed` | Seed/refresh the curriculum (idempotent upsert) |
+| `npm run hash-password` | Produce `APP_PASSWORD_HASH` for an env file |
+| `npm run check:secrets` | Scan tracked files for secrets |
+| `npm run verify` | lint + typecheck + unit + integration + build (run before pushing) |
+
+## Conventions
+
+- Server Components by default; data access only in `src/lib/**` server modules marked
+  `import "server-only"`. Every Server Action and Route Handler calls `requireSession()` itself
+  (proxy.ts is only an optimistic redirect).
+- Validate all external input (forms, route params, AI JSON) with zod.
+- Pure domain logic (SRS, scoring, pricing, streaks) lives in `src/lib/learning` / `src/lib/ai`
+  with unit tests; keep it free of Next/DB imports.
+- Mobile-first: design at 375px wide first; bottom tab navigation; tap targets ≥ 44px;
+  respect `env(safe-area-inset-*)`; dark mode via `prefers-color-scheme`.
+- Markdown is rendered with `react-markdown` (no raw HTML) — never use `dangerouslySetInnerHTML`
+  with model output.
+- Schema change → edit `schema.ts` → `npm run db:generate` → commit the SQL in `drizzle/`.
+- Commit messages: imperative, prefixed by phase/area, e.g. `feat(ai): stream tutor replies`.
+
+## Git workflow
+
+- Work on the session's assigned `claude/*` branch; open a PR into `main`. CI (GitHub Actions)
+  must be green before merge. Never force-push `main`.
+- Run `npm run verify` (and `npm run test:e2e` for UI changes) before pushing.
+
+## Production target (reference only — do not deploy without approval)
+
+Ubuntu VPS, 4 GB RAM, existing Docker Compose + Traefik. Traefik network `root_default`,
+cert resolver `mytlschallenge`, host `learning.srv922449.hstgr.cloud`. See `deploy/README.md`.
