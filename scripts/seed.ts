@@ -9,7 +9,7 @@ async function main() {
   const sql = postgres(url, { max: 1, onnotice: () => {} });
   try {
     const r = await seedCurriculum(drizzle(sql));
-    console.log(`seeded ${r.tracks} tracks, ${r.modules} modules, ${r.lessons} lessons`);
+    console.log(`seeded ${r.tracks} tracks, ${r.modules} modules, ${r.lessons} lessons, ${r.quizzes} lesson-check quizzes`);
   } finally {
     await sql.end({ timeout: 5 });
   }

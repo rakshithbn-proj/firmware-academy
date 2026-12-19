@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { PageHeader, ProgressBar, StatusIcon } from "@/components/ui";
 import { getTrack } from "@/lib/db/queries/curriculum";
+import { bestPercentByLesson, lessonIdsWithQuiz } from "@/lib/db/queries/quizzes";
+import { PASS_PERCENT } from "@/lib/learning/quiz";
 
 export async function generateMetadata({ params }: { params: Promise<{ track: string }> }): Promise<Metadata> {
   const track = await getTrack((await params).track);
@@ -11,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ track: st
 }
 
 export default async function TrackPage({ params }: { params: Promise<{ track: string }> }) {
-  const track = await getTrack((await params).track);
+  const [track, best, withQuiz] = await Promise.all([getTrack((await params).track), bestPercentByLesson(), lessonIdsWithQuiz()]);
   if (!track) notFound();
   const all = track.modules.flatMap((m) => m.lessons);
   const done = all.filter((l) => l.status === "completed").length;
@@ -41,6 +43,17 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
                       <p className="font-medium">{l.title}</p>
                       <p className="mt-0.5 flex items-center gap-2 text-xs text-muted">
                         <span>{l.estMinutes} min</span>
+                        {best.has(l.id) ? (
+                          <span className={best.get(l.id)! >= PASS_PERCENT ? "text-accent" : ""} data-testid="lesson-best">
+                            Quiz best {best.get(l.id)}%
+                          </span>
+                        ) : (
+                          withQuiz.has(l.id) && (
+                            <span className="inline-flex items-center gap-0.5">
+                              <Icon name="quiz" className="size-3" /> Lesson check
+                            </span>
+                          )
+                        )}
                         {!l.hasContent && (
                           <span className="inline-flex items-center gap-0.5">
                             <Icon name="sparkles" className="size-3" /> AI-generated on open

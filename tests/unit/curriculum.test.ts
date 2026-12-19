@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { curriculum } from "@/lib/db/seed/curriculum";
+import { seedQuizzes } from "@/lib/db/seed/quizzes-content";
+import { quizProblems } from "@/lib/learning/quiz";
 
 describe("curriculum seed data", () => {
   const tracks = curriculum;
@@ -25,5 +27,24 @@ describe("curriculum seed data", () => {
       expect(l.contentMd!.trimStart().startsWith("## ")).toBe(true);
       expect(l.contentMd).not.toMatch(/^# /m);
     }
+  });
+
+  it("hand-written lessons have no stray escaped backticks or unbalanced code fences", () => {
+    for (const l of lessons.filter((x) => x.contentMd)) {
+      expect(l.contentMd, l.slug).not.toContain("\\`");
+      expect((l.contentMd!.match(/^```/gm) ?? []).length % 2, l.slug).toBe(0);
+    }
+  });
+  it("every hand-written lesson has a well-formed lesson-check quiz", () => {
+    for (const l of lessons.filter((x) => x.contentMd)) {
+      const quiz = seedQuizzes[l.slug];
+      expect(quiz, `${l.slug} needs a quiz in quizzes-content.ts`).toBeDefined();
+      expect(quiz.length, l.slug).toBeGreaterThanOrEqual(5);
+      expect(quizProblems(quiz), l.slug).toEqual([]);
+    }
+  });
+  it("quiz banks only reference lessons that exist", () => {
+    const slugs = new Set(lessons.map((l) => l.slug));
+    for (const slug of Object.keys(seedQuizzes)) expect(slugs.has(slug), slug).toBe(true);
   });
 });

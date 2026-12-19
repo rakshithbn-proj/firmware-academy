@@ -1,4 +1,11 @@
-import { BIT_MANIPULATION, NVIC_AND_ISRS, UART_BASICS, VOLATILE_AND_MMIO } from "./lessons-content";
+import {
+  BIT_MANIPULATION,
+  INTEGER_TYPES_AND_PROMOTION,
+  NVIC_AND_ISRS,
+  POINTERS_AND_MEMORY_LAYOUT,
+  UART_BASICS,
+  VOLATILE_AND_MMIO,
+} from "./lessons-content";
 
 export type SeedLesson = {
   slug: string;
@@ -60,6 +67,8 @@ export const curriculum: SeedTrack[] = [
               "Predict results of integer promotion and usual arithmetic conversions",
               "Avoid undefined behaviour from signed overflow and oversized shifts",
             ],
+            estMinutes: 18,
+            contentMd: INTEGER_TYPES_AND_PROMOTION,
           },
           {
             slug: "pointers-and-memory-layout",
@@ -70,6 +79,8 @@ export const curriculum: SeedTrack[] = [
               "Explain alignment requirements and the cost of packed structs",
               "Serialize multi-byte values portably regardless of endianness",
             ],
+            estMinutes: 20,
+            contentMd: POINTERS_AND_MEMORY_LAYOUT,
           },
         ],
       },

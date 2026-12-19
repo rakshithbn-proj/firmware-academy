@@ -1,7 +1,8 @@
 import { count, eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { lessons, tracks } from "@/lib/db/schema";
+import { lessons, quizzes, tracks } from "@/lib/db/schema";
 import { curriculum } from "@/lib/db/seed/curriculum";
+import { seedQuizzes } from "@/lib/db/seed/quizzes-content";
 import { seedCurriculum } from "@/lib/db/seed/seed";
 import { closeDb, freshDb } from "../support/db";
 
@@ -47,5 +48,24 @@ describe("curriculum seed", () => {
     const [after] = await db.select().from(lessons).where(eq(lessons.slug, "uart-basics"));
     expect(after.contentMd).toBeNull();
     expect(after.contentSource).toBe("none");
+  });
+
+  it("seeds one lesson-check quiz per bank and does not duplicate on re-seed", async () => {
+    const db = await freshDb();
+    await seedCurriculum(db);
+    const rows = await db.select().from(quizzes);
+    expect(rows.length).toBe(Object.keys(seedQuizzes).length);
+    expect(rows.every((r) => r.source === "seed" && r.seedHash)).toBe(true);
+  });
+
+  it("a changed hand-written quiz becomes a new version; old attempts keep their quiz", async () => {
+    const db = await freshDb();
+    const bank = structuredClone(seedQuizzes);
+    bank["uart-basics"][0].question += " (revised)";
+    await seedCurriculum(db, undefined, bank);
+    const [uart] = await db.select().from(lessons).where(eq(lessons.slug, "uart-basics"));
+    const versions = await db.select().from(quizzes).where(eq(quizzes.lessonId, uart.id));
+    expect(versions.length).toBe(2);
+    expect(new Set(versions.map((v) => v.seedHash)).size).toBe(2);
   });
 });

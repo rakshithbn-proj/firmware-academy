@@ -1,66 +1,146 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { Icon } from "@/components/icons";
 import { Markdown } from "@/components/markdown";
 import type { QuizQuestion } from "@/lib/db/schema";
-import type { QuizResult } from "@/lib/learning/quiz";
-import { submitQuizAction } from "../actions";
+import { PASS_PERCENT } from "@/lib/learning/quiz";
+import type { AttemptOutcome } from "@/lib/db/queries/quizzes";
+import { addMissedToDeckAction, submitQuizAction } from "../actions";
 
-export function QuizRunner({ quizId, questions, lessonSlug }: { quizId: number; questions: QuizQuestion[]; lessonSlug: string }) {
-  const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<number[]>(() => questions.map(() => -1));
-  const [revealed, setRevealed] = useState(false);
-  const [result, setResult] = useState<QuizResult | null>(null);
+type Saved = { index: number; answers: number[]; revealed: boolean };
+
+/** In-progress answers survive reloads and the phone killing the tab; cleared once submitted. */
+const QUIZ_STORAGE_PREFIX = "fa-quiz-"; // settings/logout-button.tsx clears this prefix on sign-out
+const storageKey = (quizId: number) => `${QUIZ_STORAGE_PREFIX}${quizId}`;
+
+function loadSaved(quizId: number, count: number): Saved | null {
+  try {
+    const raw = localStorage.getItem(storageKey(quizId));
+    if (!raw) return null;
+    const s = JSON.parse(raw) as Saved;
+    const valid =
+      Number.isInteger(s.index) &&
+      s.index >= 0 &&
+      s.index < count &&
+      Array.isArray(s.answers) &&
+      s.answers.length === count &&
+      s.answers.every((a) => Number.isInteger(a));
+    return valid ? { index: s.index, answers: s.answers, revealed: Boolean(s.revealed) } : null;
+  } catch {
+    return null;
+  }
+}
+
+export function QuizRunner({
+  quizId,
+  questions,
+  lessonSlug,
+  lessonCompleted,
+  next,
+}: {
+  quizId: number;
+  questions: QuizQuestion[];
+  lessonSlug: string;
+  lessonCompleted: boolean;
+  next: { slug: string; title: string } | null;
+}) {
+  const fresh = (): Saved => ({ index: 0, answers: questions.map(() => -1), revealed: false });
+  const [state, setState] = useState<Saved>(fresh);
+  const [restored, setRestored] = useState(false);
+  const [result, setResult] = useState<AttemptOutcome | null>(null);
+  const [submitted, setSubmitted] = useState<number[] | null>(null);
+  const [deckMessage, setDeckMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  if (result) {
+  // Restore after hydration (localStorage is client-only).
+  useEffect(() => {
+    const saved = loadSaved(quizId, questions.length);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore of client-only state
+    if (saved && saved.answers.some((a) => a >= 0)) setState(saved);
+    setRestored(true);
+  }, [quizId, questions.length]);
+
+  useEffect(() => {
+    if (!restored || result) return;
+    try {
+      if (state.answers.some((a) => a >= 0)) localStorage.setItem(storageKey(quizId), JSON.stringify(state));
+    } catch {
+      /* storage full or disabled: quiz still works, just not resumable */
+    }
+  }, [state, restored, result, quizId]);
+
+  const { index, answers, revealed } = state;
+
+  const restart = () => {
+    localStorage.removeItem(storageKey(quizId));
+    setState(fresh());
+    setResult(null);
+    setSubmitted(null);
+    setDeckMessage(null);
+  };
+
+  const submit = () =>
+    startTransition(async () => {
+      try {
+        setError(null);
+        const outcome = await submitQuizAction(quizId, answers);
+        localStorage.removeItem(storageKey(quizId));
+        setSubmitted(answers);
+        setResult(outcome);
+        window.scrollTo({ top: 0 });
+      } catch {
+        setError("Couldn't save your answers. Check your connection and try again.");
+      }
+    });
+
+  if (result && submitted) {
     return (
-      <div className="card flex flex-col items-center gap-3 py-8 text-center" data-testid="quiz-result">
-        <p className="text-sm text-muted">Your score</p>
-        <p className="text-5xl font-bold">
-          {result.score}/{result.total}
-        </p>
-        <p className="text-sm text-muted">{result.percent === 100 ? "Perfect! +bonus XP" : result.percent >= 60 ? "Nice work." : "Review the lesson and try again."}</p>
-        <div className="mt-2 grid w-full grid-cols-2 gap-3">
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => {
-              setAnswers(questions.map(() => -1));
-              setIndex(0);
-              setRevealed(false);
-              setResult(null);
-            }}
-          >
-            Retry
-          </button>
-          <Link href={`/lessons/${lessonSlug}`} className="btn-primary">
-            Back to lesson
-          </Link>
-        </div>
-      </div>
+      <QuizResults
+        result={result}
+        questions={questions}
+        answers={submitted}
+        lessonSlug={lessonSlug}
+        completedBefore={lessonCompleted}
+        next={next}
+        deckMessage={deckMessage}
+        pending={pending}
+        onRetry={restart}
+        onAddMissed={() =>
+          startTransition(async () => {
+            try {
+              const { added } = await addMissedToDeckAction(quizId, submitted);
+              setDeckMessage(added ? `Added ${added} card${added === 1 ? "" : "s"} to your review deck.` : "Those cards are already in your deck.");
+            } catch {
+              setDeckMessage("Couldn't add cards right now.");
+            }
+          })
+        }
+      />
     );
   }
 
   const q = questions[index];
   const chosen = answers[index];
   const isLast = index === questions.length - 1;
+  const setChoice = (ci: number) => setState((s) => ({ ...s, answers: s.answers.map((v, i) => (i === s.index ? ci : v)) }));
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex gap-1" aria-label={`Question ${index + 1} of ${questions.length}`}>
+    <div className="flex flex-col gap-4" data-testid="quiz-runner">
+      <div className="flex gap-1" role="img" aria-label={`Question ${index + 1} of ${questions.length}`}>
         {questions.map((_, i) => (
           <span key={i} className={`h-1.5 flex-1 rounded-full ${i < index ? "bg-accent" : i === index ? "bg-accent/60" : "bg-surface-2"}`} />
         ))}
       </div>
       <div className="card">
-        <p className="mb-1 text-xs text-muted">
+        <p className="mb-1 text-xs text-muted" data-testid="quiz-position">
           Question {index + 1} of {questions.length}
         </p>
         <Markdown className="font-semibold">{q.question}</Markdown>
       </div>
-      <ul className="flex flex-col gap-2" role="radiogroup">
+      <ul className="flex flex-col gap-2" role="radiogroup" aria-label="Answer choices">
         {q.choices.map((choice, ci) => {
           const isChosen = chosen === ci;
           const isAnswer = q.answerIndex === ci;
@@ -75,47 +155,145 @@ export function QuizRunner({ quizId, questions, lessonSlug }: { quizId: number; 
                 role="radio"
                 aria-checked={isChosen}
                 disabled={revealed}
-                onClick={() => setAnswers((a) => a.map((v, i) => (i === index ? ci : v)))}
+                onClick={() => setChoice(ci)}
                 className={`flex min-h-12 w-full items-start gap-3 rounded-xl border p-3 text-left text-sm ${style}`}
               >
                 <span className="mt-0.5 font-mono text-xs text-muted">{String.fromCharCode(65 + ci)}</span>
                 <Markdown className="min-w-0 flex-1 text-sm">{choice}</Markdown>
+                {revealed && isAnswer && <Icon name="check" className="size-4 shrink-0 text-accent" />}
               </button>
             </li>
           );
         })}
       </ul>
       {revealed && (
-        <div className={`card text-sm ${chosen === q.answerIndex ? "border-accent" : "border-danger"}`} role="status">
+        <div className={`card text-sm ${chosen === q.answerIndex ? "border-accent" : "border-danger"}`} role="status" data-testid="quiz-explanation">
           <p className="mb-1 font-semibold">{chosen === q.answerIndex ? "Correct" : "Not quite"}</p>
           <Markdown className="text-sm">{q.explanation}</Markdown>
         </div>
       )}
+      {error && (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      )}
       {!revealed ? (
-        <button type="button" className="btn-primary" disabled={chosen < 0} onClick={() => setRevealed(true)}>
+        <button type="button" className="btn-primary" disabled={chosen < 0} onClick={() => setState((s) => ({ ...s, revealed: true }))}>
           Check answer
         </button>
       ) : isLast ? (
-        <button
-          type="button"
-          className="btn-primary"
-          disabled={pending}
-          onClick={() => startTransition(async () => setResult(await submitQuizAction(quizId, answers)))}
-        >
+        <button type="button" className="btn-primary" disabled={pending} onClick={submit}>
           {pending ? "Saving…" : "See results"}
         </button>
       ) : (
-        <button
-          type="button"
-          className="btn-primary"
-          onClick={() => {
-            setIndex(index + 1);
-            setRevealed(false);
-          }}
-        >
+        <button type="button" className="btn-primary" onClick={() => setState((s) => ({ ...s, index: s.index + 1, revealed: false }))}>
           Next question
         </button>
       )}
+    </div>
+  );
+}
+
+function QuizResults({
+  result,
+  questions,
+  answers,
+  lessonSlug,
+  completedBefore,
+  next,
+  deckMessage,
+  pending,
+  onRetry,
+  onAddMissed,
+}: {
+  result: AttemptOutcome;
+  questions: QuizQuestion[];
+  answers: number[];
+  lessonSlug: string;
+  completedBefore: boolean;
+  next: { slug: string; title: string } | null;
+  deckMessage: string | null;
+  pending: boolean;
+  onRetry: () => void;
+  onAddMissed: () => void;
+}) {
+  const verdict = result.percent === 100 ? "Perfect! +bonus XP" : result.passed ? "Passed." : `You need ${PASS_PERCENT}% to pass. Review and try again.`;
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="card flex flex-col items-center gap-2 py-6 text-center" data-testid="quiz-result">
+        <p className="text-sm text-muted">Your score</p>
+        <p className="text-5xl font-bold">
+          {result.score}/{result.total}
+        </p>
+        <p className="text-sm text-muted">{verdict}</p>
+        {result.lessonCompleted && (
+          <p className="chip-accent mt-1" data-testid="lesson-completed-by-quiz">
+            Lesson completed
+          </p>
+        )}
+        {result.passed && !result.lessonCompleted && completedBefore && <p className="text-xs text-muted">Lesson already completed.</p>}
+      </div>
+
+      {result.missedCount > 0 && (
+        <div className="flex flex-col gap-2">
+          <button type="button" className="btn-secondary" disabled={pending || deckMessage !== null} onClick={onAddMissed} data-testid="add-missed">
+            <Icon name="cards" className="size-4" />
+            Add {result.missedCount} missed question{result.missedCount === 1 ? "" : "s"} to review
+          </button>
+          {deckMessage && (
+            <p role="status" className="text-center text-sm text-accent">
+              {deckMessage}
+            </p>
+          )}
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 gap-3">
+        <button type="button" className="btn-secondary" onClick={onRetry}>
+          Retry
+        </button>
+        {result.passed && next ? (
+          <Link href={`/lessons/${next.slug}`} className="btn-primary" data-testid="next-lesson">
+            Next lesson <Icon name="arrowRight" className="size-4" />
+          </Link>
+        ) : (
+          <Link href={`/lessons/${lessonSlug}`} className="btn-primary">
+            Back to lesson
+          </Link>
+        )}
+      </div>
+
+      <section aria-labelledby="review-heading" className="flex flex-col gap-3">
+        <h2 id="review-heading" className="text-sm font-semibold text-muted">
+          Review answers
+        </h2>
+        <ol className="flex flex-col gap-3" data-testid="answer-review">
+          {questions.map((q, i) => {
+            const p = result.perQuestion[i];
+            return (
+              <li key={i} className={`card text-sm ${p.correct ? "" : "border-danger"}`}>
+                <div className="mb-2 flex items-start gap-2">
+                  <span className={`mt-0.5 shrink-0 text-xs font-semibold ${p.correct ? "text-accent" : "text-danger"}`}>
+                    {p.correct ? "✓" : "✗"} {i + 1}
+                  </span>
+                  <Markdown className="min-w-0 flex-1 font-medium">{q.question}</Markdown>
+                </div>
+                {!p.correct && (
+                  <div className="flex gap-1 text-xs text-muted">
+                    <span className="shrink-0">Your answer:</span>
+                    {answers[i] >= 0 ? <Markdown className="min-w-0 text-xs text-danger">{q.choices[answers[i]]}</Markdown> : "skipped"}
+                  </div>
+                )}
+                <div className="flex gap-1 text-xs">
+                  <span className="shrink-0">Correct:</span>
+                  <Markdown className="min-w-0 text-xs font-semibold">{q.choices[q.answerIndex]}</Markdown>
+                </div>
+                <Markdown className="mt-2 text-xs text-muted">{q.explanation}</Markdown>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
     </div>
   );
 }
