@@ -29,7 +29,8 @@ workflow must run inside a fresh cloud container with no local machine.
 - PostgreSQL 16 + Drizzle ORM (`postgres` driver), migrations in `drizzle/`
 - Anthropic TypeScript SDK (`@anthropic-ai/sdk`), default model `claude-opus-5-5`
 - PWA: `src/app/manifest.ts` + hand-written `public/sw.js`
-- Tests: Vitest (unit + DB integration), Playwright (E2E, Chromium)
+- Tests: Vitest (unit + DB integration, config `vitest.config.mts`), Playwright 1.63 (E2E, Chromium,
+  Pixel 7 viewport; runs against the **test** database, reset + seeded in global setup)
 
 Next.js 16 differs from older versions: `middleware.ts` is now **`src/proxy.ts`**; `params`,
 `searchParams`, `cookies()`, `headers()` are async. Read `node_modules/next/dist/docs/` before
@@ -64,6 +65,13 @@ bash scripts/dev-setup.sh     # idempotent: npm ci, start Postgres, create DB, m
 npm run dev                   # http://localhost:3000  (dev password: see .env.local, generated locally)
 ```
 
+The owner's personal cloud environment **`firmware-academy`** has a setup script that runs
+`scripts/dev-setup.sh` when a container is built (deps, Postgres role/DBs, `.env.local`, migrate,
+seed) and then stops Postgres. Each session still runs `bash scripts/dev-setup.sh` first — on a
+prepared container it only starts Postgres and re-applies migrations/seed (a few seconds). The
+setup script lives in the environment settings, not in this repo; keep it a thin wrapper around
+`dev-setup.sh` and change behaviour there.
+
 `dev-setup.sh` writes a throwaway `.env.local` (git-ignored) with a random session secret, a
 random dev password (printed once) and `AI_MOCK=1` unless `ANTHROPIC_API_KEY` is present.
 
@@ -81,6 +89,7 @@ random dev password (printed once) and `AI_MOCK=1` unless `ANTHROPIC_API_KEY` is
 | `npm run db:seed` | Seed/refresh the curriculum (idempotent upsert) |
 | `npm run hash-password` | Produce `APP_PASSWORD_HASH` for an env file |
 | `npm run check:secrets` | Scan tracked files for secrets |
+| `npm run build:migrate` | Bundle migrations + seed into `dist/migrate.mjs` (used by the Docker image) |
 | `npm run verify` | lint + typecheck + unit + integration + build (run before pushing) |
 
 ## Conventions
@@ -103,6 +112,8 @@ random dev password (printed once) and `AI_MOCK=1` unless `ANTHROPIC_API_KEY` is
 - Work on the session's assigned `claude/*` branch; open a PR into `main`. CI (GitHub Actions)
   must be green before merge. Never force-push `main`.
 - Run `npm run verify` (and `npm run test:e2e` for UI changes) before pushing.
+- Docker in the cloud sandbox: Docker Hub may rate-limit; build with
+  `docker build --build-arg NODE_IMAGE=mirror.gcr.io/library/node:22-alpine --network host .`
 
 ## Production target (reference only — do not deploy without approval)
 

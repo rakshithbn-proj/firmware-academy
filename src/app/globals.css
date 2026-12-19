@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+/* ── Design tokens ─────────────────────────────────────────────────────────── */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #eef1f4;
+  --border: #dde2e8;
+  --text: #0f172a;
+  --muted: #5b6676;
+  --accent: #0f9d7a;
+  --accent-strong: #0b7d61;
+  --accent-soft: #d8f3ea;
+  --warn: #b45309;
+  --danger: #c0262d;
+  --code-bg: #0f172a;
+  --code-text: #e2e8f0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b0f14;
+    --surface: #121821;
+    --surface-2: #19212c;
+    --border: #263241;
+    --text: #e6ebf1;
+    --muted: #93a1b3;
+    --accent: #2dd4a7;
+    --accent-strong: #5eead4;
+    --accent-soft: #0f2f29;
+    --warn: #f59e0b;
+    --danger: #f87171;
+    --code-bg: #070a0e;
+    --code-text: #e2e8f0;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+html {
+  color-scheme: light dark;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+
+/* Safe-area helpers for installed PWA on notched phones */
+.pt-safe { padding-top: env(safe-area-inset-top); }
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+
+/* ── Reusable component classes ────────────────────────────────────────────── */
+@utility card {
+  @apply rounded-2xl border border-border bg-surface p-4;
+}
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply btn bg-accent text-white hover:bg-accent-strong dark:text-bg;
+}
+@utility btn-secondary {
+  @apply btn border border-border bg-surface text-text hover:bg-surface-2;
+}
+@utility btn-ghost {
+  @apply btn text-muted hover:bg-surface-2 hover:text-text;
+}
+@utility input {
+  @apply min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-base text-text outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/30;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-medium text-muted;
+}
+@utility chip-accent {
+  @apply chip bg-accent-soft text-accent-strong;
+}
+
+/* ── Lesson / chat markdown ────────────────────────────────────────────────── */
+.prose {
+  line-height: 1.7;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+.prose > * + * { margin-top: 0.9em; }
+.prose h2 { font-size: 1.3rem; font-weight: 700; margin-top: 1.6em; line-height: 1.3; }
+.prose h3 { font-size: 1.1rem; font-weight: 700; margin-top: 1.4em; }
+.prose h4 { font-weight: 700; margin-top: 1.2em; }
+.prose > h2:first-child, .prose > h3:first-child { margin-top: 0; }
+.prose a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.prose strong { font-weight: 700; }
+.prose ul { list-style: disc; padding-left: 1.3em; }
+.prose ol { list-style: decimal; padding-left: 1.3em; }
+.prose li + li { margin-top: 0.3em; }
+.prose blockquote { border-left: 3px solid var(--accent); padding-left: 0.9em; color: var(--muted); }
+.prose hr { border-color: var(--border); }
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.1em 0.35em;
+}
+.prose pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  border-radius: 12px;
+  padding: 0.85em 1em;
+  overflow-x: auto;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  -webkit-overflow-scrolling: touch;
+}
+.prose pre code { font-family: var(--font-mono); background: none; padding: 0; }
+.prose table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 0.9rem; }
+.prose th, .prose td { border: 1px solid var(--border); padding: 0.4em 0.6em; text-align: left; vertical-align: top; }
+.prose th { background: var(--surface-2); font-weight: 600; }
+
+/* highlight.js token colours (works on the dark code background in both themes) */
+.hljs-comment, .hljs-quote { color: #7c8a9e; font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-type { color: #c792ea; }
+.hljs-string, .hljs-attr, .hljs-template-tag { color: #a5e075; }
+.hljs-number, .hljs-literal, .hljs-symbol { color: #f9a65a; }
+.hljs-title, .hljs-section, .hljs-function .hljs-title { color: #82aaff; }
+.hljs-built_in, .hljs-meta { color: #5ccfe6; }
+.hljs-variable, .hljs-params { color: #e2e8f0; }
+
+/* Streaming cursor */
+.typing::after {
+  content: "▍";
+  margin-left: 2px;
+  animation: blink 1s steps(1) infinite;
+  color: var(--accent);
+}
+@keyframes blink { 50% { opacity: 0; } }

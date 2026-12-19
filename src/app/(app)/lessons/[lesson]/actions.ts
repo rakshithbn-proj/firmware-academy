@@ -1,0 +1,89 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { toLessonContext } from "@/lib/ai/context";
+import { aiErrorMessage } from "@/lib/ai/errors";
+import { generateFlashcards, generateLesson, generateQuiz } from "@/lib/ai/features";
+import { requireSession } from "@/lib/auth/session";
+import { getLesson } from "@/lib/db/queries/curriculum";
+import { addCards, cardsForLesson } from "@/lib/db/queries/flashcards";
+import { saveGeneratedContent } from "@/lib/db/queries/lessons";
+import { markLessonCompleted, markLessonIncomplete } from "@/lib/db/queries/progress";
+import { createQuiz, submitAttempt } from "@/lib/db/queries/quizzes";
+
+export type ActionState = { error?: string; message?: string };
+
+const Slug = z.string().regex(/^[a-z0-9-]{1,100}$/);
+
+async function loadLesson(slugInput: unknown) {
+  await requireSession();
+  const slug = Slug.parse(slugInput);
+  const lesson = await getLesson(slug);
+  if (!lesson) throw new Error("Lesson not found");
+  return lesson;
+}
+
+export async function setCompleted(formData: FormData) {
+  const lesson = await loadLesson(formData.get("slug"));
+  if (formData.get("completed") === "1") await markLessonCompleted(lesson.id);
+  else await markLessonIncomplete(lesson.id);
+  revalidatePath(`/lessons/${lesson.slug}`);
+  revalidatePath("/", "layout");
+}
+
+export async function generateLessonContent(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const lesson = await loadLesson(formData.get("slug"));
+  const regenerate = formData.get("regenerate") === "1";
+  if (lesson.contentMd && !regenerate) return {};
+  if (lesson.contentSource === "seed") return { error: "Hand-written lessons can't be regenerated." };
+  try {
+    const md = await generateLesson(toLessonContext(lesson));
+    await saveGeneratedContent(lesson.id, md);
+  } catch (err) {
+    return { error: aiErrorMessage(err) };
+  }
+  revalidatePath(`/lessons/${lesson.slug}`);
+  return {};
+}
+
+export async function generateQuizAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const lesson = await loadLesson(formData.get("slug"));
+  if (!lesson.contentMd) return { error: "Generate the lesson first." };
+  try {
+    const questions = await generateQuiz(toLessonContext(lesson));
+    await createQuiz(lesson.id, questions);
+  } catch (err) {
+    return { error: aiErrorMessage(err) };
+  }
+  redirect(`/lessons/${lesson.slug}/quiz`);
+}
+
+export async function generateFlashcardsAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const lesson = await loadLesson(formData.get("slug"));
+  if (!lesson.contentMd) return { error: "Generate the lesson first." };
+  try {
+    const existing = new Set((await cardsForLesson(lesson.id)).map((c) => c.front.trim().toLowerCase()));
+    const cards = (await generateFlashcards(toLessonContext(lesson))).filter(
+      (c) => !existing.has(c.front.trim().toLowerCase()),
+    );
+    await addCards(cards.map((c) => ({ ...c, lessonId: lesson.id })));
+    revalidatePath(`/lessons/${lesson.slug}`);
+    revalidatePath("/", "layout");
+    return { message: cards.length ? `Added ${cards.length} cards to your review deck.` : "No new cards — you already have these." };
+  } catch (err) {
+    return { error: aiErrorMessage(err) };
+  }
+}
+
+const Answers = z.array(z.number().int().min(-1).max(20)).max(20);
+
+export async function submitQuizAction(quizId: number, answers: number[]) {
+  await requireSession();
+  const id = z.number().int().positive().parse(quizId);
+  const result = await submitAttempt(id, Answers.parse(answers));
+  if (!result) throw new Error("Quiz not found");
+  revalidatePath("/", "layout");
+  return result;
+}

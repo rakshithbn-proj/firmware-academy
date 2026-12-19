@@ -1,0 +1,25 @@
+import type { Metadata } from "next";
+import { Icon } from "@/components/icons";
+import { LoginForm } from "./login-form";
+
+export const metadata: Metadata = { title: "Sign in" };
+
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const { next } = await searchParams;
+  return (
+    <main className="pt-safe flex min-h-dvh items-center justify-center px-5">
+      <div className="w-full max-w-sm">
+        <div className="mb-8 flex flex-col items-center gap-3 text-center">
+          <div className="flex size-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+            <Icon name="chip" className="size-8" />
+          </div>
+          <h1 className="text-2xl font-bold">Firmware Academy</h1>
+          <p className="text-sm text-muted">Private learning space</p>
+        </div>
+        <div className="card">
+          <LoginForm next={typeof next === "string" ? next : undefined} />
+        </div>
+      </div>
+    </main>
+  );
+}

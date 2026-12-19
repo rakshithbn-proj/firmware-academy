@@ -1,0 +1,33 @@
+import { describe, expect, it } from "vitest";
+import { aiMockEnabled, envSchema } from "@/lib/env";
+
+const base = {
+  DATABASE_URL: "postgres://u:p@localhost:5432/db",
+  SESSION_SECRET: "x".repeat(32),
+  APP_PASSWORD_HASH: "scrypt:1:2:3:a:b",
+};
+
+describe("env schema", () => {
+  it("applies defaults", () => {
+    const e = envSchema.parse(base);
+    expect(e.ANTHROPIC_MODEL).toBe("claude-opus-5-5");
+    expect(e.AI_MONTHLY_BUDGET_USD).toBe(20);
+    expect(e.AI_MOCK).toBe(false);
+    expect(e.INSECURE_COOKIES).toBe(false);
+  });
+  it("parses boolean flags", () => {
+    expect(envSchema.parse({ ...base, AI_MOCK: "1" }).AI_MOCK).toBe(true);
+    expect(envSchema.parse({ ...base, AI_MOCK: "true" }).AI_MOCK).toBe(true);
+    expect(envSchema.parse({ ...base, AI_MOCK: "0" }).AI_MOCK).toBe(false);
+  });
+  it("rejects weak secrets and wrong hash formats", () => {
+    expect(envSchema.safeParse({ ...base, SESSION_SECRET: "short" }).success).toBe(false);
+    expect(envSchema.safeParse({ ...base, APP_PASSWORD_HASH: "plaintext" }).success).toBe(false);
+    expect(envSchema.safeParse({ ...base, DATABASE_URL: undefined }).success).toBe(false);
+  });
+  it("forces mock mode without an API key", () => {
+    expect(aiMockEnabled(envSchema.parse({ ...base, AI_MOCK: "0" }))).toBe(true);
+    expect(aiMockEnabled(envSchema.parse({ ...base, AI_MOCK: "0", ANTHROPIC_API_KEY: "k" }))).toBe(false);
+    expect(aiMockEnabled(envSchema.parse({ ...base, AI_MOCK: "1", ANTHROPIC_API_KEY: "k" }))).toBe(true);
+  });
+});

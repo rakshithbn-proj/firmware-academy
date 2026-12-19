@@ -56,7 +56,7 @@ login_attempt     (rate limiting)
 
 ## 4. Authentication (single user)
 
-- `APP_PASSWORD_HASH` env var: `scrypt$N$r$p$saltB64$hashB64` produced by
+- `APP_PASSWORD_HASH` env var: `scrypt:N:r:p:saltB64:hashB64` produced by
   `npm run hash-password`. Verification uses `crypto.scrypt` + `timingSafeEqual`.
 - On success: HS256 JWT (`jose`) `{ sub: "owner" }`, 30-day expiry, stored in cookie
   `fa_session` — `HttpOnly`, `Secure` (production), `SameSite=Lax`, `Path=/`.

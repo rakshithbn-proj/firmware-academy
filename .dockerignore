@@ -1,0 +1,17 @@
+# Never send secrets, local state or build output into the build context.
+.git
+.github
+.env*
+!.env.example
+node_modules
+.next
+dist
+coverage
+test-results
+playwright-report
+blob-report
+*.log
+*.pem
+*.key
+deploy/*.env
+deploy/backups

@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: fa
+          POSTGRES_PASSWORD: fa_dev_password
+          POSTGRES_DB: firmware_academy
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U fa" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # CI-only throwaway values. Not secrets.
+      DATABASE_URL: postgres://fa:fa_dev_password@localhost:5432/firmware_academy
+      DATABASE_URL_TEST: postgres://fa:fa_dev_password@localhost:5432/firmware_academy_test
+      SESSION_SECRET: ci-only-session-secret-not-used-anywhere-else-0123456789
+      AI_MOCK: "1"
+      AI_MONTHLY_BUDGET_USD: "5"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Secret scan
+        run: npm run check:secrets
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Create test database
+        run: PGPASSWORD=fa_dev_password psql -h localhost -U fa -d firmware_academy -c "CREATE DATABASE firmware_academy_test"
+
+      - name: Generate CI login password hash
+        # Password "e2e-password" is only valid in this ephemeral CI run.
+        run: echo "APP_PASSWORD_HASH=$(npx tsx scripts/hash-password.ts e2e-password --raw)" >> "$GITHUB_ENV"
+
+      - name: Migrations are in sync with schema
+        run: |
+          npx drizzle-kit generate --name ci-check
+          if [ -n "$(git status --porcelain drizzle)" ]; then
+            echo "::error::schema.ts changed without a committed migration. Run npm run db:generate."
+            git status --porcelain drizzle
+            exit 1
+          fi
+
+      - name: Migrate and seed
+        run: npm run db:migrate && npm run db:seed
+
+      - name: Unit and integration tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E tests
+        env:
+          E2E_PASSWORD: e2e-password
+        run: npm run test:e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build production image (not pushed)
+        run: docker build -t firmware-academy:ci .
