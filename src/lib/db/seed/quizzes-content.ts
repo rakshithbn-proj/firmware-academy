@@ -5,9 +5,19 @@
 // See ADR-010.
 import type { QuizQuestion } from "../schema";
 import { armSocQuizzes } from "./quizzes/arm-soc";
+import { automotiveQuizzes } from "./quizzes/automotive";
+import { avionicsQuizzes } from "./quizzes/avionics";
 import { embeddedCQuizzes } from "./quizzes/embedded-c";
+import { embeddedLinuxQuizzes } from "./quizzes/embedded-linux";
+import { gpuSemiconductorQuizzes } from "./quizzes/gpu-semiconductor";
+import { interviewPrepQuizzes } from "./quizzes/interview-prep";
 
 export const seedQuizzes: Record<string, QuizQuestion[]> = {
   ...embeddedCQuizzes,
   ...armSocQuizzes,
+  ...embeddedLinuxQuizzes,
+  ...gpuSemiconductorQuizzes,
+  ...automotiveQuizzes,
+  ...avionicsQuizzes,
+  ...interviewPrepQuizzes,
 };

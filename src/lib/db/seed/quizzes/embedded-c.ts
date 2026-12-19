@@ -253,4 +253,51 @@ export const embeddedCQuizzes: Record<string, QuizQuestion[]> = {
         "This is the signature of stack overflow growing into `.bss`. Measure real usage and make overflow fault loudly instead of silently corrupting neighbours.",
     },
   ],
+  "cpp-zero-cost-abstractions": [
+    {
+      question: "Which C++ feature is most commonly disabled in firmware because of its run-time and flash cost?",
+      choices: ["constexpr", "Templates", "Exceptions", "enum class"],
+      answerIndex: 2,
+      explanation: "Exceptions need unwind tables, a runtime and usually heap allocation; -fno-exceptions removes them. constexpr, templates and enum class cost nothing at run time.",
+    },
+    {
+      question: "What does `static_assert(baud_divider(16'000'000, 115'200) == 139);` give you?",
+      choices: [
+        "A runtime check that resets the MCU on failure",
+        "A build error if the compile-time computation doesn't match",
+        "A debug log message",
+        "Nothing unless assertions are enabled",
+      ],
+      answerIndex: 1,
+      explanation: "static_assert is evaluated by the compiler; configuration mistakes become build failures.",
+    },
+    {
+      question: "A CriticalSection RAII class saves PRIMASK in its constructor. Why restore the saved value in the destructor instead of calling __enable_irq()?",
+      choices: [
+        "__enable_irq() is slower",
+        "If interrupts were already disabled by the caller, blindly enabling them would break the caller's critical section",
+        "PRIMASK can't be written",
+        "The destructor isn't called on early return",
+      ],
+      answerIndex: 1,
+      explanation: "Restoring the previous state makes nesting safe; RAII guarantees it runs on every exit path, including early returns.",
+    },
+    {
+      question: "`enum class Milliseconds : uint32_t {};` is used as a parameter type. What is the run-time cost compared with a plain uint32_t?",
+      choices: ["An extra pointer per value", "None: it has the same representation; the check is compile-time only", "A virtual call", "A heap allocation"],
+      answerIndex: 1,
+      explanation: "Strong types exist only in the type system and stop unit mix-ups at compile time.",
+    },
+    {
+      question: "Why is std::vector usually avoided in firmware, while std::array is fine?",
+      choices: [
+        "std::vector is slower to index",
+        "std::vector allocates from the heap at run time; std::array has a fixed size known at compile time",
+        "std::array is not part of the standard library",
+        "std::vector requires exceptions to compile",
+      ],
+      answerIndex: 1,
+      explanation: "Dynamic allocation brings fragmentation and failure modes that firmware avoids; std::array is a zero-overhead fixed buffer.",
+    },
+  ],
 };

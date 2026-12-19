@@ -64,7 +64,7 @@ test("coding exercise: failing and passing runs through the isolated runner", as
   await page.reload();
   await expect(page.getByTestId("code-editor")).toHaveValue(ex.solution);
   await page.goto("/practice");
-  await expect(page.getByTestId("practice-exercises")).toContainText("1/8 solved");
+  await expect(page.getByTestId("practice-exercises")).toContainText(`1/${seedExercises.length} solved`);
   await page.goto("/lessons/bit-manipulation");
   await expect(page.getByTestId("lesson-exercises")).toContainText("Insert and extract register fields");
 });

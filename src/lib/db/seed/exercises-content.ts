@@ -549,4 +549,287 @@ bool can_preempt(unsigned preempt_bits, uint8_t running_reg, uint8_t pending_reg
       "Compare only the preempt part: shift the 4-bit value right by sub_bits.",
     ],
   },
+  {
+    slug: "arinc429-decode",
+    lessonSlug: "arinc-429",
+    title: "Decode ARINC 429 words",
+    difficulty: "core",
+    promptMd: `Implement a receiver's word decoder. \`w\` holds the 32-bit word with **bit 1 (first transmitted) in the
+integer's bit 0**.
+
+- \`a429_label(w)\`: the label as a number, so that printing it with \`%o\` gives the octal label from
+  the ICD. Remember that the label bits arrive MSB first, so the low byte is **bit-reversed**.
+- \`a429_ssm(w)\`: bits 30–31 as 0–3.
+- \`a429_parity_ok(w)\`: true when the word has **odd** parity over all 32 bits.
+- \`a429_bnr(w, sigbits, range)\`: a BNR value. Bit 29 is the sign (two's complement over bits 11–29), the
+  MSB of the magnitude is bit 28, and only the top \`sigbits\` bits below the sign are significant (1–18). The
+  value is \`aligned × range / 2^sigbits\`.`,
+    starter: `#include <stdbool.h>
+#include <stdint.h>
+
+uint8_t a429_label(uint32_t w) { (void)w; return 0; }
+uint8_t a429_ssm(uint32_t w) { (void)w; return 0; }
+bool a429_parity_ok(uint32_t w) { (void)w; return true; }
+double a429_bnr(uint32_t w, unsigned sigbits, double range) { (void)w; (void)sigbits; (void)range; return 0.0; }
+`,
+    tests:
+      HARNESS +
+      `#include <math.h>
+uint8_t a429_label(uint32_t w);
+uint8_t a429_ssm(uint32_t w);
+bool a429_parity_ok(uint32_t w);
+double a429_bnr(uint32_t w, unsigned sigbits, double range);
+static uint8_t rev8(uint8_t b) { uint8_t r = 0; for (int i = 0; i < 8; i++) if (b & (1u << i)) r |= (uint8_t)(1u << (7 - i)); return r; }
+/* Encoder used only by the tests: label in octal, data19 = bits 11-29, odd parity in bit 32. */
+static uint32_t make_word(uint8_t label, unsigned sdi, uint32_t data19, unsigned ssm) {
+    uint32_t w = rev8(label) | ((uint32_t)(sdi & 3u) << 8) | ((data19 & 0x7FFFFu) << 10) | ((uint32_t)(ssm & 3u) << 29);
+    unsigned ones = 0; for (int i = 0; i < 31; i++) ones += (w >> i) & 1u;
+    if (ones % 2 == 0) w |= 0x80000000u;
+    return w;
+}
+#define NEAR(a, b) (fabs((a) - (b)) < 1e-6)
+int main(void) {
+    uint32_t alt = make_word(0203, 0, 1000u << 6, 3);   /* 12 significant bits, range 4096, 1 ft/bit */
+    CHECK_EQ("label 203 octal", a429_label(alt), 0203);
+    CHECK_EQ("label 310 octal", a429_label(make_word(0310, 1, 0, 3)), 0310);
+    CHECK_EQ("ssm normal", a429_ssm(alt), 3);
+    CHECK_EQ("ssm NCD", a429_ssm(make_word(0203, 0, 0, 1)), 1);
+    CHECK("parity ok", a429_parity_ok(alt));
+    CHECK("parity error detected", !a429_parity_ok(alt ^ 0x00000400u));
+    CHECK("BNR positive (1000 ft)", NEAR(a429_bnr(alt, 12, 4096.0), 1000.0));
+    CHECK("BNR +45 deg, 18 bits, range 180", NEAR(a429_bnr(make_word(0310, 0, 0x10000u, 3), 18, 180.0), 45.0));
+    CHECK("BNR -90 deg (two's complement)", NEAR(a429_bnr(make_word(0310, 0, 0x60000u, 3), 18, 180.0), -90.0));
+    CHECK("BNR ignores pad bits", NEAR(a429_bnr(make_word(0203, 0, (1000u << 6) | 0x3Fu, 3), 12, 4096.0), 1000.0));
+    return 0;
+}
+`,
+    solution: `#include <stdbool.h>
+#include <stdint.h>
+
+uint8_t a429_label(uint32_t w) {
+    uint8_t b = (uint8_t)(w & 0xFFu), r = 0;
+    for (int i = 0; i < 8; i++)
+        if (b & (1u << i)) r |= (uint8_t)(1u << (7 - i));
+    return r;
+}
+
+uint8_t a429_ssm(uint32_t w) { return (uint8_t)((w >> 29) & 3u); }
+
+bool a429_parity_ok(uint32_t w) {
+    unsigned ones = 0;
+    for (int i = 0; i < 32; i++) ones += (w >> i) & 1u;
+    return (ones & 1u) == 1u;
+}
+
+double a429_bnr(uint32_t w, unsigned sigbits, double range) {
+    uint32_t field = (w >> 10) & 0x7FFFFu;              /* bits 11-29 */
+    int32_t raw = (field & 0x40000u) ? (int32_t)field - 0x80000 : (int32_t)field;   /* sign-extend 19 bits */
+    int32_t aligned = raw / (1 << (18 - sigbits));      /* exact for in-range values once pad bits are removed */
+    if (raw < 0 && (raw % (1 << (18 - sigbits))) != 0) aligned -= 1;   /* floor, like an arithmetic shift */
+    return aligned * (range / (double)(1u << sigbits));
+}
+`,
+    hints: [
+      "Reverse the low 8 bits to get the label: bit 0 of the word is the label's MSB.",
+      "Count the ones in all 32 bits; odd parity means the count is odd.",
+      "Extract bits 11–29 with (w >> 10) & 0x7FFFF, then sign-extend from bit 18 of that field.",
+      "Drop the 18 - sigbits pad bits with an arithmetic (floor) shift before scaling.",
+    ],
+  },
+  {
+    slug: "can-frame-timing",
+    lessonSlug: "can-fd-and-xl",
+    title: "CAN frame lengths, FD DLC codes and bus load",
+    difficulty: "core",
+    promptMd: `Implement the arithmetic behind a CAN network budget:
+
+- \`can_worst_case_bits(n)\`: worst-case length in bits (with stuffing and the 3-bit inter-frame space) of a
+  classic frame with an 11-bit ID and \`n\` data bytes (0–8): \`47 + 8n + floor((34 + 8n - 1) / 4)\`.
+- \`canfd_dlc_to_len(dlc)\`: payload length for a CAN FD DLC (0–8 → 0–8; 9–15 → 12, 16, 20, 24, 32, 48, 64;
+  anything else → 0).
+- \`canfd_len_to_dlc(len)\`: the **smallest** DLC whose payload fits \`len\` bytes (0–64), or 255 if \`len > 64\`.
+- \`can_bus_load(len, period_ms, count, bitrate)\`: the worst-case load (0.0–1.0+) of \`count\` classic frames,
+  where frame \`i\` has \`len[i]\` bytes and is sent every \`period_ms[i]\` milliseconds.`,
+    starter: `#include <stddef.h>
+#include <stdint.h>
+
+unsigned can_worst_case_bits(unsigned n) { (void)n; return 0; }
+unsigned canfd_dlc_to_len(unsigned dlc) { return dlc; }
+unsigned canfd_len_to_dlc(unsigned len) { return len; }
+double can_bus_load(const uint8_t *len, const uint32_t *period_ms, size_t count, uint32_t bitrate) {
+    (void)len; (void)period_ms; (void)count; (void)bitrate;
+    return 0.0;
+}
+`,
+    tests:
+      HARNESS +
+      `#include <math.h>
+unsigned can_worst_case_bits(unsigned n);
+unsigned canfd_dlc_to_len(unsigned dlc);
+unsigned canfd_len_to_dlc(unsigned len);
+double can_bus_load(const uint8_t *len, const uint32_t *period_ms, size_t count, uint32_t bitrate);
+int main(void) {
+    CHECK_EQ("8-byte frame is 135 bits", can_worst_case_bits(8), 135);
+    CHECK_EQ("0-byte frame is 55 bits", can_worst_case_bits(0), 55);
+    CHECK_EQ("1-byte frame is 65 bits", can_worst_case_bits(1), 65);
+    CHECK_EQ("DLC 8 is 8 bytes", canfd_dlc_to_len(8), 8);
+    CHECK_EQ("DLC 9 is 12 bytes", canfd_dlc_to_len(9), 12);
+    CHECK_EQ("DLC 13 is 32 bytes", canfd_dlc_to_len(13), 32);
+    CHECK_EQ("DLC 15 is 64 bytes", canfd_dlc_to_len(15), 64);
+    CHECK_EQ("invalid DLC is 0", canfd_dlc_to_len(16), 0);
+    CHECK_EQ("10 bytes need DLC 9", canfd_len_to_dlc(10), 9);
+    CHECK_EQ("33 bytes need DLC 14", canfd_len_to_dlc(33), 14);
+    CHECK_EQ("64 bytes need DLC 15", canfd_len_to_dlc(64), 15);
+    CHECK_EQ("65 bytes don't fit", canfd_len_to_dlc(65), 255);
+    uint8_t len[30]; uint32_t per[30];
+    for (int i = 0; i < 20; i++) { len[i] = 8; per[i] = 10; }
+    CHECK("20 x 8 bytes @10 ms at 500k = 54%", fabs(can_bus_load(len, per, 20, 500000) - 0.54) < 1e-9);
+    for (int i = 20; i < 30; i++) { len[i] = 8; per[i] = 100; }
+    CHECK("plus 10 x 8 bytes @100 ms = 56.7%", fabs(can_bus_load(len, per, 30, 500000) - 0.567) < 1e-9);
+    return 0;
+}
+`,
+    solution: `#include <stddef.h>
+#include <stdint.h>
+
+unsigned can_worst_case_bits(unsigned n) {
+    return 47u + 8u * n + (34u + 8u * n - 1u) / 4u;
+}
+
+static const unsigned fd_len[16] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 20, 24, 32, 48, 64};
+
+unsigned canfd_dlc_to_len(unsigned dlc) {
+    return dlc < 16u ? fd_len[dlc] : 0u;
+}
+
+unsigned canfd_len_to_dlc(unsigned len) {
+    for (unsigned dlc = 0; dlc < 16u; dlc++)
+        if (fd_len[dlc] >= len) return dlc;
+    return 255u;
+}
+
+double can_bus_load(const uint8_t *len, const uint32_t *period_ms, size_t count, uint32_t bitrate) {
+    double load = 0.0;
+    for (size_t i = 0; i < count; i++) {
+        double frame_s = can_worst_case_bits(len[i]) / (double)bitrate;
+        load += frame_s / (period_ms[i] / 1000.0);
+    }
+    return load;
+}
+`,
+    hints: [
+      "Plug n into the formula with integer division for the floor.",
+      "A 16-entry lookup table answers both DLC questions.",
+      "Frame time in seconds = bits / bitrate; load = sum of frame time / period.",
+    ],
+  },
+  {
+    slug: "uds-request-handler",
+    lessonSlug: "uds-diagnostics",
+    title: "A minimal UDS request handler",
+    difficulty: "stretch",
+    promptMd: `Implement \`uds_handle(req, len, resp)\`: it parses one UDS request and writes the response into
+\`resp\` (64 bytes available), returning the response length (0 = send nothing).
+
+Support:
+
+| Request | Response |
+|---|---|
+| \`10 01\` / \`10 03\` (DiagnosticSessionControl default/extended) | \`50 <sub> 00 32 01 F4\` (P2 = 50 ms, P2* = 5000 ms) |
+| \`22 F1 90\` (read VIN) | \`62 F1 90\` + the 17 ASCII characters of \`1FA0EMBEDDED00042\` |
+| \`3E 00\` (TesterPresent) | \`7E 00\` |
+| \`3E 80\` (TesterPresent, suppress positive response) | nothing (return 0) |
+
+Negative responses are \`7F <SID> <NRC>\`:
+
+- an unsupported SID → NRC \`0x11\`;
+- an unsupported sub-function → \`0x12\`;
+- a wrong length → \`0x13\`;
+- an unsupported DID → \`0x31\`.
+
+Check the length before reading parameters. An empty request gets no response.`,
+    starter: `#include <stddef.h>
+#include <stdint.h>
+
+size_t uds_handle(const uint8_t *req, size_t len, uint8_t *resp) {
+    (void)req; (void)len; (void)resp;
+    return 0; /* TODO */
+}
+`,
+    tests:
+      HARNESS +
+      `#include <string.h>
+size_t uds_handle(const uint8_t *req, size_t len, uint8_t *resp);
+static int resp_is(const uint8_t *req, size_t len, const uint8_t *want, size_t wlen) {
+    uint8_t r[64]; memset(r, 0xEE, sizeof r);
+    size_t n = uds_handle(req, len, r);
+    return n == wlen && memcmp(r, want, wlen) == 0;
+}
+int main(void) {
+    const uint8_t s1[] = {0x10, 0x03}, s1r[] = {0x50, 0x03, 0x00, 0x32, 0x01, 0xF4};
+    CHECK("extended session", resp_is(s1, 2, s1r, 6));
+    const uint8_t s2[] = {0x10, 0x02}, s2r[] = {0x7F, 0x10, 0x12};
+    CHECK("programming session not supported here", resp_is(s2, 2, s2r, 3));
+    const uint8_t vin[] = {0x22, 0xF1, 0x90};
+    uint8_t vinr[20] = {0x62, 0xF1, 0x90}; memcpy(vinr + 3, "1FA0EMBEDDED00042", 17);
+    CHECK("read VIN", resp_is(vin, 3, vinr, 20));
+    const uint8_t did[] = {0x22, 0x12, 0x34}, didr[] = {0x7F, 0x22, 0x31};
+    CHECK("unknown DID", resp_is(did, 3, didr, 3));
+    const uint8_t shrt[] = {0x22, 0xF1}, shrtr[] = {0x7F, 0x22, 0x13};
+    CHECK("short 0x22 request", resp_is(shrt, 2, shrtr, 3));
+    const uint8_t tp[] = {0x3E, 0x00}, tpr[] = {0x7E, 0x00};
+    CHECK("tester present", resp_is(tp, 2, tpr, 2));
+    const uint8_t tps[] = {0x3E, 0x80};
+    CHECK("suppressed positive response", resp_is(tps, 2, tps, 0));
+    const uint8_t unk[] = {0x85, 0x01}, unkr[] = {0x7F, 0x85, 0x11};
+    CHECK("unsupported service", resp_is(unk, 2, unkr, 3));
+    const uint8_t sesl[] = {0x10}, seslr[] = {0x7F, 0x10, 0x13};
+    CHECK("session request too short", resp_is(sesl, 1, seslr, 3));
+    CHECK("empty request: no response", resp_is(unk, 0, unk, 0));
+    return 0;
+}
+`,
+    solution: `#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
+
+static size_t nrc(uint8_t sid, uint8_t code, uint8_t *resp) {
+    resp[0] = 0x7F; resp[1] = sid; resp[2] = code;
+    return 3;
+}
+
+size_t uds_handle(const uint8_t *req, size_t len, uint8_t *resp) {
+    if (len == 0) return 0;
+    uint8_t sid = req[0];
+    switch (sid) {
+    case 0x10:
+        if (len != 2) return nrc(sid, 0x13, resp);
+        if (req[1] != 0x01 && req[1] != 0x03) return nrc(sid, 0x12, resp);
+        resp[0] = 0x50; resp[1] = req[1];
+        resp[2] = 0x00; resp[3] = 0x32;      /* P2 = 50 ms */
+        resp[4] = 0x01; resp[5] = 0xF4;      /* P2* = 500 x 10 ms */
+        return 6;
+    case 0x22:
+        if (len != 3) return nrc(sid, 0x13, resp);
+        if (req[1] != 0xF1 || req[2] != 0x90) return nrc(sid, 0x31, resp);
+        resp[0] = 0x62; resp[1] = 0xF1; resp[2] = 0x90;
+        memcpy(resp + 3, "1FA0EMBEDDED00042", 17);
+        return 20;
+    case 0x3E:
+        if (len != 2) return nrc(sid, 0x13, resp);
+        if ((req[1] & 0x7F) != 0x00) return nrc(sid, 0x12, resp);
+        if (req[1] & 0x80) return 0;         /* suppressPosRspMsgIndicationBit */
+        resp[0] = 0x7E; resp[1] = 0x00;
+        return 2;
+    default:
+        return nrc(sid, 0x11, resp);
+    }
+}
+`,
+    hints: [
+      "Switch on req[0]; positive responses are SID + 0x40.",
+      "Validate len for each service before touching req[1] and beyond.",
+      "Mask the suppress bit (0x80) off the sub-function before comparing it.",
+    ],
+  },
 ];

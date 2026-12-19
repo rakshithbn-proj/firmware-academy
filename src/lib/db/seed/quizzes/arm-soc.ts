@@ -127,4 +127,98 @@ export const armSocQuizzes: Record<string, QuizQuestion[]> = {
         "Overrun means a byte arrived before the previous one was read. DMA moves each byte in hardware regardless of CPU load; the idle interrupt marks the end of a burst.",
     },
   ],
+  "caches-and-coherency": [
+    {
+      question: "The CPU fills a buffer in write-back cacheable memory, then starts a non-coherent DMA that reads it. What must happen first?",
+      choices: ["Invalidate the buffer's cache lines", "Clean the buffer's cache lines", "Disable the MMU", "Nothing: DMA reads through the cache"],
+      answerIndex: 1,
+      explanation: "Clean writes dirty lines back to memory so the DMA engine, which doesn't see the cache, reads the real data.",
+    },
+    {
+      question: "A DMA engine writes received data into memory. Why invalidate the buffer again after the transfer, before the CPU reads it?",
+      choices: [
+        "To make the transfer faster",
+        "Speculative prefetches may have loaded stale lines into the cache during the transfer",
+        "Because invalidate also starts the next DMA transfer",
+        "It isn't needed if you invalidated before",
+      ],
+      answerIndex: 1,
+      explanation: "Cores can speculatively fill lines at any time; the final invalidate guarantees the CPU reads what the DMA wrote.",
+    },
+    {
+      question: "Why must DMA buffers be aligned to, and sized in, whole cache lines on a non-coherent system?",
+      choices: [
+        "DMA engines can't address unaligned memory",
+        "Invalidating a line shared with another variable can discard that variable's latest value",
+        "Caches only store aligned data",
+        "It halves power consumption",
+      ],
+      answerIndex: 1,
+      explanation: "Maintenance works on whole lines; an unrelated variable in the same line gets cleaned or discarded too.",
+    },
+    {
+      question: "What does an ACE-Lite (I/O-coherent) DMA master give you?",
+      choices: [
+        "Its own coherent cache",
+        "Its reads snoop CPU caches and its writes invalidate them, so software maintenance isn't needed",
+        "Higher clock speed",
+        "Encryption of DMA traffic",
+      ],
+      answerIndex: 1,
+      explanation: "I/O coherency lets a cache-less master participate in coherency; in Linux such devices are marked dma-coherent.",
+    },
+    {
+      question: "In a Linux driver, what is the right way to handle cache maintenance for a streaming DMA buffer?",
+      choices: [
+        "Inline assembly cache instructions",
+        "The DMA API: dma_map_single() and dma_sync_single_for_cpu()/for_device()",
+        "Mark the whole of RAM uncached",
+        "Call flush_cache_all() before every transfer",
+      ],
+      answerIndex: 1,
+      explanation: "The DMA API performs the correct operations for the platform (or none on coherent hardware) based on the direction.",
+    },
+  ],
+  "exception-levels-and-trustzone": [
+    {
+      question: "At which exception level does the Arm Trusted Firmware secure monitor (BL31) run?",
+      choices: ["EL0", "EL1", "EL2", "EL3"],
+      answerIndex: 3,
+      explanation: "EL3 is the only level that can switch security states (via SCR_EL3.NS), so the secure monitor lives there.",
+    },
+    {
+      question: "How does a Non-secure Linux kernel request a service from the secure world?",
+      choices: ["SVC instruction", "HVC instruction", "SMC instruction, handled by the EL3 monitor", "Writing to /dev/mem"],
+      answerIndex: 2,
+      explanation: "SMC traps to EL3; the monitor saves Non-secure state, switches worlds and dispatches to the secure OS.",
+    },
+    {
+      question: "Why can't Non-secure software read a DRAM region assigned to the secure world?",
+      choices: [
+        "Linux politely avoids it",
+        "Bus transactions carry an NS attribute and the TZASC rejects Non-secure accesses to secure regions",
+        "The region is encrypted with the user's password",
+        "The MMU of the secure world is always on",
+      ],
+      answerIndex: 1,
+      explanation: "TrustZone enforcement is in hardware: the NS bit travels with every transaction and is filtered by the address-space controller.",
+    },
+    {
+      question: "Which feature commonly used by Linux on Arm is implemented by TF-A behind SMC calls?",
+      choices: ["The scheduler", "PSCI: CPU on/off, suspend and system reset", "The page allocator", "USB enumeration"],
+      answerIndex: 1,
+      explanation: "PSCI calls go to EL3 firmware; device trees select it with enable-method = \"psci\".",
+    },
+    {
+      question: "What is OP-TEE?",
+      choices: [
+        "A Linux distribution for TrustZone",
+        "A trusted OS running in the secure world (S-EL1) that hosts trusted applications",
+        "A bootloader that replaces U-Boot",
+        "The EL2 hypervisor in KVM",
+      ],
+      answerIndex: 1,
+      explanation: "OP-TEE is loaded as BL32 and serves Linux clients through the tee driver and GlobalPlatform APIs.",
+    },
+  ],
 };

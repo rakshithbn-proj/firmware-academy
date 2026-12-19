@@ -27,7 +27,8 @@ describe("curriculum seed data", () => {
     expect(written.length).toBeGreaterThanOrEqual(4);
     for (const l of written) {
       expect(l.contentMd!.trimStart().startsWith("## ")).toBe(true);
-      expect(l.contentMd).not.toMatch(/^# /m);
+      const prose = l.contentMd!.replace(/^```[\s\S]*?^```/gm, ""); // shell comments in code blocks are fine
+      expect(prose, l.slug).not.toMatch(/^# /m);
     }
   });
 
