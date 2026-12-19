@@ -85,7 +85,7 @@ services:
       - sandbox
     read_only: true
     tmpfs:
-      - /work:rw,size=64m,mode=1777
+      - /work:rw,exec,size=64m,mode=1777  # exec: compiled programs run from here
       - /tmp:rw,size=16m,mode=1777
     cap_drop: [ALL]
     security_opt:
