@@ -39,3 +39,18 @@ from the phone (or asks Claude to, when they approve).
 ## ADR-009 — Playwright pinned to 1.63.0
 Matches the Chromium build pre-installed in the Claude Code cloud container, so E2E runs there
 without downloading browsers. CI installs the matching browser with `npx playwright install`.
+
+## ADR-010 — Hand-written lesson checks, versioned by content hash
+Every hand-written lesson ships with a seeded multiple-choice quiz so the core learn → check →
+review loop works with zero AI spend (and in mock mode). Quizzes are stored like AI quizzes, with
+`source = 'seed'` and a `seed_hash`. Re-seeding inserts a new row only when the questions change, so
+existing attempts keep pointing at the exact questions they answered. Choices are shuffled
+deterministically (hash of the question text) so authors can list the right answer first without
+every answer landing on "A".
+
+## ADR-011 — Passing a quiz completes the lesson
+Completion should mean "understood", not "scrolled". A quiz attempt scoring ≥ 80 % marks the lesson
+completed (XP awarded once). Manual "mark complete without a quiz" stays available for lessons where
+a quiz doesn't fit. In-progress quiz state lives in `localStorage`, not the database: it is
+disposable, per-device, and avoids a write per tap on a phone connection.
+

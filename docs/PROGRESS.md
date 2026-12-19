@@ -5,34 +5,32 @@ Status legend: ✅ done · 🚧 in progress · ⏳ pending · ⛔ blocked (needs
 | Phase | Status | Notes |
 |---|---|---|
 | 0 — Foundation | ✅ | CLAUDE.md, architecture, plan, ADRs, tooling, CI workflow, `dev-setup.sh`. |
-| 1 — Data layer | ✅ | 12-table Drizzle schema, migration `0000_init`, 5 tracks / 11 modules / 31 lessons (4 hand-written). |
+| 1 — Data layer | ✅ | 12-table Drizzle schema, migrations `0000_init`, `0001_quiz_source`; 5 tracks / 11 modules / 31 lessons (6 hand-written). |
 | 2 — Authentication | ✅ | scrypt password, HS256 JWT cookie, `proxy.ts` + DAL, per-IP rate limit, logout clears offline cache. |
 | 3 — Learning experience | ✅ | Dashboard, tracks, lesson reader, progress, XP, streaks, 7-day chart, dark mode. |
 | 4 — AI features | ✅ | Lesson generation, quizzes, flashcards (structured outputs), streaming tutor, usage + monthly budget, mock mode. |
 | 5 — Practice | ✅ | SM-2 scheduler, review session, manual + AI cards, due badge. |
 | 6 — PWA | ✅ | Manifest, icons (incl. maskable), service worker, offline page. |
 | 7 — Production packaging | ✅ | Dockerfile (verified build + run), compose with Traefik labels, runbook, backups. **Not deployed.** |
-| Publish to GitHub | ⛔ | Push returns 403: the Claude GitHub App is not installed / linked for this repo. Owner action needed. |
+| Publish to GitHub | ✅ | PR #1 merged to `main` with green CI. |
+| 8 — Learning engine | ✅ | Hand-written lesson checks (MCQ + explanations) for every written lesson; pass ≥ 80 % completes the lesson; per-question answer review; missed questions → flashcards; quiz resumes after reload; best scores on lesson + track pages; 2 new hand-written lessons. |
 
 ## Test status (local, 2026-12-19)
 
 | Suite | Result |
 |---|---|
-| Secret scan | ✅ pass |
+| Secret scan (tracked files + full git history grep) | ✅ pass |
 | ESLint / TypeScript | ✅ clean |
-| Unit (Vitest) | ✅ 45 tests |
-| Integration (Vitest + Postgres 16) | ✅ 18 tests |
-| E2E (Playwright, Pixel 7 viewport, AI mock) | ✅ 11 tests |
-| `next build` | ✅ |
+| Unit (Vitest) | ✅ 53 tests |
+| Integration (Vitest + Postgres 16) | ✅ 25 tests |
+| E2E (Playwright, Pixel 7 viewport, AI mock) | ✅ 14 tests |
+| `next build` + `build:migrate` bundle (migrate + seed against test DB) | ✅ |
 | Docker image build + container smoke test | ✅ migrate → seed → serve, `/api/health` ok, runs as non-root |
 
 ## Owner actions needed
 
-1. **GitHub access** — install the Claude GitHub App on `rakshithbn-proj/firmware-academy` (or reconnect
-   GitHub in claude.ai settings) so commits can be pushed. Until then all work exists only as local
-   commits in the cloud session container.
-2. **Anthropic API key** (when ready) — goes only into the server-side `deploy/app.env`, never into git.
-3. **Deployment approval** — `deploy/README.md` is ready; nothing has touched the VPS.
+1. **Anthropic API key** (when ready) — goes only into the server-side `deploy/app.env`, never into git.
+2. **Deployment approval** — `deploy/README.md` is ready; nothing has touched the VPS.
 
 ## Log
 
@@ -52,9 +50,21 @@ Status legend: ✅ done · 🚧 in progress · ⏳ pending · ⛔ blocked (needs
 - Created the personal cloud environment `firmware-academy` whose setup script runs
   `scripts/dev-setup.sh` at container build (verified from a clean DB/role/.env state). Unproven until
   the first fresh session starts on it.
+- PR #1 merged (CI green). Branch restarted from `main` for phase 8.
+- Phase 8 (learning engine): `quiz.source`/`seed_hash` migration; 36 hand-written MCQs with
+  explanations across 6 lessons; new lessons *Fixed-Width Integers and Integer Promotion* and
+  *Pointers, Alignment and Memory Layout* (module "C for the Metal" is now fully hand-written);
+  pass-to-complete; answer review; missed → review deck; localStorage quiz resume (cleared on
+  sign-out); quiz best scores on lesson and track pages. ADR-010, ADR-011.
+- Found while building: a heredoc double-escaped backticks in new lesson text — caught before
+  commit and guarded by a unit test; one E2E heading selector needed `exact`.
 
 ## Next up (backlog)
 
+- More hand-written lessons + lesson checks (Toolchain module next), so more of the curriculum works
+  with zero AI spend.
+- Code exercises (predict-the-output / fix-the-bug) graded without AI; diagrams in lessons.
+- Weak-topic recommendations on the dashboard from quiz misses and card lapses.
 - Web push reminders for due cards (needs VAPID keys → owner decision).
 - Build the image in CI and publish to GHCR (needs owner approval for package publishing).
-- Progress export/import; code exercises; diagrams in lessons.
+- Progress export/import.
