@@ -25,6 +25,22 @@ export const FlashcardsSchema = z.object({
     .describe("Between 5 and 10 cards"),
 });
 
+export const DesignReviewSchema = z.object({
+  summary: z.string().describe("2-4 sentence overall assessment"),
+  items: z
+    .array(
+      z.object({
+        id: z.string().describe("The rubric item id, copied exactly"),
+        score: z.number().int().describe("0 = missed, 1 = partly covered, 2 = fully covered"),
+        comment: z.string().describe("One sentence of evidence from the answer"),
+      }),
+    )
+    .describe("One entry per rubric item"),
+  improvements: z.array(z.string()).describe("3-5 concrete things to add or change, most important first"),
+});
+
+export type DesignReviewOutput = z.infer<typeof DesignReviewSchema>;
+
 export type LessonOutput = z.infer<typeof LessonSchema>;
 export type QuizOutput = z.infer<typeof QuizSchema>;
 export type FlashcardsOutput = z.infer<typeof FlashcardsSchema>;

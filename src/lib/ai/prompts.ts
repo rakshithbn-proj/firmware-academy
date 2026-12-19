@@ -119,3 +119,32 @@ export function threadTitleFrom(question: string): string {
   const oneLine = question.replace(/\s+/g, " ").trim();
   return oneLine.length > 60 ? `${oneLine.slice(0, 57)}…` : oneLine || "New chat";
 }
+
+export const DESIGN_REVIEW_SYSTEM = `You are a principal embedded-systems engineer reviewing a timed system-design exercise
+inside Firmware Academy, a private learning app for firmware engineering.
+${LEARNER_PROFILE}
+Judge only what the learner wrote, against the rubric you are given. Be specific and fair: quote or paraphrase
+the answer as evidence, give credit for correct alternatives to the reference points, and say plainly what is missing.
+Scores: 0 = missed, 1 = partly covered, 2 = fully covered. Return one item per rubric id.`;
+
+export function designReviewPrompt(d: {
+  title: string;
+  brief: string;
+  givens: string[];
+  durationMin: number;
+  sections: { title: string; answer: string }[];
+  rubric: { id: string; label: string }[];
+}): string {
+  const sections = d.sections.map((s) => `### ${s.title}\n${s.answer.trim() || "(left blank)"}`).join("\n\n");
+  const rubric = d.rubric.map((r) => `- ${r.id}: ${r.label}`).join("\n");
+  return `Scenario: ${d.title} (${d.durationMin}-minute session)
+${d.brief}
+Givens:
+${d.givens.map((g) => `- ${g}`).join("\n")}
+
+The learner's answer:
+${sections}
+
+Rubric:
+${rubric}`;
+}

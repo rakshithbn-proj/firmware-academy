@@ -1,6 +1,6 @@
 // Deterministic stand-ins for Claude, used when AI_MOCK=1 or no API key is configured.
 // They let tests, CI and keyless dev sessions exercise every AI flow with zero cost.
-import type { FlashcardsOutput, LessonOutput, QuizOutput } from "./schemas";
+import type { DesignReviewOutput, FlashcardsOutput, LessonOutput, QuizOutput } from "./schemas";
 import type { LessonContext } from "./prompts";
 
 export function mockLesson(l: LessonContext): LessonOutput {
@@ -118,4 +118,18 @@ export function chunk(text: string, size = 24): string[] {
   const out: string[] = [];
   for (let i = 0; i < text.length; i += size) out.push(text.slice(i, i + size));
   return out;
+}
+
+/** Mock design review: scores by whether the relevant section has any substantive text. */
+export function mockDesignReview(rubric: { id: string; section: string }[], answers: Record<string, string>): DesignReviewOutput {
+  const words = (id: string) => (answers[id] ?? "").trim().split(/\s+/).filter(Boolean).length;
+  return {
+    summary: "Mock review generated without calling the AI (AI mock mode). Scores reflect only how much you wrote per section.",
+    items: rubric.map((r) => {
+      const w = r.section === "general" ? Object.keys(answers).reduce((n, k) => n + words(k), 0) / 4 : words(r.section);
+      const score = w >= 40 ? 2 : w >= 10 ? 1 : 0;
+      return { id: r.id, score, comment: `${Math.round(w)} words in this part.` };
+    }),
+    improvements: ["Quantify the main budgets.", "Name one alternative and why you rejected it.", "Describe the safe state for each fault."],
+  };
 }

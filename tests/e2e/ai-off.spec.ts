@@ -45,3 +45,12 @@ test("hand-written lessons work fully, without AI buttons", async ({ page }) => 
   await expect(page.getByTestId("ai-actions-off")).toBeVisible();
   await expect(page.getByTestId("generate-quiz")).toHaveCount(0);
 });
+
+test("design studio works without AI and says the AI review is unavailable", async ({ page }) => {
+  await page.goto("/studio");
+  await page.getByTestId("start-battery-data-logger-5").click();
+  await page.getByTestId("answer-requirements").fill("140 µA average budget.");
+  await page.getByTestId("submit-design").click();
+  await expect(page.getByTestId("ai-review-off")).toBeVisible();
+  await expect(page.getByTestId("request-review")).toHaveCount(0);
+});
