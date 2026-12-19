@@ -1,0 +1,1 @@
+ALTER TABLE "source_lesson" ADD COLUMN "origin" text DEFAULT 'manual' NOT NULL;

@@ -19,6 +19,9 @@ export const envSchema = z.object({
   RUNNER_TOKEN: z.string().min(16).optional(),
   /** Optional GitHub token for the source explorer (raises the API rate limit). Read-only, public repos. */
   GITHUB_TOKEN: z.string().optional(),
+  /** API/raw endpoints; overridden only by tests (a local fake GitHub). */
+  GITHUB_API_URL: z.string().url().default("https://api.github.com"),
+  GITHUB_RAW_URL: z.string().url().default("https://raw.githubusercontent.com"),
   /** Set to 1 only when served over plain HTTP outside development (e.g. local docker test). */
   INSECURE_COOKIES: boolish,
 });

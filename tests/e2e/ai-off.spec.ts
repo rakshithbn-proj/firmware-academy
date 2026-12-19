@@ -54,3 +54,14 @@ test("design studio works without AI and says the AI review is unavailable", asy
   await expect(page.getByTestId("ai-review-off")).toBeVisible();
   await expect(page.getByTestId("request-review")).toHaveCount(0);
 });
+
+test("source lessons can be written by hand when AI is off", async ({ page }) => {
+  await page.goto("/explore/new?owner=acme&repo=firmware&sha=0123456789abcdef0123456789abcdef01234567&path=src/uart.c&start=17&end=23");
+  await expect(page.getByTestId("explain-ai-off")).toBeVisible();
+  await page.getByLabel("Title").fill("Non-blocking receive");
+  await page.getByLabel("Your explanation (markdown)").fill("Returns **-1** when RXNE is clear instead of blocking.");
+  await page.getByTestId("save-manual-lesson").click();
+  await expect(page.getByTestId("source-lesson-body")).toContainText("instead of blocking");
+  await expect(page.getByTestId("citations")).toContainText("src/uart.c L17–23");
+  await expect(page.getByTestId("citations")).toContainText("return (int)(UART_DR & 0xFFu);");
+});

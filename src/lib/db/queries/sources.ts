@@ -1,0 +1,48 @@
+import "server-only";
+import { desc, eq } from "drizzle-orm";
+import type { Citation } from "@/lib/github/source";
+import { db } from "../client";
+import { sourceLessons } from "../schema";
+
+export async function createSourceLesson(v: {
+  owner: string;
+  repo: string;
+  sha: string;
+  path: string;
+  startLine: number;
+  endLine: number;
+  title: string;
+  bodyMd: string;
+  citations: Citation[];
+  origin: "ai" | "manual";
+}) {
+  const [row] = await db().insert(sourceLessons).values(v).returning({ id: sourceLessons.id });
+  return row.id;
+}
+
+export async function listSourceLessons(limit = 100) {
+  return db()
+    .select({
+      id: sourceLessons.id,
+      owner: sourceLessons.owner,
+      repo: sourceLessons.repo,
+      path: sourceLessons.path,
+      startLine: sourceLessons.startLine,
+      endLine: sourceLessons.endLine,
+      title: sourceLessons.title,
+      origin: sourceLessons.origin,
+      createdAt: sourceLessons.createdAt,
+    })
+    .from(sourceLessons)
+    .orderBy(desc(sourceLessons.createdAt), desc(sourceLessons.id))
+    .limit(limit);
+}
+
+export async function getSourceLesson(id: number) {
+  const [row] = await db().select().from(sourceLessons).where(eq(sourceLessons.id, id)).limit(1);
+  return row ?? null;
+}
+
+export async function deleteSourceLesson(id: number) {
+  await db().delete(sourceLessons).where(eq(sourceLessons.id, id));
+}

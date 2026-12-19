@@ -8,6 +8,9 @@ const databaseUrl = process.env.DATABASE_URL_TEST ?? "";
 // The isolated C runner (runner/server.mjs) on the host, with a throwaway token. Needs gcc.
 const RUNNER_PORT = PORT + 90;
 const RUNNER_TOKEN = "e2e-runner-token-not-secret";
+// A local fake of api.github.com / raw.githubusercontent.com (tests/support/fake-github.mjs).
+const GITHUB_PORT = PORT + 91;
+const github = { GITHUB_API_URL: `http://127.0.0.1:${GITHUB_PORT}`, GITHUB_RAW_URL: `http://127.0.0.1:${GITHUB_PORT}/raw` };
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -44,6 +47,12 @@ export default defineConfig({
       env: { RUNNER_PORT: String(RUNNER_PORT), RUNNER_TOKEN },
     },
     {
+      command: `node tests/support/fake-github.mjs ${GITHUB_PORT}`,
+      url: `http://127.0.0.1:${GITHUB_PORT}/health`,
+      timeout: 30_000,
+      reuseExistingServer: false,
+    },
+    {
       // CI builds in a separate step; locally build first.
       command: process.env.CI ? `npm run start -- -p ${PORT}` : `npm run build && npm run start -- -p ${PORT}`,
       url: `${baseURL}/api/health`,
@@ -56,6 +65,7 @@ export default defineConfig({
         AI_MONTHLY_BUDGET_USD: "5",
         RUNNER_URL: `http://127.0.0.1:${RUNNER_PORT}`,
         RUNNER_TOKEN,
+        ...github,
       },
     },
     {
@@ -68,6 +78,7 @@ export default defineConfig({
         AI_MOCK: "0",
         ANTHROPIC_API_KEY: "",
         INSECURE_COOKIES: "1",
+        ...github,
       },
     },
   ],

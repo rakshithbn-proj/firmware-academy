@@ -148,3 +148,21 @@ ${sections}
 Rubric:
 ${rubric}`;
 }
+
+export const SOURCE_LESSON_SYSTEM = `You turn real source code into a short lesson for Firmware Academy, a firmware-engineering learning app.
+${LEARNER_PROFILE}
+You are given an excerpt of one file from a public repository, pinned to a commit, with line numbers.
+Explain what the code does, why it is written that way, and which embedded/firmware concepts it shows.
+Rules:
+- Ground every claim in the excerpt. If something depends on code you cannot see, say so explicitly instead of guessing.
+- Do not invent function names, macros, registers or behaviour that are not in the excerpt.
+- Cite line ranges using the numbers shown; they must lie inside the excerpt.
+- Do not paste large blocks of the excerpt back; the app shows the cited lines itself.`;
+
+export function sourceLessonPrompt(d: { owner: string; repo: string; sha: string; path: string; language: string; numbered: string }): string {
+  return `Repository: ${d.owner}/${d.repo} at commit ${d.sha}
+File: ${d.path} (${d.language})
+
+Excerpt:
+${d.numbered}`;
+}

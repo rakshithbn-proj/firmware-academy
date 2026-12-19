@@ -1,6 +1,6 @@
 // Deterministic stand-ins for Claude, used when AI_MOCK=1 or no API key is configured.
 // They let tests, CI and keyless dev sessions exercise every AI flow with zero cost.
-import type { DesignReviewOutput, FlashcardsOutput, LessonOutput, QuizOutput } from "./schemas";
+import type { DesignReviewOutput, SourceLessonOutput, FlashcardsOutput, LessonOutput, QuizOutput } from "./schemas";
 import type { LessonContext } from "./prompts";
 
 export function mockLesson(l: LessonContext): LessonOutput {
@@ -131,5 +131,18 @@ export function mockDesignReview(rubric: { id: string; section: string }[], answ
       return { id: r.id, score, comment: `${Math.round(w)} words in this part.` };
     }),
     improvements: ["Quantify the main budgets.", "Name one alternative and why you rejected it.", "Describe the safe state for each fault."],
+  };
+}
+
+/** Mock source walkthrough: cites only real lines of the excerpt, and says it is a mock. */
+export function mockSourceLesson(d: { path: string; start: number; end: number }): SourceLessonOutput {
+  const mid = Math.min(d.end, d.start + 4);
+  return {
+    title: `Walkthrough: ${d.path.split("/").pop()} lines ${d.start}–${d.end}`,
+    markdown: `## What this code does\n\n> _Mock explanation generated without calling the AI (AI mock mode)._\n\nRead the cited lines below alongside the full file on GitHub.`,
+    citations: [
+      { startLine: d.start, endLine: mid, note: "Start of the excerpt." },
+      { startLine: d.end + 50, endLine: d.end + 60, note: "Out of range: must be dropped by validation." },
+    ],
   };
 }

@@ -364,7 +364,7 @@ export const sourceFiles = pgTable(
   (t) => [uniqueIndex("source_file_uq").on(t.owner, t.repo, t.sha, t.path)],
 );
 
-export type SourceCitation = { path: string; startLine: number; endLine: number };
+export type SourceCitation = { path: string; startLine: number; endLine: number; note?: string };
 
 /** A lesson written from real source code; every citation points at lines of a pinned file. */
 export const sourceLessons = pgTable("source_lesson", {
@@ -378,5 +378,7 @@ export const sourceLessons = pgTable("source_lesson", {
   title: text("title").notNull(),
   bodyMd: text("body_md").notNull(),
   citations: jsonb("citations").$type<SourceCitation[]>().notNull().default(sql`'[]'::jsonb`),
+  /** "ai" when the explanation was generated, "manual" when written by the learner. */
+  origin: text("origin").notNull().default("manual"),
   createdAt: createdAt(),
 });
