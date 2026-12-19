@@ -1,0 +1,74 @@
+# Firmware Academy — production stack for the existing Traefik setup.
+# NOT applied automatically. See deploy/README.md for the runbook.
+#
+#   cd /opt/firmware-academy && docker compose -f docker-compose.prod.yml --env-file app.env up -d --build
+#
+# Secrets live in app.env on the server only (template: deploy/app.env.example).
+
+name: firmware-academy
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: firmware-academy:latest
+    restart: unless-stopped
+    env_file: app.env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal
+      - root_default
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=root_default
+      - traefik.http.routers.firmware-academy.rule=Host(`learning.srv922449.hstgr.cloud`)
+      - traefik.http.routers.firmware-academy.entrypoints=websecure
+      - traefik.http.routers.firmware-academy.tls=true
+      - traefik.http.routers.firmware-academy.tls.certresolver=mytlschallenge
+      - traefik.http.services.firmware-academy.loadbalancer.server.port=3000
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - fa_pgdata:/var/lib/postgresql/data
+    networks:
+      - internal # never attached to the Traefik network, no published ports
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=30"]
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  fa_pgdata:
+
+networks:
+  internal:
+  root_default:
+    external: true
