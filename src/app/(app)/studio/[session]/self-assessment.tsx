@@ -12,7 +12,6 @@ export function SelfAssessment({ id, items, initial }: { id: number; items: Item
   const [status, setStatus] = useState("");
   const done = items.filter((i) => scores[i.id] !== undefined).length;
 
-  let lastSection = "";
   return (
     <form
       className="flex flex-col gap-3"
@@ -25,9 +24,8 @@ export function SelfAssessment({ id, items, initial }: { id: number; items: Item
       }}
       data-testid="self-assessment"
     >
-      {items.map((item) => {
-        const header = item.sectionTitle !== lastSection ? item.sectionTitle : null;
-        lastSection = item.sectionTitle;
+      {items.map((item, i) => {
+        const header = i === 0 || items[i - 1].sectionTitle !== item.sectionTitle ? item.sectionTitle : null;
         return (
           <div key={item.id}>
             {header && <p className="mt-2 mb-1 text-xs font-semibold tracking-wide text-muted uppercase">{header}</p>}

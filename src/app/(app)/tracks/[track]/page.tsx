@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DownloadTrackButton } from "@/components/download-track";
 import { Icon } from "@/components/icons";
 import { PageHeader, ProgressBar, StatusIcon } from "@/components/ui";
 import { getTrack } from "@/lib/db/queries/curriculum";
 import { bestPercentByLesson, lessonIdsWithQuiz } from "@/lib/db/queries/quizzes";
 import { PASS_PERCENT } from "@/lib/learning/quiz";
 import { aiMode } from "@/lib/env";
+import { trackOfflinePages } from "@/lib/offline";
 
 export async function generateMetadata({ params }: { params: Promise<{ track: string }> }): Promise<Metadata> {
   const track = await getTrack((await params).track);
@@ -19,6 +21,7 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
   const aiOn = aiMode() !== "off";
   const all = track.modules.flatMap((m) => m.lessons);
   const done = all.filter((l) => l.status === "completed").length;
+  const offline = trackOfflinePages(track, all);
 
   return (
     <>
@@ -29,6 +32,11 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
           {done}/{all.length} done
         </span>
       </div>
+      {offline.length > 0 && (
+        <div className="mb-5">
+          <DownloadTrackButton slug={track.slug} title={track.title} pages={offline} />
+        </div>
+      )}
       <div className="flex flex-col gap-6">
         {track.modules.map((m, mi) => (
           <section key={m.id}>

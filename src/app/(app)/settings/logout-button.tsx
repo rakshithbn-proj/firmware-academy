@@ -1,17 +1,16 @@
 "use client";
 
 import { Icon } from "@/components/icons";
+import { clearOfflineData } from "@/lib/offline";
 import { logout } from "../../login/actions";
 
-/** Signs out and clears offline-cached pages and saved quiz progress so they don't outlive the session. */
+/** Signs out and clears offline-cached and downloaded pages and saved quiz progress so they don't outlive the session. */
 export function LogoutButton() {
   return (
     <form
       action={logout}
       onSubmit={() => {
-        if ("caches" in window) {
-          caches.keys().then((keys) => keys.filter((k) => k.startsWith("fa-pages")).forEach((k) => caches.delete(k)));
-        }
+        void clearOfflineData();
         try {
           Object.keys(localStorage)
             .filter((k) => k.startsWith("fa-quiz-"))

@@ -1,4 +1,5 @@
 import "server-only";
+import { trackOfflinePages } from "@/lib/offline";
 import { asc, eq, sql } from "drizzle-orm";
 import { db } from "../client";
 import { lessonProgress, lessons, modules, tracks } from "../schema";
@@ -175,4 +176,19 @@ export async function coverageRows() {
     .innerJoin(tracks, eq(modules.trackId, tracks.id))
     .orderBy(asc(tracks.position), asc(modules.position), asc(lessons.position));
   return rows;
+}
+
+/** Per track: the URLs worth saving for offline reading (the track page and every written lesson). */
+export async function offlinePages() {
+  const [trackRows, lessonRows] = await Promise.all([db().select().from(tracks).orderBy(asc(tracks.position)), allLessonsOrdered()]);
+  return trackRows.map((t) => {
+    const ls = lessonRows.filter((l) => l.trackId === t.id);
+    return {
+      slug: t.slug,
+      title: t.title,
+      total: ls.length,
+      written: ls.filter((l) => l.hasContent).length,
+      pages: trackOfflinePages(t, ls),
+    };
+  });
 }
