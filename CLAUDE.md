@@ -65,6 +65,13 @@ bash scripts/dev-setup.sh     # idempotent: npm ci, start Postgres, create DB, m
 npm run dev                   # http://localhost:3000  (dev password: see .env.local, generated locally)
 ```
 
+The owner's personal cloud environment **`firmware-academy`** has a setup script that runs
+`scripts/dev-setup.sh` when a container is built (deps, Postgres role/DBs, `.env.local`, migrate,
+seed) and then stops Postgres. Each session still runs `bash scripts/dev-setup.sh` first — on a
+prepared container it only starts Postgres and re-applies migrations/seed (a few seconds). The
+setup script lives in the environment settings, not in this repo; keep it a thin wrapper around
+`dev-setup.sh` and change behaviour there.
+
 `dev-setup.sh` writes a throwaway `.env.local` (git-ignored) with a random session secret, a
 random dev password (printed once) and `AI_MOCK=1` unless `ANTHROPIC_API_KEY` is present.
 

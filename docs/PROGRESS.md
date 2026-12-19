@@ -47,10 +47,14 @@ Status legend: ✅ done · 🚧 in progress · ⏳ pending · ⛔ blocked (needs
 - Docker Hub/ECR were rate-limited from the sandbox; verified the image via `mirror.gcr.io` using the
   `NODE_IMAGE` build arg (production default stays `node:22-alpine`).
 - Push to GitHub blocked (403, app not installed) — see Owner actions.
+- GitHub App installed; pushed and opened PR #1. CI caught a flaky flashcard test (DB `now()` has
+  microseconds, JS Dates milliseconds); fixed by stamping `dueAt` from the app clock + regression test.
+- Created the personal cloud environment `firmware-academy` whose setup script runs
+  `scripts/dev-setup.sh` at container build (verified from a clean DB/role/.env state). Unproven until
+  the first fresh session starts on it.
 
 ## Next up (backlog)
 
-- Cloud environment setup script so new Claude sessions start with Postgres + deps ready.
 - Web push reminders for due cards (needs VAPID keys → owner decision).
 - Build the image in CI and publish to GHCR (needs owner approval for package publishing).
 - Progress export/import; code exercises; diagrams in lessons.
