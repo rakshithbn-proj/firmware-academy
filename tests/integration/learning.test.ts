@@ -92,6 +92,13 @@ describe("flashcards", () => {
     expect(await dueCount(new Date(Date.now() + 2 * 86_400_000))).toBe(1);
   });
 
+  it("a card added at time T is due at T (no sub-millisecond clock skew vs the database)", async () => {
+    const now = new Date();
+    await addCards([{ front: "Q", back: "A" }], now);
+    expect(await dueCount(now)).toBe(1);
+    expect((await dueCards(50, now)).length).toBe(1);
+  });
+
   it("reviewing a missing card returns null", async () => {
     expect(await reviewCard(999_999, "good")).toBeNull();
   });

@@ -43,11 +43,13 @@ export async function cardsForLesson(lessonId: number) {
   return db().select().from(flashcards).where(eq(flashcards.lessonId, lessonId)).orderBy(asc(flashcards.id));
 }
 
-export async function addCards(cards: { front: string; back: string; lessonId?: number | null }[]) {
+export async function addCards(cards: { front: string; back: string; lessonId?: number | null }[], now = new Date()) {
   if (!cards.length) return [];
+  // dueAt comes from the app clock, not the DB default now(): Postgres keeps microseconds while JS
+  // Dates have milliseconds, so a DB-stamped card could look due slightly in the future.
   return db()
     .insert(flashcards)
-    .values(cards.map((c) => ({ front: c.front, back: c.back, lessonId: c.lessonId ?? null })))
+    .values(cards.map((c) => ({ front: c.front, back: c.back, lessonId: c.lessonId ?? null, dueAt: now })))
     .returning({ id: flashcards.id });
 }
 
