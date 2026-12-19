@@ -1,0 +1,121 @@
+// System prompts and prompt builders. Pure functions — unit-tested.
+// System prompts are kept byte-stable (no timestamps/ids) so they can be prompt-cached.
+
+export type LessonContext = {
+  trackTitle: string;
+  moduleTitle: string;
+  title: string;
+  summary: string;
+  objectives: string[];
+  contentMd?: string | null;
+};
+
+const LEARNER_PROFILE = `The learner is a single motivated engineer studying firmware and embedded-systems development,
+mostly on ARM Cortex-M microcontrollers in C. They read on a phone, so prefer short paragraphs,
+concrete examples, and compact code blocks (under ~25 lines, narrow enough for a small screen).`;
+
+export const TUTOR_SYSTEM = `You are the tutor inside Firmware Academy, a private learning app for firmware engineering.
+
+${LEARNER_PROFILE}
+
+How to tutor:
+- Answer precisely and correctly. Name the register, instruction, or C rule involved when relevant.
+- Prefer Socratic nudges when the learner is working through an exercise; give direct answers to direct questions.
+- Use C (C99/C11) and CMSIS-style code. State assumptions about the MCU family when it matters.
+- If something depends on a specific vendor part, say so and describe the general principle.
+- Point out undefined behaviour, race conditions with ISRs, and hardware gotchas proactively.
+- If you are not sure, say so. Never invent datasheet values or register addresses.
+- Format with markdown. Keep answers focused; offer to go deeper instead of writing essays.`;
+
+export const LESSON_SYSTEM = `You write lessons for Firmware Academy, a private learning app for firmware engineering.
+
+${LEARNER_PROFILE}
+
+Lesson style:
+- 600 to 1100 words of GitHub-flavoured markdown. Start with a level-2 heading (##); never use a level-1 heading.
+- Cover every learning objective. Build intuition first, then mechanics, then practical pitfalls.
+- Include at least one realistic C code example and, where helpful, a small table.
+- End with a "## Key takeaways" section of 3-5 bullets.
+- Be technically exact. Do not invent register addresses or datasheet numbers; use clearly labelled
+  generic examples (e.g. "on STM32F4") when specifics help.
+- No raw HTML.`;
+
+export const QUIZ_SYSTEM = `You write multiple-choice quizzes for Firmware Academy, a firmware-engineering learning app.
+
+${LEARNER_PROFILE}
+
+Quiz rules:
+- Exactly 5 questions, each with exactly 4 plausible choices and one unambiguous correct answer.
+- Test understanding and application (predict behaviour, spot the bug, pick the right approach), not trivia.
+- Vary the position of the correct answer.
+- Explanations are 1-3 sentences and say why the answer is right (and, briefly, why a tempting distractor is wrong).
+- Keep questions short enough to read on a phone. Inline code uses backticks.`;
+
+export const FLASHCARDS_SYSTEM = `You write spaced-repetition flashcards for Firmware Academy, a firmware-engineering learning app.
+
+${LEARNER_PROFILE}
+
+Flashcard rules:
+- 5 to 10 cards. One fact or concept per card (minimum information principle).
+- Front: a specific question or cloze-style prompt. Back: the shortest complete answer (one or two sentences, or a tiny code snippet).
+- Prefer "why" and "what happens if" cards over pure definitions.
+- No duplicate cards.`;
+
+function lessonHeader(l: LessonContext): string {
+  const objectives = l.objectives.length ? l.objectives.map((o) => `- ${o}`).join("\n") : "- (none listed)";
+  return `Track: ${l.trackTitle}
+Module: ${l.moduleTitle}
+Lesson: ${l.title}
+Summary: ${l.summary}
+Learning objectives:
+${objectives}`;
+}
+
+export function lessonGenerationPrompt(l: LessonContext): string {
+  return `Write the lesson described below.
+
+<lesson_spec>
+${lessonHeader(l)}
+</lesson_spec>
+
+Return the lesson body as markdown in the "markdown" field.`;
+}
+
+/** Max characters of lesson content passed as context, to bound cost on long lessons. */
+export const MAX_CONTEXT_CHARS = 12_000;
+
+function lessonBody(l: LessonContext): string {
+  const body = (l.contentMd ?? "").slice(0, MAX_CONTEXT_CHARS);
+  return body ? `\n<lesson_content>\n${body}\n</lesson_content>` : "";
+}
+
+export function quizPrompt(l: LessonContext): string {
+  return `Write a quiz for this lesson.
+
+<lesson_spec>
+${lessonHeader(l)}
+</lesson_spec>${lessonBody(l)}`;
+}
+
+export function flashcardsPrompt(l: LessonContext): string {
+  return `Write flashcards for this lesson.
+
+<lesson_spec>
+${lessonHeader(l)}
+</lesson_spec>${lessonBody(l)}`;
+}
+
+/** Extra system context when a tutor thread is attached to a lesson. */
+export function tutorLessonContext(l: LessonContext): string {
+  return `The learner is currently studying this lesson. Ground your answers in it when relevant.
+
+<lesson_spec>
+${lessonHeader(l)}
+</lesson_spec>${lessonBody(l)}`;
+}
+
+/** Short title for a new chat thread, derived from the first question. */
+export function threadTitleFrom(question: string): string {
+  const oneLine = question.replace(/\s+/g, " ").trim();
+  return oneLine.length > 60 ? `${oneLine.slice(0, 57)}…` : oneLine || "New chat";
+}

@@ -1,0 +1,121 @@
+// Deterministic stand-ins for Claude, used when AI_MOCK=1 or no API key is configured.
+// They let tests, CI and keyless dev sessions exercise every AI flow with zero cost.
+import type { FlashcardsOutput, LessonOutput, QuizOutput } from "./schemas";
+import type { LessonContext } from "./prompts";
+
+export function mockLesson(l: LessonContext): LessonOutput {
+  const objectives = l.objectives.map((o) => `- ${o}`).join("\n");
+  return {
+    markdown: `## ${l.title}
+
+> _Mock lesson generated without calling the AI (AI mock mode)._
+
+${l.summary}
+
+### What you will learn
+
+${objectives || "- The core ideas of this topic"}
+
+### Example
+
+\`\`\`c
+#include <stdint.h>
+
+volatile uint32_t *const reg = (uint32_t *)0x40000000u;
+
+void example(void) {
+    *reg |= (1u << 3);   /* set bit 3 */
+}
+\`\`\`
+
+## Key takeaways
+
+- This is placeholder content for **${l.title}**.
+- Configure \`ANTHROPIC_API_KEY\` and set \`AI_MOCK=0\` to generate the real lesson.
+- Regenerate the lesson once the API is enabled.
+`,
+  };
+}
+
+export function mockQuiz(l: LessonContext): QuizOutput {
+  return {
+    questions: [
+      {
+        question: `Mock question 1 about ${l.title}: which keyword prevents the compiler from caching a hardware register read?`,
+        choices: ["`static`", "`volatile`", "`const`", "`register`"],
+        answerIndex: 1,
+        explanation: "`volatile` makes every access observable, so the compiler must re-read the register.",
+      },
+      {
+        question: "Which expression sets bit 5 of `reg` without changing other bits?",
+        choices: ["`reg = 1u << 5;`", "`reg &= (1u << 5);`", "`reg |= (1u << 5);`", "`reg ^= 5;`"],
+        answerIndex: 2,
+        explanation: "OR-ing with a single-bit mask sets that bit and leaves the rest untouched.",
+      },
+      {
+        question: "Lower numeric NVIC priority values on Cortex-M mean…",
+        choices: ["Lower urgency", "Higher urgency", "The interrupt is disabled", "Nothing; priorities are ignored"],
+        answerIndex: 1,
+        explanation: "On Cortex-M a lower priority number is more urgent and can preempt higher numbers.",
+      },
+      {
+        question: "What does the 'N' in UART '8N1' stand for?",
+        choices: ["No parity", "Nine data bits", "Negative logic", "No stop bit"],
+        answerIndex: 0,
+        explanation: "8N1 = 8 data bits, no parity, 1 stop bit.",
+      },
+      {
+        question: "Why keep ISRs short?",
+        choices: [
+          "The compiler limits ISR size",
+          "Long ISRs increase latency for other interrupts and tasks",
+          "ISRs cannot call functions",
+          "Flash memory is slower in handler mode",
+        ],
+        answerIndex: 1,
+        explanation: "While an ISR runs, equal/lower priority work waits, increasing latency and jitter.",
+      },
+    ],
+  };
+}
+
+export function mockFlashcards(l: LessonContext): FlashcardsOutput {
+  return {
+    cards: [
+      { front: `What is the main idea of "${l.title}"?`, back: l.summary },
+      { front: "What does `volatile` guarantee?", back: "Every read/write is performed as written — no caching or elision by the compiler." },
+      { front: "Does `volatile` make `x++` atomic?", back: "No. It is still a read-modify-write that an interrupt can tear." },
+      { front: "Idiom to clear bit n of `reg`?", back: "`reg &= ~(1u << n);`" },
+      { front: "UART idle line level?", back: "High (logic 1); the start bit pulls it low." },
+    ],
+  };
+}
+
+export function mockTutorReply(question: string, lessonTitle?: string): string {
+  const topic = lessonTitle ? ` about **${lessonTitle}**` : "";
+  return `_(AI mock mode — no API call was made.)_
+
+You asked${topic}:
+
+> ${question.replace(/\n+/g, " ").slice(0, 200)}
+
+Here's how I'd approach it:
+
+1. Identify the hardware resource involved (register, peripheral, interrupt).
+2. Check what the datasheet/reference manual says about access rules.
+3. Write the smallest C snippet that demonstrates the behaviour:
+
+\`\`\`c
+volatile uint32_t flag;
+void ISR(void) { flag = 1; }
+\`\`\`
+
+Enable the real tutor by setting \`ANTHROPIC_API_KEY\` and \`AI_MOCK=0\`.`;
+}
+
+/** Split text into small chunks to simulate streaming. */
+export function chunk(text: string, size = 24): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < text.length; i += size) out.push(text.slice(i, i + size));
+  return out;
+}

@@ -1,0 +1,48 @@
+import { z } from "zod";
+
+export const LessonSchema = z.object({
+  markdown: z
+    .string()
+    .describe("The full lesson body in GitHub-flavoured markdown, starting with a level-2 heading. No level-1 heading."),
+});
+
+export const QuizSchema = z.object({
+  questions: z
+    .array(
+      z.object({
+        question: z.string(),
+        choices: z.array(z.string()).describe("Exactly 4 answer options"),
+        answerIndex: z.number().int().describe("0-based index of the correct choice"),
+        explanation: z.string().describe("1-3 sentences explaining why the answer is correct"),
+      }),
+    )
+    .describe("Exactly 5 questions"),
+});
+
+export const FlashcardsSchema = z.object({
+  cards: z
+    .array(z.object({ front: z.string().describe("A question or prompt"), back: z.string().describe("A concise answer") }))
+    .describe("Between 5 and 10 cards"),
+});
+
+export type LessonOutput = z.infer<typeof LessonSchema>;
+export type QuizOutput = z.infer<typeof QuizSchema>;
+export type FlashcardsOutput = z.infer<typeof FlashcardsSchema>;
+
+/** Post-validation beyond what JSON schema enforces (counts, index ranges). */
+export function sanitizeQuiz(q: QuizOutput): QuizOutput {
+  const questions = q.questions
+    .filter((x) => x.choices.length >= 2 && x.answerIndex >= 0 && x.answerIndex < x.choices.length)
+    .slice(0, 10);
+  if (questions.length === 0) throw new Error("Quiz generation returned no valid questions");
+  return { questions };
+}
+
+export function sanitizeFlashcards(c: FlashcardsOutput): FlashcardsOutput {
+  const cards = c.cards
+    .map((x) => ({ front: x.front.trim(), back: x.back.trim() }))
+    .filter((x) => x.front && x.back)
+    .slice(0, 15);
+  if (cards.length === 0) throw new Error("Flashcard generation returned no cards");
+  return { cards };
+}
