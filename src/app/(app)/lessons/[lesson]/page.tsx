@@ -9,7 +9,15 @@ import { getLesson } from "@/lib/db/queries/curriculum";
 import { cardsForLesson } from "@/lib/db/queries/flashcards";
 import { markLessonViewed } from "@/lib/db/queries/progress";
 import { lessonQuizzes, type BestScore } from "@/lib/db/queries/quizzes";
+import { exercisesForLesson } from "@/lib/db/queries/exercises";
 import { PASS_PERCENT } from "@/lib/learning/quiz";
+import { searchCorpus } from "@/lib/db/queries/lessons";
+import { bookmarksForLesson, notesForLesson, readingPosition } from "@/lib/db/queries/library";
+import { BookmarkButton } from "./bookmark-button";
+import { NotesPanel } from "./notes-panel";
+import { ReadingTracker } from "./reading-tracker";
+import { aiMode } from "@/lib/env";
+import { searchSections } from "@/lib/learning/search";
 import { generateFlashcardsAction, generateLessonContent, generateQuizAction, setCompleted } from "./actions";
 
 type Props = { params: Promise<{ lesson: string }> };
@@ -23,15 +31,37 @@ export default async function LessonPage({ params }: Props) {
   const slug = (await params).lesson;
   const lesson = await getLesson(slug);
   if (!lesson) notFound();
+  // Read the saved position before this visit updates progress.
+  const saved = await readingPosition(lesson.id);
   await markLessonViewed(lesson.id);
-  const [quizzes, cards] = await Promise.all([lessonQuizzes(lesson.id), cardsForLesson(lesson.id)]);
+  const [quizzes, cards, marks, lessonNotes, codeExercises] = await Promise.all([
+    lessonQuizzes(lesson.id),
+    cardsForLesson(lesson.id),
+    bookmarksForLesson(lesson.id),
+    notesForLesson(lesson.id),
+    exercisesForLesson(lesson.id),
+  ]);
   const completed = lesson.status === "completed";
+  const mode = aiMode();
+  const aiOn = mode !== "off";
+  // A planned lesson with AI off: point at the closest hand-written material instead of a dead end.
+  const related =
+    !lesson.contentMd && !aiOn
+      ? searchSections(
+          (await searchCorpus()).filter((d) => d.lessonSlug !== lesson.slug),
+          [lesson.title, lesson.summary, ...lesson.objectives].join(" "),
+          4,
+        )
+      : [];
 
   return (
     <article>
       <PageHeader
         title={lesson.title}
-        back={{ href: `/tracks/${lesson.track.slug}`, label: lesson.track.title }}
+        back={{
+          href: `/tracks/${lesson.track.slug}`,
+          label: lesson.track.title,
+        }}
         subtitle={
           <span className="flex flex-wrap items-center gap-2">
             <span>{lesson.module.title}</span>
@@ -42,6 +72,14 @@ export default async function LessonPage({ params }: Props) {
           </span>
         }
       />
+      <div className="-mt-2 mb-4">
+        <BookmarkButton
+          slug={lesson.slug}
+          lessonTitle={lesson.title}
+          initialLesson={marks.some((b) => b.anchor === "")}
+          initialSections={marks.filter((b) => b.anchor !== "").map((b) => b.anchor)}
+        />
+      </div>
 
       {lesson.objectives.length > 0 && (
         <section className="card mb-5 bg-surface-2">
@@ -55,12 +93,17 @@ export default async function LessonPage({ params }: Props) {
       )}
 
       {lesson.contentMd ? (
-        <Markdown className="mb-8">{lesson.contentMd}</Markdown>
-      ) : (
+        <div id="lesson-body">
+          <Markdown className="mb-8">{lesson.contentMd}</Markdown>
+          <ReadingTracker slug={lesson.slug} saved={saved && { pct: saved.scrollPct, anchor: saved.anchor }} />
+        </div>
+      ) : aiOn ? (
         <div className="card mb-8 flex flex-col items-center gap-3 py-8 text-center">
           <Icon name="sparkles" className="size-10 text-accent" />
-          <p className="font-semibold">This lesson hasn&apos;t been written yet</p>
-          <p className="max-w-xs text-sm text-muted">Claude will write it from the objectives above. It&apos;s saved, so you only generate it once.</p>
+          <p className="font-semibold">This lesson is planned, not yet written</p>
+          <p className="max-w-xs text-sm text-muted">
+            Claude can write it from the objectives above. It&apos;s saved and labelled AI-written, so you only generate it once.
+          </p>
           <ActionButton
             action={generateLessonContent}
             fields={{ slug: lesson.slug }}
@@ -71,6 +114,39 @@ export default async function LessonPage({ params }: Props) {
             className="w-full max-w-xs"
             testId="generate-lesson"
           />
+        </div>
+      ) : (
+        <div className="card mb-8 flex flex-col gap-3" data-testid="planned-lesson">
+          <p className="font-semibold">Planned lesson — outline only</p>
+          <p className="text-sm text-muted">
+            This lesson&apos;s objectives are defined but its text hasn&apos;t been written yet, and AI generation is unavailable on this
+            server. See{" "}
+            <Link href="/coverage" className="text-accent underline">
+              curriculum coverage
+            </Link>{" "}
+            for what&apos;s complete.
+          </p>
+          {related.length > 0 && (
+            <div>
+              <p className="mb-2 text-sm font-semibold">Closest hand-written material</p>
+              <ul className="flex flex-col gap-2">
+                {related.map((h) => (
+                  <li key={`${h.lessonSlug}#${h.anchor}`}>
+                    <Link
+                      href={`/lessons/${h.lessonSlug}${h.anchor ? `#${h.anchor}` : ""}`}
+                      className="block rounded-xl bg-surface-2 p-3 text-sm"
+                    >
+                      <span className="font-medium">
+                        {h.lessonTitle}
+                        {h.heading ? ` › ${h.heading}` : ""}
+                      </span>
+                      <span className="mt-1 line-clamp-2 block text-muted">{h.excerpt}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       )}
 
@@ -107,25 +183,49 @@ export default async function LessonPage({ params }: Props) {
               />
             )}
 
-            <div className="grid grid-cols-2 gap-3">
-              <ActionButton
-                action={generateQuizAction}
-                fields={{ slug: lesson.slug }}
-                label={quizzes.ai ? "New AI quiz" : "AI quiz"}
-                pendingLabel="Writing quiz…"
-                icon="sparkles"
-                testId="generate-quiz"
-              />
-              <ActionButton
-                action={generateFlashcardsAction}
-                fields={{ slug: lesson.slug }}
-                label={cards.length ? `More cards (${cards.length})` : "Make cards"}
-                pendingLabel="Writing cards…"
-                icon="cards"
-                testId="generate-cards"
-              />
-            </div>
+            {aiOn ? (
+              <div className="grid grid-cols-2 gap-3">
+                <ActionButton
+                  action={generateQuizAction}
+                  fields={{ slug: lesson.slug }}
+                  label={quizzes.ai ? "New AI quiz" : "AI quiz"}
+                  pendingLabel="Writing quiz…"
+                  icon="sparkles"
+                  testId="generate-quiz"
+                />
+                <ActionButton
+                  action={generateFlashcardsAction}
+                  fields={{ slug: lesson.slug }}
+                  label={cards.length ? `More cards (${cards.length})` : "Make cards"}
+                  pendingLabel="Writing cards…"
+                  icon="cards"
+                  testId="generate-cards"
+                />
+              </div>
+            ) : (
+              <p className="text-xs text-muted" data-testid="ai-actions-off">
+                AI quizzes and AI flashcards need an API key. Missed lesson-check questions can still be added to your review deck.
+              </p>
+            )}
           </div>
+
+          {codeExercises.length > 0 && (
+            <div className="card" data-testid="lesson-exercises">
+              <h2 className="mb-2 flex items-center gap-2 font-semibold">
+                <Icon name="code" className="size-5 text-accent" /> Practise in code
+              </h2>
+              <ul className="flex flex-col">
+                {codeExercises.map((e) => (
+                  <li key={e.slug}>
+                    <Link href={`/exercises/${e.slug}`} className="flex min-h-11 items-center justify-between gap-2 text-sm">
+                      <span>{e.title}</span>
+                      <span className="text-xs text-muted">{e.difficulty === "stretch" ? "Stretch" : "Core"}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <form action={setCompleted}>
             <input type="hidden" name="slug" value={lesson.slug} />
@@ -137,10 +237,10 @@ export default async function LessonPage({ params }: Props) {
           </form>
 
           <Link href={`/tutor/new?lesson=${lesson.slug}`} className="btn-secondary" data-testid="ask-tutor">
-            <Icon name="chat" className="size-4" /> Ask the tutor about this lesson
+            <Icon name="chat" className="size-4" /> {aiOn ? "Ask the tutor about this lesson" : "Search your lessons (tutor offline)"}
           </Link>
 
-          {lesson.contentSource === "ai" && (
+          {lesson.contentSource === "ai" && aiOn && (
             <ActionButton
               action={generateLessonContent}
               fields={{ slug: lesson.slug, regenerate: "1" }}
@@ -169,6 +269,15 @@ export default async function LessonPage({ params }: Props) {
           </Link>
         )}
       </nav>
+
+      <NotesPanel
+        slug={lesson.slug}
+        initial={lessonNotes.map((n) => ({
+          id: n.id,
+          body: n.body,
+          updatedAt: n.updatedAt.toISOString(),
+        }))}
+      />
     </article>
   );
 }

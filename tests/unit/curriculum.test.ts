@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { curriculum } from "@/lib/db/seed/curriculum";
+import { loadCurriculum } from "@/lib/db/seed/content";
+import { buildCoverageDoc } from "@/lib/db/seed/coverage-doc";
+import { readdirSync, readFileSync } from "node:fs";
 import { seedQuizzes } from "@/lib/db/seed/quizzes-content";
 import { quizProblems } from "@/lib/learning/quiz";
 
 describe("curriculum seed data", () => {
-  const tracks = curriculum;
+  const tracks = loadCurriculum();
   const modules = tracks.flatMap((t) => t.modules);
   const lessons = modules.flatMap((m) => m.lessons);
 
@@ -42,6 +44,27 @@ describe("curriculum seed data", () => {
       expect(quiz.length, l.slug).toBeGreaterThanOrEqual(5);
       expect(quizProblems(quiz), l.slug).toEqual([]);
     }
+  });
+  it("has the seven agreed tracks, with eight Embedded Linux modules", () => {
+    expect(tracks.map((t) => t.slug)).toEqual([
+      "embedded-c",
+      "arm-soc",
+      "embedded-linux",
+      "gpu-semiconductor",
+      "automotive",
+      "avionics",
+      "interview-prep",
+    ]);
+    expect(tracks.find((t) => t.slug === "embedded-linux")!.modules).toHaveLength(8);
+    for (const t of tracks) expect(t.modules.length, t.slug).toBeGreaterThan(0);
+  });
+  it("every content file belongs to a lesson", () => {
+    const slugs = new Set(lessons.map((l) => l.slug));
+    const files = readdirSync("content/lessons").filter((f) => f.endsWith(".md"));
+    for (const f of files) expect(slugs.has(f.replace(/\.md$/, "")), f).toBe(true);
+  });
+  it("docs/CURRICULUM.md is up to date (run `npm run coverage`)", () => {
+    expect(readFileSync("docs/CURRICULUM.md", "utf8")).toBe(buildCoverageDoc());
   });
   it("quiz banks only reference lessons that exist", () => {
     const slugs = new Set(lessons.map((l) => l.slug));

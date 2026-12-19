@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aiMockEnabled, envSchema } from "@/lib/env";
+import { aiMockEnabled, aiMode, envSchema } from "@/lib/env";
 
 const base = {
   DATABASE_URL: "postgres://u:p@localhost:5432/db",
@@ -25,8 +25,11 @@ describe("env schema", () => {
     expect(envSchema.safeParse({ ...base, APP_PASSWORD_HASH: "plaintext" }).success).toBe(false);
     expect(envSchema.safeParse({ ...base, DATABASE_URL: undefined }).success).toBe(false);
   });
-  it("forces mock mode without an API key", () => {
-    expect(aiMockEnabled(envSchema.parse({ ...base, AI_MOCK: "0" }))).toBe(true);
+  it("switches AI off (not to fakes) without an API key; mock only when asked", () => {
+    expect(aiMode(envSchema.parse({ ...base }))).toBe("off");
+    expect(aiMode(envSchema.parse({ ...base, ANTHROPIC_API_KEY: "k" }))).toBe("live");
+    expect(aiMode(envSchema.parse({ ...base, AI_MOCK: "1" }))).toBe("mock");
+    expect(aiMockEnabled(envSchema.parse({ ...base, AI_MOCK: "0" }))).toBe(false);
     expect(aiMockEnabled(envSchema.parse({ ...base, AI_MOCK: "0", ANTHROPIC_API_KEY: "k" }))).toBe(false);
     expect(aiMockEnabled(envSchema.parse({ ...base, AI_MOCK: "1", ANTHROPIC_API_KEY: "k" }))).toBe(true);
   });

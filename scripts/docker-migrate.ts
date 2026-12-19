@@ -27,7 +27,7 @@ async function main() {
   const sql = postgres(url, { max: 1, onnotice: () => {} });
   try {
     const r = await seedCurriculum(drizzle(sql));
-    console.log(`[migrate] curriculum: ${r.tracks} tracks, ${r.modules} modules, ${r.lessons} lessons, ${r.quizzes} lesson-check quizzes`);
+    console.log(`[migrate] curriculum: ${r.tracks} tracks, ${r.modules} modules, ${r.lessons} lessons, ${r.quizzes} lesson-check quizzes, ${r.exercises} exercises`);
   } finally {
     await sql.end({ timeout: 5 });
   }

@@ -152,3 +152,27 @@ export async function overallProgress() {
     inProgress: ordered.filter((l) => l.status === "in_progress").length,
   };
 }
+
+/** Per-lesson authoring state for the in-app coverage matrix. */
+export async function coverageRows() {
+  const rows = await db()
+    .select({
+      trackSlug: tracks.slug,
+      trackTitle: tracks.title,
+      trackPos: tracks.position,
+      moduleSlug: modules.slug,
+      moduleTitle: modules.title,
+      modulePos: modules.position,
+      lessonSlug: lessons.slug,
+      lessonTitle: lessons.title,
+      lessonPos: lessons.position,
+      contentSource: lessons.contentSource,
+      hasCheck: sql<boolean>`EXISTS (SELECT 1 FROM quiz q WHERE q.lesson_id = ${lessons.id} AND q.source = 'seed')`,
+      exercises: sql<number>`(SELECT count(*) FROM exercise e WHERE e.lesson_id = ${lessons.id})`.mapWith(Number),
+    })
+    .from(lessons)
+    .innerJoin(modules, eq(lessons.moduleId, modules.id))
+    .innerJoin(tracks, eq(modules.trackId, tracks.id))
+    .orderBy(asc(tracks.position), asc(modules.position), asc(lessons.position));
+  return rows;
+}

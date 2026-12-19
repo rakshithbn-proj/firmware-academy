@@ -18,11 +18,15 @@ services:
     environment:
       NODE_ENV: production
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      RUNNER_URL: http://runner:8080
     depends_on:
       db:
         condition: service_healthy
+      runner:
+        condition: service_started
     networks:
       - internal
+      - sandbox
       - root_default
     deploy:
       resources:
@@ -65,10 +69,44 @@ services:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }
 
+  # Isolated C runner for coding exercises (docs/EXECUTION.md). Reachable only by the app over the
+  # `sandbox` network, which has no route to the internet or to the database.
+  runner:
+    build:
+      context: ../runner
+      args:
+        BASE_IMAGE: ubuntu:24.04
+    image: firmware-academy-runner:latest
+    restart: unless-stopped
+    environment:
+      RUNNER_TOKEN: ${RUNNER_TOKEN}
+      RUNNER_WORKDIR: /work
+    networks:
+      - sandbox
+    read_only: true
+    tmpfs:
+      - /work:rw,size=64m,mode=1777
+      - /tmp:rw,size=16m,mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    user: "65534:65534"
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "0.5"
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "2" }
+
 volumes:
   fa_pgdata:
 
 networks:
   internal:
+  sandbox:
+    internal: true # no egress: untrusted code cannot reach the internet
   root_default:
     external: true

@@ -3,7 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import type { BetaMessage, BetaMessageParam, BetaTextBlockParam } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import type { z } from "zod";
-import { aiMockEnabled, env } from "@/lib/env";
+import { aiMode, aiMockEnabled, env } from "@/lib/env";
 import { assertWithinBudget, recordUsage } from "./budget";
 import { chunk } from "./mock";
 
@@ -25,6 +25,20 @@ export class AiUnavailableError extends Error {
     super(message);
     this.name = "AiUnavailableError";
   }
+}
+
+export const AI_OFF_MESSAGE = "AI features are unavailable: no Anthropic API key is configured on the server.";
+
+/** AI is switched off (no key): fail fast, before budget checks or network calls. */
+export class AiOffError extends AiUnavailableError {
+  constructor() {
+    super(AI_OFF_MESSAGE);
+    this.name = "AiOffError";
+  }
+}
+
+function assertAiAvailable() {
+  if (aiMode() === "off") throw new AiOffError();
 }
 
 let sdk: Anthropic | undefined;
@@ -83,6 +97,7 @@ export async function generateStructured<S extends z.ZodType>(opts: {
   maxTokens?: number;
   mock: () => z.infer<S>;
 }): Promise<z.infer<S>> {
+  assertAiAvailable();
   await assertWithinBudget();
   if (aiMockEnabled()) {
     await recordMock(opts.feature);
@@ -129,6 +144,7 @@ export async function streamText(opts: {
   signal?: AbortSignal;
   mock: () => string;
 }): Promise<StreamResult> {
+  assertAiAvailable();
   await assertWithinBudget();
   if (aiMockEnabled()) {
     const text = opts.mock();

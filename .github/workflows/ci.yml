@@ -47,6 +47,8 @@ jobs:
 
       - name: Secret scan
         run: npm run check:secrets
+      - name: Curriculum coverage matrix is up to date
+        run: npm run coverage -- --check
 
       - name: Lint
         run: npm run lint

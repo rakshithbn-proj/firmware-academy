@@ -10,6 +10,7 @@ import { requireSession } from "@/lib/auth/session";
 import { getLesson } from "@/lib/db/queries/curriculum";
 import { addCards, cardsForLesson } from "@/lib/db/queries/flashcards";
 import { saveGeneratedContent } from "@/lib/db/queries/lessons";
+import { addNote, deleteNote, toggleBookmark } from "@/lib/db/queries/library";
 import { markLessonCompleted, markLessonIncomplete } from "@/lib/db/queries/progress";
 import { addMissedToDeck, createQuiz, submitAttempt } from "@/lib/db/queries/quizzes";
 
@@ -95,4 +96,26 @@ export async function addMissedToDeckAction(quizId: number, answers: number[]) {
   if (!result) throw new Error("Quiz not found");
   revalidatePath("/", "layout");
   return result;
+}
+
+const Anchor = z.string().max(200).regex(/^[\p{Letter}\p{Number}_-]*$/u);
+
+export async function toggleBookmarkAction(slug: string, anchor: string, label: string) {
+  const lesson = await loadLesson(slug);
+  const on = await toggleBookmark(lesson.id, Anchor.parse(anchor), z.string().trim().min(1).max(300).parse(label));
+  revalidatePath("/library");
+  return on;
+}
+
+export async function addNoteAction(slug: string, body: string) {
+  const lesson = await loadLesson(slug);
+  const note = await addNote(lesson.id, z.string().trim().min(1).max(10000).parse(body));
+  revalidatePath("/library");
+  return { id: note.id, body: note.body, updatedAt: note.updatedAt.toISOString() };
+}
+
+export async function deleteNoteAction(id: number) {
+  await requireSession();
+  await deleteNote(z.number().int().positive().parse(id));
+  revalidatePath("/library");
 }

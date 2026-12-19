@@ -5,7 +5,9 @@ import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 export async function resetDatabase(db: PostgresJsDatabase<any>) {
   await db.execute(sql`
     TRUNCATE track, module, lesson, lesson_progress, activity_day, quiz, quiz_attempt,
-             flashcard, chat_thread, chat_message, ai_usage, login_attempt
+             flashcard, chat_thread, chat_message, ai_usage, login_attempt,
+             note, bookmark, lesson_view, exercise, exercise_submission, exercise_draft,
+             design_session, source_file, source_lesson
     RESTART IDENTITY CASCADE
   `);
 }

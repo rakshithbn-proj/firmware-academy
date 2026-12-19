@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  uniqueIndex,
   date,
   index,
   integer,
@@ -87,6 +88,9 @@ export const lessonProgress = pgTable("lesson_progress", {
   startedAt: timestamp("started_at", { withTimezone: true }),
   completedAt: timestamp("completed_at", { withTimezone: true }),
   lastViewedAt: timestamp("last_viewed_at", { withTimezone: true }),
+  /** Exact resume: reading position (0–1) and the last heading passed. */
+  scrollPct: real("scroll_pct").notNull().default(0),
+  anchor: text("anchor"),
   updatedAt: updatedAt(),
 });
 
@@ -227,3 +231,152 @@ export const loginAttempts = pgTable(
   (t) => [index("login_attempt_ip_created_idx").on(t.ip, t.createdAt)],
 );
 
+
+// ─── Library: notes, bookmarks, history ─────────────────────────────────────
+
+export const notes = pgTable(
+  "note",
+  {
+    id: serial("id").primaryKey(),
+    lessonId: integer("lesson_id").references(() => lessons.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("note_lesson_idx").on(t.lessonId)],
+);
+
+export const bookmarks = pgTable(
+  "bookmark",
+  {
+    id: serial("id").primaryKey(),
+    lessonId: integer("lesson_id")
+      .notNull()
+      .references(() => lessons.id, { onDelete: "cascade" }),
+    /** Heading id inside the lesson, or "" for the lesson itself. */
+    anchor: text("anchor").notNull().default(""),
+    label: text("label").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("bookmark_lesson_anchor_uq").on(t.lessonId, t.anchor)],
+);
+
+/** Learning history: one row per lesson visit (consecutive repeat visits are collapsed). */
+export const lessonViews = pgTable(
+  "lesson_view",
+  {
+    id: serial("id").primaryKey(),
+    lessonId: integer("lesson_id")
+      .notNull()
+      .references(() => lessons.id, { onDelete: "cascade" }),
+    viewedAt: timestamp("viewed_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("lesson_view_viewed_idx").on(t.viewedAt)],
+);
+
+// ─── Coding exercises ────────────────────────────────────────────────────────
+
+export const exercises = pgTable(
+  "exercise",
+  {
+    id: serial("id").primaryKey(),
+    slug: text("slug").notNull().unique(),
+    lessonId: integer("lesson_id").references(() => lessons.id, { onDelete: "set null" }),
+    title: text("title").notNull(),
+    difficulty: text("difficulty").notNull().default("core"),
+    promptMd: text("prompt_md").notNull(),
+    starter: text("starter").notNull(),
+    tests: text("tests").notNull(),
+    solution: text("solution").notNull(),
+    hints: jsonb("hints").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+    position: integer("position").notNull().default(0),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("exercise_lesson_idx").on(t.lessonId)],
+);
+
+export const submissionStatus = pgEnum("submission_status", ["passed", "failed", "compile_error", "runtime_error", "timeout"]);
+
+export const exerciseSubmissions = pgTable(
+  "exercise_submission",
+  {
+    id: serial("id").primaryKey(),
+    exerciseId: integer("exercise_id")
+      .notNull()
+      .references(() => exercises.id, { onDelete: "cascade" }),
+    code: text("code").notNull(),
+    status: submissionStatus("status").notNull(),
+    passed: integer("passed").notNull().default(0),
+    total: integer("total").notNull().default(0),
+    output: text("output").notNull().default(""),
+    createdAt: createdAt(),
+  },
+  (t) => [index("exercise_submission_ex_idx").on(t.exerciseId, t.createdAt)],
+);
+
+/** Autosaved editor contents per exercise. */
+export const exerciseDrafts = pgTable("exercise_draft", {
+  exerciseId: integer("exercise_id")
+    .primaryKey()
+    .references(() => exercises.id, { onDelete: "cascade" }),
+  code: text("code").notNull(),
+  updatedAt: updatedAt(),
+});
+
+// ─── System Design Studio ────────────────────────────────────────────────────
+
+export const designSessionStatus = pgEnum("design_session_status", ["in_progress", "submitted"]);
+
+export const designSessions = pgTable(
+  "design_session",
+  {
+    id: serial("id").primaryKey(),
+    scenarioSlug: text("scenario_slug").notNull(),
+    durationMin: integer("duration_min").notNull(),
+    status: designSessionStatus("status").notNull().default("in_progress"),
+    /** Section id → the learner's text. */
+    answers: jsonb("answers").$type<Record<string, string>>().notNull().default(sql`'{}'::jsonb`),
+    /** Rubric item id → self-assessed score (0–2). */
+    selfScores: jsonb("self_scores").$type<Record<string, number>>().notNull().default(sql`'{}'::jsonb`),
+    aiFeedback: text("ai_feedback"),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    submittedAt: timestamp("submitted_at", { withTimezone: true }),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("design_session_started_idx").on(t.startedAt)],
+);
+
+// ─── Source explorer ─────────────────────────────────────────────────────────
+
+/** Files fetched from GitHub, pinned to a commit SHA (immutable, so safe to cache forever). */
+export const sourceFiles = pgTable(
+  "source_file",
+  {
+    id: serial("id").primaryKey(),
+    owner: text("owner").notNull(),
+    repo: text("repo").notNull(),
+    sha: text("sha").notNull(),
+    path: text("path").notNull(),
+    content: text("content").notNull(),
+    size: integer("size").notNull(),
+    fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("source_file_uq").on(t.owner, t.repo, t.sha, t.path)],
+);
+
+export type SourceCitation = { path: string; startLine: number; endLine: number };
+
+/** A lesson written from real source code; every citation points at lines of a pinned file. */
+export const sourceLessons = pgTable("source_lesson", {
+  id: serial("id").primaryKey(),
+  owner: text("owner").notNull(),
+  repo: text("repo").notNull(),
+  sha: text("sha").notNull(),
+  path: text("path").notNull(),
+  startLine: integer("start_line").notNull(),
+  endLine: integer("end_line").notNull(),
+  title: text("title").notNull(),
+  bodyMd: text("body_md").notNull(),
+  citations: jsonb("citations").$type<SourceCitation[]>().notNull().default(sql`'[]'::jsonb`),
+  createdAt: createdAt(),
+});

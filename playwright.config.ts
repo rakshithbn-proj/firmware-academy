@@ -5,6 +5,9 @@ const PORT = Number(process.env.E2E_PORT ?? 3100);
 const baseURL = `http://localhost:${PORT}`;
 // E2E runs against the TEST database (reset + seeded in global setup), never the dev DB.
 const databaseUrl = process.env.DATABASE_URL_TEST ?? "";
+// The isolated C runner (runner/server.mjs) on the host, with a throwaway token. Needs gcc.
+const RUNNER_PORT = PORT + 90;
+const RUNNER_TOKEN = "e2e-runner-token-not-secret";
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -19,18 +22,53 @@ export default defineConfig({
     trace: "off",
     ...devices["Pixel 7"],
   },
-  projects: [{ name: "mobile-chromium", use: { ...devices["Pixel 7"] } }],
-  webServer: {
-    // CI builds in a separate step; locally build first.
-    command: process.env.CI ? `npm run start -- -p ${PORT}` : `npm run build && npm run start -- -p ${PORT}`,
-    url: `${baseURL}/api/health`,
-    timeout: 240_000,
-    reuseExistingServer: false,
-    env: {
-      DATABASE_URL: databaseUrl,
-      AI_MOCK: "1",
-      INSECURE_COOKIES: "1",
-      AI_MONTHLY_BUDGET_USD: "5",
+  projects: [
+    {
+      name: "mobile-chromium",
+      use: { ...devices["Pixel 7"] },
+      testIgnore: /ai-off\.spec\.ts/,
     },
-  },
+    // Same build, second server with no API key and no mock: verifies graceful AI-unavailable mode.
+    {
+      name: "ai-off",
+      use: { ...devices["Pixel 7"], baseURL: `http://localhost:${PORT + 1}` },
+      testMatch: /ai-off\.spec\.ts/,
+    },
+  ],
+  webServer: [
+    {
+      command: "node runner/server.mjs",
+      url: `http://127.0.0.1:${RUNNER_PORT}/health`,
+      timeout: 30_000,
+      reuseExistingServer: false,
+      env: { RUNNER_PORT: String(RUNNER_PORT), RUNNER_TOKEN },
+    },
+    {
+      // CI builds in a separate step; locally build first.
+      command: process.env.CI ? `npm run start -- -p ${PORT}` : `npm run build && npm run start -- -p ${PORT}`,
+      url: `${baseURL}/api/health`,
+      timeout: 240_000,
+      reuseExistingServer: false,
+      env: {
+        DATABASE_URL: databaseUrl,
+        AI_MOCK: "1",
+        INSECURE_COOKIES: "1",
+        AI_MONTHLY_BUDGET_USD: "5",
+        RUNNER_URL: `http://127.0.0.1:${RUNNER_PORT}`,
+        RUNNER_TOKEN,
+      },
+    },
+    {
+      command: `npm run start -- -p ${PORT + 1}`,
+      url: `http://localhost:${PORT + 1}/api/health`,
+      timeout: 120_000,
+      reuseExistingServer: false,
+      env: {
+        DATABASE_URL: databaseUrl,
+        AI_MOCK: "0",
+        ANTHROPIC_API_KEY: "",
+        INSECURE_COOKIES: "1",
+      },
+    },
+  ],
 });

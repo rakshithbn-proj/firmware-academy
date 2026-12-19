@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => login(page));
 
 test("browse a track, read a lesson and complete it", async ({ page }) => {
   await page.getByRole("link", { name: "Learn" }).click();
-  await page.getByRole("link", { name: /Peripherals and Protocols/ }).click();
+  await page.getByRole("link", { name: /ARM and SoC Architecture/ }).click();
   await page.getByRole("link", { name: /UART: Asynchronous Serial/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "UART: Asynchronous Serial" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "The frame" })).toBeVisible();
@@ -42,7 +42,8 @@ test("make flashcards from a lesson and review them", async ({ page }) => {
   await page.getByTestId("generate-cards").click();
   await expect(page.getByText(/Added \d+ cards/)).toBeVisible();
 
-  await page.getByRole("link", { name: /Review/ }).click();
+  await page.getByRole("link", { name: "Practice" }).click();
+  await page.getByTestId("practice-review").click();
   await expect(page.getByTestId("flashcard")).toBeVisible();
   const remaining = page.getByTestId("review-remaining");
   await expect(remaining).toContainText("remaining");

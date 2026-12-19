@@ -3,6 +3,7 @@ import { desc, eq, sql } from "drizzle-orm";
 import { currentStreak, isoDay, lastNDays, longestStreak, XP } from "@/lib/learning/streak";
 import { db } from "../client";
 import { activityDays, lessonProgress } from "../schema";
+import { recordLessonView } from "./library";
 
 type ActivityDelta = { xp?: number; lessonsCompleted?: number; cardsReviewed?: number; quizzesTaken?: number };
 
@@ -23,8 +24,9 @@ export async function recordActivity(delta: ActivityDelta, now = new Date()) {
     });
 }
 
-/** Opening a lesson marks it in progress (never downgrades a completed lesson). */
+/** Opening a lesson marks it in progress (never downgrades a completed lesson) and logs history. */
 export async function markLessonViewed(lessonId: number, now = new Date()) {
+  await recordLessonView(lessonId, now);
   await db()
     .insert(lessonProgress)
     .values({ lessonId, status: "in_progress", startedAt: now, lastViewedAt: now })

@@ -6,8 +6,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   await requireSession();
   const due = await dueCount();
   return (
-    <div className="pt-safe min-h-dvh">
-      <main className="mx-auto w-full max-w-2xl px-4 pt-4 pb-28">{children}</main>
+    <div className="pt-safe min-h-dvh lg:pl-60">
+      <main className="mx-auto w-full max-w-2xl px-4 pt-4 pb-28 lg:max-w-4xl lg:px-8 lg:pt-8 lg:pb-12">{children}</main>
       <BottomNav dueCount={due} />
     </div>
   );
