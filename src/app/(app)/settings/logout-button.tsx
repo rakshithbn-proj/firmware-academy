@@ -3,7 +3,7 @@
 import { Icon } from "@/components/icons";
 import { logout } from "../../login/actions";
 
-/** Signs out and clears offline-cached pages so they don't outlive the session. */
+/** Signs out and clears offline-cached pages and saved quiz progress so they don't outlive the session. */
 export function LogoutButton() {
   return (
     <form
@@ -11,6 +11,13 @@ export function LogoutButton() {
       onSubmit={() => {
         if ("caches" in window) {
           caches.keys().then((keys) => keys.filter((k) => k.startsWith("fa-pages")).forEach((k) => caches.delete(k)));
+        }
+        try {
+          Object.keys(localStorage)
+            .filter((k) => k.startsWith("fa-quiz-"))
+            .forEach((k) => localStorage.removeItem(k));
+        } catch {
+          /* storage unavailable */
         }
       }}
     >

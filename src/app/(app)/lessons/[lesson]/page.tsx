@@ -8,7 +8,8 @@ import { PageHeader } from "@/components/ui";
 import { getLesson } from "@/lib/db/queries/curriculum";
 import { cardsForLesson } from "@/lib/db/queries/flashcards";
 import { markLessonViewed } from "@/lib/db/queries/progress";
-import { latestQuiz } from "@/lib/db/queries/quizzes";
+import { lessonQuizzes, type BestScore } from "@/lib/db/queries/quizzes";
+import { PASS_PERCENT } from "@/lib/learning/quiz";
 import { generateFlashcardsAction, generateLessonContent, generateQuizAction, setCompleted } from "./actions";
 
 type Props = { params: Promise<{ lesson: string }> };
@@ -23,7 +24,7 @@ export default async function LessonPage({ params }: Props) {
   const lesson = await getLesson(slug);
   if (!lesson) notFound();
   await markLessonViewed(lesson.id);
-  const [quiz, cards] = await Promise.all([latestQuiz(lesson.id), cardsForLesson(lesson.id)]);
+  const [quizzes, cards] = await Promise.all([lessonQuizzes(lesson.id), cardsForLesson(lesson.id)]);
   const completed = lesson.status === "completed";
 
   return (
@@ -75,39 +76,65 @@ export default async function LessonPage({ params }: Props) {
 
       {lesson.contentMd && (
         <section className="flex flex-col gap-3">
-          <form action={setCompleted}>
-            <input type="hidden" name="slug" value={lesson.slug} />
-            <input type="hidden" name="completed" value={completed ? "0" : "1"} />
-            <button type="submit" className={completed ? "btn-secondary w-full" : "btn-primary w-full"} data-testid="toggle-complete">
-              <Icon name="check" className="size-4" />
-              {completed ? "Mark as not done" : "Mark lesson complete"}
-            </button>
-          </form>
+          <div className="card flex flex-col gap-3" data-testid="practice-card">
+            <div>
+              <h2 className="font-semibold">Check your understanding</h2>
+              <p className="text-sm text-muted">
+                {quizzes.check
+                  ? `Score ${PASS_PERCENT}% or more on the lesson check to complete this lesson.`
+                  : `Score ${PASS_PERCENT}% or more on a quiz to complete this lesson.`}
+              </p>
+            </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            {quiz ? (
-              <Link href={`/lessons/${lesson.slug}/quiz`} className="btn-secondary">
-                <Icon name="quiz" className="size-4" /> Take quiz
-              </Link>
-            ) : (
+            {quizzes.check && (
+              <QuizRow
+                href={`/lessons/${lesson.slug}/quiz?q=${quizzes.check.id}`}
+                title="Lesson check"
+                count={quizzes.check.questions.length}
+                best={quizzes.check.best}
+                primary={!completed}
+                testId="start-lesson-check"
+              />
+            )}
+            {quizzes.ai && (
+              <QuizRow
+                href={`/lessons/${lesson.slug}/quiz?q=${quizzes.ai.id}`}
+                title="AI quiz"
+                count={quizzes.ai.questions.length}
+                best={quizzes.ai.best}
+                primary={!completed && !quizzes.check}
+                testId="start-ai-quiz"
+              />
+            )}
+
+            <div className="grid grid-cols-2 gap-3">
               <ActionButton
                 action={generateQuizAction}
                 fields={{ slug: lesson.slug }}
-                label="Quiz me"
+                label={quizzes.ai ? "New AI quiz" : "AI quiz"}
                 pendingLabel="Writing quiz…"
-                icon="quiz"
+                icon="sparkles"
                 testId="generate-quiz"
               />
-            )}
-            <ActionButton
-              action={generateFlashcardsAction}
-              fields={{ slug: lesson.slug }}
-              label={cards.length ? `More cards (${cards.length})` : "Make cards"}
-              pendingLabel="Writing cards…"
-              icon="cards"
-              testId="generate-cards"
-            />
+              <ActionButton
+                action={generateFlashcardsAction}
+                fields={{ slug: lesson.slug }}
+                label={cards.length ? `More cards (${cards.length})` : "Make cards"}
+                pendingLabel="Writing cards…"
+                icon="cards"
+                testId="generate-cards"
+              />
+            </div>
           </div>
+
+          <form action={setCompleted}>
+            <input type="hidden" name="slug" value={lesson.slug} />
+            <input type="hidden" name="completed" value={completed ? "0" : "1"} />
+            <button type="submit" className="btn-secondary w-full" data-testid="toggle-complete">
+              <Icon name="check" className="size-4" />
+              {completed ? "Mark as not done" : "Mark complete without a quiz"}
+            </button>
+          </form>
 
           <Link href={`/tutor/new?lesson=${lesson.slug}`} className="btn-secondary" data-testid="ask-tutor">
             <Icon name="chat" className="size-4" /> Ask the tutor about this lesson
@@ -143,5 +170,38 @@ export default async function LessonPage({ params }: Props) {
         )}
       </nav>
     </article>
+  );
+}
+
+function QuizRow({
+  href,
+  title,
+  count,
+  best,
+  primary,
+  testId,
+}: {
+  href: string;
+  title: string;
+  count: number;
+  best: BestScore | null;
+  primary: boolean;
+  testId: string;
+}) {
+  const passed = best !== null && best.percent >= PASS_PERCENT;
+  return (
+    <Link href={href} className={`${primary ? "btn-primary" : "btn-secondary"} justify-between`} data-testid={testId}>
+      <span className="flex items-center gap-2">
+        <Icon name="quiz" className="size-4" />
+        {best ? `Retake ${title.toLowerCase()}` : `Start ${title.toLowerCase()}`}
+        <span className="text-xs opacity-75">· {count} Qs</span>
+      </span>
+      {best && (
+        <span className="text-xs font-semibold" data-testid={`${testId}-best`}>
+          {passed ? "✓ " : ""}
+          {best.score}/{best.total}
+        </span>
+      )}
+    </Link>
   );
 }

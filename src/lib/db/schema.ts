@@ -108,6 +108,9 @@ export type QuizQuestion = {
   explanation: string;
 };
 
+/** seed = hand-written "lesson check" from the curriculum; ai = generated on demand. */
+export const quizSource = pgEnum("quiz_source", ["seed", "ai"]);
+
 export const quizzes = pgTable(
   "quiz",
   {
@@ -116,6 +119,9 @@ export const quizzes = pgTable(
       .notNull()
       .references(() => lessons.id, { onDelete: "cascade" }),
     questions: jsonb("questions").$type<QuizQuestion[]>().notNull(),
+    source: quizSource("source").notNull().default("ai"),
+    /** Content hash of a seed quiz; a changed hand-written quiz becomes a new row so old attempts stay valid. */
+    seedHash: text("seed_hash"),
     createdAt: createdAt(),
   },
   (t) => [index("quiz_lesson_idx").on(t.lessonId)],

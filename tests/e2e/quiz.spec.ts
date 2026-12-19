@@ -1,0 +1,87 @@
+import { expect, test, type Page } from "@playwright/test";
+import { shuffleChoices } from "../../src/lib/learning/quiz";
+import { seedQuizzes } from "../../src/lib/db/seed/quizzes-content";
+import { login } from "./helpers";
+
+// The seed shuffles choices deterministically, so the stored correct index is reproducible here.
+const answersFor = (slug: string) => seedQuizzes[slug].map((q) => shuffleChoices(q).answerIndex);
+
+async function answer(page: Page, choice: number, last: boolean) {
+  await page.getByRole("radio").nth(choice).click();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await expect(page.getByTestId("quiz-explanation")).toBeVisible();
+  await page.getByRole("button", { name: last ? "See results" : "Next question" }).click();
+}
+
+test.beforeEach(async ({ page }) => login(page));
+
+test("passing the hand-written lesson check completes the lesson without any AI call", async ({ page }) => {
+  const correct = answersFor("integer-types-and-promotion");
+  await page.goto("/lessons/integer-types-and-promotion");
+  await expect(page.getByRole("heading", { name: "Integer promotion", exact: true })).toBeVisible();
+  await page.getByTestId("start-lesson-check").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Lesson check" })).toBeVisible();
+
+  for (const [i, c] of correct.entries()) {
+    if (i === 0) {
+      await page.getByRole("radio").nth(c).click();
+      await page.getByRole("button", { name: "Check answer" }).click();
+      await expect(page.getByTestId("quiz-explanation")).toContainText("Correct");
+      await page.getByRole("button", { name: "Next question" }).click();
+    } else {
+      await answer(page, c, i === correct.length - 1);
+    }
+  }
+
+  const result = page.getByTestId("quiz-result");
+  await expect(result).toContainText(`${correct.length}/${correct.length}`);
+  await expect(page.getByTestId("lesson-completed-by-quiz")).toBeVisible();
+  await expect(page.getByTestId("answer-review").getByRole("listitem")).toHaveCount(correct.length);
+  await expect(page.getByTestId("add-missed")).toHaveCount(0);
+
+  // Progress persisted server-side: lesson page, track list and next-lesson flow reflect it.
+  await page.getByTestId("next-lesson").click();
+  await expect(page).toHaveURL("/lessons/pointers-and-memory-layout");
+  await page.goto("/lessons/integer-types-and-promotion");
+  await expect(page.getByText("Completed", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("start-lesson-check-best")).toHaveText(`✓ ${correct.length}/${correct.length}`);
+  await page.goto("/tracks/embedded-c");
+  await expect(page.getByTestId("lesson-best").first()).toHaveText("Quiz best 100%");
+});
+
+test("an unfinished quiz resumes after a reload", async ({ page }) => {
+  const correct = answersFor("pointers-and-memory-layout");
+  await page.goto("/lessons/pointers-and-memory-layout");
+  await page.getByTestId("start-lesson-check").click();
+  await answer(page, correct[0], false);
+  await page.getByRole("radio").nth(correct[1]).click();
+
+  await page.reload();
+  await expect(page.getByTestId("quiz-position")).toHaveText(`Question 2 of ${correct.length}`);
+  await expect(page.getByRole("radio").nth(correct[1])).toHaveAttribute("aria-checked", "true");
+});
+
+test("a failed quiz explains each answer and can send missed questions to review", async ({ page }) => {
+  const correct = answersFor("nvic-and-isrs");
+  await page.goto("/lessons/nvic-and-isrs");
+  await page.getByTestId("start-lesson-check").click();
+  for (const [i, c] of correct.entries()) {
+    const wrong = (c + 1) % 4;
+    await page.getByRole("radio").nth(wrong).click();
+    await page.getByRole("button", { name: "Check answer" }).click();
+    await expect(page.getByTestId("quiz-explanation")).toContainText("Not quite");
+    await page.getByRole("button", { name: i === correct.length - 1 ? "See results" : "Next question" }).click();
+  }
+  await expect(page.getByTestId("quiz-result")).toContainText(`0/${correct.length}`);
+  await expect(page.getByTestId("quiz-result")).toContainText("You need 80% to pass");
+  await expect(page.getByTestId("lesson-completed-by-quiz")).toHaveCount(0);
+
+  await page.getByTestId("add-missed").click();
+  await expect(page.getByText(`Added ${correct.length} cards to your review deck.`)).toBeVisible();
+
+  await page.goto("/review");
+  await expect(page.getByTestId("flashcard")).toBeVisible();
+  await page.goto("/lessons/nvic-and-isrs");
+  await expect(page.getByText("Completed", { exact: true })).toHaveCount(0);
+  await expect(page.getByTestId("start-lesson-check-best")).toHaveText(`0/${correct.length}`);
+});

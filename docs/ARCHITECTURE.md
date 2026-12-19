@@ -51,8 +51,11 @@ login_attempt     (rate limiting)
   once and readable offline.
 - **Progress**: `lesson_progress.status` ∈ `not_started | in_progress | completed`.
 - **Flashcards** use SM-2 (`ease`, `interval_days`, `repetitions`, `due_at`).
-- **Quizzes**: AI-generated multiple-choice questions stored as JSON validated by zod;
-  attempts store answers + score.
+- **Quizzes** (`quiz.source` ∈ `seed | ai`): hand-written *lesson checks* seeded from
+  `quizzes-content.ts` (versioned by content hash, see ADR-010) and AI-generated quizzes validated by
+  zod. Questions are JSON; attempts store answers + score. An attempt ≥ `PASS_PERCENT` (80 %)
+  completes the lesson. Missed questions can be turned into flashcards. In-progress answers are kept
+  in `localStorage` (`fa-quiz-<id>`, cleared on submit and on sign-out).
 
 ## 4. Authentication (single user)
 
@@ -110,7 +113,7 @@ Model & request conventions:
 | `/` | Dashboard: continue learning, streak, due cards, AI spend |
 | `/tracks`, `/tracks/[track]` | Curriculum browser with progress |
 | `/lessons/[lesson]` | Reader, mark complete, generate content, quiz, cards, ask tutor |
-| `/lessons/[lesson]/quiz` | Quiz runner |
+| `/lessons/[lesson]/quiz?q=<id>` | Quiz runner (default: lesson check, else newest AI quiz), results with per-question review |
 | `/review` | Flashcard SRS session |
 | `/tutor`, `/tutor/[thread]` | Free-form and lesson-scoped tutor chats |
 | `/settings` | AI usage, budget, logout |

@@ -275,3 +275,187 @@ void USART2_IRQHandler(void) {
 
 Check and clear these flags; an un-cleared overrun can stop reception on some MCUs.
 `;
+
+export const INTEGER_TYPES_AND_PROMOTION = `## Why \`int\` is the wrong default
+
+C's basic types have **implementation-defined sizes**: \`int\` is 16 bits on an MSP430 or AVR and 32 bits
+on a Cortex-M. Code that assumes a size works on one part and silently breaks on the next. Firmware
+deals in registers, protocol fields and sensor values whose widths are fixed by hardware, so say so.
+
+## \`<stdint.h>\` types
+
+| Type | Meaning | Use it for |
+|---|---|---|
+| \`uint8_t\`, \`int16_t\`, \`uint32_t\` … | exactly N bits | registers, packet fields, buffers |
+| \`uint_least16_t\` | at least 16 bits, smallest available | large tables where memory matters |
+| \`uint_fast16_t\` | at least 16 bits, fastest for the CPU | loop counters, local arithmetic |
+| \`uintptr_t\` | can hold a pointer as an integer | address arithmetic, alignment checks |
+| \`size_t\` | result of \`sizeof\`, object sizes | lengths and indices |
+
+On a 32-bit MCU, \`uint_fast8_t\` is often 32 bits: arithmetic on a full register avoids extra
+masking instructions. \`<inttypes.h>\` provides matching \`printf\` macros such as \`PRIu32\`.
+
+## Integer promotion
+
+Before arithmetic, any type narrower than \`int\` (\`char\`, \`short\`, \`uint8_t\`, \`uint16_t\` on a
+32-bit target) is **promoted to \`int\`** if \`int\` can represent all its values. Two classic traps:
+
+\`\`\`c
+uint8_t a = 0xF0;
+if ((uint8_t)~a == 0x0F) { }   // true
+if (~a == 0x0F) { }            // FALSE: ~a is computed on int 0x000000F0 → 0xFFFFFF0F
+\`\`\`
+
+\`\`\`c
+uint8_t len = 200, extra = 100;
+uint8_t total = len + extra;   // 300 computed as int, then truncated to 44 on assignment
+\`\`\`
+
+The arithmetic itself is fine; the **truncation on assignment** or the **comparison against an
+unpromoted constant** is where the bug appears. Cast the result back to the narrow type when you mean
+modular 8-bit or 16-bit arithmetic.
+
+## Usual arithmetic conversions
+
+When the two operands of a binary operator have different types, both are converted to a common type.
+The dangerous case is **mixing signed and unsigned of the same rank**: the signed operand converts to
+unsigned.
+
+\`\`\`c
+int32_t  t = -1;
+uint32_t n = 1;
+if (t < n) { }   // FALSE: -1 becomes 0xFFFFFFFF, which is not < 1
+\`\`\`
+
+Compilers warn about this with \`-Wsign-compare\` (part of \`-Wextra\`). Keep both sides of a comparison
+the same signedness, or cast deliberately after checking the range.
+
+## Undefined behaviour you must avoid
+
+- **Signed overflow** is undefined. \`INT32_MAX + 1\` may wrap, trap, or let the optimizer delete
+  your overflow check entirely. Unsigned arithmetic is defined to wrap modulo 2^N.
+- **Shifting by ≥ the width** of the promoted type (\`x << 32\` on a 32-bit int) is undefined.
+- **Left-shifting into or past the sign bit** of a signed value is undefined: write \`1u << 31\`, not
+  \`1 << 31\`.
+- **Right-shifting a negative signed value** is implementation-defined (usually arithmetic). Use
+  unsigned types for bit work.
+
+## Timer wrap-around done right
+
+Free-running tick counters wrap. Unsigned subtraction handles it for free:
+
+\`\`\`c
+uint32_t start = ticks;
+/* … */
+if ((uint32_t)(ticks - start) >= TIMEOUT_TICKS) { /* timed out */ }
+\`\`\`
+
+Even when \`ticks\` has wrapped past zero, the modular difference is the elapsed time, as long as the
+interval is shorter than the counter's period. Comparing \`ticks >= start + TIMEOUT_TICKS\` breaks at
+the wrap.
+
+## Key takeaways
+
+1. Use exact-width \`stdint.h\` types for anything whose width the hardware or a protocol defines.
+2. Narrow types promote to \`int\` before arithmetic; cast back when you want narrow results.
+3. Never mix signed and unsigned in comparisons without thinking; enable \`-Wall -Wextra\`.
+4. Do bit operations and wrap-around arithmetic on unsigned types.
+`;
+
+export const POINTERS_AND_MEMORY_LAYOUT = `## Where your variables live
+
+A linked firmware image is split into sections. Knowing which one an object lands in tells you whether
+it costs flash, RAM, or both.
+
+| Section | Contents | Lives in |
+|---|---|---|
+| \`.text\` | code | flash |
+| \`.rodata\` | \`const\` data, string literals | flash |
+| \`.data\` | initialized globals/statics (\`int x = 5;\`) | RAM, with initial values copied from flash at startup |
+| \`.bss\` | zero-initialized globals/statics (\`int y;\`) | RAM, zeroed at startup |
+| stack | locals, return addresses, saved registers | RAM, grows down on Cortex-M |
+| heap | \`malloc\` allocations | RAM, often avoided entirely |
+
+\`.data\` costs **both** flash (the initial image) and RAM. A large lookup table that never changes
+should be \`const\` so it stays in \`.rodata\` and costs no RAM. Many embedded projects forbid the heap
+after initialization: fragmentation and non-deterministic timing are hard to test away.
+
+## Pointers to hardware
+
+A pointer is an address. Peripheral registers are just addresses with side effects:
+
+\`\`\`c
+volatile uint32_t *const GPIOA_ODR = (volatile uint32_t *)0x48000014u;
+*GPIOA_ODR |= (1u << 5);
+\`\`\`
+
+Read declarations right to left: \`GPIOA_ODR\` is a **const pointer** (the address never changes) to a
+**volatile uint32_t** (every access really happens).
+
+## Alignment
+
+A type's **alignment** is the address multiple it must start on, usually its size: \`uint32_t\` on a
+4-byte boundary. Cortex-M3/M4 can perform some unaligned accesses in hardware, slowly; Cortex-M0 and
+instructions such as \`LDM\`/\`STM\`/\`LDRD\` **fault** on unaligned addresses.
+
+The compiler inserts padding to keep members aligned:
+
+\`\`\`c
+struct sample {      // sizeof == 12
+    uint8_t  id;     // offset 0, then 3 bytes padding
+    uint32_t value;  // offset 4
+    uint16_t flags;  // offset 8, then 2 bytes tail padding
+};
+\`\`\`
+
+Ordering members from largest to smallest (\`value\`, \`flags\`, \`id\`) shrinks it to 8 bytes. Check
+with \`sizeof\` and \`offsetof\`, and lock assumptions in with \`_Static_assert\`.
+
+## Packed structs: handle with care
+
+\`__attribute__((packed))\` removes padding so a struct matches a wire format byte for byte. The costs:
+
+- Member accesses may become slow byte-by-byte loads, or fault on cores without unaligned support.
+- Taking the address of a packed member (\`&pkt->value\`) produces a possibly misaligned pointer;
+  dereferencing it elsewhere is undefined behaviour (GCC warns with \`-Waddress-of-packed-member\`).
+- Layout still depends on the host's endianness.
+
+## Endianness
+
+Cortex-M is almost always **little-endian**: the least significant byte is stored at the lowest
+address. Network protocols and many sensors are **big-endian**. Never \`memcpy\` a struct onto the
+wire and hope; serialize explicitly with shifts, which works on any host:
+
+\`\`\`c
+static inline void put_be32(uint8_t *p, uint32_t v) {
+    p[0] = (uint8_t)(v >> 24);
+    p[1] = (uint8_t)(v >> 16);
+    p[2] = (uint8_t)(v >> 8);
+    p[3] = (uint8_t)v;
+}
+
+static inline uint32_t get_le16(const uint8_t *p) {
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8);
+}
+\`\`\`
+
+Casting a \`uint8_t\` buffer to \`uint32_t *\` is doubly wrong: the buffer may be misaligned, and it
+violates C's strict-aliasing rules.
+
+## Stack overflow
+
+The stack is fixed in size and nothing stops it growing into \`.bss\` or the heap. Typical culprits are
+big local arrays, deep call chains and recursion. Defences:
+
+- Size it from the linker map and static analysis (\`-fstack-usage\`), then add margin.
+- Paint the stack with a known pattern at boot and check the high-water mark later.
+- Use the MPU (or a stack-limit register such as \`PSPLIM\`/\`MSPLIM\` on ARMv8-M) to fault on
+  overflow instead of corrupting memory silently.
+
+## Key takeaways
+
+1. \`const\` tables live in flash; initialized globals cost flash and RAM.
+2. Respect alignment; order struct members by size; verify with \`_Static_assert\`.
+3. Serialize multi-byte values with shifts, never by casting buffers or copying structs.
+4. Budget and monitor the stack: overflow is silent until something else breaks.
+`;

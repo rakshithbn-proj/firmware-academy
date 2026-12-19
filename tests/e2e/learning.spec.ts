@@ -25,7 +25,8 @@ test("generate a missing lesson, take the quiz", async ({ page }) => {
   await expect(page.getByText("Mock lesson generated")).toBeVisible();
 
   await page.getByTestId("generate-quiz").click();
-  await expect(page).toHaveURL("/lessons/spi/quiz");
+  await expect(page).toHaveURL(/\/lessons\/spi\/quiz\?q=\d+$/);
+  await expect(page.getByRole("heading", { level: 1, name: "AI quiz" })).toBeVisible();
   for (let i = 0; i < 5; i++) {
     await page.getByRole("radio").nth(1).click();
     await page.getByRole("button", { name: "Check answer" }).click();

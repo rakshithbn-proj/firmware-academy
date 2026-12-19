@@ -11,7 +11,7 @@ import { getLesson } from "@/lib/db/queries/curriculum";
 import { addCards, cardsForLesson } from "@/lib/db/queries/flashcards";
 import { saveGeneratedContent } from "@/lib/db/queries/lessons";
 import { markLessonCompleted, markLessonIncomplete } from "@/lib/db/queries/progress";
-import { createQuiz, submitAttempt } from "@/lib/db/queries/quizzes";
+import { addMissedToDeck, createQuiz, submitAttempt } from "@/lib/db/queries/quizzes";
 
 export type ActionState = { error?: string; message?: string };
 
@@ -51,13 +51,14 @@ export async function generateLessonContent(_prev: ActionState, formData: FormDa
 export async function generateQuizAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const lesson = await loadLesson(formData.get("slug"));
   if (!lesson.contentMd) return { error: "Generate the lesson first." };
+  let quizId: number;
   try {
     const questions = await generateQuiz(toLessonContext(lesson));
-    await createQuiz(lesson.id, questions);
+    quizId = (await createQuiz(lesson.id, questions)).id;
   } catch (err) {
     return { error: aiErrorMessage(err) };
   }
-  redirect(`/lessons/${lesson.slug}/quiz`);
+  redirect(`/lessons/${lesson.slug}/quiz?q=${quizId}`);
 }
 
 export async function generateFlashcardsAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -78,11 +79,19 @@ export async function generateFlashcardsAction(_prev: ActionState, formData: For
 }
 
 const Answers = z.array(z.number().int().min(-1).max(20)).max(20);
+const QuizId = z.number().int().positive();
 
 export async function submitQuizAction(quizId: number, answers: number[]) {
   await requireSession();
-  const id = z.number().int().positive().parse(quizId);
-  const result = await submitAttempt(id, Answers.parse(answers));
+  const result = await submitAttempt(QuizId.parse(quizId), Answers.parse(answers));
+  if (!result) throw new Error("Quiz not found");
+  revalidatePath("/", "layout");
+  return result;
+}
+
+export async function addMissedToDeckAction(quizId: number, answers: number[]) {
+  await requireSession();
+  const result = await addMissedToDeck(QuizId.parse(quizId), Answers.parse(answers));
   if (!result) throw new Error("Quiz not found");
   revalidatePath("/", "layout");
   return result;
