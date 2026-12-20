@@ -638,4 +638,154 @@ export const gpuSemiconductorQuizzes: Record<string, QuizQuestion[]> = {
         "DMA needs physical pages that stay put. Pinned buffers also allow `cudaMemcpyAsync` to overlap with kernel execution in streams.",
     },
   ],
+
+  "gpu-performance-analysis": [
+    {
+      question: "A GPU has 19.5 TFLOP/s of FP32 and 1,555 GB/s of DRAM bandwidth. SAXPY does 2 FLOPs and moves 12 bytes per element. What is its best possible throughput?",
+      choices: [
+        "19.5 TFLOP/s, the compute peak",
+        "About 259 GFLOP/s: intensity 0.167 FLOP/byte × 1,555 GB/s, about 1.3 % of peak, because it is memory-bound",
+        "About 9.7 TFLOP/s, half the peak",
+        "About 1,555 GFLOP/s",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The ridge point is 19.5e12 / 1.555e12 ≈ 12.5 FLOP/byte. SAXPY sits far to the left of it, so bandwidth sets the roof. Judge it by achieved bandwidth, not FLOP/s.",
+    },
+    {
+      question: "How does tiling a matrix multiply through shared memory change its position on the roofline?",
+      choices: [
+        "It raises the compute peak",
+        "It raises arithmetic intensity by reusing each loaded element many times, moving the kernel right, towards the compute-bound region",
+        "It lowers DRAM bandwidth",
+        "It has no effect; GEMM is always compute-bound",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A naive GEMM rereads operands from DRAM and is memory-bound. Tiling cuts DRAM bytes per FLOP, so it approaches the ideal intensity of 2N³ FLOPs over 3N² elements.",
+    },
+    {
+      question: "What is the raw per-direction bandwidth of a PCIe Gen4 x16 link?",
+      choices: [
+        "16 GB/s",
+        "About 31.5 GB/s: 16 lanes × 16 GT/s × 128/130 ÷ 8",
+        "64 GB/s",
+        "600 GB/s",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Gen4 runs 16 GT/s per lane with 128b/130b encoding. Protocol overhead brings achievable throughput to roughly 80 % of raw. Gen5 doubles it to about 63 GB/s.",
+    },
+    {
+      question: "A pipeline copies 256 MB to the GPU (10.2 ms), runs a 0.33 ms kernel and copies the result back (10.2 ms). With 4 or more streams and separate copy engines, what is the best achievable time?",
+      choices: [
+        "0.33 ms, because everything overlaps with the kernel",
+        "About 10.2 ms: overlap hides faster stages behind the slowest one, but cannot beat the slowest, which is PCIe",
+        "20.8 ms, because streams do not overlap copies",
+        "5.1 ms",
+      ],
+      answerIndex: 1,
+      explanation:
+        "With N chunks the time approaches d + (h + k)/N, which tends to the slowest stage. The real fix for a transfer-bound pipeline is keeping data resident on the GPU.",
+    },
+    {
+      question: "Nsight Compute shows a kernel at 20 % of SM throughput and 25 % of memory throughput, with warp stalls dominated by \"long scoreboard\". What is the most likely limiter?",
+      choices: [
+        "Compute throughput",
+        "Memory bandwidth",
+        "Memory latency that is not hidden: too few warps or too little independent work in flight",
+        "PCIe bandwidth",
+      ],
+      answerIndex: 2,
+      explanation:
+        "Neither roof is close, so the machine is waiting. Long-scoreboard stalls are waits on L1TEX and global memory results. Add parallelism or ILP, or prefetch into shared memory.",
+    },
+    {
+      question: "An inference workload launches thousands of tiny kernels per request, and the timeline shows short kernels separated by gaps. Which fix targets the actual problem?",
+      choices: [
+        "Increase the clock frequency",
+        "Fuse kernels and/or capture the sequence in a CUDA Graph to cut per-launch overhead",
+        "Use more registers per thread",
+        "Switch to unified memory",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Each launch costs microseconds of CPU and front-end time. When kernels are that short, launch overhead dominates and the SMs sit idle between kernels.",
+    },
+  ],
+
+  "gpu-sync-and-recovery": [
+    {
+      question: "Why does a driver issue a barrier such as `mb()` between writing commands into the ring and writing the doorbell register?",
+      choices: [
+        "To flush the GPU's caches",
+        "So that the command writes, which may go through write-combining or cached mappings, are visible before the doorbell MMIO write tells the GPU to fetch them",
+        "Because PCIe reorders all writes",
+        "To wait for the previous job to finish",
+      ],
+      answerIndex: 1,
+      explanation:
+        "PCIe keeps posted writes in order once they leave the CPU, but the CPU's store and write-combining buffers can reorder them first. Without the barrier the GPU can fetch stale commands.",
+    },
+    {
+      question: "A device DMA-writes results to host memory and then sends an MSI interrupt. Without Relaxed Ordering, why can the driver read the results as soon as the interrupt arrives?",
+      choices: [
+        "The driver always reads a device register first",
+        "Both are posted writes in the same direction, and PCIe forbids a posted write from passing an earlier posted write",
+        "MSIs are delayed by a fixed time",
+        "The IOMMU orders them",
+      ],
+      answerIndex: 1,
+      explanation:
+        "This is the PCIe producer–consumer guarantee. Setting the Relaxed Ordering attribute on the data writes would remove it.",
+    },
+    {
+      question: "The GPU wrote fence sequence number 2 after the driver had processed up to 0xFFFFFFFF. How should the driver decide which fences to signal?",
+      choices: [
+        "Use `hw_seq > last_seq`; 2 > 0xFFFFFFFF is false, so signal nothing",
+        "Use a wrap-safe comparison such as `(int32_t)(hw_seq - last_seq) > 0` and signal every fence from last_seq + 1 to hw_seq: here 0, 1 and 2",
+        "Signal only fence 2",
+        "Reset the GPU, because sequence numbers must never wrap",
+      ],
+      answerIndex: 1,
+      explanation:
+        "32-bit sequence numbers wrap. The kernel's `__dma_fence_is_later()` uses the same signed-difference test, and one interrupt may complete several jobs.",
+    },
+    {
+      question: "Why must a `dma_fence` always signal in bounded time, even when the GPU hangs?",
+      choices: [
+        "To keep the GPU clock running",
+        "Memory reclaim, other drivers and user space may wait on it; an unsignalled fence can deadlock the kernel, so hung work is reset and its fence signalled with an error",
+        "Because fences are allocated on the stack",
+        "It is only a recommendation for performance",
+      ],
+      answerIndex: 1,
+      explanation:
+        "This is why the signalling path must not allocate with GFP_KERNEL, which lockdep checks through `dma_fence_begin_signalling()`, and why GPU reset is mandatory, not optional.",
+    },
+    {
+      question: "In amdgpu's timeout handler, what is the order of recovery attempts?",
+      choices: [
+        "Full GPU reset first, then soft recovery",
+        "Capture a core dump, try soft recovery of the guilty VMID, then a per-ring reset, then mark the job failed and do a full GPU recovery",
+        "Reboot the machine",
+        "Resubmit the same job until it completes",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Escalate from the smallest reset that contains the fault, capturing evidence before any reset destroys it. Innocent work is resubmitted after a full reset.",
+    },
+    {
+      question: "A fleet node logs NVIDIA Xid 79 (\"GPU has fallen off the bus\"). What is the right reaction?",
+      choices: [
+        "Restart the application",
+        "Treat the whole device as lost: MMIO reads return all ones and the driver can only tear down; drain the node and service the hardware or link",
+        "Ignore it; it is a correctable error",
+        "Lower the clock and continue",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Containment depends on the error class. A page fault points to one application, a contained ECC error kills one job, and a lost PCIe link takes out the device.",
+    },
+  ],
 };
