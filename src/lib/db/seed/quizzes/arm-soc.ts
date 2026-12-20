@@ -669,4 +669,488 @@ export const armSocQuizzes: Record<string, QuizQuestion[]> = {
         "In software slave management, SSI supplies the internal NSS level. For a controller it must be high, or the block reports a mode fault and clears MSTR.",
     },
   ],
+  i2c: [
+    {
+      question: "How is an I²C START condition signalled?",
+      choices: [
+        "SCL falls while SDA is high",
+        "SDA falls while SCL is high",
+        "SDA rises while SCL is high",
+        "Both lines go low together",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Data may change only while SCL is low. A falling SDA while SCL is high is START; a rising SDA while SCL is high is STOP.",
+    },
+    {
+      question: "When the controller reads several bytes from a target, how does it signal the last byte?",
+      choices: [
+        "It sends a START",
+        "It NACKs the last byte (leaves SDA high in the ninth clock), then sends STOP",
+        "It stops clocking SCL",
+        "It sends the address again",
+      ],
+      answerIndex: 1,
+      explanation: "ACK after a byte means 'send more'. A NACK tells the target to stop driving SDA so the controller can send STOP.",
+    },
+    {
+      question: "A Fast-mode (400 kHz, 300 ns max rise time) bus has 200 pF of capacitance. Roughly what is the largest pull-up that meets the rise time?",
+      choices: ["10 kΩ", "About 1.8 kΩ", "47 kΩ", "100 Ω"],
+      answerIndex: 1,
+      explanation: "R_max = t_r / (0.8473 × C) = 300 ns / (0.8473 × 200 pF) ≈ 1.77 kΩ. A common 4.7 kΩ default would be too weak here.",
+    },
+    {
+      question: "After an MCU reset mid-transaction, SDA is stuck low and no START can be generated. What is the standard recovery?",
+      choices: [
+        "Wait for the target to time out",
+        "Drive SCL by hand for nine clocks so the target finishes its byte and sees a NACK, then generate a STOP",
+        "Pull SDA high with the MCU's push-pull output",
+        "Send the address 0x00",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The target is still shifting out a byte. Nine clocks cover the rest of it plus the ACK slot; a STOP then resets every target's state machine.",
+    },
+    {
+      question: "A datasheet lists a sensor's I²C address as 0xEC, but your driver gets no ACK at 0xEC. What should you try?",
+      choices: [
+        "A higher clock speed",
+        "0x76: 0xEC is the 7-bit address 0x76 shifted left with the R/W bit included",
+        "Address 0x00",
+        "Swapping SDA and SCL",
+      ],
+      answerIndex: 1,
+      explanation: "Datasheets mix 7-bit and 8-bit address notation. 0x76 << 1 = 0xEC (write) and 0xED (read).",
+    },
+  ],
+  "can-basics": [
+    {
+      question: "Two CAN nodes start transmitting at the same time, with IDs 0x123 and 0x12F. What happens?",
+      choices: [
+        "Both frames are destroyed and both retry",
+        "0x123 wins arbitration and its frame goes through intact; the 0x12F node backs off and retries later",
+        "0x12F wins because it is larger",
+        "The bus goes bus-off",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Dominant (0) bits overwrite recessive (1). The node that sends 1 but reads 0 stops. The lower identifier wins without any lost bits.",
+    },
+    {
+      question: "With power off, you measure 120 Ω between CAN_H and CAN_L. What does it indicate?",
+      choices: [
+        "Correct termination",
+        "One of the two 120 Ω terminators is missing; a correctly terminated bus reads about 60 Ω",
+        "A short circuit",
+        "Too many terminators",
+      ],
+      answerIndex: 1,
+      explanation: "Two 120 Ω resistors in parallel give 60 Ω. 120 Ω means one end is unterminated; around 40 Ω means an extra terminator.",
+    },
+    {
+      question: "A single CAN node on a bench, with no other nodes, keeps retransmitting the same frame. Why?",
+      choices: [
+        "Its filters are wrong",
+        "No receiver drives the ACK slot dominant, so it sees an ACK error and retries",
+        "The bit rate is too low",
+        "Extended IDs are not allowed alone",
+      ],
+      answerIndex: 1,
+      explanation: "A frame needs at least one other node to acknowledge it. Alone, a node never gets an ACK; use a second node or loopback mode.",
+    },
+    {
+      question: "A CAN controller's transmit error counter exceeds 255. What state is it in?",
+      choices: ["Error active", "Bus off: it has stopped participating on the bus", "Error passive", "Sleep"],
+      answerIndex: 1,
+      explanation:
+        "Above 127 (TEC or REC) a node is error passive; TEC above 255 makes it bus-off. Rejoining requires 128 × 11 recessive bits, and often a software request.",
+    },
+    {
+      question: "Which acceptance filter (ID with mask, match when (id ^ filter) & mask == 0) accepts exactly IDs 0x100–0x10F?",
+      choices: [
+        "filter 0x100, mask 0x00F",
+        "filter 0x100, mask 0x7F0",
+        "filter 0x10F, mask 0x7FF",
+        "filter 0x000, mask 0x000",
+      ],
+      answerIndex: 1,
+      explanation: "Mask 0x7F0 compares the upper seven bits and ignores the lowest four, so any ID from 0x100 to 0x10F matches.",
+    },
+  ],
+  adc: [
+    {
+      question: "A 12-bit ADC with a 3.3 V reference returns 2048. Approximately what is the input voltage?",
+      choices: ["2.048 V", "1.65 V", "3.3 V", "0.8 V"],
+      answerIndex: 1,
+      explanation: "V ≈ raw × V_REF / 4095 = 2048 × 3.3 / 4095 ≈ 1.65 V, half of full scale.",
+    },
+    {
+      question: "Why do readings from a high-impedance source come out low when the ADC sampling time is set to its minimum?",
+      choices: [
+        "The ADC has too many bits",
+        "The sampling capacitor charges through the source resistance and does not reach the input voltage before sampling ends",
+        "The reference voltage is too high",
+        "DMA is too slow",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Sampling is an RC charge: it needs roughly (R_source + R_ADC) × C_ADC × ln(2^(N+2)) to settle within a quarter LSB. Use a longer sampling time, a buffer or a reservoir capacitor.",
+    },
+    {
+      question: "How many 12-bit samples must be summed (and shifted) to get a 14-bit result by oversampling?",
+      choices: ["4", "16", "2", "64"],
+      answerIndex: 1,
+      explanation: "Each extra bit needs 4× the samples: 4^2 = 16 samples, summed and shifted right by 2.",
+    },
+    {
+      question: "Why does oversampling for extra resolution need some noise on the input?",
+      choices: [
+        "Noise makes the ADC faster",
+        "Without noise every sample reads the same code, so averaging gains no information between codes",
+        "Noise increases the reference voltage",
+        "It does not; noise always hurts",
+      ],
+      answerIndex: 1,
+      explanation: "Noise of about one LSB (or added dither) spreads samples across neighbouring codes, so their average resolves values between codes.",
+    },
+    {
+      question: "Your ADC reference is VDDA, which may vary from board to board. How can STM32 firmware correct the readings?",
+      choices: [
+        "Assume exactly 3.3 V",
+        "Measure the internal VREFINT channel and use its factory calibration value to compute the actual VDDA",
+        "Increase the sampling time",
+        "Use 8-bit mode",
+      ],
+      answerIndex: 1,
+      explanation:
+        "VREFINT_CAL was measured at a known VDDA. VDDA = V_cal × VREFINT_CAL / VREFINT_raw gives the real reference for scaling other channels.",
+    },
+  ],
+  dma: [
+    {
+      question: "The DMA stream is configured and enabled, but no data ever moves from the ADC. What is commonly missing?",
+      choices: [
+        "A larger buffer",
+        "The peripheral's own DMA request enable (for example ADC_CR2_DMA), so it never asks the DMA for transfers",
+        "The FPU",
+        "A higher NVIC priority",
+      ],
+      answerIndex: 1,
+      explanation: "DMA moves data only when the peripheral raises requests. Both the stream and the peripheral's DMA enable must be set.",
+    },
+    {
+      question: "In a circular ADC buffer of two halves, what must happen when the half-transfer interrupt fires?",
+      choices: [
+        "Restart the DMA",
+        "Process the first half before DMA wraps around and starts overwriting it",
+        "Disable the ADC",
+        "Process the second half",
+      ],
+      answerIndex: 1,
+      explanation: "Half-transfer means the first half is full while DMA fills the second. The CPU has N / f_sample to finish with it.",
+    },
+    {
+      question: "On a Cortex-M7 with D-cache enabled, what must the CPU do before reading a buffer DMA has just filled?",
+      choices: [
+        "Clean the cache lines",
+        "Invalidate the buffer's cache lines so the CPU reads RAM instead of stale cached data",
+        "Disable interrupts",
+        "Nothing; DMA updates the cache",
+      ],
+      answerIndex: 1,
+      explanation: "DMA writes RAM directly. Invalidating discards stale lines. Before DMA transmits a buffer, clean it so RAM has the CPU's latest writes.",
+    },
+    {
+      question: "Why should DMA buffers on a Cortex-M7 be 32-byte aligned and a multiple of 32 bytes long?",
+      choices: [
+        "DMA can only count in 32-byte units",
+        "Cache maintenance works on whole 32-byte lines; invalidating a line shared with another variable can destroy that variable's data",
+        "It makes the buffer non-cacheable",
+        "The linker requires it",
+      ],
+      answerIndex: 1,
+      explanation: "If a buffer shares a cache line with unrelated data, invalidation discards the CPU's pending writes to that data.",
+    },
+    {
+      question: "A UART receive DMA runs in circular mode into a 512-byte buffer, and NDTR reads 412. Where will DMA write next?",
+      choices: ["Index 412", "Index 100", "Index 511", "Index 0"],
+      answerIndex: 1,
+      explanation: "NDTR counts transfers remaining. 512 − 412 = 100 bytes have been written, so index 100 is next.",
+    },
+  ],
+  "arm-profiles-a-r-m": [
+    {
+      question: "Which memory-management feature mainly distinguishes Cortex-A from Cortex-R and Cortex-M?",
+      choices: [
+        "Cortex-A has an MPU only",
+        "Cortex-A has an MMU with virtual memory; R and M use MPUs that protect without translating",
+        "Cortex-M has an MMU",
+        "None of them have memory protection",
+      ],
+      answerIndex: 1,
+      explanation: "The MMU enables rich OSes like Linux with per-process address spaces. MPUs give protection with predictable timing.",
+    },
+    {
+      question: "What does dual-core lockstep, common on Cortex-R, provide?",
+      choices: [
+        "Twice the performance",
+        "Two cores run the same instructions and hardware compares their outputs every cycle, detecting faults such as bit flips immediately",
+        "Two independent operating systems",
+        "Lower power",
+      ],
+      answerIndex: 1,
+      explanation: "Lockstep trades throughput for fault detection, a standard route to the highest automotive safety integrity level.",
+    },
+    {
+      question: "Why do many application SoCs include a Cortex-M companion core?",
+      choices: [
+        "To run Linux faster",
+        "To handle hard real-time, always-on low-power and safety-supervision work that Linux is poorly suited for",
+        "Because Cortex-A cannot access peripherals",
+        "To replace the GPU",
+      ],
+      answerIndex: 1,
+      explanation: "The companion runs an RTOS with deterministic timing, can stay on while big cores sleep, and can keep the system safe if Linux crashes.",
+    },
+    {
+      question: "How does Linux typically load and communicate with firmware on a companion Cortex-M core?",
+      choices: [
+        "Through /dev/mem only",
+        "remoteproc loads and starts the firmware; RPMsg carries messages over shared memory and mailbox interrupts",
+        "Over a UART cable",
+        "Through the device tree only",
+      ],
+      answerIndex: 1,
+      explanation: "remoteproc manages the remote core's lifecycle and RPMsg provides message channels; OpenAMP implements the remote side.",
+    },
+    {
+      question: "In a big.LITTLE system, why can the OS move a thread between big and LITTLE cores at any time?",
+      choices: [
+        "Each core has its own OS",
+        "Both core types implement the same architecture, so the same code runs on either",
+        "The LITTLE cores emulate the big ones",
+        "Threads are recompiled when moved",
+      ],
+      answerIndex: 1,
+      explanation: "Same ISA, different microarchitecture. The scheduler (Energy Aware Scheduling in Linux) places work by performance and energy.",
+    },
+  ],
+  "mmu-and-virtual-memory": [
+    {
+      question: "On AArch64 with a 4 KB granule and 48-bit virtual addresses, how is a virtual address divided?",
+      choices: [
+        "Two 24-bit indices",
+        "Four 9-bit table indices (L0–L3) and a 12-bit page offset",
+        "One 36-bit index and a 12-bit offset",
+        "Three 16-bit indices",
+      ],
+      answerIndex: 1,
+      explanation: "4 × 9 + 12 = 48 bits. Each level's table has 512 entries; the offset addresses bytes within a 4 KB page.",
+    },
+    {
+      question: "Why are peripheral registers mapped as Device memory rather than Normal memory?",
+      choices: [
+        "Device memory is faster",
+        "Normal memory allows caching, speculative reads, reordering and write merging, each of which breaks register semantics",
+        "Normal memory cannot be written",
+        "Device memory uses less power",
+      ],
+      answerIndex: 1,
+      explanation: "A speculative read can pop a FIFO; merged writes lose commands; a cached status register never updates.",
+    },
+    {
+      question: "The kernel changes a page table entry. What must happen before relying on the new mapping?",
+      choices: [
+        "Nothing; the MMU rereads tables automatically",
+        "Invalidate the stale TLB entries (TLBI) followed by DSB and ISB barriers",
+        "Reboot",
+        "Flush the instruction cache only",
+      ],
+      answerIndex: 1,
+      explanation: "The TLB may still cache the old translation. Invalidation plus barriers make the new entry take effect.",
+    },
+    {
+      question: "In two-stage translation under a hypervisor, what does stage 2 translate?",
+      choices: [
+        "Virtual addresses to intermediate physical addresses",
+        "Intermediate physical addresses (what the guest thinks is physical) to real physical addresses",
+        "Physical addresses to virtual addresses",
+        "User addresses to kernel addresses",
+      ],
+      answerIndex: 1,
+      explanation: "The guest OS controls stage 1 (VA → IPA); the hypervisor controls stage 2 (IPA → PA), confining the guest to its memory.",
+    },
+    {
+      question: "How should a Linux driver access a peripheral's registers?",
+      choices: [
+        "Dereference the physical address from the datasheet",
+        "Map the region with ioremap (for example devm_platform_ioremap_resource) and use readl/writel on the __iomem pointer",
+        "Use memcpy on the physical address",
+        "Map /dev/mem from the kernel",
+      ],
+      answerIndex: 1,
+      explanation: "ioremap creates a Device mapping; the accessors do single, correctly sized accesses with the needed ordering barriers.",
+    },
+  ],
+  "soc-boot-flow": [
+    {
+      question: "Why does the first-stage loader on an application processor run from on-chip SRAM?",
+      choices: [
+        "SRAM is larger than DRAM",
+        "External DRAM is not usable until the loader has configured and trained the DRAM controller",
+        "The boot ROM cannot read DRAM addresses",
+        "SRAM is non-volatile",
+      ],
+      answerIndex: 1,
+      explanation: "DRAM initialisation and training is one of the first stage's main jobs; until then only on-chip SRAM is available.",
+    },
+    {
+      question: "In the TF-A model, which component stays resident at EL3 and handles PSCI calls from Linux?",
+      choices: ["BL2", "BL31", "BL33", "The boot ROM"],
+      answerIndex: 1,
+      explanation: "BL31 is the EL3 runtime firmware: it switches worlds for TrustZone and serves PSCI requests such as CPU_ON and SYSTEM_RESET.",
+    },
+    {
+      question: "On arm64, how does the bootloader tell the kernel where the device tree is?",
+      choices: [
+        "Through an environment variable",
+        "By passing the DTB's physical address in register x0",
+        "The kernel searches memory for it",
+        "It is compiled into the kernel",
+      ],
+      answerIndex: 1,
+      explanation: "The arm64 boot protocol puts the DTB physical address in x0 with x1–x3 zero; bootargs live in the DTB's /chosen node.",
+    },
+    {
+      question: "What anchors a secure-boot chain of trust in hardware?",
+      choices: [
+        "A password in U-Boot",
+        "A hash of the root public key in eFuses, checked by the immutable boot ROM against the first-stage image's signing key",
+        "A checksum in the kernel",
+        "The SD card's write-protect switch",
+      ],
+      answerIndex: 1,
+      explanation: "The ROM and fuses cannot be changed, so they verify the first stage, which verifies the next, and so on up to the root filesystem.",
+    },
+    {
+      question: "A new board prints the first-stage loader banner and then hangs. What is the first thing to suspect?",
+      choices: [
+        "The kernel device tree",
+        "The DRAM configuration or training parameters",
+        "The root filesystem",
+        "The Linux console driver",
+      ],
+      answerIndex: 1,
+      explanation: "The first stage's main job is DRAM bring-up; a hang right after its banner usually means the DRAM settings do not match the board.",
+    },
+  ],
+  "amba-interconnect": [
+    {
+      question: "Which AMBA protocol supports many outstanding transactions tagged with IDs?",
+      choices: ["APB", "AXI", "AHB-Lite", "None of them"],
+      answerIndex: 1,
+      explanation: "AXI has independent channels and transaction IDs, so a manager can issue many requests and hide memory latency.",
+    },
+    {
+      question: "On AXI, when does a transfer on a channel take place?",
+      choices: [
+        "When VALID rises",
+        "On a clock edge where both VALID (from the sender) and READY (from the receiver) are high",
+        "When READY falls",
+        "After a fixed number of cycles",
+      ],
+      answerIndex: 1,
+      explanation: "The VALID/READY handshake lets either side stall; data moves only when both agree on the same edge.",
+    },
+    {
+      question: "An interrupt handler clears a device's status bit and returns, but runs again immediately. On an SoC with posted writes, what fixes it?",
+      choices: [
+        "A longer delay loop",
+        "Reading back from the same device after the clearing write, which cannot complete until the write has arrived",
+        "A DSB alone",
+        "Raising the interrupt priority",
+      ],
+      answerIndex: 1,
+      explanation: "A posted write may be acknowledged early by a buffer. A barrier waits only for that acknowledgement; a read from the device proves arrival.",
+    },
+    {
+      question: "Why might a display controller flicker when the CPU runs a memory-heavy workload?",
+      choices: [
+        "The CPU writes to the frame buffer",
+        "The display's DMA does not get its bandwidth in time (an underrun); interconnect QoS settings decide who waits",
+        "APB is too slow",
+        "The MMU is disabled",
+      ],
+      answerIndex: 1,
+      explanation: "Real-time masters need guaranteed bandwidth. QoS signals and interconnect regulation keep bulk traffic from starving them.",
+    },
+    {
+      question: "A buffered write to an invalid address fails. How is this typically reported on Cortex-A and Cortex-M?",
+      choices: [
+        "As a precise fault on the faulting instruction",
+        "As an asynchronous SError (Cortex-A) or an imprecise BusFault (Cortex-M), often several instructions later",
+        "It is silently ignored on both",
+        "As a page fault",
+      ],
+      answerIndex: 1,
+      explanation: "The CPU has moved on by the time the error response arrives, so the reported instruction is not the culprit.",
+    },
+  ],
+  "soc-power-clocks-resets": [
+    {
+      question: "What does an isolation cell do in a power-gated SoC?",
+      choices: [
+        "Keeps register state while power is off",
+        "Clamps the outputs of a powered-off domain to fixed values so they do not disturb domains that are still on",
+        "Converts voltages between domains",
+        "Generates clocks",
+      ],
+      answerIndex: 1,
+      explanation: "Unpowered outputs float. Isolation holds them at defined levels; retention keeps state and level shifters translate voltages.",
+    },
+    {
+      question: "Why should a block's reset usually be released only after its clocks are running?",
+      choices: [
+        "To save power",
+        "Many blocks use synchronous resets that take effect only on clock edges; releasing reset with the clock gated can leave the block half-initialised",
+        "Clocks cannot start while reset is asserted",
+        "The interconnect requires it",
+      ],
+      answerIndex: 1,
+      explanation: "With synchronous reset logic, no clock means the reset is never properly applied or released.",
+    },
+    {
+      question: "A display driver reprograms a PLL for a new pixel clock, and an unrelated UART starts producing garbage. Why?",
+      choices: [
+        "The UART was reset",
+        "The UART's clock is derived from the same PLL, so changing the PLL changed the UART's rate too",
+        "The display uses the UART's pins",
+        "PLLs cannot be changed at run time",
+      ],
+      answerIndex: 1,
+      explanation: "Every clock below a PLL or mux changes with it. Shared parents need coordination, which the common clock framework helps enforce.",
+    },
+    {
+      question: "A peripheral's registers read back correctly, but the block never does any work. What is a likely cause?",
+      choices: [
+        "The bus clock is gated",
+        "Its functional (kernel) clock is not enabled, or its reset was never released",
+        "The device tree has the wrong compatible string",
+        "The MMU maps it as Normal memory",
+      ],
+      answerIndex: 1,
+      explanation: "Register access needs only the bus clock. The block's operation needs its functional clock and reset released.",
+    },
+    {
+      question: "Which Linux debugfs file shows every clock's enable count, rate and parent?",
+      choices: [
+        "/proc/interrupts",
+        "/sys/kernel/debug/clk/clk_summary",
+        "/sys/kernel/debug/devices_deferred",
+        "/proc/iomem",
+      ],
+      answerIndex: 1,
+      explanation: "clk_summary shows the whole clock tree. pm_genpd_summary shows power domains and devices_deferred lists probes waiting on providers.",
+    },
+  ],
 };

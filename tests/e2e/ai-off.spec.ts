@@ -1,11 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { loadCurriculum } from "../../src/lib/db/seed/content";
+import { plannedLessonSlugs } from "../support/planned";
 import { login } from "./helpers";
 
-// A planned lesson the mock-mode specs never generate (they generate /lessons/spi).
-const plannedSlug = loadCurriculum()
-  .flatMap((t) => t.modules.flatMap((m) => m.lessons))
-  .find((l) => !l.contentMd && l.slug !== "spi")!.slug;
+// A planned lesson the mock-mode specs never generate (learning.spec.ts generates the first one).
+const plannedSlug = plannedLessonSlugs(2)[1];
 
 // Runs against a server with no ANTHROPIC_API_KEY and AI_MOCK=0 (see playwright.config.ts).
 test.beforeEach(async ({ page }) => login(page));

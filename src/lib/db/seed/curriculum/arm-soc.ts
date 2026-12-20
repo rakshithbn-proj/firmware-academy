@@ -151,6 +151,7 @@ export const armSoc: SeedTrack = {
             "Size pull-up resistors for bus capacitance and speed",
             "Recover a stuck bus by clocking out SCL",
           ],
+          estMinutes: 20,
         },
         {
           slug: "can-basics",
@@ -161,6 +162,7 @@ export const armSoc: SeedTrack = {
             "Describe standard vs extended frames and filters",
             "Interpret error counters and bus-off recovery",
           ],
+          estMinutes: 22,
         },
       ],
     },
@@ -178,6 +180,7 @@ export const armSoc: SeedTrack = {
             "Choose sampling time for a given source impedance",
             "Reduce noise with oversampling and averaging",
           ],
+          estMinutes: 20,
         },
         {
           slug: "dma",
@@ -188,6 +191,7 @@ export const armSoc: SeedTrack = {
             "Use circular and double-buffer modes for continuous data",
             "Handle cache coherency on Cortex-M7",
           ],
+          estMinutes: 20,
         },
       ],
     },
@@ -227,6 +231,7 @@ export const armSoc: SeedTrack = {
             "Choose Normal vs Device memory attributes",
             "Explain how the kernel maps peripheral registers with ioremap",
           ],
+          estMinutes: 22,
         },
         {
           slug: "exception-levels-and-trustzone",
@@ -265,6 +270,7 @@ export const armSoc: SeedTrack = {
             "Explain AXI channels, IDs and outstanding transactions",
             "Reason about write buffering and posted writes on peripheral buses",
           ],
+          estMinutes: 20,
         },
         {
           slug: "soc-power-clocks-resets",
@@ -275,6 +281,7 @@ export const armSoc: SeedTrack = {
             "Describe clock and reset controller sequencing for a peripheral",
             "Debug a block that is unclocked or held in reset",
           ],
+          estMinutes: 20,
         },
       ],
     },
