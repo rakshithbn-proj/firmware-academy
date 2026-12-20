@@ -18,7 +18,7 @@ backup and redeploys with automatic rollback. Claude must not touch the VPS, Doc
 without the owner's explicit approval for that specific action (CLAUDE.md hard rule 2). The owner has
 also declined SSH access and probing of the VPS or their computer: do not ask for or attempt either.
 
-**Curriculum: 80 / 104 lessons complete** ("complete" = hand-written lesson + hand-written check).
+**Curriculum: 91 / 104 lessons complete** ("complete" = hand-written lesson + hand-written check).
 
 | # | Track (slug) | Complete | State |
 |---|---|---|---|
@@ -26,7 +26,7 @@ also declined SSH access and probing of the VPS or their computer: do not ask fo
 | 2 | ARM and SoC Architecture (`arm-soc`) | 21 / 21 | Done (PR #7, merged) |
 | 3 | Embedded Linux and Device Drivers (`embedded-linux`) | 22 / 22 | Done (PR #8) |
 | 4 | GPU and Semiconductor Firmware (`gpu-semiconductor`) | 9 / 9 | Done (PR #9) |
-| 5 | Automotive System Design (`automotive`) | 3 / 14 | Partial |
+| 5 | Automotive System Design (`automotive`) | 14 / 14 | Done (PR #10) |
 | 6 | Avionics System Design (`avionics`) | 3 / 11 | Partial |
 | 7 | Senior Interview Preparation (`interview-prep`) | 2 / 7 | Partial |
 
@@ -35,8 +35,8 @@ Never describe a partial track as complete (owner's curriculum rule).
 ## 2. Work in flight
 
 Embedded Linux is complete: batch 1 (commit `a3379f0`, previous session) and batch 2 (this session) went
-into `main` together as PR #8 from branch `claude/stoic-sagan-brgz8m`. The GPU and Semiconductor track followed as PR #9 from
-the same branch. Next in order: Automotive, Avionics, Interview prep. Check the PR list for anything
+into `main` together as PR #8 from branch `claude/stoic-sagan-brgz8m`. The GPU and Semiconductor track followed as PR #9 and
+Automotive as PR #10, from the same branch. Next in order: Avionics, Interview prep. Check the PR list for anything
 still open before starting; each later track or batch gets its own PR (see §4 for the process and the
 PR routine below).
 
@@ -45,11 +45,8 @@ with squash once CI (`verify` + `docker`) is green (the owner's standing directi
 Claude's own PRs on green CI), then unsubscribe, delete the check-in and reset the working branch to
 `origin/main` (`git fetch origin main && git checkout -B <branch> origin/main && git push --force-with-lease`).
 
-## 3. Lessons still to write (24)
+## 3. Lessons still to write (13)
 
-- **Automotive (11):** `vehicle-ee-architecture`, `autosar-classic`, `autosar-adaptive`,
-  `automotive-ethernet`, `lin-and-flexray`, `firmware-safety-mechanisms`, `sotif-iso-21448`,
-  `iso-21434-cybersecurity`, `ecu-secure-boot-hsm`, `vehicle-ota-updates`, `can-bootloader-flashing`
 - **Avionics (8):** `federated-vs-ima`, `redundancy-and-voting`, `do-254-hardware`,
   `arp4754a-arp4761`, `mil-std-1553`, `afdx-arinc-664`, `deterministic-scheduling-wcet`,
   `coding-standards-static-analysis`

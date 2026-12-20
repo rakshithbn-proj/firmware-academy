@@ -47,10 +47,10 @@ Status legend: ✅ done · 🚧 in progress · ⏳ pending · ⛔ blocked (needs
 | ARM and SoC Architecture | 21 / 21 | **Complete** |
 | Embedded Linux and Device Drivers | 22 / 22 | **Complete** |
 | GPU and Semiconductor Firmware | 9 / 9 | **Complete** |
-| Automotive System Design | 3 / 14 | Partial |
+| Automotive System Design | 14 / 14 | Complete |
 | Avionics System Design | 3 / 11 | Partial |
 | Senior Interview Preparation | 2 / 7 | Partial |
-| **Total** | **80 / 104** (24 planned outlines) | |
+| **Total** | **91 / 104** (13 planned outlines) | |
 
 Advanced Embedded C/C++, ARM and SoC Architecture, Embedded Linux and Device Drivers, and GPU and Semiconductor Firmware are complete; the other three tracks are partial. Planned lessons show their outline and say so; with an API key they can be
 generated on demand (labelled AI-written, not counted).
@@ -215,6 +215,24 @@ check now waits up to 2 minutes.
   matches the same computation in Python. Each lesson's C blocks were checked line by line against the
   tested sources.
 - Coverage: 80 / 104 complete.
+
+### 2026-12-20 — Lessons: Automotive System Design completed (11 new lessons)
+- Track 5 is now **complete (14 / 14)**. New hand-written lessons with 5-question checks: Vehicle E/E
+  Architecture; AUTOSAR Classic; AUTOSAR Adaptive; Automotive Ethernet, SOME/IP and TSN; LIN and
+  FlexRay; Safety Mechanisms in Firmware; SOTIF (ISO 21448); ISO/SAE 21434; Secure Boot and HSMs in ECUs;
+  Over-the-Air Updates; Bootloaders and Flashing over CAN.
+- Every C example was compiled with `gcc -Wall -Wextra -Werror` and run against host tests with
+  assertions: an AUTOSAR E2E-style CRC-8 (SAE J1850 check value 0x4B) with alive-counter checks for repeated and lost frames,
+  ISO-TP segmentation and reassembly (sequence wrap and frame loss), bootloader validity decisions, LIN
+  protected IDs and enhanced checksums, a SOME/IP message whose bytes tshark's dissector decodes
+  correctly, SecOC with truncated freshness and CMAC (the AES-CMAC matches RFC 4493's test vector), COM
+  signal packing whose bytes match cantools for the same DBC layout, an RTE runnable against a mock RTE,
+  an OTA A/B trial-boot and multi-ECU campaign state machine (power loss, failed install, failed self-test),
+  and attack-potential feasibility rating. Each lesson's C blocks were checked line by line against the
+  tested sources. Numbers in worked examples (CAN and Ethernet frame times, Poisson validation distances)
+  were computed, not estimated. The TARA risk matrix is explicitly labelled as an organisation-defined
+  example.
+- Coverage: 91 / 104 complete.
 
 ## Next up (backlog)
 
