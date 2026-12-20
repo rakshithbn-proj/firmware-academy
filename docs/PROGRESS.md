@@ -44,15 +44,15 @@ Status legend: ✅ done · 🚧 in progress · ⏳ pending · ⛔ blocked (needs
 | Track | Complete lessons | Status |
 |---|---|---|
 | Advanced Embedded C/C++ | 20 / 20 | **Complete** |
-| ARM and SoC Architecture | 4 / 21 | Partial |
+| ARM and SoC Architecture | 21 / 21 | **Complete** |
 | Embedded Linux and Device Drivers | 6 / 22 | Partial |
 | GPU and Semiconductor Firmware | 2 / 9 | Partial |
 | Automotive System Design | 3 / 14 | Partial |
 | Avionics System Design | 3 / 11 | Partial |
 | Senior Interview Preparation | 2 / 7 | Partial |
-| **Total** | **40 / 104** (64 planned outlines) | |
+| **Total** | **57 / 104** (47 planned outlines) | |
 
-Advanced Embedded C/C++ is complete; the other six tracks are partial. Planned lessons show their outline and say so; with an API key they can be
+Advanced Embedded C/C++ and ARM and SoC Architecture are complete; the other five tracks are partial. Planned lessons show their outline and say so; with an API key they can be
 generated on demand (labelled AI-written, not counted).
 
 ## Production
@@ -147,6 +147,24 @@ check now waits up to 2 minutes.
 - Coverage: 40 / 104 complete.
 - Found while checking on a 375 px screen: wide tables broke words mid-way ("Com pile") because cells
   inherited `overflow-wrap: anywhere`. Cells now wrap at spaces and the table scrolls sideways.
+
+### 2026-12-20 — Lessons: ARM and SoC Architecture completed (17 new lessons)
+- Track 2 is now **complete (21 / 21)**. New hand-written lessons, each with a 5-question check:
+  - Architecture: ARM Cortex-M Overview, Memory Map and Bus Matrix, Clocks and PLLs.
+  - Interrupts: Interrupt Latency.
+  - Digital I/O and Timers: GPIO, Timers and PWM, Watchdogs.
+  - Serial Protocols: SPI, I²C, CAN Basics.
+  - Analog and DMA: ADC, DMA.
+  - Application Cores: The A, R and M Profiles; MMU and Virtual Memory.
+  - SoC Integration: SoC Boot Flow, AMBA Interconnect, SoC Power, Clocks and Resets.
+- Register-level STM32F4 examples (clock tree, GPIO, latency measurement, PWM and input capture,
+  watchdog and reset cause, SPI, DMA) compile for Cortex-M4 with clang against the CMSIS core and ST
+  device headers. The debounce filter, PSC/ARR calculator, ADC conversion and oversampling, and the
+  AArch64 address split were run on the host with checks.
+- Found while testing: the first I²C bus-recovery routine (stop clocking as soon as SDA goes high) failed
+  a simulation of a target stuck mid-byte, because the target can pull SDA low again for its next 0 bit
+  before the STOP. The lesson now uses the specification's fixed nine clocks and explains why.
+- Coverage: 57 / 104 complete.
 
 ## Next up (backlog)
 

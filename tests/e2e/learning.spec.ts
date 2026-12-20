@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { plannedLessonSlugs } from "../support/planned";
 import { login } from "./helpers";
+
+// The first planned lesson: generated here in mock mode (ai-off.spec.ts uses the second).
+const [generatedSlug] = plannedLessonSlugs();
 
 test.beforeEach(async ({ page }) => login(page));
 
@@ -19,13 +23,13 @@ test("browse a track, read a lesson and complete it", async ({ page }) => {
 });
 
 test("generate a missing lesson, take the quiz", async ({ page }) => {
-  await page.goto("/lessons/spi");
+  await page.goto(`/lessons/${generatedSlug}`);
   await page.getByTestId("generate-lesson").click();
   await expect(page.getByText("AI-written")).toBeVisible();
   await expect(page.getByText("Mock lesson generated")).toBeVisible();
 
   await page.getByTestId("generate-quiz").click();
-  await expect(page).toHaveURL(/\/lessons\/spi\/quiz\?q=\d+$/);
+  await expect(page).toHaveURL(new RegExp(`/lessons/${generatedSlug}/quiz\\?q=\\d+$`));
   await expect(page.getByRole("heading", { level: 1, name: "AI quiz" })).toBeVisible();
   for (let i = 0; i < 5; i++) {
     await page.getByRole("radio").nth(1).click();

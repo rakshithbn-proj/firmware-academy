@@ -5,6 +5,7 @@ import { loadCurriculum } from "@/lib/db/seed/content";
 import { seedQuizzes } from "@/lib/db/seed/quizzes-content";
 import { seedCurriculum } from "@/lib/db/seed/seed";
 import { closeDb, freshDb } from "../support/db";
+import { plannedLessonSlugs } from "../support/planned";
 
 afterAll(closeDb);
 
@@ -29,9 +30,10 @@ describe("curriculum seed", () => {
 
   it("never overwrites AI-generated lesson content", async () => {
     const db = await freshDb();
-    await db.update(lessons).set({ contentMd: "## AI text", contentSource: "ai" }).where(eq(lessons.slug, "spi"));
+    const [slug] = plannedLessonSlugs();
+    await db.update(lessons).set({ contentMd: "## AI text", contentSource: "ai" }).where(eq(lessons.slug, slug));
     await seedCurriculum(db);
-    const [row] = await db.select().from(lessons).where(eq(lessons.slug, "spi"));
+    const [row] = await db.select().from(lessons).where(eq(lessons.slug, slug));
     expect(row.contentMd).toBe("## AI text");
     expect(row.contentSource).toBe("ai");
   });
