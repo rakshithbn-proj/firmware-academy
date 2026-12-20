@@ -1,6 +1,6 @@
 // Streak and XP helpers. Days are ISO dates (YYYY-MM-DD) in UTC.
 
-export const XP = { lessonCompleted: 50, cardReviewed: 2, quizTaken: 20, quizPerfectBonus: 30 } as const;
+export const XP = { lessonCompleted: 50, cardReviewed: 2, quizTaken: 20, quizPerfectBonus: 30, exerciseSolved: 30, exerciseAttempt: 2, designSession: 40 } as const;
 
 export function isoDay(d: Date = new Date()): string {
   return d.toISOString().slice(0, 10);

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Icon } from "@/components/icons";
+import { OfflineLibrary } from "@/components/offline-library";
 import { RetryButton } from "./retry-button";
 
 export const metadata: Metadata = { title: "Offline" };
@@ -15,6 +16,9 @@ export default function OfflinePage() {
         Lessons you&apos;ve opened before are available offline. This page hasn&apos;t been saved yet.
       </p>
       <RetryButton />
+      <div className="mt-6 w-full max-w-md">
+        <OfflineLibrary emptyText="Download tracks from More → Offline to read them here without a connection." />
+      </div>
     </main>
   );
 }

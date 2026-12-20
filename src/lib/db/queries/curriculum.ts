@@ -1,4 +1,5 @@
 import "server-only";
+import { trackOfflinePages } from "@/lib/offline";
 import { asc, eq, sql } from "drizzle-orm";
 import { db } from "../client";
 import { lessonProgress, lessons, modules, tracks } from "../schema";
@@ -151,4 +152,43 @@ export async function overallProgress() {
     completed: ordered.filter((l) => l.status === "completed").length,
     inProgress: ordered.filter((l) => l.status === "in_progress").length,
   };
+}
+
+/** Per-lesson authoring state for the in-app coverage matrix. */
+export async function coverageRows() {
+  const rows = await db()
+    .select({
+      trackSlug: tracks.slug,
+      trackTitle: tracks.title,
+      trackPos: tracks.position,
+      moduleSlug: modules.slug,
+      moduleTitle: modules.title,
+      modulePos: modules.position,
+      lessonSlug: lessons.slug,
+      lessonTitle: lessons.title,
+      lessonPos: lessons.position,
+      contentSource: lessons.contentSource,
+      hasCheck: sql<boolean>`EXISTS (SELECT 1 FROM quiz q WHERE q.lesson_id = ${lessons.id} AND q.source = 'seed')`,
+      exercises: sql<number>`(SELECT count(*) FROM exercise e WHERE e.lesson_id = ${lessons.id})`.mapWith(Number),
+    })
+    .from(lessons)
+    .innerJoin(modules, eq(lessons.moduleId, modules.id))
+    .innerJoin(tracks, eq(modules.trackId, tracks.id))
+    .orderBy(asc(tracks.position), asc(modules.position), asc(lessons.position));
+  return rows;
+}
+
+/** Per track: the URLs worth saving for offline reading (the track page and every written lesson). */
+export async function offlinePages() {
+  const [trackRows, lessonRows] = await Promise.all([db().select().from(tracks).orderBy(asc(tracks.position)), allLessonsOrdered()]);
+  return trackRows.map((t) => {
+    const ls = lessonRows.filter((l) => l.trackId === t.id);
+    return {
+      slug: t.slug,
+      title: t.title,
+      total: ls.length,
+      written: ls.filter((l) => l.hasContent).length,
+      pages: trackOfflinePages(t, ls),
+    };
+  });
 }

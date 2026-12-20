@@ -4,6 +4,7 @@ import type { SVGProps } from "react";
 const paths: Record<string, React.ReactNode> = {
   home: <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
   book: <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5zM4 19.5V4.5M8 6h8M8 10h6" />,
+  folder: <path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" />,
   cards: (
     <>
       <rect x="3" y="6" width="14" height="14" rx="2" />
@@ -30,6 +31,30 @@ const paths: Record<string, React.ReactNode> = {
     <>
       <rect x="7" y="7" width="10" height="13" rx="5" />
       <path d="M9 4l1.5 2M15 4l-1.5 2M3 12h4M17 12h4M4 7l3 2M20 7l-3 2M4 18l3-2M20 18l-3-2" />
+    </>
+  ),
+  terminal: <path d="M4 4h16v16H4zM7 9l3 3-3 3M12 15h5" />,
+  gpu: <path d="M3 7h18v10H3zM7 17v3M12 17v3M17 17v3M7 10h4v4H7zM14 10h3M14 13h3" />,
+  car: <path d="M5 16h14M5 16v2M19 16v2M3 16v-4l2-5h14l2 5v4zM7 12.5h.01M17 12.5h.01" />,
+  plane: <path d="M21 15.5 13 11V5a1 1 0 0 0-2 0v6l-8 4.5V17l8-2.5V19l-2 1.5V22l3-1 3 1v-1.5L13 19v-4.5l8 2.5z" />,
+  briefcase: <path d="M3 8h18v12H3zM8 8V5h8v3M3 13h18" />,
+  bookmark: <path d="M6 3h12v18l-6-4-6 4z" />,
+  note: <path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6" />,
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+  download: <path d="M12 3v12M7 10l5 5 5-5M4 19h16" />,
+  github: <path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5a3 3 0 0 0-1-2.5c3-.3 6-1.5 6-6.5a5 5 0 0 0-1.4-3.5 4.7 4.7 0 0 0-.1-3.5s-1.1-.3-3.6 1.4a12.4 12.4 0 0 0-6.6 0C5.8 1.2 4.7 1.5 4.7 1.5a4.7 4.7 0 0 0-.1 3.5A5 5 0 0 0 3.2 8.5c0 5 3 6.2 6 6.5a3 3 0 0 0-1 2.5V21" />,
+  search: <path d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM21 21l-5-5" />,
+  play: <path d="M7 4v16l13-8z" />,
+  target: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="5" />
+      <circle cx="12" cy="12" r="1" />
     </>
   ),
   check: <path d="m5 12 5 5L20 7" />,

@@ -54,3 +54,66 @@ completed (XP awarded once). Manual "mark complete without a quiz" stays availab
 a quiz doesn't fit. In-progress quiz state lives in `localStorage`, not the database: it is
 disposable, per-device, and avoids a write per tap on a phone connection.
 
+
+## ADR-012 — Seven tracks, markdown content files, generated coverage matrix
+The curriculum was restructured into the seven tracks the owner asked for (C/C++, ARM/SoC, Embedded
+Linux, GPU/semiconductor, automotive, avionics, interview prep). Hand-written lesson text moved
+out of TypeScript into `content/lessons/<slug>.md`, so it can be written and reviewed as prose;
+lesson checks stay in typed files per track (`src/lib/db/seed/quizzes/<track>.ts`) so the
+compiler and unit tests validate them. "Complete" has one definition: a hand-written lesson plus a
+hand-written check. `npm run coverage` derives `docs/CURRICULUM.md` and the in-app `/coverage` page
+from the same seed data, and CI fails when the committed matrix is stale. This way the claimed
+coverage cannot drift from the real coverage. AI-generated lesson text is never counted.
+
+## ADR-013 — Three AI modes; the app is fully usable with AI off
+`aiMode()` is `live` (API key), `mock` (`AI_MOCK=1`, tests only) or `off` (neither). Off is a
+supported mode, not an error: AI controls render disabled with a reason, and `AiOffError` is thrown
+before the budget check so no usage is recorded. The tutor falls back to BM25 search over lesson
+sections and labels its answers as search results. E2E runs a second server with AI off to keep
+this mode working.
+
+## ADR-014 — Untrusted C runs in a separate, locked-down runner container
+Exercise code is untrusted input. It never runs in the app container. The runner is a separate
+image (gcc + Node built-ins, no npm dependencies) with a read-only root, tmpfs work dir, all
+capabilities dropped, no-new-privileges, uid 65534, 64 pids, 256 MB, 0.5 CPU. It sits on an
+internal-only network that can reach the app and nothing else, and calls need a bearer token. Inside,
+each run gets `prlimit` CPU, memory and file-size limits plus a wall-clock timeout. CI runs a smoke
+test with the production flags: a fork bomb is refused, the network is unreachable, large mallocs
+fail, infinite loops time out, and the root FS is read-only. Details: `docs/EXECUTION.md`.
+
+## ADR-015 — Bottom tabs on phones, sidebar on desktop
+Mobile-first stays the design baseline (375 px). From the `lg` breakpoint, the same navigation
+renders as a sidebar, and wide pages use the extra width for side-by-side
+panes where they help (exercise editor beside the instructions; dashboard and practice grids). One
+component tree is used rather than a separate desktop app.
+
+## ADR-016 — Source explorer pins commits and verifies every citation
+A source-grounded lesson is only trustworthy if its quotes are real. Opening a repository resolves the
+branch to a commit SHA and redirects to it, so every view and lesson refers to immutable content.
+Fetched files are cached in `source_file` (text only, ≤ 512 KB). Citations, whether typed by the
+owner or proposed by Claude, are validated against that cached file: ranges are clamped and
+out-of-range ones are dropped. The lesson page renders the excerpt from the cache, not from model
+output, with a permalink to the exact lines on GitHub. If the session's `GITHUB_TOKEN` is rejected,
+the client retries anonymously.
+
+## ADR-017 — Offline downloads with the Cache API, cleared on sign-out
+Visited pages were already readable offline. Explicit downloads make a whole track readable before
+a flight. The client fetches each lesson page with the session cookie (redirects to /login are
+treated as failures) and stores the HTML plus its static assets in a dedicated cache that service
+worker upgrades keep. Sign-out deletes the downloads, because they contain personal progress and
+notes. No server-side "offline bundle" was built: the cached pages are exactly what the app renders.
+
+## ADR-018 — An empty environment variable means unset
+Compose and `.env` files commonly contain `KEY=` lines. `env()` drops empty strings before zod
+parsing, so optional settings fall back to their defaults instead of failing validation (`RUNNER_URL=`
+crashed the app before this).
+
+## ADR-019 — Scripted deploys with backup, health gate and automatic rollback
+`deploy/deploy.sh` is the only supported way to deploy. It runs preflight checks before changing
+anything, takes a pre-deploy `pg_dump`, tags the images the running containers use as `:previous`,
+then builds and starts. If `/api/health` is not `ok` within 3 minutes, it re-tags `:previous`,
+checks out the previous commit and starts that. The script body sits inside `main()` so a rollback
+checkout cannot change the code bash is executing. The same script is exercised in CI (deploy,
+update, broken release → rollback). The GitHub workflow is manual-only and SSHes with pinned host
+keys. No image registry is used yet: publishing packages from a public repo is an owner decision,
+and building on the VPS fits in the 4 GB budget (`FA_SKIP_BUILD=1` covers prebuilt images).

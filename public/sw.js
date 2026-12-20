@@ -5,28 +5,38 @@
  *  - /_next/static/*: cache-first (content-hashed, immutable).
  *  - Page navigations: network-first, falling back to the cached copy, then /offline.
  *    Successful navigations are cached so visited lessons can be read offline.
+ *  - Downloads: pages the user downloads (Offline page) are written by the page itself into
+ *    fa-downloads-v1, which is never trimmed; the navigation fallback finds them there too.
  *  - Never cache /api/*, server actions (POST) or non-GET requests.
  */
 const VERSION = "v1";
 const STATIC_CACHE = `fa-static-${VERSION}`;
 const PAGE_CACHE = `fa-pages-${VERSION}`;
+const DOWNLOAD_CACHE = "fa-downloads-v1";
 const PRECACHE = ["/offline", "/icons/icon-192.png", "/icons/icon-512.png", "/manifest.webmanifest"];
 const MAX_PAGES = 60;
 
+/** Cache the offline page's own scripts and styles too, so its downloads list works offline. */
+async function precache() {
+  const cache = await caches.open(STATIC_CACHE);
+  await cache.addAll(PRECACHE);
+  const offline = await cache.match("/offline");
+  if (!offline) return;
+  const html = await offline.text();
+  const assets = new Set();
+  for (const m of html.matchAll(/(?:href|src)="(\/_next\/static\/[^"?#]+)[^"]*"/g)) assets.add(m[1]);
+  await Promise.all([...assets].map((a) => cache.add(a).catch(() => {})));
+}
+
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(STATIC_CACHE)
-      .then((cache) => cache.addAll(PRECACHE))
-      .then(() => self.skipWaiting()),
-  );
+  event.waitUntil(precache().then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => ![STATIC_CACHE, PAGE_CACHE].includes(k)).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => ![STATIC_CACHE, PAGE_CACHE, DOWNLOAD_CACHE].includes(k)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -77,7 +87,13 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(async () => (await caches.match(request)) || (await caches.match("/offline")) || Response.error()),
+        .catch(
+          async () =>
+            (await caches.match(request, { ignoreVary: true, ignoreSearch: false })) ||
+            (await caches.match(url.pathname, { ignoreVary: true })) ||
+            (await caches.match("/offline")) ||
+            Response.error(),
+        ),
     );
   }
 });

@@ -1,5 +1,5 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { eq, isNotNull } from "drizzle-orm";
 import { db } from "../client";
 import { lessons } from "../schema";
 
@@ -8,4 +8,13 @@ export async function saveGeneratedContent(lessonId: number, contentMd: string, 
     .update(lessons)
     .set({ contentMd, contentSource: "ai", contentGeneratedAt: now })
     .where(eq(lessons.id, lessonId));
+}
+
+/** Every lesson with a body (hand-written or AI-written), for local search. */
+export async function searchCorpus() {
+  const rows = await db()
+    .select({ lessonSlug: lessons.slug, lessonTitle: lessons.title, contentMd: lessons.contentMd })
+    .from(lessons)
+    .where(isNotNull(lessons.contentMd));
+  return rows.map((r) => ({ ...r, contentMd: r.contentMd ?? "" }));
 }

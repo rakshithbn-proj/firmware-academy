@@ -84,4 +84,9 @@ test("a failed quiz explains each answer and can send missed questions to review
   await page.goto("/lessons/nvic-and-isrs");
   await expect(page.getByText("Completed", { exact: true })).toHaveCount(0);
   await expect(page.getByTestId("start-lesson-check-best")).toHaveText(`0/${correct.length}`);
+
+  // The misses surface as a weak topic with its reasons.
+  await page.goto("/practice");
+  await expect(page.getByTestId("weak-topics")).toContainText("The NVIC and Interrupt Service Routines");
+  await expect(page.getByTestId("weak-topics")).toContainText("best quiz score 0%");
 });

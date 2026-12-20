@@ -17,8 +17,9 @@
     "db:seed": "tsx scripts/seed.ts",
     "hash-password": "tsx scripts/hash-password.ts",
     "check:secrets": "node scripts/check-secrets.mjs",
-    "verify": "npm run check:secrets && npm run lint && npm run typecheck && npm test && npm run build",
-    "build:migrate": "esbuild scripts/docker-migrate.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/migrate.mjs --log-level=warning"
+    "verify": "npm run check:secrets && npm run coverage -- --check && npm run lint && npm run typecheck && npm test && npm run build",
+    "build:migrate": "esbuild scripts/docker-migrate.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/migrate.mjs --log-level=warning",
+    "coverage": "tsx scripts/coverage.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AiStatusBanner } from "@/components/ai-status";
 import { PageHeader } from "@/components/ui";
+import { aiMode } from "@/lib/env";
 import { getThread } from "@/lib/db/queries/chat";
 import { getLesson } from "@/lib/db/queries/curriculum";
 import { ChatBox } from "../chat-box";
@@ -36,6 +38,7 @@ export default async function ThreadPage({
           subtitle={lesson ? `About: ${lesson.title}` : "General question"}
           back={lesson ? { href: `/lessons/${lesson.slug}`, label: "Back to lesson" } : { href: "/tutor", label: "All chats" }}
         />
+        <AiStatusBanner mode={aiMode()} context="tutor" />
         <ChatBox lessonSlug={lesson?.slug} initialMessages={[]} suggestions={suggestions} />
       </>
     );
@@ -54,6 +57,7 @@ export default async function ThreadPage({
         back={{ href: "/tutor", label: "All chats" }}
         action={<DeleteThreadButton id={thread.id} />}
       />
+      <AiStatusBanner mode={aiMode()} context="tutor" />
       <ChatBox
         key={thread.id}
         threadId={thread.id}

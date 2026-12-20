@@ -5,18 +5,24 @@ import { monthToDateSpend } from "@/lib/ai/budget";
 import { continueLesson, overallProgress } from "@/lib/db/queries/curriculum";
 import { dueCount } from "@/lib/db/queries/flashcards";
 import { activitySummary } from "@/lib/db/queries/progress";
-import { aiMockEnabled, env } from "@/lib/env";
+import { lessonStats } from "@/lib/db/queries/library";
+import { revisionQueue, weakTopics } from "@/lib/learning/recommend";
+import { RevisionCard, WeakTopicsCard } from "@/components/recommendations";
+import { aiMode, env } from "@/lib/env";
 
 export default async function DashboardPage() {
-  const [next, progress, activity, due, spent] = await Promise.all([
+  const [next, progress, activity, due, spent, stats] = await Promise.all([
     continueLesson(),
     overallProgress(),
     activitySummary(),
     dueCount(),
     monthToDateSpend(),
+    lessonStats(),
   ]);
+  const weak = weakTopics(stats, 3);
+  const revision = revisionQueue(stats, new Date(), 3);
   const budget = env().AI_MONTHLY_BUDGET_USD;
-  const mock = aiMockEnabled();
+  const mode = aiMode();
   const maxWeekXp = Math.max(50, ...activity.week.map((d) => d.xp));
 
   return (
@@ -54,7 +60,7 @@ export default async function DashboardPage() {
       )}
 
       <div className="grid grid-cols-2 gap-3">
-        <Link href="/review" className="card block">
+        <Link href="/review" className="card block" data-testid="dashboard-review">
           <div className="flex items-center gap-2 text-muted">
             <Icon name="cards" className="size-5" />
             <span className="text-sm">Due cards</span>
@@ -74,6 +80,13 @@ export default async function DashboardPage() {
           </p>
         </div>
       </div>
+
+      {(weak.length > 0 || revision.length > 0) && (
+        <div className="grid gap-4 lg:grid-cols-2">
+          {weak.length > 0 && <WeakTopicsCard items={weak} />}
+          {revision.length > 0 && <RevisionCard items={revision} />}
+        </div>
+      )}
 
       <div className="card">
         <div className="mb-2 flex items-center justify-between text-sm">
@@ -112,8 +125,8 @@ export default async function DashboardPage() {
           AI spend this month
         </span>
         <span className="font-semibold">
-          {mock ? (
-            <span className="chip">mock mode</span>
+          {mode !== "live" ? (
+            <span className="chip">{mode === "mock" ? "mock mode" : "AI off"}</span>
           ) : (
             <>
               ${spent.toFixed(2)} <span className="font-normal text-muted">/ ${budget.toFixed(0)}</span>

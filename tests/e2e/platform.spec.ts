@@ -1,0 +1,79 @@
+import { expect, test } from "@playwright/test";
+import { seedExercises } from "../../src/lib/db/seed/exercises-content";
+import { login } from "./helpers";
+
+test.beforeEach(async ({ page }) => login(page));
+
+test("coverage page distinguishes complete from planned content", async ({ page }) => {
+  await page.goto("/tracks");
+  await expect(page.getByRole("link", { name: /Advanced Embedded Linux and Device Drivers/ })).toBeVisible();
+  await page.getByTestId("coverage-link").click();
+  await expect(page.getByTestId("coverage-summary")).toContainText(/\d+ lessons: \d+ complete, \d+ partial, \d+ planned/);
+  await expect(page.getByTestId("coverage-track")).toHaveCount(7);
+});
+
+test("notes, bookmarks and history are saved and listed in the library", async ({ page }) => {
+  await page.goto("/lessons/volatile-and-mmio");
+  await page.getByLabel("New note").fill("Remember: **volatile** is not atomic.");
+  await page.getByTestId("save-note").click();
+  await expect(page.getByTestId("note")).toContainText("volatile is not atomic");
+  await page.getByTestId("bookmark-lesson").click();
+  await expect(page.getByTestId("bookmark-lesson")).toHaveText(/Bookmarked/);
+
+  await page.reload();
+  await expect(page.getByTestId("note")).toHaveCount(1);
+  await expect(page.getByTestId("bookmark-lesson")).toHaveAttribute("aria-pressed", "true");
+
+  await page.goto("/library?tab=notes");
+  await expect(page.getByTestId("library-notes")).toContainText("volatile is not atomic");
+  await page.goto("/library?tab=bookmarks");
+  await expect(page.getByTestId("library-bookmarks")).toContainText("volatile and Memory-Mapped I/O");
+  await page.goto("/library?tab=history");
+  await expect(page.getByTestId("library-history")).toContainText("volatile and Memory-Mapped I/O");
+});
+
+test("a lesson reopens exactly where reading stopped", async ({ page }) => {
+  await page.goto("/lessons/pointers-and-memory-layout");
+  await page.getByRole("heading", { name: "Endianness", exact: true }).scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 40);
+  // Position is saved ~1.5 s after scrolling stops.
+  const saved = page.waitForRequest((r) => r.url().endsWith("/api/reading") && r.method() === "POST");
+  await saved;
+  await page.waitForTimeout(300);
+  await page.goto("/");
+  await page.goto("/lessons/pointers-and-memory-layout");
+  await expect(page.getByTestId("resumed")).toContainText("Resumed at:");
+  await expect(page.getByRole("heading", { name: "Endianness", exact: true })).toBeInViewport();
+});
+
+test("coding exercise: failing and passing runs through the isolated runner", async ({ page }) => {
+  const ex = seedExercises.find((e) => e.slug === "field-insert-extract")!;
+  await page.goto("/practice");
+  await page.getByTestId("practice-exercises").click();
+  await page.getByRole("link", { name: /Insert and extract register fields/ }).click();
+
+  await page.getByTestId("run-tests").click();
+  await expect(page.getByTestId("run-result")).toContainText("Some tests failed");
+
+  await page.getByTestId("code-editor").fill(ex.solution);
+  await page.getByTestId("run-tests").click();
+  await expect(page.getByTestId("run-result")).toContainText("All tests passed");
+  await expect(page.getByTestId("run-result")).toContainText("+30 XP");
+
+  // Draft persisted; solved state shows in the list and on the practice hub.
+  await page.reload();
+  await expect(page.getByTestId("code-editor")).toHaveValue(ex.solution);
+  await page.goto("/practice");
+  await expect(page.getByTestId("practice-exercises")).toContainText(`1/${seedExercises.length} solved`);
+  await page.goto("/lessons/bit-manipulation");
+  await expect(page.getByTestId("lesson-exercises")).toContainText("Insert and extract register fields");
+});
+
+test("hints and the reference solution are revealed on request", async ({ page }) => {
+  await page.goto("/exercises/crc8-frame-check");
+  await page.getByTestId("show-hint").click();
+  await expect(page.getByText("XOR each byte into the CRC")).toBeVisible();
+  page.once("dialog", (d) => d.accept());
+  await page.getByTestId("reveal-solution").click();
+  await expect(page.getByTestId("solution")).toContainText("0x07u");
+});

@@ -1,8 +1,12 @@
 import "server-only";
 import type { BetaMessageParam } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { generateStructured, streamText } from "./client";
-import { mockFlashcards, mockLesson, mockQuiz, mockTutorReply } from "./mock";
+import { mockDesignReview, mockSourceLesson, mockFlashcards, mockLesson, mockQuiz, mockTutorReply } from "./mock";
 import {
+  DESIGN_REVIEW_SYSTEM,
+  SOURCE_LESSON_SYSTEM,
+  sourceLessonPrompt,
+  designReviewPrompt,
   FLASHCARDS_SYSTEM,
   flashcardsPrompt,
   LESSON_SYSTEM,
@@ -13,7 +17,7 @@ import {
   TUTOR_SYSTEM,
   tutorLessonContext,
 } from "./prompts";
-import { FlashcardsSchema, LessonSchema, QuizSchema, sanitizeFlashcards, sanitizeQuiz } from "./schemas";
+import { DesignReviewSchema, SourceLessonSchema, FlashcardsSchema, LessonSchema, QuizSchema, sanitizeFlashcards, sanitizeQuiz } from "./schemas";
 
 export async function generateLesson(l: LessonContext) {
   const out = await generateStructured({
@@ -74,5 +78,52 @@ export async function tutorReply(opts: {
     onText: opts.onText,
     signal: opts.signal,
     mock: () => mockTutorReply(lastQuestion, opts.lesson?.title),
+  });
+}
+
+export async function reviewDesign(d: {
+  title: string;
+  brief: string;
+  givens: string[];
+  durationMin: number;
+  sections: { id: string; title: string; answer: string }[];
+  rubric: { id: string; section: string; label: string }[];
+}) {
+  const answers = Object.fromEntries(d.sections.map((s) => [s.id, s.answer]));
+  const out = await generateStructured({
+    feature: "design_review",
+    system: [DESIGN_REVIEW_SYSTEM],
+    prompt: designReviewPrompt(d),
+    schema: DesignReviewSchema,
+    effort: "high",
+    maxTokens: 16000,
+    mock: () => mockDesignReview(d.rubric, answers),
+  });
+  const ids = new Set(d.rubric.map((r) => r.id));
+  return {
+    ...out,
+    items: out.items.filter((i) => ids.has(i.id)).map((i) => ({ ...i, score: Math.min(2, Math.max(0, Math.round(i.score))) })),
+  };
+}
+
+/** Explain a pinned source excerpt. Citations are returned raw; callers must validate them. */
+export async function explainSource(d: {
+  owner: string;
+  repo: string;
+  sha: string;
+  path: string;
+  language: string;
+  start: number;
+  end: number;
+  numbered: string;
+}) {
+  return generateStructured({
+    feature: "source_lesson",
+    system: [SOURCE_LESSON_SYSTEM],
+    prompt: sourceLessonPrompt(d),
+    schema: SourceLessonSchema,
+    effort: "high",
+    maxTokens: 16000,
+    mock: () => mockSourceLesson(d),
   });
 }

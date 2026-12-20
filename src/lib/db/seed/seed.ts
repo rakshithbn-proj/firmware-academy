@@ -1,17 +1,19 @@
 // Idempotent curriculum upsert keyed by slug. Safe to run on every deploy.
 // Accepts any drizzle instance so it can run from scripts, tests and the migrate container.
 import { createHash } from "node:crypto";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, notExists, notInArray, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import { shuffleChoices } from "../../learning/quiz";
-import { lessons, modules, quizzes, tracks, type QuizQuestion } from "../schema";
-import { curriculum as defaultCurriculum, type SeedTrack } from "./curriculum";
+import { exercises, lessons, modules, quizzes, tracks, type QuizQuestion } from "../schema";
+import { seedExercises as defaultExercises, type SeedExercise } from "./exercises-content";
+import type { SeedTrack } from "./curriculum";
+import { loadCurriculum } from "./content";
 import { seedQuizzes as defaultQuizzes } from "./quizzes-content";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyDb = PostgresJsDatabase<any>;
 
-export type SeedResult = { tracks: number; modules: number; lessons: number; quizzes: number };
+export type SeedResult = { tracks: number; modules: number; lessons: number; quizzes: number; exercises: number; removed: number };
 
 /** The stored form of a hand-written quiz (choices shuffled) and its content hash. */
 export function prepareSeedQuiz(questions: QuizQuestion[]) {
@@ -22,10 +24,11 @@ export function prepareSeedQuiz(questions: QuizQuestion[]) {
 
 export async function seedCurriculum(
   db: AnyDb,
-  curriculum: SeedTrack[] = defaultCurriculum,
+  curriculum: SeedTrack[] = loadCurriculum(),
   quizBank: Record<string, QuizQuestion[]> = defaultQuizzes,
+  exerciseBank: SeedExercise[] = defaultExercises,
 ): Promise<SeedResult> {
-  const result: SeedResult = { tracks: 0, modules: 0, lessons: 0, quizzes: 0 };
+  const result: SeedResult = { tracks: 0, modules: 0, lessons: 0, quizzes: 0, exercises: 0, removed: 0 };
   await db.transaction(async (tx) => {
     for (const [ti, t] of curriculum.entries()) {
       const [trackRow] = await tx
@@ -99,6 +102,51 @@ export async function seedCurriculum(
         }
       }
     }
+
+    // Exercises: upserted by slug and attached to their lesson. Submissions and drafts are kept.
+    const lessonIds = new Map((await tx.select({ id: lessons.id, slug: lessons.slug }).from(lessons)).map((l) => [l.slug, l.id]));
+    for (const [i, e] of exerciseBank.entries()) {
+      const values = {
+        lessonId: lessonIds.get(e.lessonSlug) ?? null,
+        title: e.title,
+        difficulty: e.difficulty,
+        promptMd: e.promptMd,
+        starter: e.starter,
+        tests: e.tests,
+        solution: e.solution,
+        hints: e.hints,
+        position: i,
+      };
+      await tx
+        .insert(exercises)
+        .values({ slug: e.slug, ...values })
+        .onConflictDoUpdate({ target: exercises.slug, set: { ...values, updatedAt: new Date() } });
+      result.exercises++;
+    }
+
+    // Modules and tracks that left the curriculum are removed once nothing is left inside them
+    // (their lessons moved elsewhere). Lessons are never deleted here, so progress is never lost.
+    const moduleSlugs = curriculum.flatMap((t) => t.modules.map((m) => m.slug));
+    const trackSlugs = curriculum.map((t) => t.slug);
+    const goneModules = await tx
+      .delete(modules)
+      .where(
+        and(
+          notInArray(modules.slug, moduleSlugs),
+          notExists(tx.select({ x: sql`1` }).from(lessons).where(eq(lessons.moduleId, modules.id))),
+        ),
+      )
+      .returning({ id: modules.id });
+    const goneTracks = await tx
+      .delete(tracks)
+      .where(
+        and(
+          notInArray(tracks.slug, trackSlugs),
+          notExists(tx.select({ x: sql`1` }).from(modules).where(eq(modules.trackId, tracks.id))),
+        ),
+      )
+      .returning({ id: tracks.id });
+    result.removed = goneModules.length + goneTracks.length;
   });
   return result;
 }

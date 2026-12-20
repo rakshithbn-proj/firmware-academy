@@ -15,6 +15,20 @@
       "when": 1797700182083,
       "tag": "0001_quiz_source",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797703073392,
+      "tag": "0002_learning_platform",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797704736065,
+      "tag": "0003_source_lesson_origin",
+      "breakpoints": true
     }
   ]
 }

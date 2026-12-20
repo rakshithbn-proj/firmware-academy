@@ -10,7 +10,15 @@ export default async function TracksPage() {
   const tracks = await listTracks();
   return (
     <>
-      <PageHeader title="Learn" subtitle="Tracks from C fundamentals to production firmware." />
+      <PageHeader
+        title="Learn"
+        subtitle="Seven tracks, from embedded C to senior interviews."
+        action={
+          <Link href="/coverage" className="btn-ghost shrink-0 text-sm" data-testid="coverage-link">
+            Coverage
+          </Link>
+        }
+      />
       <ul className="flex flex-col gap-3">
         {tracks.map((t) => (
           <li key={t.id}>

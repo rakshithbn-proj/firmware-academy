@@ -14,6 +14,14 @@ export const envSchema = z.object({
   ANTHROPIC_MODEL: z.string().default("claude-opus-5-5"),
   AI_MOCK: boolish,
   AI_MONTHLY_BUDGET_USD: z.coerce.number().nonnegative().default(20),
+  /** Isolated code runner (runner/). Both unset → exercises work in self-check mode. */
+  RUNNER_URL: z.string().url().optional(),
+  RUNNER_TOKEN: z.string().min(16).optional(),
+  /** Optional GitHub token for the source explorer (raises the API rate limit). Read-only, public repos. */
+  GITHUB_TOKEN: z.string().optional(),
+  /** API/raw endpoints; overridden only by tests (a local fake GitHub). */
+  GITHUB_API_URL: z.string().url().default("https://api.github.com"),
+  GITHUB_RAW_URL: z.string().url().default("https://raw.githubusercontent.com"),
   /** Set to 1 only when served over plain HTTP outside development (e.g. local docker test). */
   INSECURE_COOKIES: boolish,
 });
@@ -25,7 +33,9 @@ let cached: Env | undefined;
 /** Validated environment. Parsed lazily so `next build` does not need runtime secrets. */
 export function env(): Env {
   if (cached) return cached;
-  const parsed = envSchema.safeParse(process.env);
+  // Empty values (e.g. `RUNNER_URL=` or an unset ${VAR} in docker compose) mean "not set".
+  const raw = Object.fromEntries(Object.entries(process.env).filter(([, v]) => v !== ""));
+  const parsed = envSchema.safeParse(raw);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`).join("\n");
     throw new Error(`Invalid environment configuration:\n${issues}`);
@@ -34,9 +44,20 @@ export function env(): Env {
   return cached;
 }
 
-/** True when AI calls must not hit the network. */
+export type AiMode = "live" | "mock" | "off";
+
+/**
+ * live — real Anthropic calls; mock — deterministic fakes (tests, CI, dev; only when AI_MOCK=1);
+ * off — no key configured: AI features are unavailable and say so (no fake answers in production).
+ */
+export function aiMode(e: Env = env()): AiMode {
+  if (e.AI_MOCK) return "mock";
+  return e.ANTHROPIC_API_KEY ? "live" : "off";
+}
+
+/** True when AI calls must not hit the network and should return deterministic fakes. */
 export function aiMockEnabled(e: Env = env()): boolean {
-  return e.AI_MOCK || !e.ANTHROPIC_API_KEY;
+  return aiMode(e) === "mock";
 }
 
 /** For tests only. */

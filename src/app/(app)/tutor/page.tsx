@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { EmptyState, PageHeader } from "@/components/ui";
+import { AiStatusBanner } from "@/components/ai-status";
 import { listThreads } from "@/lib/db/queries/chat";
+import { aiMode } from "@/lib/env";
 
 export const metadata: Metadata = { title: "Tutor" };
 
@@ -19,6 +21,7 @@ export default async function TutorIndexPage() {
           </Link>
         }
       />
+      <AiStatusBanner mode={aiMode()} context="tutor" />
       {threads.length === 0 ? (
         <EmptyState icon="chat" title="No conversations yet">
           Start a new chat, or open a lesson and tap &ldquo;Ask the tutor&rdquo;.

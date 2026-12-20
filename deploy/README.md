@@ -1,24 +1,30 @@
-# Deployment runbook (prepared — not yet executed)
+# Deployment runbook
 
-> **Status:** nothing in this folder has been applied to the VPS. Deployment requires the owner's
-> explicit approval. Claude must not SSH into or modify production without it.
+> **Status:** rehearsed end to end, **not yet run on the VPS**. This repository is public:
+> `deploy/app.env`, `deploy/backups/` and `deploy/.deployed` stay on the server and are git-ignored.
 
-Target: Ubuntu VPS (4 GB RAM) with an existing Docker Compose + Traefik stack.
+Target: Ubuntu VPS (4 GB RAM) with an existing Docker Compose + Traefik stack. The stack is the
+separate compose project `firmware-academy`; it adds containers, one volume and two private
+networks, and joins the existing `root_default` network. It never edits Traefik or other apps.
 
 | Setting | Value |
 |---|---|
 | URL | `https://learning.srv922449.hstgr.cloud` |
-| Traefik network | `root_default` (external) |
+| Traefik network | `root_default` (external, must already exist) |
 | Cert resolver | `mytlschallenge` |
-| Entrypoint | `websecure` (verify against the existing Traefik config) |
-| App memory limit | 512 MB · DB memory limit 384 MB |
+| Entrypoint | `websecure` (check against the existing Traefik config on the first deploy) |
+| Memory limits | app 512 MB · db 384 MB · runner 256 MB (total ≤ 1.15 GB) |
 
 ## What runs
 
-- `app` — the Next.js standalone server (non-root, port 3000, healthcheck `/api/health`).
-  On start it runs `migrate.mjs` (SQL migrations + idempotent curriculum seed), then the server.
-- `db` — PostgreSQL 16 on a private `internal` network only. No published ports; not reachable
-  from Traefik or the internet. Data in the `fa_pgdata` volume.
+| Service | What it is | Networks |
+|---|---|---|
+| `app` | Next.js standalone server, non-root, healthcheck `/api/health`. On start it runs `migrate.mjs` (SQL migrations + idempotent curriculum seed), then the server. | `internal`, `sandbox`, `root_default` |
+| `db` | PostgreSQL 16, data in the `fa_pgdata` volume. No published ports. | `internal` |
+| `runner` | Isolated C compiler/runner for coding exercises: read-only root, tmpfs `/work`, all capabilities dropped, uid 65534, 64 pids, 256 MB, 0.5 CPU, no internet. See [docs/EXECUTION.md](../docs/EXECUTION.md). | `sandbox` (internal-only) |
+
+Only `app` is reachable from Traefik. `db` and `runner` are not reachable from the internet, and
+`runner` cannot reach anything except the app.
 
 ## First deployment
 
@@ -28,69 +34,117 @@ sudo mkdir -p /opt/firmware-academy && sudo chown "$USER" /opt/firmware-academy
 git clone https://github.com/rakshithbn-proj/firmware-academy /opt/firmware-academy
 cd /opt/firmware-academy/deploy
 
-# 2. Secrets — this file stays on the server
+# 2. Secrets: this file stays on the server
 cp app.env.example app.env && chmod 600 app.env
-#    - POSTGRES_PASSWORD / SESSION_SECRET: long random strings
-#      node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
-#    - APP_PASSWORD_HASH: generate without installing Node on the host:
-docker build -t firmware-academy:latest ..   # also used by compose below
+rnd() { openssl rand -base64 48 | tr -d '\n/+=' | cut -c1-48; }
+#    POSTGRES_PASSWORD, SESSION_SECRET, RUNNER_TOKEN: one `rnd` value each (different values)
+#    APP_PASSWORD_HASH: generate with the app image (no Node needed on the host):
+docker build -t firmware-academy:latest ..
 docker run --rm -it --entrypoint node firmware-academy:latest -e '
   const c=require("crypto");const rl=require("readline").createInterface({input:process.stdin,output:process.stderr});
   rl.question("Password: ",p=>{const s=c.randomBytes(16);c.scrypt(p.normalize("NFKC"),s,64,{N:32768,r:8,p:1,maxmem:67108864},(e,k)=>{
   console.log("APP_PASSWORD_HASH=scrypt:32768:8:1:"+s.toString("base64url")+":"+k.toString("base64url"));rl.close();});});'
-#    - ANTHROPIC_API_KEY, AI_MOCK=0, AI_MONTHLY_BUDGET_USD
+#    ANTHROPIC_API_KEY + AI_MOCK=0 + AI_MONTHLY_BUDGET_USD (leave the key empty to run without AI)
+#    GITHUB_TOKEN (optional, read-only, no scopes): raises the source explorer's rate limit
 
-# 3. Start
-docker compose -f docker-compose.prod.yml --env-file app.env up -d --build
-docker compose -f docker-compose.prod.yml --env-file app.env logs -f app   # expect "[migrate] ..." then "Ready"
-
-# 4. Verify
-curl -fsS https://learning.srv922449.hstgr.cloud/api/health    # {"status":"ok"}
+# 3. Deploy (preflight, build, start, health gate)
+./deploy.sh
 ```
 
-## Updating
+Without `ANTHROPIC_API_KEY` the app runs with AI **off**: lessons, quizzes, flashcards, studio,
+exercises and explorer work; the tutor answers from lesson text and AI buttons are disabled.
+
+## `deploy.sh`
 
 ```bash
-cd /opt/firmware-academy && git pull --ff-only
-cd deploy && docker compose -f docker-compose.prod.yml --env-file app.env up -d --build
-docker image prune -f
+cd /opt/firmware-academy && git fetch origin && git checkout --detach <commit> && deploy/deploy.sh
 ```
 
-Migrations run automatically on container start and are forward-only. Build on the VPS uses
-~1 GB RAM briefly; if memory is tight, build in GitHub Actions and pull an image instead (future
-work: push to GHCR — needs owner approval for package publishing).
+1. **Preflight**, before changing anything (exit 1 on failure): `app.env` exists, is `chmod 600`,
+   has no placeholder values, and the four secrets are at least 16 characters; docker + compose
+   present; `root_default` exists; ≥ 1.2 GB RAM free for the build; ≥ 5 GB disk; DNS resolves.
+2. **Backup**: if the database is running, `pg_dump -Fc` to `backups/pre-deploy-<date>-<commit>.dump`
+   (mode 0600). An empty dump aborts the deploy. Pre-deploy dumps older than 30 days are pruned.
+3. **Remember the running images** as `:previous` (the images the containers actually use).
+4. **Build and start** (`compose build` + `up -d`). `FA_SKIP_BUILD=1` starts images that are already
+   loaded instead of building, for when RAM is tight.
+5. **Health gate**: `/api/health` inside the app container must report `ok` within 3 minutes
+   (`FA_HEALTH_TRIES`, 3 s each). Then the public URL is checked; a failure there is a warning
+   (Traefik/DNS), not a rollback.
+6. **Rollback** if the gate fails (exit 2): re-tag `:previous`, check out the previous commit,
+   `up -d --no-build`, check health again. If even that fails, restore the backup (below).
+
+On success the commit is written to `deploy/.deployed` and dangling images of this project are pruned.
+
+Rehearsed in a cloud container against a real Traefik v3.6 with these exact labels (first deploy,
+update with backup, broken release rolled back, backup restored into a scratch database, security
+headers through Traefik). CI runs the same deploy/update/rollback sequence on every push.
+
+## Deploying from GitHub Actions (optional)
+
+`.github/workflows/deploy.yml` runs `deploy.sh` over SSH. It is manual only (Actions → Deploy → Run
+workflow); it refuses commits that are not on `main` or have no green CI run, and checks the public
+URL afterwards. One-time owner setup:
+
+1. On the VPS, create a key for this purpose only and allow it for the deploy user:
+   `ssh-keygen -t ed25519 -N '' -f fa_deploy && cat fa_deploy.pub >> ~/.ssh/authorized_keys`
+2. GitHub → Settings → Environments → **production** (optionally add yourself as a required reviewer).
+   Add environment secrets:
+   - `VPS_HOST`: the server's hostname or IP
+   - `VPS_USER`: the deploy user (member of the `docker` group, owns `/opt/firmware-academy`)
+   - `VPS_SSH_KEY`: contents of `fa_deploy` (then delete that file from the server)
+   - `VPS_KNOWN_HOSTS`: output of `ssh-keyscan -t ed25519 <host>` run from a trusted machine
+     (host keys are pinned; the workflow never disables host key checking)
 
 ## Backups
 
-Nightly logical backup, 14-day retention (add to the host crontab):
+Nightly logical backup with 14-day retention (add to the deploy user's crontab):
 
 ```cron
-15 3 * * * cd /opt/firmware-academy/deploy && mkdir -p backups && docker compose -f docker-compose.prod.yml --env-file app.env exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > backups/fa-$(date +\%F).dump && find backups -name 'fa-*.dump' -mtime +14 -delete
+15 3 * * * umask 077; cd /opt/firmware-academy/deploy && mkdir -p backups && docker compose -f docker-compose.prod.yml --env-file app.env exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > backups/fa-$(date +\%F).dump && find backups -name 'fa-*.dump' -mtime +14 -delete
 ```
 
-Restore:
+These backups are on the same disk as the database. Copy them off the server too (any storage you
+already use); that part is an owner decision.
+
+Restore (into the running stack):
 
 ```bash
 docker compose -f docker-compose.prod.yml --env-file app.env exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists' < backups/fa-YYYY-MM-DD.dump
 ```
 
-`deploy/backups/` and `deploy/app.env` are git-ignored — never commit them.
-
-## Rollback
+Test a backup without touching the live database:
 
 ```bash
-git checkout <previous-good-commit>
-docker compose -f docker-compose.prod.yml --env-file app.env up -d --build
+C="docker compose -f docker-compose.prod.yml --env-file app.env"
+$C exec -T db sh -c 'createdb -U "$POSTGRES_USER" restore_test && pg_restore -U "$POSTGRES_USER" -d restore_test --no-owner' < backups/fa-YYYY-MM-DD.dump
+$C exec -T db sh -c 'psql -U "$POSTGRES_USER" -d restore_test -c "select count(*) from lesson"; dropdb -U "$POSTGRES_USER" restore_test'
 ```
 
-Schema migrations are additive by convention; if a migration must be reverted, restore the
-backup taken before the deploy.
+## Manual rollback
+
+`deploy.sh` rolls back on its own. To go back to an older release later:
+
+```bash
+cd /opt/firmware-academy && git checkout --detach <good-commit> && deploy/deploy.sh
+```
+
+Migrations are forward-only and additive by convention. If a migration must be reverted, restore
+the pre-deploy dump taken before that release.
+
+## Removing the app
+
+```bash
+cd /opt/firmware-academy/deploy && docker compose -f docker-compose.prod.yml --env-file app.env down
+# add -v only if you also want to delete the database volume (irreversible)
+```
 
 ## Security checklist
 
-- [ ] `app.env` is `chmod 600`, owned by the deploy user, not in git.
-- [ ] `db` has no `ports:` and is only on `internal`.
-- [ ] Traefik terminates TLS with `mytlschallenge`; app sends HSTS.
+- [ ] `app.env` is `chmod 600`, owned by the deploy user, not in git (`deploy.sh` enforces 600).
+- [ ] `db` has no `ports:` and is only on `internal`; `runner` only on `sandbox` (internal).
+- [ ] Traefik terminates TLS with `mytlschallenge`; the app sends HSTS, CSP, frame-deny.
 - [ ] Strong unique password; login is rate-limited per IP (5 failures / 15 min).
 - [ ] `AI_MONTHLY_BUDGET_USD` set; also set a spend limit in the Anthropic Console.
+- [ ] `RUNNER_TOKEN` random and different from the other secrets.
 - [ ] Rotate `SESSION_SECRET` to sign out all devices.

@@ -119,3 +119,50 @@ export function threadTitleFrom(question: string): string {
   const oneLine = question.replace(/\s+/g, " ").trim();
   return oneLine.length > 60 ? `${oneLine.slice(0, 57)}…` : oneLine || "New chat";
 }
+
+export const DESIGN_REVIEW_SYSTEM = `You are a principal embedded-systems engineer reviewing a timed system-design exercise
+inside Firmware Academy, a private learning app for firmware engineering.
+${LEARNER_PROFILE}
+Judge only what the learner wrote, against the rubric you are given. Be specific and fair: quote or paraphrase
+the answer as evidence, give credit for correct alternatives to the reference points, and say plainly what is missing.
+Scores: 0 = missed, 1 = partly covered, 2 = fully covered. Return one item per rubric id.`;
+
+export function designReviewPrompt(d: {
+  title: string;
+  brief: string;
+  givens: string[];
+  durationMin: number;
+  sections: { title: string; answer: string }[];
+  rubric: { id: string; label: string }[];
+}): string {
+  const sections = d.sections.map((s) => `### ${s.title}\n${s.answer.trim() || "(left blank)"}`).join("\n\n");
+  const rubric = d.rubric.map((r) => `- ${r.id}: ${r.label}`).join("\n");
+  return `Scenario: ${d.title} (${d.durationMin}-minute session)
+${d.brief}
+Givens:
+${d.givens.map((g) => `- ${g}`).join("\n")}
+
+The learner's answer:
+${sections}
+
+Rubric:
+${rubric}`;
+}
+
+export const SOURCE_LESSON_SYSTEM = `You turn real source code into a short lesson for Firmware Academy, a firmware-engineering learning app.
+${LEARNER_PROFILE}
+You are given an excerpt of one file from a public repository, pinned to a commit, with line numbers.
+Explain what the code does, why it is written that way, and which embedded/firmware concepts it shows.
+Rules:
+- Ground every claim in the excerpt. If something depends on code you cannot see, say so explicitly instead of guessing.
+- Do not invent function names, macros, registers or behaviour that are not in the excerpt.
+- Cite line ranges using the numbers shown; they must lie inside the excerpt.
+- Do not paste large blocks of the excerpt back; the app shows the cited lines itself.`;
+
+export function sourceLessonPrompt(d: { owner: string; repo: string; sha: string; path: string; language: string; numbered: string }): string {
+  return `Repository: ${d.owner}/${d.repo} at commit ${d.sha}
+File: ${d.path} (${d.language})
+
+Excerpt:
+${d.numbered}`;
+}

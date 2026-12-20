@@ -47,14 +47,18 @@ src/lib/            server logic
   db/               drizzle client, schema, queries
   auth/             password hashing, session JWT, rate limiting, DAL (requireSession)
   ai/               Anthropic client wrapper, mock, prompts, pricing, budget
-  learning/         SRS (SM-2), progress, streaks, quiz scoring — pure functions
+  learning/         SRS (SM-2), streaks, quiz scoring, recommendations, design studio, coverage — pure
+  github/           source explorer: pure validators (source.ts) + server-only client (client.ts)
+  offline.ts        client-side offline downloads (Cache API)
+content/lessons/    hand-written lesson markdown, one file per lesson slug (no H1)
+runner/             isolated C runner (own Dockerfile, Node built-ins only) — see docs/EXECUTION.md
 src/proxy.ts        optimistic auth redirect (real check happens in the DAL)
 drizzle/            generated SQL migrations (commit these)
 scripts/            dev-setup, seed, migrate, hash-password, secret scan
 tests/unit/         vitest unit tests (no DB)
 tests/integration/  vitest tests against a real Postgres (DATABASE_URL)
 tests/e2e/          playwright specs (run against `next start` with AI_MOCK=1)
-deploy/             Dockerfile notes, docker-compose.prod.yml, runbook (NOT applied)
+deploy/             docker-compose.prod.yml, deploy.sh (preflight/backup/rollback), runbook
 docs/               ARCHITECTURE, IMPLEMENTATION_PLAN, PROGRESS, DECISIONS
 ```
 
@@ -89,8 +93,9 @@ random dev password (printed once) and `AI_MOCK=1` unless `ANTHROPIC_API_KEY` is
 | `npm run db:seed` | Seed/refresh the curriculum (idempotent upsert) |
 | `npm run hash-password` | Produce `APP_PASSWORD_HASH` for an env file |
 | `npm run check:secrets` | Scan tracked files for secrets |
+| `npm run coverage` | Regenerate `docs/CURRICULUM.md` after content changes (CI runs `-- --check`) |
 | `npm run build:migrate` | Bundle migrations + seed into `dist/migrate.mjs` (used by the Docker image) |
-| `npm run verify` | lint + typecheck + unit + integration + build (run before pushing) |
+| `npm run verify` | secrets + coverage check + lint + typecheck + unit + integration + build (run before pushing) |
 
 ## Conventions
 
@@ -105,6 +110,8 @@ random dev password (printed once) and `AI_MOCK=1` unless `ANTHROPIC_API_KEY` is
 - Markdown is rendered with `react-markdown` (no raw HTML) — never use `dangerouslySetInnerHTML`
   with model output.
 - Schema change → edit `schema.ts` → `npm run db:generate` → commit the SQL in `drizzle/`.
+- Content: never present outlines or AI text as complete; "Complete" = hand-written lesson + check.
+  Add a lesson as `content/lessons/<slug>.md` plus a check in `src/lib/db/seed/quizzes/<track>.ts`.
 - Commit messages: imperative, prefixed by phase/area, e.g. `feat(ai): stream tutor replies`.
 
 ## Git workflow

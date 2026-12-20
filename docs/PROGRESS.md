@@ -13,24 +13,59 @@ Status legend: ✅ done · 🚧 in progress · ⏳ pending · ⛔ blocked (needs
 | 6 — PWA | ✅ | Manifest, icons (incl. maskable), service worker, offline page. |
 | 7 — Production packaging | ✅ | Dockerfile (verified build + run), compose with Traefik labels, runbook, backups. **Not deployed.** |
 | Publish to GitHub | ✅ | PR #1 merged to `main` with green CI. |
-| 8 — Learning engine | ✅ | Hand-written lesson checks (MCQ + explanations) for every written lesson; pass ≥ 80 % completes the lesson; per-question answer review; missed questions → flashcards; quiz resumes after reload; best scores on lesson + track pages; 2 new hand-written lessons. |
+| 8 — Learning engine | ✅ | Hand-written lesson checks (MCQ + explanations) for every written lesson; pass ≥ 80 % completes the lesson; per-question answer review; missed questions → flashcards; quiz resumes after reload; best scores on lesson + track pages; 2 new hand-written lessons. PR #2 merged. |
+| 9A — Seven tracks + coverage | ✅ | 7 tracks / 37 modules / 104 lessons; content in `content/lessons/*.md`; generated coverage matrix checked in CI; `/coverage` page. |
+| 9B — AI off mode | ✅ | `live / mock / off`; offline tutor (BM25 over lesson sections); every non-AI feature works without a key; separate AI-off E2E server. |
+| 9C — Library + resume | ✅ | Notes, bookmarks, history, exact resume (scroll position), revision queue, weak topics. |
+| 9D — System Design Studio | ✅ | 5/15/45/60-minute sessions, 7 hand-written scenarios, timer + autosave, key points, self-assessment rubric, AI review. |
+| 9E — Coding exercises | ✅ | 11 C exercises; isolated runner container (ADR-014) with CI smoke test; hints, solutions, drafts, XP. |
+| 9F — Offline downloads | ✅ | Download a track (pages + assets) to the Cache API; offline page lists downloads; cleared on sign-out. |
+| 9G — GitHub explorer | ✅ | Repos pinned to a commit, line selection, manual or AI source-grounded lessons with verified citations and permalinks. |
+| 9H — Content | ✅ | 25 complete lessons (19 new), 5-question checks for each new lesson, 3 new exercises. |
+| 9I — Deploy tooling | ✅ | `deploy.sh` (preflight, backup, health gate, rollback), deploy rehearsal in CI, manual deploy workflow, runbook. **Not deployed: VPS not reachable from the build environment.** |
 
-## Test status (local, 2026-12-19)
+## Test status (local, 2026-12-20)
 
 | Suite | Result |
 |---|---|
-| Secret scan (tracked files + full git history grep) | ✅ pass |
-| ESLint / TypeScript | ✅ clean |
-| Unit (Vitest) | ✅ 53 tests |
-| Integration (Vitest + Postgres 16) | ✅ 25 tests |
-| E2E (Playwright, Pixel 7 viewport, AI mock) | ✅ 14 tests |
-| `next build` + `build:migrate` bundle (migrate + seed against test DB) | ✅ |
-| Docker image build + container smoke test | ✅ migrate → seed → serve, `/api/health` ok, runs as non-root |
+| Secret scan (tracked files) | ✅ pass (255 files) |
+| Coverage matrix up to date | ✅ |
+| ESLint / TypeScript / shellcheck | ✅ clean |
+| Unit (Vitest) | ✅ 92 tests |
+| Integration (Vitest + Postgres 16 + real runner + fake GitHub) | ✅ 58 tests |
+| E2E (Playwright: 24 Pixel 7 + 6 AI-off) | ✅ 30 tests |
+| `next build` + `build:migrate` | ✅ |
+| Runner sandbox smoke test (production flags) | ✅ fork refused, no network, 200 MB malloc refused, loop timed out, root FS read-only |
+| Deploy rehearsal (real Traefik v3.6, local) | ✅ first deploy, update + backup, broken release rolled back, backup restored, TLS routing + security headers via Traefik |
+| CI deploy rehearsal step, run locally | ✅ |
+
+## Curriculum coverage (from `docs/CURRICULUM.md`)
+
+| Track | Complete lessons | Status |
+|---|---|---|
+| Advanced Embedded C/C++ | 5 / 20 | Partial |
+| ARM and SoC Architecture | 4 / 21 | Partial |
+| Embedded Linux and Device Drivers | 6 / 22 | Partial |
+| GPU and Semiconductor Firmware | 2 / 9 | Partial |
+| Automotive System Design | 3 / 14 | Partial |
+| Avionics System Design | 3 / 11 | Partial |
+| Senior Interview Preparation | 2 / 7 | Partial |
+| **Total** | **25 / 104** (79 planned outlines) | |
+
+No track is complete. Planned lessons show their outline and say so; with an API key they can be
+generated on demand (labelled AI-written, not counted).
 
 ## Owner actions needed
 
-1. **Anthropic API key** (when ready) — goes only into the server-side `deploy/app.env`, never into git.
-2. **Deployment approval** — `deploy/README.md` is ready; nothing has touched the VPS.
+1. **Deploy access.** This build environment cannot reach the VPS (no SSH key; its network blocks the
+   host). Either run `deploy/deploy.sh` on the VPS by following `deploy/README.md`, or add the four
+   `production` environment secrets listed there and run the **Deploy** workflow.
+2. **`deploy/app.env` on the server.** Generate the secrets on the server (commands in the runbook).
+   They never go in git.
+3. **Anthropic API key** (optional). Without it the app runs with AI off. Set a spend limit in the
+   Anthropic Console as well as `AI_MONTHLY_BUDGET_USD`.
+4. **Off-server backup copies.** Choose where nightly dumps are copied (same-disk backups only protect
+   against bad deploys, not disk loss).
 
 ## Log
 
@@ -59,12 +94,34 @@ Status legend: ✅ done · 🚧 in progress · ⏳ pending · ⛔ blocked (needs
 - Found while building: a heredoc double-escaped backticks in new lesson text — caught before
   commit and guarded by a unit test; one E2E heading selector needed `exact`.
 
+### 2026-12-20 — Phase 9 (final directive)
+- Restructured into seven tracks with markdown content files and a generated coverage matrix
+  (ADR-012); `/coverage` page.
+- AI off mode with offline tutor and disabled-with-reason AI controls; second E2E server runs AI off
+  (ADR-013).
+- Notes, bookmarks, history, exact resume, revision queue, weak topics; desktop sidebar (ADR-015).
+- System Design Studio: 7 scenarios × 4 durations, autosave, timer, key points, rubric, AI review.
+- Coding exercises with a hardened runner container (ADR-014). Found by testing: Docker tmpfs is
+  `noexec` by default, so compiled programs could not run; fixed with `exec` on `/work` and covered
+  by a smoke test in CI.
+- Offline downloads (ADR-017). Found by testing: the offline page's own JS was not cached, and the
+  downloads list did not refresh after a download.
+- GitHub explorer with commit pinning and verified citations (ADR-016). Found by testing against
+  real GitHub: a rejected token returned 401; the client now retries anonymously.
+- 19 new hand-written lessons with checks; 3 new exercises.
+- Empty env vars treated as unset (ADR-018).
+- `deploy.sh` + CI rehearsal + manual deploy workflow (ADR-019). Found by rehearsing: compose
+  rejected `pids_limit` next to `deploy.resources`; in prebuilt-image mode, the rollback target was the
+  broken image (it now uses the images of the running containers); shellcheck caught a `pipefail`
+  race that could skip the pre-deploy backup; backups were world-readable (now 0600).
+- Not done: deployment (owner action 1).
+
 ## Next up (backlog)
 
-- More hand-written lessons + lesson checks (Toolchain module next), so more of the curriculum works
-  with zero AI spend.
-- Code exercises (predict-the-output / fix-the-bug) graded without AI; diagrams in lessons.
-- Weak-topic recommendations on the dashboard from quiz misses and card lapses.
+- More hand-written lessons + checks; the planned outlines are listed in `docs/CURRICULUM.md`
+  (Toolchain and RTOS modules first).
+- More exercises per track (Linux driver and protocol parsing exercises).
+- Diagrams in lessons.
 - Web push reminders for due cards (needs VAPID keys → owner decision).
-- Build the image in CI and publish to GHCR (needs owner approval for package publishing).
+- Build images in CI and publish to GHCR (owner decision: package publishing from a public repo).
 - Progress export/import.

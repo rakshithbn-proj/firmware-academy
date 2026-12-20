@@ -31,6 +31,7 @@ COPY --from=build --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=build --chown=nextjs:nodejs /app/public ./public
 COPY --from=build --chown=nextjs:nodejs /app/dist/migrate.mjs ./migrate.mjs
 COPY --from=build --chown=nextjs:nodejs /app/drizzle ./drizzle
+COPY --from=build --chown=nextjs:nodejs /app/content ./content
 COPY --chown=nextjs:nodejs deploy/entrypoint.sh ./entrypoint.sh
 
 USER nextjs
