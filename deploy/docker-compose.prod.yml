@@ -90,13 +90,13 @@ services:
     cap_drop: [ALL]
     security_opt:
       - no-new-privileges:true
-    pids_limit: 64
     user: "65534:65534"
     deploy:
       resources:
         limits:
           memory: 256M
           cpus: "0.5"
+          pids: 64
     logging:
       driver: json-file
       options: { max-size: "5m", max-file: "2" }

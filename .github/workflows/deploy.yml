@@ -1,0 +1,95 @@
+# Manual production deploy to the VPS. Runs deploy/deploy.sh over SSH (preflight → backup → build →
+# health gate → automatic rollback). Never runs on its own: trigger it from the Actions tab.
+#
+# One-time setup (owner): see deploy/README.md, "Deploying from GitHub Actions".
+#   Settings → Environments → production (add yourself as required reviewer if you want a confirm step)
+#   Secrets on that environment: VPS_HOST, VPS_USER, VPS_SSH_KEY, VPS_KNOWN_HOSTS
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit SHA or branch to deploy (must already be on main)"
+        required: true
+        default: main
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://learning.srv922449.hstgr.cloud
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve and validate the commit
+        id: commit
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          [[ "$REF" =~ ^[A-Za-z0-9._/-]{1,100}$ ]] || { echo "invalid ref"; exit 1; }
+          sha=$(git rev-parse --verify --quiet "origin/$REF^{commit}" || git rev-parse --verify --quiet "$REF^{commit}") \
+            || { echo "unknown ref: $REF"; exit 1; }
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "unexpected sha"; exit 1; }
+          git merge-base --is-ancestor "$sha" origin/main || { echo "$sha is not on main; merge it first"; exit 1; }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Deploying $sha"
+
+      - name: Check CI passed for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          set -euo pipefail
+          conclusion=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${SHA}&status=completed&per_page=20" \
+            --jq '[.workflow_runs[] | select(.conclusion=="success")] | length')
+          [ "$conclusion" -ge 1 ] || { echo "no successful CI run for $SHA"; exit 1; }
+
+      - name: Configure SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          [ -n "$VPS_SSH_KEY" ] && [ -n "$VPS_KNOWN_HOSTS" ] || { echo "VPS_SSH_KEY / VPS_KNOWN_HOSTS secrets are not set"; exit 1; }
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts && chmod 644 ~/.ssh/known_hosts
+
+      - name: Deploy on the VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          set -euo pipefail
+          # SHA is validated hex from git rev-parse; host keys are pinned (no StrictHostKeyChecking=no).
+          ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 \
+            "$VPS_USER@$VPS_HOST" \
+            "set -e; cd /opt/firmware-academy && git fetch --quiet origin && git checkout --quiet --detach $SHA && deploy/deploy.sh"
+
+      - name: External health check
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsS --max-time 10 https://learning.srv922449.hstgr.cloud/api/health | grep -q '"status":"ok"'; then
+              echo "healthy at https://learning.srv922449.hstgr.cloud"; exit 0
+            fi
+            sleep 6
+          done
+          echo "public health check failed"; exit 1
+
+      - name: Remove the SSH key
+        if: always()
+        run: rm -f ~/.ssh/id_deploy

@@ -52,3 +52,4 @@ next-env.d.ts
 deploy/*.env
 !deploy/*.env.example
 deploy/backups/
+deploy/.deployed

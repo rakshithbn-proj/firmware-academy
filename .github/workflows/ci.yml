@@ -103,6 +103,8 @@ jobs:
     needs: verify
     steps:
       - uses: actions/checkout@v4
+      - name: Shellcheck deploy and setup scripts
+        run: shellcheck deploy/*.sh scripts/*.sh
       - name: Build production image (not pushed)
         run: docker build -t firmware-academy:ci .
       - name: Build runner image (not pushed)
@@ -117,3 +119,37 @@ jobs:
             --user 65534:65534 fa-runner:ci
           for i in $(seq 1 20); do docker exec runner node -e "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))" && break; sleep 1; done
           docker exec -i -e RUNNER_TOKEN runner node - < runner/smoke.cjs
+      - name: Production compose file is valid
+        run: |
+          cp deploy/app.env.example deploy/app.env
+          docker compose -f deploy/docker-compose.prod.yml --env-file deploy/app.env config -q
+          rm deploy/app.env
+      - name: Deploy rehearsal (deploy.sh first deploy, update + backup, broken release rolls back)
+        run: |
+          set -euo pipefail
+          docker network create root_default
+          docker image tag firmware-academy:ci firmware-academy:latest
+          docker image tag fa-runner:ci firmware-academy-runner:latest
+          rnd() { openssl rand -hex 24; }
+          hash=$(docker run --rm --entrypoint node firmware-academy:ci -e "const c=require('crypto');const s=c.randomBytes(16);const k=c.scryptSync('ci-password-not-secret',s,64,{N:32768,r:8,p:1,maxmem:128*32768*8*2});process.stdout.write(['scrypt',32768,8,1,s.toString('base64url'),k.toString('base64url')].join(':'))")
+          {
+            echo "POSTGRES_USER=fa"; echo "POSTGRES_PASSWORD=$(rnd)"; echo "POSTGRES_DB=firmware_academy"
+            echo "SESSION_SECRET=$(rnd)"; echo "APP_PASSWORD_HASH=$hash"; echo "AI_MOCK=0"
+            echo "RUNNER_TOKEN=$(rnd)"
+          } > deploy/app.env
+          chmod 600 deploy/app.env
+          export FA_HOST=localhost FA_SKIP_BUILD=1 FA_HEALTH_TRIES=30
+          deploy/deploy.sh
+          deploy/deploy.sh
+          ls deploy/backups/*.dump
+          printf 'FROM firmware-academy:latest\nENTRYPOINT ["sh","-c","echo simulated broken release; sleep 600"]\n' | docker build -q -t firmware-academy:latest -
+          set +e; deploy/deploy.sh; code=$?; set -e
+          test "$code" = 2
+          docker compose -f deploy/docker-compose.prod.yml --env-file deploy/app.env exec -T app \
+            node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>r.json()).then(j=>process.exit(j.status==='ok'?0:1))"
+          docker compose -f deploy/docker-compose.prod.yml --env-file deploy/app.env exec -T app \
+            node -e "fetch(process.env.RUNNER_URL+'/health').then(r=>process.exit(r.ok?0:1))"
+      - name: Deploy rehearsal teardown
+        if: always()
+        run: |
+          [ -f deploy/app.env ] && docker compose -f deploy/docker-compose.prod.yml --env-file deploy/app.env down -v || true
