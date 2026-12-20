@@ -22,7 +22,7 @@ GitHub source explorer and an AI tutor (Anthropic API) that is optional.
   - Avionics System Design
   - Senior Interview Preparation
 
-  **91 lessons are complete** (hand-written text plus a hand-written lesson check), including the whole Advanced Embedded C/C++, ARM and SoC Architecture, Embedded Linux and Device Drivers, GPU and Semiconductor Firmware, and Automotive System Design tracks. The other 13 are
+  **99 lessons are complete** (hand-written text plus a hand-written lesson check), including the whole Advanced Embedded C/C++, ARM and SoC Architecture, Embedded Linux and Device Drivers, GPU and Semiconductor Firmware, Automotive System Design, and Avionics System Design tracks. The other 5 are
   outlines (summary and objectives). With an API key, Claude can write a planned lesson on demand;
   that text is labelled *AI-written* and is not counted as complete. See the
   [coverage matrix](docs/CURRICULUM.md), which is generated from the content and checked in CI.

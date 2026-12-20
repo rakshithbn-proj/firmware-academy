@@ -18,7 +18,7 @@ backup and redeploys with automatic rollback. Claude must not touch the VPS, Doc
 without the owner's explicit approval for that specific action (CLAUDE.md hard rule 2). The owner has
 also declined SSH access and probing of the VPS or their computer: do not ask for or attempt either.
 
-**Curriculum: 91 / 104 lessons complete** ("complete" = hand-written lesson + hand-written check).
+**Curriculum: 99 / 104 lessons complete** ("complete" = hand-written lesson + hand-written check).
 
 | # | Track (slug) | Complete | State |
 |---|---|---|---|
@@ -27,7 +27,7 @@ also declined SSH access and probing of the VPS or their computer: do not ask fo
 | 3 | Embedded Linux and Device Drivers (`embedded-linux`) | 22 / 22 | Done (PR #8) |
 | 4 | GPU and Semiconductor Firmware (`gpu-semiconductor`) | 9 / 9 | Done (PR #9) |
 | 5 | Automotive System Design (`automotive`) | 14 / 14 | Done (PR #10) |
-| 6 | Avionics System Design (`avionics`) | 3 / 11 | Partial |
+| 6 | Avionics System Design (`avionics`) | 11 / 11 | Done (PR #11) |
 | 7 | Senior Interview Preparation (`interview-prep`) | 2 / 7 | Partial |
 
 Never describe a partial track as complete (owner's curriculum rule).
@@ -36,7 +36,7 @@ Never describe a partial track as complete (owner's curriculum rule).
 
 Embedded Linux is complete: batch 1 (commit `a3379f0`, previous session) and batch 2 (this session) went
 into `main` together as PR #8 from branch `claude/stoic-sagan-brgz8m`. The GPU and Semiconductor track followed as PR #9 and
-Automotive as PR #10, from the same branch. Next in order: Avionics, Interview prep. Check the PR list for anything
+Automotive as PR #10 and Avionics as PR #11, from the same branch. Next: Interview prep. Check the PR list for anything
 still open before starting; each later track or batch gets its own PR (see §4 for the process and the
 PR routine below).
 
@@ -45,11 +45,8 @@ with squash once CI (`verify` + `docker`) is green (the owner's standing directi
 Claude's own PRs on green CI), then unsubscribe, delete the check-in and reset the working branch to
 `origin/main` (`git fetch origin main && git checkout -B <branch> origin/main && git push --force-with-lease`).
 
-## 3. Lessons still to write (13)
+## 3. Lessons still to write (5)
 
-- **Avionics (8):** `federated-vs-ima`, `redundancy-and-voting`, `do-254-hardware`,
-  `arp4754a-arp4761`, `mil-std-1553`, `afdx-arinc-664`, `deterministic-scheduling-wcet`,
-  `coding-standards-static-analysis`
 - **Interview prep (5):** `interview-concurrency-questions`, `interview-debugging-scenarios`,
   `design-practice-data-logger`, `senior-behavioural-interviews`,
   `technical-leadership-design-reviews`
@@ -146,6 +143,11 @@ single-argument I²C `probe()`, `void` platform `remove()`, `devm_clk_get_enable
 between `/* ---- lesson code ---- */` and `/* ---- end lesson code ---- */` markers in a scratch file
 with a `main()` of assertions and simulated hardware (fault injection where it matters), then paste the
 marked regions into the lesson with a small Python script, so lesson and tested code cannot diverge.
+Cross-check protocol output with independent tools where one exists (tshark for SOME/IP, cantools for
+CAN signal layouts, RFC test vectors for crypto). Tools installed with apt during the session, not in
+the setup script: `rt-tests`, `tshark`, `cppcheck` (MISRA add-on runs via `cppcheck --dump` then
+`python3 /usr/lib/x86_64-linux-gnu/cppcheck/addons/misra.py file.c.dump`), `frama-c-base` (Eva);
+`pip install cantools`.
 
 **Host-testable C** (algorithms, helpers): write a small program with `assert`s, then
 `gcc -Wall -Wextra`. The I²C bus-recovery lesson was fixed this way: a simulation showed the
