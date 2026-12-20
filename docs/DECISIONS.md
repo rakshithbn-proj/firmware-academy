@@ -117,3 +117,13 @@ checkout cannot change the code bash is executing. The same script is exercised 
 update, broken release → rollback). The GitHub workflow is manual-only and SSHes with pinned host
 keys. No image registry is used yet: publishing packages from a public repo is an owner decision,
 and building on the VPS fits in the 4 GB budget (`FA_SKIP_BUILD=1` covers prebuilt images).
+
+## ADR-020 — One-command install for the owner
+The owner works from a phone, and this build environment cannot reach the VPS. Setting up SSH keys
+and GitHub secrets from a phone is the hardest step of the whole deploy, so `deploy/install.sh` is
+the primary path: paste one `curl … | sudo bash` line into the provider's browser terminal. It asks
+only for the app password (hashed with scrypt in a throwaway container, read from the terminal so it
+never appears in history or process lists) and an optional Anthropic key. It generates the other
+secrets on the server, so they never travel anywhere. The body runs inside `main()`, so a truncated
+download cannot run half a script. Re-running it is the update path. CI runs it fresh and again as an
+update on every push. The SSH workflow stays as the hands-off alternative.
