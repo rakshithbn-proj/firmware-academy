@@ -1,6 +1,6 @@
 # Handoff — state of the work and how to continue
 
-Last updated: 2026-12-20. Read this first in a new session, together with `CLAUDE.md`,
+Last updated: 2026-12-20 (after Embedded Linux batch 2). Read this first in a new session, together with `CLAUDE.md`,
 `docs/PROGRESS.md` (history) and `docs/CURRICULUM.md` (generated coverage matrix).
 
 ## 1. Where things stand
@@ -18,13 +18,13 @@ backup and redeploys with automatic rollback. Claude must not touch the VPS, Doc
 without the owner's explicit approval for that specific action (CLAUDE.md hard rule 2). The owner has
 also declined SSH access and probing of the VPS or their computer: do not ask for or attempt either.
 
-**Curriculum: 65 / 104 lessons complete** ("complete" = hand-written lesson + hand-written check).
+**Curriculum: 73 / 104 lessons complete** ("complete" = hand-written lesson + hand-written check).
 
 | # | Track (slug) | Complete | State |
 |---|---|---|---|
 | 1 | Advanced Embedded C/C++ (`embedded-c`) | 20 / 20 | Done (PR #6, merged) |
 | 2 | ARM and SoC Architecture (`arm-soc`) | 21 / 21 | Done (PR #7, merged) |
-| 3 | Embedded Linux and Device Drivers (`embedded-linux`) | 14 / 22 | Batch 1 on branch, see §2 |
+| 3 | Embedded Linux and Device Drivers (`embedded-linux`) | 22 / 22 | Done (PR #8) |
 | 4 | GPU and Semiconductor Firmware (`gpu-semiconductor`) | 2 / 9 | Partial |
 | 5 | Automotive System Design (`automotive`) | 3 / 14 | Partial |
 | 6 | Avionics System Design (`avionics`) | 3 / 11 | Partial |
@@ -34,32 +34,18 @@ Never describe a partial track as complete (owner's curriculum rule).
 
 ## 2. Work in flight
 
-Branch `claude/jolly-bohr-27rao6`, based on `main` at `1921b97` (PR #7 merge), carries one
-unmerged commit: **Embedded Linux batch 1** (8 lessons + checks):
+Embedded Linux is complete: batch 1 (commit `a3379f0`, previous session) and batch 2 (this session) went
+into `main` together as PR #8 from branch `claude/stoic-sagan-brgz8m`. Check the PR list for anything
+still open before starting; each later track or batch gets its own PR (see §4 for the process and the
+PR routine below).
 
-`embedded-linux-boot-flow`, `yocto-and-buildroot`, `kernel-coding-rules`, `ioctl-mmap-poll`,
-`linux-device-model`, `devm-managed-resources`, `kernel-timers-and-workqueues`,
-`i2c-spi-client-drivers`.
+**PR routine:** open the PR into `main`, subscribe to its activity, set a safety-net check-in, merge
+with squash once CI (`verify` + `docker`) is green (the owner's standing directive authorises merging
+Claude's own PRs on green CI), then unsubscribe, delete the check-in and reset the working branch to
+`origin/main` (`git fetch origin main && git checkout -B <branch> origin/main && git push --force-with-lease`).
 
-Checked: `npm run verify` before committing; every kernel example built as an out-of-tree module
-with `W=1` against Ubuntu 6.17 headers (compile-only; the sandbox kernel cannot load modules).
-Not yet run on this commit: `npm run test:e2e` and the 375 px rendering check.
+## 3. Lessons still to write (31)
 
-**Next steps for this branch:**
-1. `npm run test:e2e`; spot-check rendering of the new lessons on a phone viewport (§5).
-2. Either open the PR now, or first write Embedded Linux batch 2 (the 8 lessons below) on the same
-   branch so the PR completes the track.
-3. Open a PR into `main` (title like "Lessons: complete the Embedded Linux track"), subscribe to its
-   activity, set a safety-net check-in, and merge with squash once CI (`verify` + `docker`) is green.
-   The owner's standing directive authorises merging Claude's own PRs on green CI.
-4. After merging: unsubscribe, delete the check-in, reset the branch:
-   `git fetch origin main && git checkout -B claude/jolly-bohr-27rao6 origin/main && git push --force-with-lease`.
-
-## 3. Lessons still to write (39)
-
-- **Embedded Linux (8):** `gpio-pinctrl-regmap`, `iio-and-input`, `linux-dma-api`,
-  `memory-for-drivers`, `pcie-driver-basics`, `kernel-debugging-tracing`, `oops-analysis`,
-  `preempt-rt-latency`
 - **GPU and Semiconductor (7):** `gpu-command-submission`, `gpu-memory-management`,
   `gpu-microcontrollers`, `firmware-signing-and-security`, `pre-silicon-validation`,
   `post-silicon-bringup`, `dft-fuses-production`
@@ -128,6 +114,11 @@ device and set `NO_PROXY="localhost,127.0.0.1,$NO_PROXY"`; check that
 tables scroll inside themselves). After a rebuild, stop the old `next-server` by its PID first, or
 it keeps serving deleted CSS.
 
+**Wait for the rendered lesson before measuring.** Lesson pages stream behind a loading skeleton; a
+check that measures right after `page.goto()` measures the skeleton and always passes. Wait for
+`getByTestId('start-lesson-check')` to be visible and for `networkidle`, then also flag any element in
+`main` whose right edge passes `innerWidth` outside `pre`, `table` and `.overflow-x-auto`.
+
 ## 6. Verification harnesses (sandbox setup, not in the repo)
 
 **Cortex-M register code** (used for ARM lessons): fetch CMSIS and ST headers into a scratch
@@ -159,6 +150,17 @@ single-argument I²C `probe()`, `void` platform `remove()`, `devm_clk_get_enable
 **Host-testable C** (algorithms, helpers): write a small program with `assert`s, then
 `gcc -Wall -Wextra`. The I²C bus-recovery lesson was fixed this way: a simulation showed the
 first version failed.
+
+**Lesson code matches compiled code.** Keep each lesson's examples in scratch `.c` files, compile those,
+and copy excerpts into the lesson. A short script that extracts every ```` ```c ```` block from the
+lesson and reports lines not found (after `strip()`) in the compiled sources catches drift; only
+`/* ... */` placeholder lines should be skipped.
+
+**Other real tools used for Embedded Linux:** the kernel headers ship `scripts/faddr2line` and
+`scripts/decode_stacktrace.sh` (faddr2line on a deliberately buggy module gave the oops lesson its real
+offsets). The sandbox VM exposes tracefs events (mount with `mount -t tracefs nodev /sys/kernel/tracing`)
+but not the function or graph tracers or dynamic debug; `apt-get install rt-tests` gives cyclictest.
+Kernel source for checking behaviour: `https://raw.githubusercontent.com/torvalds/linux/v6.17/<path>`.
 
 **Tip:** generating lesson files from Python inside a bash heredoc broke once on backticks. Write
 generator scripts to a file first, then run them.

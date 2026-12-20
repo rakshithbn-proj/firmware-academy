@@ -209,6 +209,7 @@ export const embeddedLinux: SeedTrack = {
             "Describe pinctrl states in the device tree",
             "Use regmap for cached, bus-independent register access",
           ],
+          estMinutes: 20,
         },
         {
           slug: "iio-and-input",
@@ -219,6 +220,7 @@ export const embeddedLinux: SeedTrack = {
             "Report key events with the input subsystem",
             "Choose the right subsystem instead of a custom char device",
           ],
+          estMinutes: 20,
         },
       ],
     },
@@ -247,6 +249,7 @@ export const embeddedLinux: SeedTrack = {
             "Map device registers with ioremap and access them with readl/writel",
             "Explain CMA and when large contiguous buffers need it",
           ],
+          estMinutes: 20,
         },
         {
           slug: "pcie-driver-basics",
@@ -257,6 +260,7 @@ export const embeddedLinux: SeedTrack = {
             "Map BARs and enable MSI-X interrupts",
             "Write the skeleton of a pci_driver",
           ],
+          estMinutes: 20,
         },
       ],
     },
@@ -274,6 +278,7 @@ export const embeddedLinux: SeedTrack = {
             "Trace functions and events with ftrace and trace-cmd",
             "Find a slow path with function_graph",
           ],
+          estMinutes: 20,
         },
         {
           slug: "oops-analysis",
@@ -284,6 +289,7 @@ export const embeddedLinux: SeedTrack = {
             "Use addr2line, faddr2line and decode_stacktrace.sh",
             "Capture crashes with kdump or pstore/ramoops",
           ],
+          estMinutes: 20,
         },
         {
           slug: "preempt-rt-latency",
