@@ -49,8 +49,8 @@ Status legend: ✅ done · 🚧 in progress · ⏳ pending · ⛔ blocked (needs
 | GPU and Semiconductor Firmware | 9 / 9 | **Complete** |
 | Automotive System Design | 14 / 14 | Complete |
 | Avionics System Design | 11 / 11 | Complete |
-| Senior Interview Preparation | 2 / 7 | Partial |
-| **Total** | **99 / 104** (5 planned outlines) | |
+| Senior Interview Preparation | 7 / 7 | Complete |
+| **Total** | **104 / 104** (0 planned outlines) | |
 
 Advanced Embedded C/C++, ARM and SoC Architecture, Embedded Linux and Device Drivers, and GPU and Semiconductor Firmware are complete; the other three tracks are partial. Planned lessons show their outline and say so; with an API key they can be
 generated on demand (labelled AI-written, not counted).
@@ -250,10 +250,23 @@ check now waits up to 2 minutes.
   that GCC and plain cppcheck miss, and proves the fixed version free of them at higher precision.
 - Coverage: 99 / 104 complete.
 
+### 2026-12-20 — Lessons: Senior Interview Preparation completed; curriculum complete
+- Track 7 is now **complete (7 / 7)**, and with it the whole curriculum: **104 / 104** lessons are
+  hand-written with checks. New lessons: Concurrency, Interrupts and RTOS Questions; Debugging Scenario
+  Questions; Worked Example: A Battery-Powered Data Logger; Senior Behavioural Interviews; Technical
+  Leadership and Design Reviews.
+- Code checks: the lock-free SPSC queue passes a 5-million-item two-thread stress test with no
+  ThreadSanitizer reports; the 64-bit tick read is tested with a counter wrap injected between its two
+  reads; the ISR event-flag fix is tested; the Cortex-M crash record is host-tested (power-up garbage
+  rejected, a valid record taken once, a corrupted one rejected) and the HardFault handler compiles for
+  Cortex-M4 with clang; the data logger's power budget figures come from a tested calculator.
+- Tests: with no planned lessons left, the E2E global setup and the seed integration test now seed two
+  hand-written lessons as outlines in the test database only (ADR-021), so AI generation and the
+  planned-lesson page stay covered.
+- Coverage: 104 / 104 complete.
+
 ## Next up (backlog)
 
-- More hand-written lessons + checks; the planned outlines are listed in `docs/CURRICULUM.md`
-  (Toolchain and RTOS modules first).
 - More exercises per track (Linux driver and protocol parsing exercises).
 - Diagrams in lessons.
 - Web push reminders for due cards (needs VAPID keys → owner decision).

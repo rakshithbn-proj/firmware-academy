@@ -127,3 +127,12 @@ never appears in history or process lists) and an optional Anthropic key. It gen
 secrets on the server, so they never travel anywhere. The body runs inside `main()`, so a truncated
 download cannot run half a script. Re-running it is the update path. CI runs it fresh and again as an
 update on every push. The SSH workflow stays as the hands-off alternative.
+
+## ADR-021 — Planned-lesson tests use a fixture once the curriculum is complete
+Every lesson in the curriculum is now hand-written, but the app still supports outline-only
+("planned") lessons: AI generation in mock mode and the AI-off planned-lesson page are tested
+end to end. Rather than keep fake outlines in the real curriculum, the tests seed two hand-written
+lessons (`PLANNED_FIXTURE_SLUGS` in `tests/support/planned.ts`) without their content or lesson
+check, in the test database only. `plannedLessonSlugs()` reads that test curriculum, so the specs and
+the seed integration test keep working, and any future lesson added without content is picked up
+too. The dev and production databases are seeded from the real curriculum and are unaffected.

@@ -1,6 +1,6 @@
 # Handoff — state of the work and how to continue
 
-Last updated: 2026-12-20 (after the GPU track). Read this first in a new session, together with `CLAUDE.md`,
+Last updated: 2026-12-20 (curriculum complete: all 104 lessons). Read this first in a new session, together with `CLAUDE.md`,
 `docs/PROGRESS.md` (history) and `docs/CURRICULUM.md` (generated coverage matrix).
 
 ## 1. Where things stand
@@ -18,7 +18,7 @@ backup and redeploys with automatic rollback. Claude must not touch the VPS, Doc
 without the owner's explicit approval for that specific action (CLAUDE.md hard rule 2). The owner has
 also declined SSH access and probing of the VPS or their computer: do not ask for or attempt either.
 
-**Curriculum: 99 / 104 lessons complete** ("complete" = hand-written lesson + hand-written check).
+**Curriculum: 104 / 104 lessons complete** ("complete" = hand-written lesson + hand-written check).
 
 | # | Track (slug) | Complete | State |
 |---|---|---|---|
@@ -28,7 +28,7 @@ also declined SSH access and probing of the VPS or their computer: do not ask fo
 | 4 | GPU and Semiconductor Firmware (`gpu-semiconductor`) | 9 / 9 | Done (PR #9) |
 | 5 | Automotive System Design (`automotive`) | 14 / 14 | Done (PR #10) |
 | 6 | Avionics System Design (`avionics`) | 11 / 11 | Done (PR #11) |
-| 7 | Senior Interview Preparation (`interview-prep`) | 2 / 7 | Partial |
+| 7 | Senior Interview Preparation (`interview-prep`) | 7 / 7 | Done (PR #12) |
 
 Never describe a partial track as complete (owner's curriculum rule).
 
@@ -36,23 +36,21 @@ Never describe a partial track as complete (owner's curriculum rule).
 
 Embedded Linux is complete: batch 1 (commit `a3379f0`, previous session) and batch 2 (this session) went
 into `main` together as PR #8 from branch `claude/stoic-sagan-brgz8m`. The GPU and Semiconductor track followed as PR #9 and
-Automotive as PR #10 and Avionics as PR #11, from the same branch. Next: Interview prep. Check the PR list for anything
-still open before starting; each later track or batch gets its own PR (see §4 for the process and the
-PR routine below).
+Automotive as PR #10, Avionics as PR #11 and Interview prep as PR #12, from the same branch. Every
+track is complete. Check the PR list for anything still open before starting new work; each batch of
+work gets its own PR (see §4 for the process and the PR routine below).
 
 **PR routine:** open the PR into `main`, subscribe to its activity, set a safety-net check-in, merge
 with squash once CI (`verify` + `docker`) is green (the owner's standing directive authorises merging
 Claude's own PRs on green CI), then unsubscribe, delete the check-in and reset the working branch to
 `origin/main` (`git fetch origin main && git checkout -B <branch> origin/main && git push --force-with-lease`).
 
-## 3. Lessons still to write (5)
+## 3. Lessons still to write (0)
 
-- **Interview prep (5):** `interview-concurrency-questions`, `interview-debugging-scenarios`,
-  `design-practice-data-logger`, `senior-behavioural-interviews`,
-  `technical-leadership-design-reviews`
-
-Each lesson's title, summary and objectives are in `src/lib/db/seed/curriculum/<track>.ts`. Cover
-every objective. List what is left at any time with:
+Every lesson in the curriculum is hand-written with a check. Good next steps are in the PROGRESS.md
+backlog (more exercises per track, diagrams in lessons). A new lesson needs an outline entry in
+`src/lib/db/seed/curriculum/<track>.ts`, the markdown file and a check, as before. List lessons without
+a markdown file at any time with:
 
 ```bash
 npx tsx -e 'import { curriculumOutline } from "./src/lib/db/seed/curriculum"; import fs from "node:fs";
@@ -88,9 +86,10 @@ generally rather than guess. Reviewing every number in a lesson (arithmetic in e
 values, timing figures) caught real errors during tracks 1–3.
 
 **Tests that need a planned lesson** take one from `plannedLessonSlugs()` in
-`tests/support/planned.ts`, so writing lessons no longer breaks them. When the last planned lessons
-are written, `learning.spec.ts` (AI lesson generation) and `ai-off.spec.ts` will need a different
-fixture (they need at least two planned lessons); the helper throws a clear error when that happens.
+`tests/support/planned.ts`. Since the curriculum is complete, the E2E global setup and the seed
+integration test seed two hand-written lessons (`PLANNED_FIXTURE_SLUGS`) as outlines, without their
+check, in the test database only (ADR-021). Don't pick those two slugs for tests that read lesson
+content.
 
 ## 5. Local preview and rendering check
 
@@ -98,6 +97,7 @@ fixture (they need at least two planned lessons); the helper throws a clear erro
 bash scripts/dev-setup.sh                 # starts Postgres, migrates, seeds, writes .env.local
 npm run build && npm run db:seed
 set -a && . ./.env.local && set +a && npx next start -p 3400
+# stop it with: pkill -f next-server   ("next start" spawns a process named next-server; `ss` isn't installed)
 ```
 
 Log in with `E2E_PASSWORD` from `.env.local`. With Playwright (pre-installed), use the `Pixel 7`
