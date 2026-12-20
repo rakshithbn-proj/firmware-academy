@@ -5,29 +5,39 @@ import { useEffect, useState, useTransition } from "react";
 import { Icon } from "@/components/icons";
 import { Markdown } from "@/components/markdown";
 import type { QuizQuestion } from "@/lib/db/schema";
-import { PASS_PERCENT } from "@/lib/learning/quiz";
+import { displayOrder, isDisplayOrder, PASS_PERCENT, type DisplayOrder } from "@/lib/learning/quiz";
 import type { AttemptOutcome } from "@/lib/db/queries/quizzes";
 import { addMissedToDeckAction, submitQuizAction } from "../actions";
 
-type Saved = { index: number; answers: number[]; revealed: boolean };
+/**
+ * `pos` is the position in this attempt's shuffled order; `answers` and `confidence` are indexed by the
+ * original question and hold original choice indices, so the server never sees the shuffle.
+ */
+type Saved = DisplayOrder & { pos: number; answers: number[]; confidence: number[]; revealed: boolean };
+
+const CONFIDENCE = ["Guess", "Unsure", "Sure"] as const;
 
 /** In-progress answers survive reloads and the phone killing the tab; cleared once submitted. */
 const QUIZ_STORAGE_PREFIX = "fa-quiz-"; // settings/logout-button.tsx clears this prefix on sign-out
 const storageKey = (quizId: number) => `${QUIZ_STORAGE_PREFIX}${quizId}`;
 
-function loadSaved(quizId: number, count: number): Saved | null {
+const validAnswers = (xs: unknown, count: number, max: number) =>
+  Array.isArray(xs) && xs.length === count && xs.every((a) => Number.isInteger(a) && a >= -1 && a <= max);
+
+function loadSaved(quizId: number, questions: QuizQuestion[]): Saved | null {
   try {
     const raw = localStorage.getItem(storageKey(quizId));
     if (!raw) return null;
     const s = JSON.parse(raw) as Saved;
+    const n = questions.length;
     const valid =
-      Number.isInteger(s.index) &&
-      s.index >= 0 &&
-      s.index < count &&
-      Array.isArray(s.answers) &&
-      s.answers.length === count &&
-      s.answers.every((a) => Number.isInteger(a));
-    return valid ? { index: s.index, answers: s.answers, revealed: Boolean(s.revealed) } : null;
+      isDisplayOrder(s, questions) &&
+      Number.isInteger(s.pos) &&
+      s.pos >= 0 &&
+      s.pos < n &&
+      validAnswers(s.answers, n, 20) &&
+      validAnswers(s.confidence, n, 2);
+    return valid ? { order: s.order, choiceOrder: s.choiceOrder, pos: s.pos, answers: s.answers, confidence: s.confidence, revealed: Boolean(s.revealed) } : null;
   } catch {
     return null;
   }
@@ -46,33 +56,31 @@ export function QuizRunner({
   lessonCompleted: boolean;
   next: { slug: string; title: string } | null;
 }) {
-  const fresh = (): Saved => ({ index: 0, answers: questions.map(() => -1), revealed: false });
-  const [state, setState] = useState<Saved>(fresh);
-  const [restored, setRestored] = useState(false);
+  const fresh = (): Saved => ({ ...displayOrder(questions), pos: 0, answers: questions.map(() => -1), confidence: questions.map(() => -1), revealed: false });
+  // Shuffling is random, so it happens after hydration (server and client would disagree otherwise).
+  const [state, setState] = useState<Saved | null>(null);
   const [result, setResult] = useState<AttemptOutcome | null>(null);
   const [submitted, setSubmitted] = useState<number[] | null>(null);
   const [deckMessage, setDeckMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  // Restore after hydration (localStorage is client-only).
+  // Restore after hydration (localStorage is client-only), or start a freshly shuffled attempt.
   useEffect(() => {
-    const saved = loadSaved(quizId, questions.length);
+    const saved = loadSaved(quizId, questions);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore of client-only state
-    if (saved && saved.answers.some((a) => a >= 0)) setState(saved);
-    setRestored(true);
-  }, [quizId, questions.length]);
+    setState(saved && saved.answers.some((a) => a >= 0) ? saved : fresh());
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fresh() depends only on questions
+  }, [quizId, questions]);
 
   useEffect(() => {
-    if (!restored || result) return;
+    if (!state || result) return;
     try {
       if (state.answers.some((a) => a >= 0)) localStorage.setItem(storageKey(quizId), JSON.stringify(state));
     } catch {
       /* storage full or disabled: quiz still works, just not resumable */
     }
-  }, [state, restored, result, quizId]);
-
-  const { index, answers, revealed } = state;
+  }, [state, result, quizId]);
 
   const restart = () => {
     localStorage.removeItem(storageKey(quizId));
@@ -84,11 +92,12 @@ export function QuizRunner({
 
   const submit = () =>
     startTransition(async () => {
+      if (!state) return;
       try {
         setError(null);
-        const outcome = await submitQuizAction(quizId, answers);
+        const outcome = await submitQuizAction(quizId, state.answers, state.confidence);
         localStorage.removeItem(storageKey(quizId));
-        setSubmitted(answers);
+        setSubmitted(state.answers);
         setResult(outcome);
         window.scrollTo({ top: 0 });
       } catch {
@@ -122,26 +131,40 @@ export function QuizRunner({
     );
   }
 
-  const q = questions[index];
-  const chosen = answers[index];
-  const isLast = index === questions.length - 1;
-  const setChoice = (ci: number) => setState((s) => ({ ...s, answers: s.answers.map((v, i) => (i === s.index ? ci : v)) }));
+  if (!state) {
+    return (
+      <p className="text-sm text-muted" data-testid="quiz-loading">
+        Shuffling questions…
+      </p>
+    );
+  }
+
+  const { pos, order, choiceOrder, answers, confidence, revealed } = state;
+  const qi = order[pos];
+  const q = questions[qi];
+  const chosen = answers[qi];
+  const sure = confidence[qi];
+  const isLast = pos === questions.length - 1;
+  const update = (patch: (s: Saved) => Partial<Saved>) => setState((s) => (s ? { ...s, ...patch(s) } : s));
+  const setChoice = (ci: number) => update((s) => ({ answers: s.answers.map((v, i) => (i === qi ? ci : v)) }));
+  const setConfidence = (c: number) => update((s) => ({ confidence: s.confidence.map((v, i) => (i === qi ? c : v)) }));
 
   return (
     <div className="flex flex-col gap-4" data-testid="quiz-runner">
-      <div className="flex gap-1" role="img" aria-label={`Question ${index + 1} of ${questions.length}`}>
+      <div className="flex gap-1" role="img" aria-label={`Question ${pos + 1} of ${questions.length}`}>
         {questions.map((_, i) => (
-          <span key={i} className={`h-1.5 flex-1 rounded-full ${i < index ? "bg-accent" : i === index ? "bg-accent/60" : "bg-surface-2"}`} />
+          <span key={i} className={`h-1.5 flex-1 rounded-full ${i < pos ? "bg-accent" : i === pos ? "bg-accent/60" : "bg-surface-2"}`} />
         ))}
       </div>
-      <div className="card">
+      <div className="card" data-testid="quiz-question" data-question={qi}>
         <p className="mb-1 text-xs text-muted" data-testid="quiz-position">
-          Question {index + 1} of {questions.length}
+          Question {pos + 1} of {questions.length}
         </p>
         <Markdown className="font-semibold">{q.question}</Markdown>
       </div>
       <ul className="flex flex-col gap-2" role="radiogroup" aria-label="Answer choices">
-        {q.choices.map((choice, ci) => {
+        {choiceOrder[qi].map((ci, di) => {
+          const choice = q.choices[ci];
           const isChosen = chosen === ci;
           const isAnswer = q.answerIndex === ci;
           let style = "border-border bg-surface";
@@ -156,9 +179,10 @@ export function QuizRunner({
                 aria-checked={isChosen}
                 disabled={revealed}
                 onClick={() => setChoice(ci)}
+                data-choice={ci}
                 className={`flex min-h-12 w-full items-start gap-3 rounded-xl border p-3 text-left text-sm ${style}`}
               >
-                <span className="mt-0.5 font-mono text-xs text-muted">{String.fromCharCode(65 + ci)}</span>
+                <span className="mt-0.5 font-mono text-xs text-muted">{String.fromCharCode(65 + di)}</span>
                 <Markdown className="min-w-0 flex-1 text-sm">{choice}</Markdown>
                 {revealed && isAnswer && <Icon name="check" className="size-4 shrink-0 text-accent" />}
               </button>
@@ -166,9 +190,32 @@ export function QuizRunner({
           );
         })}
       </ul>
+      {!revealed && (
+        <div className="flex flex-col gap-2" data-testid="confidence">
+          <p className="text-xs text-muted">How sure are you? Confident wrong answers count against your readiness score.</p>
+          <div className="grid grid-cols-3 gap-2">
+            {CONFIDENCE.map((label, c) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={sure === c}
+                onClick={() => setConfidence(c)}
+                data-testid={`confidence-${c}`}
+                className={`min-h-11 rounded-lg border text-sm ${sure === c ? "border-accent bg-accent/10 font-semibold text-accent" : "border-border"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {revealed && (
         <div className={`card text-sm ${chosen === q.answerIndex ? "border-accent" : "border-danger"}`} role="status" data-testid="quiz-explanation">
-          <p className="mb-1 font-semibold">{chosen === q.answerIndex ? "Correct" : "Not quite"}</p>
+          <p className="mb-1 font-semibold">
+            {chosen === q.answerIndex ? "Correct" : "Not quite"}
+            {sure === 2 && chosen !== q.answerIndex && <span className="ml-2 text-xs font-normal text-danger">You were sure: worth revisiting.</span>}
+            {sure === 0 && chosen === q.answerIndex && <span className="ml-2 text-xs font-normal text-muted">A guess: not yet knowledge.</span>}
+          </p>
           <Markdown className="text-sm">{q.explanation}</Markdown>
         </div>
       )}
@@ -178,7 +225,7 @@ export function QuizRunner({
         </p>
       )}
       {!revealed ? (
-        <button type="button" className="btn-primary" disabled={chosen < 0} onClick={() => setState((s) => ({ ...s, revealed: true }))}>
+        <button type="button" className="btn-primary" disabled={chosen < 0 || sure < 0} onClick={() => update(() => ({ revealed: true }))}>
           Check answer
         </button>
       ) : isLast ? (
@@ -186,7 +233,7 @@ export function QuizRunner({
           {pending ? "Saving…" : "See results"}
         </button>
       ) : (
-        <button type="button" className="btn-primary" onClick={() => setState((s) => ({ ...s, index: s.index + 1, revealed: false }))}>
+        <button type="button" className="btn-primary" onClick={() => update((s) => ({ pos: s.pos + 1, revealed: false }))}>
           Next question
         </button>
       )}

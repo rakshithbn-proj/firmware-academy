@@ -139,6 +139,8 @@ export const quizAttempts = pgTable(
       .notNull()
       .references(() => quizzes.id, { onDelete: "cascade" }),
     answers: jsonb("answers").$type<number[]>().notNull(),
+    /** Per question: 0 guess, 1 unsure, 2 sure, −1 not given (null for attempts made before confidence existed). */
+    confidence: jsonb("confidence").$type<number[]>(),
     score: integer("score").notNull(),
     total: integer("total").notNull(),
     createdAt: createdAt(),
@@ -344,6 +346,48 @@ export const designSessions = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [index("design_session_started_idx").on(t.startedAt)],
+);
+
+// ─── Interview readiness drills ──────────────────────────────────────────────
+
+export const drillMode = pgEnum("drill_mode", ["timed", "untimed", "study"]);
+export const drillStatus = pgEnum("drill_status", ["answering", "follow_ups", "review"]);
+
+/** A mock interview loop: several drills taken back to back for one target role. */
+export const interviewSimulations = pgTable("interview_simulation", {
+  id: serial("id").primaryKey(),
+  role: text("role").notNull(),
+  drillSlugs: jsonb("drill_slugs").$type<string[]>().notNull(),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const drillAttempts = pgTable(
+  "drill_attempt",
+  {
+    id: serial("id").primaryKey(),
+    /** Slug in src/lib/learning/drill-bank (drills live in code, like design scenarios). */
+    drillSlug: text("drill_slug").notNull(),
+    mode: drillMode("mode").notNull(),
+    status: drillStatus("status").notNull().default("answering"),
+    simulationId: integer("simulation_id").references(() => interviewSimulations.id, { onDelete: "set null" }),
+    /** Follow-ups drawn for this attempt (hidden until the main answer is submitted). */
+    followUpIds: jsonb("follow_up_ids").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+    answer: text("answer").notNull().default(""),
+    followUpAnswers: jsonb("follow_up_answers").$type<Record<string, string>>().notNull().default(sql`'{}'::jsonb`),
+    /** Given before the reveal: 0 guess, 1 unsure, 2 sure. */
+    confidence: integer("confidence"),
+    /** Rubric item id → 0–2. */
+    selfScores: jsonb("self_scores").$type<Record<string, number>>().notNull().default(sql`'{}'::jsonb`),
+    /** Follow-up id → 0–2. */
+    followUpScores: jsonb("follow_up_scores").$type<Record<string, number>>().notNull().default(sql`'{}'::jsonb`),
+    /** Combined 0–1, frozen once every item is rated (so later rubric edits do not rewrite history). */
+    score: real("score"),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    answeredAt: timestamp("answered_at", { withTimezone: true }),
+    submittedAt: timestamp("submitted_at", { withTimezone: true }),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("drill_attempt_slug_idx").on(t.drillSlug), index("drill_attempt_started_idx").on(t.startedAt), index("drill_attempt_sim_idx").on(t.simulationId)],
 );
 
 // ─── Source explorer ─────────────────────────────────────────────────────────

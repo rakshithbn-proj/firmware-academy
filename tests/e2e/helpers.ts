@@ -6,3 +6,16 @@ export async function login(page: Page) {
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL("/");
 }
+
+/**
+ * Answer the quiz question on screen. Questions and choices are shuffled per attempt, so the runner
+ * exposes the original indices (data-question / data-choice); `pick` maps original question → choice.
+ */
+export async function answerCurrent(page: Page, pick: (question: number) => number, confidence = 2) {
+  const qi = Number(await page.getByTestId("quiz-question").getAttribute("data-question"));
+  await page.locator(`[data-choice="${pick(qi)}"]`).click();
+  await page.getByTestId(`confidence-${confidence}`).click();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await expect(page.getByTestId("quiz-explanation")).toBeVisible();
+  return qi;
+}

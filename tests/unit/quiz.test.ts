@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { missedQuestionCards, PASS_PERCENT, quizProblems, scoreQuiz, shuffleChoices } from "@/lib/learning/quiz";
+import { displayOrder, isDisplayOrder, missedQuestionCards, PASS_PERCENT, permutation, quizProblems, scoreQuiz, shuffleChoices } from "@/lib/learning/quiz";
 
 const Q = (answerIndex: number) => ({ question: "q", choices: ["a", "b", "c", "d"], answerIndex, explanation: "e" });
 
@@ -64,5 +64,28 @@ describe("shuffleChoices", () => {
       Array.from({ length: 20 }, (_, i) => shuffleChoices({ ...q, question: `question ${i}` }).answerIndex),
     );
     expect(positions.size).toBeGreaterThan(1);
+  });
+});
+
+describe("per-attempt display order", () => {
+  const qs = Array.from({ length: 6 }, (_, i) => ({ question: `Q${i}`, choices: ["a", "b", "c", "d"], answerIndex: i % 4, explanation: "e" }));
+  const lcg = (seed: number) => () => {
+    seed = (seed * 1103515245 + 12345) % 2 ** 31;
+    return seed / 2 ** 31;
+  };
+
+  it("produces valid permutations that differ between attempts", () => {
+    const a = displayOrder(qs, lcg(1));
+    const b = displayOrder(qs, lcg(2));
+    expect(isDisplayOrder(a, qs)).toBe(true);
+    expect(isDisplayOrder(b, qs)).toBe(true);
+    expect(JSON.stringify(a)).not.toBe(JSON.stringify(b));
+    expect(permutation(5, lcg(3)).sort()).toEqual([0, 1, 2, 3, 4]);
+  });
+
+  it("rejects malformed saved orders", () => {
+    expect(isDisplayOrder({ order: [0, 0, 1, 2, 3, 4], choiceOrder: qs.map(() => [0, 1, 2, 3]) }, qs)).toBe(false);
+    expect(isDisplayOrder({ order: [0, 1, 2, 3, 4, 5], choiceOrder: [] }, qs)).toBe(false);
+    expect(isDisplayOrder(null, qs)).toBe(false);
   });
 });

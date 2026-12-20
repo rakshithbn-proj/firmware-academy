@@ -1,6 +1,6 @@
 import "server-only";
 import { trackOfflinePages } from "@/lib/offline";
-import { asc, eq, sql } from "drizzle-orm";
+import { asc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "../client";
 import { lessonProgress, lessons, modules, tracks } from "../schema";
 
@@ -191,4 +191,11 @@ export async function offlinePages() {
       pages: trackOfflinePages(t, ls),
     };
   });
+}
+
+/** Titles for a set of lesson slugs (unknown slugs are omitted). */
+export async function lessonTitles(slugs: string[]): Promise<Map<string, string>> {
+  if (!slugs.length) return new Map();
+  const rows = await db().select({ slug: lessons.slug, title: lessons.title }).from(lessons).where(inArray(lessons.slug, slugs));
+  return new Map(rows.map((r) => [r.slug, r.title]));
 }
