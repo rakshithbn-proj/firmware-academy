@@ -1,6 +1,6 @@
 # Handoff — state of the work and how to continue
 
-Last updated: 2026-12-20 (after Embedded Linux batch 2). Read this first in a new session, together with `CLAUDE.md`,
+Last updated: 2026-12-20 (after the GPU track). Read this first in a new session, together with `CLAUDE.md`,
 `docs/PROGRESS.md` (history) and `docs/CURRICULUM.md` (generated coverage matrix).
 
 ## 1. Where things stand
@@ -18,14 +18,14 @@ backup and redeploys with automatic rollback. Claude must not touch the VPS, Doc
 without the owner's explicit approval for that specific action (CLAUDE.md hard rule 2). The owner has
 also declined SSH access and probing of the VPS or their computer: do not ask for or attempt either.
 
-**Curriculum: 73 / 104 lessons complete** ("complete" = hand-written lesson + hand-written check).
+**Curriculum: 80 / 104 lessons complete** ("complete" = hand-written lesson + hand-written check).
 
 | # | Track (slug) | Complete | State |
 |---|---|---|---|
 | 1 | Advanced Embedded C/C++ (`embedded-c`) | 20 / 20 | Done (PR #6, merged) |
 | 2 | ARM and SoC Architecture (`arm-soc`) | 21 / 21 | Done (PR #7, merged) |
 | 3 | Embedded Linux and Device Drivers (`embedded-linux`) | 22 / 22 | Done (PR #8) |
-| 4 | GPU and Semiconductor Firmware (`gpu-semiconductor`) | 2 / 9 | Partial |
+| 4 | GPU and Semiconductor Firmware (`gpu-semiconductor`) | 9 / 9 | Done (PR #9) |
 | 5 | Automotive System Design (`automotive`) | 3 / 14 | Partial |
 | 6 | Avionics System Design (`avionics`) | 3 / 11 | Partial |
 | 7 | Senior Interview Preparation (`interview-prep`) | 2 / 7 | Partial |
@@ -35,7 +35,8 @@ Never describe a partial track as complete (owner's curriculum rule).
 ## 2. Work in flight
 
 Embedded Linux is complete: batch 1 (commit `a3379f0`, previous session) and batch 2 (this session) went
-into `main` together as PR #8 from branch `claude/stoic-sagan-brgz8m`. Check the PR list for anything
+into `main` together as PR #8 from branch `claude/stoic-sagan-brgz8m`. The GPU and Semiconductor track followed as PR #9 from
+the same branch. Next in order: Automotive, Avionics, Interview prep. Check the PR list for anything
 still open before starting; each later track or batch gets its own PR (see §4 for the process and the
 PR routine below).
 
@@ -44,11 +45,8 @@ with squash once CI (`verify` + `docker`) is green (the owner's standing directi
 Claude's own PRs on green CI), then unsubscribe, delete the check-in and reset the working branch to
 `origin/main` (`git fetch origin main && git checkout -B <branch> origin/main && git push --force-with-lease`).
 
-## 3. Lessons still to write (31)
+## 3. Lessons still to write (24)
 
-- **GPU and Semiconductor (7):** `gpu-command-submission`, `gpu-memory-management`,
-  `gpu-microcontrollers`, `firmware-signing-and-security`, `pre-silicon-validation`,
-  `post-silicon-bringup`, `dft-fuses-production`
 - **Automotive (11):** `vehicle-ee-architecture`, `autosar-classic`, `autosar-adaptive`,
   `automotive-ethernet`, `lin-and-flexray`, `firmware-safety-mechanisms`, `sotif-iso-21448`,
   `iso-21434-cybersecurity`, `ecu-secure-boot-hsm`, `vehicle-ota-updates`, `can-bootloader-flashing`
@@ -146,6 +144,11 @@ make -C /usr/src/linux-headers-6.17.0-42-generic M=$PWD W=1 modules
 APIs that changed recently, so check them against the headers: `timer_container_of()`
 (was `from_timer`), `timer_delete[_sync]()` (was `del_timer[_sync]`), `hrtimer_setup()`,
 single-argument I²C `probe()`, `void` platform `remove()`, `devm_clk_get_enabled()`.
+
+**Conceptual tracks (GPU, Automotive, Avionics):** most code is host-testable C. Write each lesson's code
+between `/* ---- lesson code ---- */` and `/* ---- end lesson code ---- */` markers in a scratch file
+with a `main()` of assertions and simulated hardware (fault injection where it matters), then paste the
+marked regions into the lesson with a small Python script, so lesson and tested code cannot diverge.
 
 **Host-testable C** (algorithms, helpers): write a small program with `assert`s, then
 `gcc -Wall -Wextra`. The I²C bus-recovery lesson was fixed this way: a simulation showed the

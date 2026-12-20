@@ -46,13 +46,13 @@ Status legend: ✅ done · 🚧 in progress · ⏳ pending · ⛔ blocked (needs
 | Advanced Embedded C/C++ | 20 / 20 | **Complete** |
 | ARM and SoC Architecture | 21 / 21 | **Complete** |
 | Embedded Linux and Device Drivers | 22 / 22 | **Complete** |
-| GPU and Semiconductor Firmware | 2 / 9 | Partial |
+| GPU and Semiconductor Firmware | 9 / 9 | **Complete** |
 | Automotive System Design | 3 / 14 | Partial |
 | Avionics System Design | 3 / 11 | Partial |
 | Senior Interview Preparation | 2 / 7 | Partial |
-| **Total** | **73 / 104** (31 planned outlines) | |
+| **Total** | **80 / 104** (24 planned outlines) | |
 
-Advanced Embedded C/C++, ARM and SoC Architecture, and Embedded Linux and Device Drivers are complete; the other four tracks are partial. Planned lessons show their outline and say so; with an API key they can be
+Advanced Embedded C/C++, ARM and SoC Architecture, Embedded Linux and Device Drivers, and GPU and Semiconductor Firmware are complete; the other three tracks are partial. Planned lessons show their outline and say so; with an API key they can be
 generated on demand (labelled AI-written, not counted).
 
 ## Production
@@ -199,6 +199,22 @@ check now waits up to 2 minutes.
 - Batch 1 (previous session) passed `npm run test:e2e` and the 375 px check. The 375 px check script
   now waits for the rendered lesson instead of measuring the loading skeleton.
 - Coverage: 73 / 104 complete.
+
+### 2026-12-20 — Lessons: GPU and Semiconductor Firmware completed (7 new lessons)
+- Track 4 is now **complete (9 / 9)**. New hand-written lessons with 5-question checks: Command
+  Submission and Scheduling; GPU Memory (VRAM, GPU MMU and page tables); Embedded Microcontrollers in
+  GPUs and SoCs; Firmware Loading, Signing and Security; Pre-Silicon Validation; Post-Silicon Bring-Up;
+  DFT, Fuses and Production Test.
+- Every C example was compiled with `gcc -Wall -Wextra` and run against host tests with assertions:
+  ring-buffer space and wrap-around, wrap-safe fence comparison, a 4-level GPU page-table walk with 2 MB
+  pages and permission faults, a register mailbox against a simulated firmware (including a hung
+  firmware), message validation, anti-rollback with fuse thermometer codes, platform detection for
+  pre-silicon builds, DRAM data and address bus tests (every address line stuck low, stuck high or
+  shorted is detected), revision-keyed errata, March C- against injected faults, fuse programming with a
+  simulated brown-out, and fixed-point two-point ADC calibration. The PCR-extend shell script's result
+  matches the same computation in Python. Each lesson's C blocks were checked line by line against the
+  tested sources.
+- Coverage: 80 / 104 complete.
 
 ## Next up (backlog)
 
