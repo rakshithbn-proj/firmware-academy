@@ -300,4 +300,490 @@ export const embeddedCQuizzes: Record<string, QuizQuestion[]> = {
       explanation: "Dynamic allocation brings fragmentation and failure modes that firmware avoids; std::array is a zero-overhead fixed buffer.",
     },
   ],
+  "compilation-pipeline": [
+    {
+      question: "A link fails with `undefined reference to 'uart_init'`. Which stage reported it, and what is the usual cause?",
+      choices: [
+        "The preprocessor: a missing #include",
+        "The linker: the object or library that defines uart_init was not linked",
+        "The assembler: a Thumb/ARM mismatch",
+        "The compiler: uart_init has the wrong type",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Undefined references are resolved, or not, at link time. The declaration compiled fine; no object file given to the linker defines the symbol.",
+    },
+    {
+      question: "`arm-none-eabi-size` prints text=40000, data=1200, bss=6000. How much flash and static RAM does the image use?",
+      choices: [
+        "Flash 40000, RAM 7200",
+        "Flash 41200, RAM 7200",
+        "Flash 47200, RAM 6000",
+        "Flash 40000, RAM 6000",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Initialized data is stored in flash and copied to RAM at start-up, so flash = text + data and static RAM = data + bss.",
+    },
+    {
+      question: "What does compiling with -ffunction-sections -fdata-sections and linking with -Wl,--gc-sections achieve?",
+      choices: [
+        "Faster compilation",
+        "Unreferenced functions and variables are discarded, reducing flash use",
+        "Every function is placed in RAM",
+        "Debug information is removed from the ELF",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Each function and variable gets its own section, so the linker can garbage-collect the ones nothing references.",
+    },
+    {
+      question: "Your image places code in flash at 0x08000000 and one section at 0x20000000. What happens with `objcopy -O binary`?",
+      choices: [
+        "objcopy refuses to run",
+        "The .bin is padded across the gap and becomes hundreds of megabytes",
+        "The .bin records both addresses in a header",
+        "The RAM section is silently dropped and the image is unchanged",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A raw binary has no addresses, so objcopy fills the gap between the lowest and highest loaded addresses. Intel HEX or S-records handle sparse images.",
+    },
+    {
+      question: "Why keep the ELF file for every firmware release you ship?",
+      choices: [
+        "Devices cannot boot without it",
+        "It is needed to symbolize crash addresses and debug field units",
+        "The bootloader verifies it at every boot",
+        "It is smaller than the .bin",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The ELF carries the symbols and debug information that map a faulting address back to source. A .bin or .hex does not.",
+    },
+  ],
+  "linker-scripts": [
+    {
+      question: "For the .data section, what are its VMA and LMA?",
+      choices: [
+        "VMA in flash, LMA in RAM",
+        "VMA in RAM (where code accesses it), LMA in flash (where its initial values are stored)",
+        "Both in RAM",
+        "Both in flash",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Code references .data at its RAM address (VMA). The initial values are stored in flash (LMA), and start-up code copies them across.",
+    },
+    {
+      question: "You link with --gc-sections and the board no longer boots. The vector table section is missing from the image. What was missing from the linker script?",
+      choices: [
+        "NOLOAD on the vector table section",
+        "KEEP() around the vector table input section",
+        "An ALIGN(4) before the vector table",
+        "AT > FLASH on the vector table section",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Nothing in the code references the vector table by name (the hardware does), so garbage collection removes it unless KEEP() protects it.",
+    },
+    {
+      question: "A crash handler writes a fault record into RAM so the application can report it after a watchdog reset. How should that buffer be placed?",
+      choices: [
+        "In .bss so it starts at zero",
+        "In .data so it has an initial value",
+        "In a NOLOAD section that start-up code never zeroes, such as .noinit",
+        "On the stack of the main task",
+      ],
+      answerIndex: 2,
+      explanation:
+        ".bss is zeroed and .data is overwritten at every start-up. A NOLOAD .noinit section keeps its contents across a warm reset.",
+    },
+    {
+      question: "A bootloader occupies the first 32 KB of a 512 KB flash starting at 0x08000000. What should the application's FLASH region be?",
+      choices: [
+        "ORIGIN = 0x08000000, LENGTH = 512K",
+        "ORIGIN = 0x08008000, LENGTH = 480K",
+        "ORIGIN = 0x08008000, LENGTH = 512K",
+        "ORIGIN = 0x20000000, LENGTH = 480K",
+      ],
+      answerIndex: 1,
+      explanation:
+        "0x8000 is 32 KB, so the application starts at 0x08008000 and has 512 - 32 = 480 KB available.",
+    },
+    {
+      question: "Why might a flash-erase routine be placed in a section that runs from RAM?",
+      choices: [
+        "RAM code is always smaller",
+        "Erasing or writing flash can stall instruction fetches from the same bank",
+        "Flash code cannot access peripherals",
+        "The linker requires all functions with loops to be in RAM",
+      ],
+      answerIndex: 1,
+      explanation:
+        "While a flash bank is busy erasing or programming, fetching instructions from it stalls the CPU, so time-sensitive flash routines execute from RAM.",
+    },
+  ],
+  "startup-code": [
+    {
+      question: "What does a Cortex-M core do in hardware immediately after reset?",
+      choices: [
+        "Jumps to main()",
+        "Loads MSP from vector table word 0 and jumps to the address in word 1 (Reset_Handler)",
+        "Copies .data to RAM",
+        "Runs SystemInit from ROM",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The core fetches the initial stack pointer and the reset vector from the table. Everything else is done by software in Reset_Handler.",
+    },
+    {
+      question: "You define `void USART1_IRQHandlr(void)` (typo) and enable the interrupt. What happens when it fires?",
+      choices: [
+        "A link error",
+        "A compile error",
+        "The weak default handler runs, which usually loops forever and looks like a hang",
+        "The interrupt is ignored and execution continues normally",
+      ],
+      answerIndex: 2,
+      explanation:
+        "The vector table entry is a weak alias to Default_Handler. A misspelled name is just an unrelated function, so the weak default stays in the table.",
+    },
+    {
+      question: "Why must SystemInit not read initialized global variables?",
+      choices: [
+        "Globals are read-only before main()",
+        "It usually runs before the .data copy, so globals do not hold their initial values yet",
+        "SystemInit runs in a different address space",
+        "Reading globals disables the FPU",
+      ],
+      answerIndex: 1,
+      explanation:
+        "In typical start-up code SystemInit runs first, before .data is copied and .bss zeroed, so initialized globals contain whatever RAM held at power-up.",
+    },
+    {
+      question: "A global C++ object's constructor configures a GPIO and it misbehaves. When does that constructor run?",
+      choices: [
+        "When main() first uses the object",
+        "In __libc_init_array, after .data/.bss setup but before main()",
+        "Before Reset_Handler",
+        "Only if the object is declared static",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Global constructors are listed in .init_array and run from __libc_init_array during start-up, often before the clocks your application configures.",
+    },
+    {
+      question: "Before jumping to an application, what must a bootloader set so the application's interrupts use its own vector table?",
+      choices: [
+        "The PC to 0",
+        "SCB->VTOR to the application's vector table address",
+        "The PRIMASK register",
+        "The flash wait states",
+      ],
+      answerIndex: 1,
+      explanation:
+        "VTOR tells the core where the vector table is. The bootloader also loads MSP from the application's word 0 and jumps to its word 1.",
+    },
+  ],
+  "tasks-and-scheduling": [
+    {
+      question: "A task calls xQueueReceive with a timeout and no data is available. What state is it in while it waits?",
+      choices: ["Running", "Ready", "Blocked", "Suspended"],
+      answerIndex: 2,
+      explanation:
+        "A task waiting on a queue, semaphore or delay is Blocked and uses no CPU time until the event or timeout makes it Ready.",
+    },
+    {
+      question: "Why is PendSV configured at the lowest interrupt priority?",
+      choices: [
+        "So it never runs",
+        "So context switches happen only after all other interrupts finish, never interrupting an ISR",
+        "Because SysTick requires it",
+        "To make context switches faster",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A switch requested from any ISR is deferred until no other exception is active, and multiple requests collapse into one switch.",
+    },
+    {
+      question: "How should priorities be assigned to a 1 kHz control task and a slow but safety-relevant logging task?",
+      choices: [
+        "Logging highest, because it is safety-relevant",
+        "Control task highest, because it has the shortest deadline",
+        "Equal priorities with time slicing",
+        "It does not matter under preemptive scheduling",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Assign priorities by deadline (rate-monotonic). Importance is handled by design and monitoring, not by letting a slow task delay a fast one.",
+    },
+    {
+      question: "What is the difference between vTaskDelay(10) and vTaskDelayUntil(&last, 10) in a periodic loop?",
+      choices: [
+        "No difference",
+        "vTaskDelayUntil keeps a fixed period; vTaskDelay waits 10 ticks from now, so the period drifts by the work time",
+        "vTaskDelay is more accurate",
+        "vTaskDelayUntil busy-waits",
+      ],
+      answerIndex: 1,
+      explanation:
+        "vTaskDelayUntil measures from the previous wake time, so the work's duration does not accumulate into the period.",
+    },
+    {
+      question: "uxTaskGetStackHighWaterMark returns a small number for a task. What does it tell you?",
+      choices: [
+        "The task's priority is too low",
+        "The task has come close to using its whole stack and risks overflow",
+        "The task uses too much CPU",
+        "The heap is fragmented",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The high-water mark is the minimum free stack ever observed. A small value means the deepest call path nearly filled the stack.",
+    },
+  ],
+  "queues-and-semaphores": [
+    {
+      question: "Why is copying data into a FreeRTOS queue safer than sending a pointer to the sender's buffer?",
+      choices: [
+        "Copies are faster",
+        "The sender can reuse its buffer immediately and no memory is shared",
+        "Pointers cannot be sent through queues",
+        "Queues compress the copied data",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Pass-by-copy means sender and receiver never touch the same memory, so there is no ownership question or race.",
+    },
+    {
+      question: "An ISR gives a binary semaphore three times before the waiting task runs. How many times does the task wake?",
+      choices: ["Three", "Once", "Zero", "It depends on the tick rate"],
+      answerIndex: 1,
+      explanation:
+        "A binary semaphore holds at most one event. Use a counting semaphore or task notification count when every event must be counted.",
+    },
+    {
+      question: "Why should a mutex, not a binary semaphore, protect a shared I2C bus between tasks?",
+      choices: [
+        "Mutexes are faster",
+        "A mutex has ownership and priority inheritance, which bounds priority inversion",
+        "Binary semaphores cannot be taken with a timeout",
+        "Mutexes can be used from ISRs",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Priority inheritance raises the holder's priority while a higher-priority task waits. Binary semaphores have no owner, so they cannot do this.",
+    },
+    {
+      question: "An ISR and a task both update a 32-bit statistics structure. How should it be protected?",
+      choices: [
+        "A mutex taken in both",
+        "A short critical section (interrupt mask) in the task, with the FromISR variant in the ISR",
+        "A counting semaphore",
+        "volatile is enough",
+      ],
+      answerIndex: 1,
+      explanation:
+        "ISRs cannot block, so they cannot take a mutex. Briefly masking interrupts protects state shared with an ISR.",
+    },
+    {
+      question: "When is a task notification a good replacement for a semaphore?",
+      choices: [
+        "When several tasks wait for the same event",
+        "When exactly one known task is the receiver",
+        "When the event carries a 1 KB payload",
+        "When the sender does not know which task will handle it",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A notification is cheap because it belongs to one task: only that task can wait on it, and the sender needs its handle.",
+    },
+  ],
+  "priority-inversion": [
+    {
+      question: "What turns ordinary (bounded) priority inversion into unbounded inversion?",
+      choices: [
+        "A high-priority task waiting for a lock held by a low-priority task",
+        "A medium-priority task preempting the low-priority lock holder, so the high-priority task also waits for the medium task",
+        "Two tasks with equal priority",
+        "Using a queue instead of a mutex",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Waiting for the holder's short critical section is bounded. The wait becomes unbounded when unrelated medium-priority work keeps the holder from running.",
+    },
+    {
+      question: "With priority inheritance, what happens when H blocks on a mutex held by L?",
+      choices: [
+        "L is suspended",
+        "L temporarily runs at H's priority until it releases the mutex",
+        "H's priority drops to L's",
+        "The mutex is forcibly released",
+      ],
+      answerIndex: 1,
+      explanation:
+        "L inherits H's priority, so medium tasks cannot preempt it. It finishes the critical section, releases the lock and drops back.",
+    },
+    {
+      question: "What caused the Mars Pathfinder resets in 1997?",
+      choices: [
+        "A stack overflow in the communications task",
+        "Unbounded priority inversion on a mutex created with priority inheritance disabled",
+        "A cosmic-ray bit flip",
+        "A deadlock between two equal-priority tasks",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Medium-priority tasks preempted a low-priority task holding a lock that a high-priority task needed. Enabling priority inheritance fixed it.",
+    },
+    {
+      question: "Task A takes spi_lock then flash_lock; task B takes flash_lock then spi_lock. What is the simplest fix for the deadlock risk?",
+      choices: [
+        "Raise A's priority",
+        "Make both tasks take the locks in the same order",
+        "Replace the mutexes with binary semaphores",
+        "Increase the tick rate",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A consistent lock order makes the circular wait impossible, and circular wait is one of the four conditions every deadlock needs.",
+    },
+    {
+      question: "What does the priority ceiling protocol do?",
+      choices: [
+        "Caps the number of tasks that can use a mutex",
+        "Runs any task holding the mutex at the priority of the highest task that ever uses it",
+        "Raises the priority of the waiting task",
+        "Limits how long a mutex can be held",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Each mutex has a ceiling. Holding it raises the holder to the ceiling immediately, which prevents chained blocking and deadlock among ceiling mutexes.",
+    },
+  ],
+  "state-machines": [
+    {
+      question: "What problem does an explicit state machine solve compared with several boolean flags?",
+      choices: [
+        "It makes code run faster",
+        "It removes impossible flag combinations by making the current mode a single explicit state",
+        "It removes the need for interrupts",
+        "It uses less RAM in every case",
+      ],
+      answerIndex: 1,
+      explanation:
+        "N booleans allow 2^N combinations, many of them meaningless. One state variable allows only the states you designed.",
+    },
+    {
+      question: "In a table-driven FSM, what is a guard?",
+      choices: [
+        "A watchdog timer",
+        "An extra condition that must be true for a transition to fire",
+        "An action run on every event",
+        "A state that cannot be left",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A guard adds a condition to a transition without adding a state. Use guards sparingly: many guards reading globals bring back the flag problem.",
+    },
+    {
+      question: "Why should the state machine receive events from a queue instead of polling hardware itself?",
+      choices: [
+        "Queues use less flash",
+        "It can then be unit-tested on a PC by feeding it events, independent of the hardware",
+        "Polling is not allowed in C",
+        "Queues make transitions faster",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A machine that only reacts to events has no hardware dependency, so every transition can be tested by injecting events.",
+    },
+    {
+      question: "The OVER_TEMP event must shut the charger down from PRECHARGE, CC and CV. What does a hierarchical state machine offer?",
+      choices: [
+        "Nothing; flat machines handle it equally well",
+        "A parent CHARGING state that handles OVER_TEMP once for all its substates",
+        "Faster event dispatch",
+        "Automatic code generation",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Substates inherit the parent's transitions, so shared behaviour is written once instead of once per state.",
+    },
+    {
+      question: "What do entry and exit actions guarantee in a hierarchical state machine?",
+      choices: [
+        "That a state is entered only once",
+        "That setup and cleanup run on every path into or out of a state, so cleanup cannot be forgotten on one exit path",
+        "That events are processed in order",
+        "That actions run in interrupt context",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Leaving CHARGING by any transition runs its exit action (charger off), so no exit path can skip it.",
+    },
+  ],
+  "event-driven-architecture": [
+    {
+      question: "What is the main weakness of a super-loop as features are added?",
+      choices: [
+        "It needs a large RTOS",
+        "Every job waits for the slowest job in the loop, so latency grows",
+        "It cannot use interrupts",
+        "It requires dynamic memory",
+      ],
+      answerIndex: 1,
+      explanation:
+        "In a super-loop, one long job delays every other job. Each new feature adds to the worst-case latency of all the others.",
+    },
+    {
+      question: "Why does an active object need no mutex around its own state?",
+      choices: [
+        "It runs with interrupts disabled",
+        "It owns its state and handles one event at a time, run-to-completion",
+        "Its state is stored in flash",
+        "The RTOS locks it automatically",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Only the active object's own thread touches its data, one event at a time, so there is nothing to race with.",
+    },
+    {
+      question: "An event handler needs a 100 ms bus transaction. What should it do?",
+      choices: [
+        "Block in the handler until the transaction completes",
+        "Start the transaction, return, and handle a completion event later",
+        "Disable interrupts for 100 ms",
+        "Raise its own priority",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Blocking inside a handler stalls every queued event behind it. Asynchronous start plus completion event keeps the object responsive.",
+    },
+    {
+      question: "What is the main benefit of publish-subscribe over point-to-point events?",
+      choices: [
+        "Lower RAM use",
+        "Producers do not know their consumers, so new consumers can be added without changing producers",
+        "Events are delivered faster",
+        "Events never get lost",
+      ],
+      answerIndex: 1,
+      explanation:
+        "With publish-subscribe the producer only publishes a signal. Adding a telemetry subscriber needs no change to the sensor code.",
+    },
+    {
+      question: "Which is a sign of a good hardware abstraction layer?",
+      choices: [
+        "It mirrors every register in a function",
+        "It expresses intent, can be asynchronous, and has a fake implementation for PC tests",
+        "It wraps the vendor HAL in another layer",
+        "It is only used by the main task",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A thin, intent-level interface with a fake implementation lets most of the firmware be built and tested off-target.",
+    },
+  ],
 };

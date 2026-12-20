@@ -132,6 +132,9 @@ body {
 .prose pre code { font-family: var(--font-mono); background: none; padding: 0; }
 .prose table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 0.9rem; }
 .prose th, .prose td { border: 1px solid var(--border); padding: 0.4em 0.6em; text-align: left; vertical-align: top; }
+/* Cells wrap only at spaces (the table scrolls sideways instead of breaking words mid-way). */
+.prose th, .prose td { overflow-wrap: normal; }
+.prose td code, .prose th code { white-space: nowrap; }
 .prose th { background: var(--surface-2); font-weight: 600; }
 
 /* highlight.js token colours (works on the dark code background in both themes) */

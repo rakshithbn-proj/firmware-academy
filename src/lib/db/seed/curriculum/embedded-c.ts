@@ -71,6 +71,7 @@ export const embeddedC: SeedTrack = {
             "Read a map file to find code size by symbol",
             "Convert ELF to bin/hex and explain when each is used",
           ],
+          estMinutes: 18,
         },
         {
           slug: "linker-scripts",
@@ -81,6 +82,7 @@ export const embeddedC: SeedTrack = {
             "Explain LMA vs VMA for initialized data",
             "Place a function or buffer in a custom section",
           ],
+          estMinutes: 20,
         },
         {
           slug: "startup-code",
@@ -91,6 +93,7 @@ export const embeddedC: SeedTrack = {
             "Implement .data copy and .bss zeroing in C",
             "Explain where SystemInit and C++ static constructors run",
           ],
+          estMinutes: 18,
         },
       ],
     },
@@ -147,6 +150,7 @@ export const embeddedC: SeedTrack = {
             "Explain how PendSV and SysTick implement context switching",
             "Size task stacks and detect overflow",
           ],
+          estMinutes: 20,
         },
         {
           slug: "queues-and-semaphores",
@@ -157,6 +161,7 @@ export const embeddedC: SeedTrack = {
             "Distinguish binary semaphores, counting semaphores and mutexes",
             "Use task notifications as a lightweight alternative",
           ],
+          estMinutes: 20,
         },
         {
           slug: "priority-inversion",
@@ -167,6 +172,7 @@ export const embeddedC: SeedTrack = {
             "Describe priority inheritance and ceiling protocols",
             "Avoid deadlock with lock ordering",
           ],
+          estMinutes: 18,
         },
       ],
     },
@@ -184,6 +190,7 @@ export const embeddedC: SeedTrack = {
             "Implement a table-driven FSM in C",
             "Know when hierarchical state machines help",
           ],
+          estMinutes: 20,
         },
         {
           slug: "event-driven-architecture",
@@ -194,6 +201,7 @@ export const embeddedC: SeedTrack = {
             "Decouple modules with event queues",
             "Design a hardware abstraction layer",
           ],
+          estMinutes: 18,
         },
       ],
     },

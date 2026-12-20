@@ -43,14 +43,14 @@ Status legend: ✅ done · 🚧 in progress · ⏳ pending · ⛔ blocked (needs
 
 | Track | Complete lessons | Status |
 |---|---|---|
-| Advanced Embedded C/C++ | 5 / 20 | Partial |
+| Advanced Embedded C/C++ | 13 / 20 | Partial |
 | ARM and SoC Architecture | 4 / 21 | Partial |
 | Embedded Linux and Device Drivers | 6 / 22 | Partial |
 | GPU and Semiconductor Firmware | 2 / 9 | Partial |
 | Automotive System Design | 3 / 14 | Partial |
 | Avionics System Design | 3 / 11 | Partial |
 | Senior Interview Preparation | 2 / 7 | Partial |
-| **Total** | **25 / 104** (79 planned outlines) | |
+| **Total** | **33 / 104** (71 planned outlines) | |
 
 No track is complete. Planned lessons show their outline and say so; with an API key they can be
 generated on demand (labelled AI-written, not counted).
@@ -131,6 +131,14 @@ check now waits up to 2 minutes.
   (password not echoed, short password rejected), as an update (secrets kept, backup taken), and with a
   browser login through Traefik over HTTPS.
 - Deployed: the owner ran the installer on the VPS; the site is live and verified (see Production).
+
+### 2026-12-20 — Lessons batch 1 (Advanced Embedded C/C++)
+- 8 new hand-written lessons with 5-question checks: The Cross-Compilation Pipeline, Linker Scripts
+  and the Memory Map, Startup Code and the Reset Handler, Tasks and Preemptive Scheduling, Queues,
+  Semaphores and Mutexes, Priority Inversion and Deadlock, Finite State Machines, Event-Driven
+  Architecture. Coverage: 33 / 104 complete (track 1: 13 / 20).
+- Found while checking on a 375 px screen: wide tables broke words mid-way ("Com pile") because cells
+  inherited `overflow-wrap: anywhere`. Cells now wrap at spaces and the table scrolls sideways.
 
 ## Next up (backlog)
 
