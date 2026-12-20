@@ -46,17 +46,20 @@ describe("curriculum seed data", () => {
       expect(quizProblems(quiz), l.slug).toEqual([]);
     }
   });
-  it("has the seven agreed tracks, with eight Embedded Linux modules", () => {
+  it("has the ten agreed tracks, with nine Embedded Linux modules", () => {
     expect(tracks.map((t) => t.slug)).toEqual([
       "embedded-c",
       "arm-soc",
       "embedded-linux",
       "gpu-semiconductor",
+      "debug-perf",
+      "realtime-safety-architecture",
+      "eng-math",
       "automotive",
       "avionics",
       "interview-prep",
     ]);
-    expect(tracks.find((t) => t.slug === "embedded-linux")!.modules).toHaveLength(8);
+    expect(tracks.find((t) => t.slug === "embedded-linux")!.modules).toHaveLength(9);
     for (const t of tracks) expect(t.modules.length, t.slug).toBeGreaterThan(0);
   });
   it("every content file belongs to a lesson", () => {

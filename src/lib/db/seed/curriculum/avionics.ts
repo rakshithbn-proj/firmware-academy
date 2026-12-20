@@ -4,7 +4,7 @@ export const avionics: SeedTrack = {
   slug: "avionics",
   title: "Avionics System Design",
   description:
-    "Integrated modular avionics, ARINC 653 partitioning, redundancy, DO-178C and DO-254, avionics buses and deterministic scheduling.",
+    "Integrated modular avionics, ARINC 653 partitioning, redundancy, DO-178C and DO-254, avionics buses and certification practice.",
   icon: "plane",
   modules: [
     {
@@ -75,8 +75,8 @@ export const avionics: SeedTrack = {
         },
         {
           slug: "arp4754a-arp4761",
-          title: "ARP4754A and ARP4761: System Safety Process",
-          summary: "Aircraft and system development, FHA, PSSA, SSA and FTA.",
+          title: "ARP4754B and ARP4761A: The System Safety Process",
+          summary: "Aircraft and system development assurance, FHA, PSSA, SSA, FDAL/IDAL assignment and the 2023 revisions.",
           objectives: [
             "Place software and hardware assurance in the system process",
             "Explain FHA, PSSA and SSA",
@@ -124,17 +124,6 @@ export const avionics: SeedTrack = {
       title: "Engineering for Certification",
       summary: "Writing software that can be certified.",
       lessons: [
-        {
-          slug: "deterministic-scheduling-wcet",
-          title: "Deterministic Scheduling and WCET",
-          summary: "Cyclic executives, rate-monotonic analysis and worst-case execution time.",
-          objectives: [
-            "Build a cyclic executive schedule",
-            "Apply rate-monotonic schedulability analysis",
-            "Explain static vs measurement-based WCET analysis and multicore interference",
-          ],
-          estMinutes: 20,
-        },
         {
           slug: "coding-standards-static-analysis",
           title: "Coding Standards and Static Analysis",

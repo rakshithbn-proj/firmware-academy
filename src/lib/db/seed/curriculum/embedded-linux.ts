@@ -44,6 +44,17 @@ export const embeddedLinux: SeedTrack = {
           ],
           estMinutes: 22,
         },
+        {
+          slug: "uefi-acpi-platform-firmware",
+          title: "UEFI and ACPI: Platform Firmware for Servers and PCs",
+          summary: "UEFI boot phases, EDK II, ACPI tables and AML, and how Linux discovers hardware without device tree.",
+          objectives: [
+            "Describe the UEFI boot phases (SEC, PEI, DXE, BDS) and runtime services",
+            "Explain the main ACPI tables and how Linux binds drivers through ACPI",
+            "Compare device tree and ACPI for Arm servers",
+          ],
+          estMinutes: 24,
+        },
       ],
     },
     {
@@ -170,6 +181,17 @@ export const embeddedLinux: SeedTrack = {
             "Avoid deadlocks with lockdep's help",
           ],
           estMinutes: 20,
+        },
+        {
+          slug: "rcu-in-depth",
+          title: "RCU in Depth: Grace Periods, Lists and Pitfalls",
+          summary: "How RCU guarantees safety, grace periods and callbacks, RCU-protected lists, SRCU and common misuse.",
+          objectives: [
+            "Explain grace periods and quiescent states",
+            "Use RCU-protected lists and call_rcu correctly",
+            "Recognise the common RCU bugs and how lockdep-RCU reports them",
+          ],
+          estMinutes: 24,
         },
         {
           slug: "kernel-timers-and-workqueues",
@@ -301,6 +323,61 @@ export const embeddedLinux: SeedTrack = {
             "Isolate CPUs and prioritise threaded IRQs for a real-time task",
           ],
           estMinutes: 20,
+        },
+      ],
+    },
+    {
+      slug: "kernel-core-internals",
+      title: "Kernel Core Internals",
+      summary: "Processes, scheduling, virtual memory, IOMMUs and power management: the machinery under every driver.",
+      lessons: [
+        {
+          slug: "linux-processes-and-scheduler",
+          title: "Processes, System Calls and the Scheduler",
+          summary: "task_struct, the system call path on arm64, context switches, EEVDF and real-time classes.",
+          objectives: [
+            "Explain processes vs threads in terms of task_struct and shared mm",
+            "Trace a system call from user space into the kernel and back on arm64",
+            "Describe what a context switch saves and what it costs",
+            "Explain EEVDF, SCHED_FIFO/RR and SCHED_DEADLINE and when each is used",
+          ],
+          estMinutes: 26,
+        },
+        {
+          slug: "linux-virtual-memory",
+          title: "Linux Virtual Memory: Page Faults, Allocators and Reclaim",
+          summary: "VMAs, the page-fault path, the page cache, buddy and slab allocators, reclaim and the OOM killer.",
+          objectives: [
+            "Explain mm_struct, VMAs and demand paging",
+            "Trace a page fault: minor, major and invalid",
+            "Describe the buddy allocator, slab caches and when each is used",
+            "Explain reclaim, the page cache, OOM and what they mean for embedded systems",
+          ],
+          estMinutes: 26,
+        },
+        {
+          slug: "iommu-and-dma-remapping",
+          title: "IOMMUs, SMMUs and DMA Remapping",
+          summary: "Why devices need their own page tables: isolation, IOVA, SMMUv3, ATS, PASID and SVA.",
+          objectives: [
+            "Explain what an IOMMU translates and why (isolation, scatter-gather, 32-bit devices)",
+            "Describe how the DMA API uses IOMMU domains and IOVAs",
+            "Explain ATS, PRI, PASID and shared virtual addressing",
+            "Debug an IOMMU fault and explain VFIO's role in device assignment",
+          ],
+          estMinutes: 24,
+        },
+        {
+          slug: "linux-power-management",
+          title: "Linux Power Management for Driver Writers",
+          summary: "System suspend, runtime PM, autosuspend, power domains and the idle and frequency frameworks.",
+          objectives: [
+            "Implement dev_pm_ops for system sleep and runtime PM",
+            "Use pm_runtime_get/put and autosuspend correctly",
+            "Explain generic power domains and device links",
+            "Describe cpuidle and cpufreq and what they mean for latency",
+          ],
+          estMinutes: 24,
         },
       ],
     },
