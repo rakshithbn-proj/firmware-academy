@@ -1,6 +1,6 @@
 # Deployment runbook
 
-> **Status:** rehearsed end to end, **not yet run on the VPS**. This repository is public:
+> **Status:** rehearsed end to end (including `install.sh`), **not yet run on the VPS**. This repository is public:
 > `deploy/app.env`, `deploy/backups/` and `deploy/.deployed` stay on the server and are git-ignored.
 
 Target: Ubuntu VPS (4 GB RAM) with an existing Docker Compose + Traefik stack. The stack is the
@@ -26,7 +26,31 @@ networks, and joins the existing `root_default` network. It never edits Traefik 
 Only `app` is reachable from Traefik. `db` and `runner` are not reachable from the internet, and
 `runner` cannot reach anything except the app.
 
-## First deployment
+## Easiest: one command
+
+Open the server's terminal (Hostinger: VPS → Browser terminal) and paste:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/rakshithbn-proj/firmware-academy/main/deploy/install.sh | sudo bash
+```
+
+It asks for the password you want for the app and, optionally, an Anthropic API key (press Enter
+to skip; AI stays off). Everything else happens on its own:
+
+- clones the repo to `/opt/firmware-academy`;
+- generates the database password, session secret and runner token **on the server**, so they never
+  leave it, and writes `deploy/app.env` (mode 600);
+- runs `deploy/deploy.sh`: preflight checks, build, health gate, automatic rollback.
+
+**To update later, paste the same command.** It pulls the latest `main`, keeps `app.env`, backs up
+the database and redeploys. Keep `deploy/app.env`: the database volume was created with its
+password, so a new file with new secrets cannot open the existing database.
+
+To change the password later, run `docker run --rm -it --entrypoint node firmware-academy:latest`
+with the snippet under "First deployment (manual)" below, put the new `APP_PASSWORD_HASH` in
+`deploy/app.env`, and paste the install command again.
+
+## First deployment (manual)
 
 ```bash
 # 1. On the VPS (as a user in the docker group)

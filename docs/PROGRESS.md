@@ -57,14 +57,14 @@ generated on demand (labelled AI-written, not counted).
 
 ## Owner actions needed
 
-1. **Deploy access.** This build environment cannot reach the VPS (no SSH key; its network blocks the
-   host). Either run `deploy/deploy.sh` on the VPS by following `deploy/README.md`, or add the four
-   `production` environment secrets listed there and run the **Deploy** workflow.
-2. **`deploy/app.env` on the server.** Generate the secrets on the server (commands in the runbook).
-   They never go in git.
-3. **Anthropic API key** (optional). Without it the app runs with AI off. Set a spend limit in the
-   Anthropic Console as well as `AI_MONTHLY_BUDGET_USD`.
-4. **Off-server backup copies.** Choose where nightly dumps are copied (same-disk backups only protect
+1. **Install on the VPS.** This build environment cannot reach the VPS. Paste one command into the
+   server's terminal (it asks for your app password and an optional Anthropic key):
+   `curl -fsSL https://raw.githubusercontent.com/rakshithbn-proj/firmware-academy/main/deploy/install.sh | sudo bash`.
+   The same command updates the app later. The GitHub workflow route (`deploy/README.md`) is an
+   alternative.
+2. **Anthropic API key** (optional, asked during install). Without it the app runs with AI off. Set a
+   spend limit in the Anthropic Console as well as `AI_MONTHLY_BUDGET_USD`.
+3. **Off-server backup copies.** Choose where nightly dumps are copied (same-disk backups only protect
    against bad deploys, not disk loss).
 
 ## Log
@@ -114,6 +114,10 @@ generated on demand (labelled AI-written, not counted).
   rejected `pids_limit` next to `deploy.resources`; in prebuilt-image mode, the rollback target was the
   broken image (it now uses the images of the running containers); shellcheck caught a `pipefail`
   race that could skip the pre-deploy backup; backups were world-readable (now 0600).
+- `deploy/install.sh`: one-command install/update for the owner (asks for the app password, generates
+  the other secrets on the server, runs `deploy.sh`). Rehearsed piped into bash, with a real terminal
+  (password not echoed, short password rejected), as an update (secrets kept, backup taken), and with a
+  browser login through Traefik over HTTPS.
 - Not done: deployment (owner action 1).
 
 ## Next up (backlog)

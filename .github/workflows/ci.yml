@@ -153,3 +153,26 @@ jobs:
         if: always()
         run: |
           [ -f deploy/app.env ] && docker compose -f deploy/docker-compose.prod.yml --env-file deploy/app.env down -v || true
+      - name: One-command installer (fresh install, then update)
+        env:
+          FA_DIR: /tmp/fa-install/firmware-academy
+          FA_REPO: ${{ github.workspace }}
+          FA_REF: HEAD
+          FA_PASSWORD: ci-password-not-secret
+          FA_ANTHROPIC_API_KEY: ""
+          FA_HOST: localhost
+          FA_SKIP_BUILD: "1"
+          FA_HEALTH_TRIES: "30"
+        run: |
+          set -euo pipefail
+          bash deploy/install.sh
+          test "$(stat -c %a "$FA_DIR/deploy/app.env")" = 600
+          before=$(sha256sum "$FA_DIR/deploy/app.env")
+          bash deploy/install.sh
+          test "$before" = "$(sha256sum "$FA_DIR/deploy/app.env")"
+          ls "$FA_DIR"/deploy/backups/*.dump
+      - name: Installer teardown
+        if: always()
+        run: |
+          d=/tmp/fa-install/firmware-academy/deploy
+          [ -f "$d/app.env" ] && docker compose -f "$d/docker-compose.prod.yml" --env-file "$d/app.env" down -v || true

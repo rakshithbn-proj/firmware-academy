@@ -89,9 +89,16 @@ Unit tests reject malformed questions, and they reject hand-written lessons that
 
 ## Deployment
 
-`deploy/deploy.sh` deploys to the VPS behind the existing Traefik. It runs preflight checks, takes
-a pre-deploy database backup, gates on health and rolls back automatically. There is also a manual
-GitHub Actions workflow. See [deploy/README.md](deploy/README.md).
+One command in the VPS terminal installs or updates the app behind the existing Traefik:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/rakshithbn-proj/firmware-academy/main/deploy/install.sh | sudo bash
+```
+
+It asks for your app password, generates every other secret on the server and runs
+`deploy/deploy.sh`. That script runs preflight checks, takes a pre-deploy database backup, gates on
+health and rolls back automatically. There is also a manual GitHub Actions workflow. See
+[deploy/README.md](deploy/README.md).
 
 ## Security
 
