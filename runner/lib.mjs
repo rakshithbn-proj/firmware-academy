@@ -16,7 +16,9 @@ function run(cmd, args, { cwd, timeoutMs, limits }) {
       `--cpu=${limits.cpuSec}`,
       `--as=${limits.memBytes}`,
       `--fsize=${limits.fileBytes}`,
-      `--nproc=${limits.nproc}`,
+      // RLIMIT_NPROC counts every process/thread of the user, not just this child's, so it is only
+      // applied where no child process is needed (the submitted program). gcc must spawn cc1/as/ld.
+      ...(limits.nproc === undefined ? [] : [`--nproc=${limits.nproc}`]),
       "--core=0",
       "--",
       cmd,
@@ -79,7 +81,7 @@ export async function runJob({ code, tests }) {
     const compile = await run(
       CC,
       ["-std=c11", "-O1", "-Wall", "-Wextra", "-fno-strict-aliasing", "-o", "prog", "solution.c", "tests.c", "-lm"],
-      { cwd: dir, timeoutMs: COMPILE_TIMEOUT_MS, limits: { cpuSec: 10, memBytes: 512 * 1024 * 1024, fileBytes: 16 * 1024 * 1024, nproc: 64 } },
+      { cwd: dir, timeoutMs: COMPILE_TIMEOUT_MS, limits: { cpuSec: 10, memBytes: 512 * 1024 * 1024, fileBytes: 16 * 1024 * 1024 } },
     );
     if (compile.timedOut) return { status: "compile_error", passed: 0, total: 0, output: "Compilation timed out." };
     if (compile.code !== 0) return { status: "compile_error", passed: 0, total: 0, output: compile.output };

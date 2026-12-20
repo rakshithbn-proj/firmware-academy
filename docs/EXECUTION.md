@@ -39,12 +39,15 @@ browser ──(server action, session cookie)──▶ app ──HTTP + bearer t
 - `read_only: true` root filesystem; writable `tmpfs` only at `/work` (64 MiB, `exec` so compiled
   programs can run) and `/tmp` (16 MiB).
 - `cap_drop: [ALL]`, `no-new-privileges`, `user: 65534:65534`.
-- `pids_limit: 64`, `mem_limit: 256m`, `cpus: 0.5`.
+- `deploy.resources.limits`: 64 pids, 256 MB memory, 0.5 CPU.
 - Attached only to the `sandbox` network, declared `internal: true`: no route to the internet,
   Traefik or the database. The app joins `sandbox` as well as its normal networks so it can reach
   `http://runner:8080`; the runner is never published through Traefik.
 
-`--nproc=1` is effective because the job runs as the unprivileged container user. **Run outside a
+`RLIMIT_NPROC` counts every process and thread the user owns, not just the job's, so it is applied
+only to the submitted program (which never needs to fork); the compile step needs gcc to start
+`cc1`, `as` and `ld`, and is bounded by the container's pids limit instead. `--nproc=1` is effective
+because the job runs as the unprivileged container user. **Run outside a
 container as root (as the E2E suite does on a CI machine), the runner is not a sandbox**: it is for
 tests only.
 
