@@ -13,29 +13,50 @@ GitHub source explorer and an AI tutor (Anthropic API) that is optional.
 
 ## What you can do
 
-- **Learn**: 7 tracks, 37 modules, 104 lessons:
+- **Learn**: 10 tracks, 51 modules, 136 lessons:
   - Advanced Embedded C/C++
   - ARM and SoC Architecture
   - Embedded Linux and Device Drivers
   - GPU and Semiconductor Firmware
+  - Debugging and Performance Engineering
+  - Real-Time, Safety and System Architecture
+  - Engineering Mathematics and Systems Coding
   - Automotive System Design
   - Avionics System Design
-  - Senior Interview Preparation
+  - Senior Engineering Interview Preparation
 
-  **80 lessons are complete** (hand-written text plus a hand-written lesson check), including the whole Advanced Embedded C/C++, ARM and SoC Architecture, Embedded Linux and Device Drivers, and GPU and Semiconductor Firmware tracks. The other 24 are
-  outlines (summary and objectives). With an API key, Claude can write a planned lesson on demand;
-  that text is labelled *AI-written* and is not counted as complete. See the
-  [coverage matrix](docs/CURRICULUM.md), which is generated from the content and checked in CI.
+  **109 lessons are complete** (hand-written text plus a hand-written lesson check), including the
+  whole Advanced Embedded C/C++ and GPU and Semiconductor Firmware tracks. The other 27 are outlines
+  (summary and objectives). With an API key, Claude can write a planned lesson on demand; that text
+  is labelled *AI-written* and is not counted as complete. See the
+  [lesson coverage matrix](docs/CURRICULUM.md) and the
+  [concept coverage matrix](docs/curriculum-coverage-matrix.md) (83 interview concepts: 60 covered,
+  15 partial, 8 gaps). Both are generated from the content and checked in CI.
 - **Check yourself**: every complete lesson has a multiple-choice lesson check with an explanation
-  for every answer. Scoring 80 % or more completes the lesson, and quizzes resume after a reload.
-  With AI on, any lesson can also get a fresh AI quiz.
+  for every answer. Question and choice order are shuffled on every attempt, and each answer needs a
+  confidence rating (guess / unsure / sure), so confident mistakes stand out. Scoring 80 % or more
+  completes the lesson, and quizzes resume after a reload. With AI on, any lesson can also get a
+  fresh AI quiz.
 - **Remember**: one tap sends a missed question to a spaced-repetition (SM-2) flashcard deck.
   There is also a revision queue (lessons due for review) and a weak-topics list built from quiz
   results.
+- **Rehearse interviews**: 37 interview drills in 12 categories, at five levels from Foundation to
+  Staff. They cover coding, DSA, memory debugging, Linux drivers, multithreading, architecture, GPU,
+  real-time scheduling, system design, safety reviews, debugging and behavioural questions. A
+  timed attempt hides two random follow-up questions until you submit the main answer. You then
+  score yourself against a rubric and a model answer. Mock interview loops run four drills in a row.
+  Readiness is scored per target role (GPU firmware, Linux/BSP, SoC firmware, safety-critical,
+  robotics), and memorised repeats cannot inflate it. See the
+  [readiness framework](docs/interview-readiness-framework.md).
+- **Follow a plan**: a 90-day, 13-week plan for a chosen role starts with a diagnostic week, orders
+  the depth blocks by your weakest areas, and ends with three weeks of simulations. See the
+  [roadmap](docs/90-day-learning-roadmap.md).
 - **Practise design**: the System Design Studio runs timed 5, 15, 45 or 60-minute sessions on
-  seven hand-written scenarios, one per track. Autosave and a timer are built in. After you submit,
-  you get reference key points and a self-assessment rubric, plus an AI review when AI is on.
-- **Write code**: 11 C exercises, compiled and run against tests in an isolated runner container
+  13 hand-written scenarios, including autoland, a flight management system, fly-by-wire, an EV
+  battery management system, an ADAS ECU, GPU firmware scheduling and robot compute. Autosave and a
+  timer are built in. After you submit, you get reference key points and a self-assessment rubric,
+  plus an AI review when AI is on.
+- **Write code**: 16 C exercises, compiled and run against tests in an isolated runner container
   (no network, read-only root, resource limits) on desktop or phone. Hints and reference solutions
   are included.
 - **Read real source**: open a public GitHub repository (curated list: FreeRTOS, Zephyr, Linux,
@@ -83,7 +104,9 @@ or the `runner` container in production. See [docs/EXECUTION.md](docs/EXECUTION.
 | Lesson text | `content/lessons/<slug>.md` | Markdown, no H1. A file makes its lesson hand-written. |
 | Lesson checks | `src/lib/db/seed/quizzes/<track>.ts` | Keyed by lesson slug. Write the correct answer in any position; the seed shuffles choices deterministically. |
 | Coding exercises | `src/lib/db/seed/exercises-content.ts` | Starter, tests, hints and solution. CI checks that every solution passes and every starter fails. |
-| Design scenarios | `src/lib/learning/design-scenarios.ts` | One per track. |
+| Design scenarios | `src/lib/learning/design-scenarios.ts` | Chosen by interview value; they span at least seven tracks. |
+| Interview drills | `src/lib/learning/drill-bank-1.ts`, `drill-bank-2.ts` | Prompt, rubric (critical items), follow-ups and model answer. |
+| Concept map | `src/lib/learning/concept-map.ts` | Interview concepts per area; `npm run coverage` builds the concept matrix. |
 
 Unit tests reject malformed questions, and they reject hand-written lessons that have no check.
 

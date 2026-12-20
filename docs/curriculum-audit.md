@@ -313,5 +313,43 @@ recall instead of capability.
 
 ## 8. What changed after this audit
 
-_To be completed at the end of the implementation phase._
+Re-scored on 2026-12-20 against the same bar, after the implementation round. The same rule applies:
+a 10 means a strong candidate needs nothing else.
+
+**What was built.**
+
+- **Lessons and tracks.** 29 new hand-written lessons with checks (80 → 109). Three new tracks:
+  Debugging and Performance; Real-Time, Safety and Architecture; Engineering Maths (ADR-021).
+- **Exercises.** 5 new coding exercises (11 → 16).
+- **Interview readiness engine.** 37 timed interview drills in 12 categories with rubrics, critical
+  items, randomised follow-ups and model answers. Mock interview loops. Readiness scoring per role
+  that is designed to resist memorisation (ADR-022).
+- **Quiz checks.** Per-attempt shuffling and confidence ratings in the lesson checks (ADR-023).
+- **Design Studio.** 6 new scenarios (7 → 13), including autoland, FMS, BMS, ADAS, GPU scheduler and
+  robot compute.
+- **Planning and tracking.** A 90-day plan with a diagnostic. A generated concept coverage matrix:
+  83 concepts, 60 covered, 15 partial, 8 gaps (ADR-026).
+
+| # | Dimension | Baseline | Now | Why not higher |
+|---|---|---|---|---|
+| 1 | Technical depth | 5 | **7** | The new lessons reach senior depth on the memory model, lock-free code, microarchitecture, coherence, kernel processes and VM, GPU SIMT/memory/performance, schedulability and safety analysis. **None of the 14 shallow lessons listed in §5 were revised.** RCU, the GIC and x86 platform firmware are still missing. |
+| 2 | Topic coverage | 4 | **7** | 60 / 83 concepts covered by a strict bar. The 8 gaps are MISRA/static analysis, the GIC, ACPI/UEFI, kernel module labs, running GPU code, trace, DO-254 and SOTIF. |
+| 3 | Relevance to target jobs | 5 | **7** | Strong for NVIDIA systems, Qualcomm, AMD, Arm and embedded Linux roles. Intel platform roles remain poorly served (no x86, UEFI or ACPI). |
+| 4 | Practical engineering experience | 3 | **4** | 16 exercises, still mostly single functions. No driver labs on QEMU, no GPU execution, no measured performance labs. Drills train explanation and design, not building. This is now the weakest dimension. |
+| 5 | Interview preparation | 3 | **7** | 37 drills, timed mode, follow-ups and mock loops exist. Staff-level material is thin (3 staff drills). Scores are self-assessed. |
+| 6 | System design capability | 4 | **6** | Architecture method lesson, a worked autoland architecture, 13 scenarios and the FBW drill. Every design answer is still self-scored, and there is no feedback from a second human. |
+| 7 | Debugging capability | 4 | **6** | Method, memory-corruption, concurrency and profiling lessons plus scenario drills. No broken system to actually debug, and no trace. |
+| 8 | Assessment quality | 3 | **6** | Shuffling, confidence calibration, follow-ups, critical caps and down-weighted repeats close the memorisation loopholes. Self-scoring is the remaining validity limit. A learner who scores generously will see an inflated readiness score. |
+| 9 | Learning progression | 4 | **6** | Diagnostic, a role-weighted 90-day plan and the concept map exist. There is still no enforced prerequisite graph, and the lesson revision queue is still calendar-based. |
+| 10 | Overall senior-level readiness | 3 | **6** | Someone who completes the plan with honest scores should hold their own in senior loops for the roles in row 3. The likely remaining failures are live coding speed, hands-on kernel or GPU questions, and staff-level design depth. |
+
+**Mean: 3.8 → 6.2 / 10.** This is a material improvement, not a finished programme. In priority
+order, these would move the score next:
+
+1. A QEMU-based kernel-module lab in the runner (practical experience).
+2. Revising the 14 shallow lessons.
+3. The GIC, RCU and ACPI/UEFI lessons.
+4. More staff-level drills.
+5. A way to check self-scores, such as AI review as a second opinion when AI is on, or recorded mock
+   interviews with a peer.
 

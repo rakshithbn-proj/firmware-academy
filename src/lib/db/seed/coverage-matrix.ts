@@ -5,6 +5,7 @@ import { CATEGORIES, CATEGORY_TITLES, LEVELS, LEVEL_TITLES } from "../../learnin
 import { ROLES } from "../../learning/readiness";
 import { scenarios } from "../../learning/design-scenarios";
 import { seedExercises } from "./exercises-content";
+import { curriculumOutline } from "./curriculum";
 
 export type ConceptStatus = "covered" | "partial" | "gap";
 const ICON: Record<ConceptStatus, string> = { covered: "✅", partial: "🟡", gap: "❌" };
@@ -12,6 +13,7 @@ const ICON: Record<ConceptStatus, string> = { covered: "✅", partial: "🟡", g
 const written = (slug: string) => existsSync(`content/lessons/${slug}.md`);
 const exerciseSlugs = new Set(seedExercises.map((e) => e.slug));
 const drillSlugs = new Set(drills.map((d) => d.slug));
+const outlineSlugs = new Set(curriculumOutline.flatMap((t) => t.modules.flatMap((m) => m.lessons.map((l) => l.slug))));
 
 /** ✅ = a hand-written lesson plus applied practice (exercise or drill), not marked shallow. */
 export function conceptStatus(c: Concept): ConceptStatus {
@@ -29,6 +31,9 @@ export function conceptMapProblems(): string[] {
     for (const c of a.concepts) {
       for (const l of c.lessons) if (!written(l)) out.push(`${a.key} ${c.topic}: lesson ${l} not written`);
       for (const p of c.practice ?? []) if (!exerciseSlugs.has(p) && !drillSlugs.has(p)) out.push(`${a.key} ${c.topic}: unknown practice ${p}`);
+      // A note that calls a lesson "(planned)" must name an outline that exists.
+      for (const m of (c.todo ?? "").matchAll(/([a-z0-9]+(?:-[a-z0-9]+)+)(?=[^()]*\(planned\))/g))
+        if (!outlineSlugs.has(m[1])) out.push(`${a.key} ${c.topic}: planned lesson ${m[1]} has no outline`);
     }
   return out;
 }

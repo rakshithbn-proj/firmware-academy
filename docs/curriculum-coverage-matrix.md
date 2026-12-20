@@ -70,7 +70,7 @@ This matrix tracks the concepts of the curriculum brief (areas A–H) rather tha
 | Power management (runtime PM, suspend) | ✅ | `linux-power-management` | `platform-probe` |  |
 | Oops analysis, ftrace, KGDB, perf | ✅ | `oops-analysis`, `kernel-debugging-tracing`, `performance-profiling` | `kernel-oops-null`, `perf-regression` |  |
 | Boot flow, Yocto/Buildroot | 🟡 | `embedded-linux-boot-flow`, `yocto-and-buildroot` | — | no applied exercise |
-| ACPI and UEFI | ❌ | — | — | acpi-for-driver-writers, uefi-acpi-platform-firmware (planned): decisive for Intel/AMD platform roles |
+| ACPI and UEFI | ❌ | — | — | uefi-acpi-platform-firmware (planned): decisive for Intel/AMD platform roles |
 | Hands-on kernel module labs | ❌ | — | — | needs a QEMU lab environment in the runner; logic-only exercises exist |
 
 ## D. GPU and Semiconductor Systems
@@ -100,7 +100,7 @@ This matrix tracks the concepts of the curriculum brief (areas A–H) rather tha
 | Latency and throughput analysis | ✅ | `performance-math`, `interrupt-latency` | `interrupt-latency-budget` |  |
 | Logic analyser / oscilloscope, HW–SW co-debugging | 🟡 | `debugging-methodology` | — | instrumentation section only; hw-sw-co-debugging (planned) |
 | Boot and watchdog failures | ✅ | `watchdogs`, `debugging-methodology` | `intermittent-boot` | boot-failure-debugging (planned) |
-| Trace (ETM/ITM, CoreSight) | ❌ | — | — | trace-based-debugging (planned) |
+| Trace (ETM/ITM, CoreSight) | ❌ | — | — | hw-sw-co-debugging (planned) covers ITM/SWO and ETM trace |
 
 ## F. Real-Time and Safety-Critical Systems
 
@@ -141,7 +141,7 @@ This matrix tracks the concepts of the curriculum brief (areas A–H) rather tha
 | Throughput, bandwidth, Little's law, queueing | ✅ | `performance-math` | `perf-regression` |  |
 | Algorithmic complexity for embedded data structures | ✅ | `performance-math` | `timer-management`, `bitmap-allocator` |  |
 | CRC and error detection | 🟡 | `can-basics`, `uart-basics` | `crc8-frame-check` | CRC maths is taught in the exercise prompt, not a lesson |
-| Signal processing basics (sampling, filtering) | 🟡 | `adc` | — | oversampling only; planned |
+| Signal processing basics (sampling, filtering) | 🟡 | `adc` | — | oversampling only; no lesson or outline yet |
 
 ## Interview drills by category and level
 

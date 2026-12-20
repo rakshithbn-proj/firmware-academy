@@ -97,7 +97,7 @@ Coverage: **●** strong (lessons + practice + drills) · **◐** partial · **�
 | S3 Modern C++ | ◐ | ◐ | `cpp-object-model` added; still no templates/metaprogramming lesson beyond registers |
 | S4 Systems DSA | ○ | ◐ | `performance-math` (complexity), DSA coding drills, ring/pool exercises. Still no dedicated DSA lesson series. |
 | S5 CPU architecture | ◐ | ● | `cpu-microarchitecture`, `coherence-and-barriers`, `cache-aware-programming` |
-| S6 ARM specifics | ● | ● | existing ARM track; GIC still *planned* |
+| S6 ARM specifics | ● | ● | existing ARM track, exception-level and interrupt-latency drills. **The GIC is still *planned***, which is the largest hole for Qualcomm and Arm interviews |
 | S7 x86 platform | ○ | ○ | **Not covered.** UEFI/ACPI/SMM is a known gap; see Remaining gaps. |
 | S8 Kernel internals | ○ | ● | `linux-processes-and-scheduler`, `linux-virtual-memory` |
 | S9 Linux drivers | ● | ● | existing track + `linux-power-management`; hands-on module labs still need QEMU |
@@ -107,7 +107,7 @@ Coverage: **●** strong (lessons + practice + drills) · **◐** partial · **�
 | S13 Debugging | ◐ | ● | new Debugging and Performance track; debugging scenario drills |
 | S14 Performance engineering | ○ | ● | `performance-profiling`, `cache-aware-programming`, `performance-math` |
 | S15 Real-time analysis | ○ | ● | `rt-schedulability-analysis`, `deterministic-scheduling-wcet`, RTA exercise |
-| S16 Safety/certification | ◐ | ● | `safety-analysis`, `redundancy-and-voting`, ARP4754B/4761A; DO-254 and SOTIF still *planned* |
+| S16 Safety/certification | ◐ | ◐ | `safety-analysis`, `redundancy-and-voting`, ARP4754B/4761A, FMEA/DAL/ASIL drills. DO-254 and SOTIF are still *planned*, ASPICE has only process context, and the baseline DO-178C and ISO 26262 lessons are still shallow |
 | S17 System design | ◐ | ● | `system-architecture-method`, `autoland-architecture`, 13 Studio scenarios |
 | S18 Behavioural/leadership | ○ | ◐ | `senior-behavioural-interviews`, behavioural drills. Only live practice closes this fully. |
 | S19 Bring-up | ● | ● | existing GPU/semiconductor track |
@@ -126,7 +126,7 @@ make trade-offs explicit.
 | Qualcomm Senior Embedded Software Engineer | Moderate | **Good** | Hexagon DSP and modem specifics are not covered, and are role-specific. |
 | AMD Senior Firmware Engineer | Moderate | **Good** | x86 server boot and BIOS settings for data-centre roles. |
 | Intel Senior Platform Firmware Engineer | Low | **Low–Moderate** | **UEFI, ACPI, SMM, Boot Guard and x86 are not covered.** Do not target these roles without that module. |
-| Arm Systems Software Engineer | Moderate | **Good** | TF-A and EDK II hands-on work; GIC and SMMU are now partly covered. |
+| Arm Systems Software Engineer | Moderate | **Good** | TF-A and EDK II hands-on work. The SMMU is covered (`iommu-and-dma-remapping`), but the **GIC is not** (lesson planned). |
 | Senior Embedded Linux/Kernel Engineer | Moderate | **Good** | Upstream workflow (patches, review), and real module labs on QEMU. |
 | Principal Embedded Systems Architect | Moderate | **Good** | Leadership evidence comes from the learner's career, not the curriculum. Strongest fit for the aerospace background. |
 

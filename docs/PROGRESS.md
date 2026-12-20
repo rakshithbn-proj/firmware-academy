@@ -23,17 +23,17 @@ Status legend: ✅ done · 🚧 in progress · ⏳ pending · ⛔ blocked (needs
 | 9G — GitHub explorer | ✅ | Repos pinned to a commit, line selection, manual or AI source-grounded lessons with verified citations and permalinks. |
 | 9H — Content | ✅ | 25 complete lessons (19 new), 5-question checks for each new lesson, 3 new exercises. |
 | 9I — Deploy tooling | ✅ | `deploy.sh` (preflight, backup, health gate, rollback), deploy rehearsal in CI, manual deploy workflow, runbook. **Not deployed: VPS not reachable from the build environment.** |
+| 10 — Curriculum audit and interview readiness | ✅ | Independent audit (3.8 → 6.2 / 10), gap analysis, role matrix; 3 new tracks; 29 lessons; 5 exercises; 37 interview drills with follow-ups and mock loops; readiness scoring per role; quiz shuffling and confidence; 6 Studio scenarios; 90-day plan; concept coverage matrix. Not merged: branch `claude/keen-goodall-ln3tin`. |
 
 ## Test status (local, 2026-12-20)
 
 | Suite | Result |
 |---|---|
-| Secret scan (tracked files) | ✅ pass (255 files) |
-| Coverage matrix up to date | ✅ |
+| Secret scan (tracked files) | ✅ pass (381 files) |
+| Coverage matrices (lessons + concepts) up to date | ✅ |
 | ESLint / TypeScript / shellcheck | ✅ clean |
-| Unit (Vitest) | ✅ 92 tests |
-| Integration (Vitest + Postgres 16 + real runner + fake GitHub) | ✅ 58 tests |
-| E2E (Playwright: 24 Pixel 7 + 6 AI-off) | ✅ 30 tests |
+| Unit + integration (Vitest, Postgres 16) | ✅ 196 tests in 25 files (`npm run verify`) |
+| E2E (Playwright: 29 Pixel 7 + 6 AI-off) | ✅ 35 tests |
 | `next build` + `build:migrate` | ✅ |
 | Runner sandbox smoke test (production flags) | ✅ fork refused, no network, 200 MB malloc refused, loop timed out, root FS read-only |
 | Deploy rehearsal (real Traefik v3.6, local) | ✅ first deploy, update + backup, broken release rolled back, backup restored, TLS routing + security headers via Traefik |
@@ -43,17 +43,22 @@ Status legend: ✅ done · 🚧 in progress · ⏳ pending · ⛔ blocked (needs
 
 | Track | Complete lessons | Status |
 |---|---|---|
-| Advanced Embedded C/C++ | 20 / 20 | **Complete** |
-| ARM and SoC Architecture | 21 / 21 | **Complete** |
-| Embedded Linux and Device Drivers | 22 / 22 | **Complete** |
-| GPU and Semiconductor Firmware | 9 / 9 | **Complete** |
+| Advanced Embedded C/C++ | 24 / 24 | **Complete** |
+| ARM and SoC Architecture | 24 / 25 | Partial (GIC planned) |
+| Embedded Linux and Device Drivers | 26 / 28 | Partial (UEFI/ACPI, RCU planned) |
+| GPU and Semiconductor Firmware | 13 / 13 | **Complete** |
+| Debugging and Performance Engineering | 4 / 6 | Partial |
+| Real-Time, Safety and System Architecture | 5 / 6 | Partial |
+| Engineering Mathematics and Systems Coding | 2 / 3 | Partial |
 | Automotive System Design | 3 / 14 | Partial |
-| Avionics System Design | 3 / 11 | Partial |
-| Senior Interview Preparation | 2 / 7 | Partial |
-| **Total** | **80 / 104** (24 planned outlines) | |
+| Avionics System Design | 5 / 10 | Partial |
+| Senior Engineering Interview Preparation | 3 / 7 | Partial |
+| **Total** | **109 / 136** (27 planned outlines) | |
 
-Advanced Embedded C/C++, ARM and SoC Architecture, Embedded Linux and Device Drivers, and GPU and Semiconductor Firmware are complete; the other three tracks are partial. Planned lessons show their outline and say so; with an API key they can be
-generated on demand (labelled AI-written, not counted).
+Concept coverage (`docs/curriculum-coverage-matrix.md`): 83 interview concepts, 60 covered, 15 partial,
+8 gaps. Practice: 16 coding exercises, 37 interview drills, 13 Design Studio scenarios. Planned lessons
+show their outline and say so; with an API key they can be generated on demand (labelled AI-written,
+not counted).
 
 ## Production
 
@@ -216,12 +221,60 @@ check now waits up to 2 minutes.
   tested sources.
 - Coverage: 80 / 104 complete.
 
+### 2026-12-20 — Curriculum audit and interview readiness (phase 10)
+- **Audit first.** `docs/curriculum-audit.md` (inventory, assessment mechanisms, structural problems,
+  baseline 3.8 / 10), `docs/curriculum-gap-analysis.md` (areas A–H, top 20 gaps by priority) and
+  `docs/role-skill-matrix.md` (20 skill groups against 8 target roles from real postings).
+- **Curriculum.** Ten tracks (ADR-021). 29 new hand-written lessons with checks, covering:
+  - the memory model and atomics, lock-free programming, UB/aliasing/lifetime, the C++ object model
+  - microarchitecture, coherence and barriers, cache-aware programming
+  - Linux processes and scheduler, virtual memory, IOMMU/SMMU, power management
+  - GPU SIMT and occupancy, memory hierarchy, performance analysis, sync and recovery
+  - debugging method, memory corruption, concurrency bugs, profiling
+  - schedulability analysis, WCET, safety analysis, architecture method, a worked autoland architecture
+  - fixed and floating point, performance maths
+  - redundancy and voting, ARP4754B/ARP4761A, senior behavioural interviews
+- **Exercises.** 5 new exercises: free-running SPSC ring indices, response-time analysis
+  with priority-ceiling blocking, Q15 maths, a GPU occupancy calculator and DMA descriptor reclaim (16 in total). Every reference solution passes and every starter fails
+  in CI.
+- **Interview readiness engine** (`/interview`, ADR-022):
+  - 37 drills in 12 categories and 5 levels, with rubrics, critical items, randomised follow-ups
+    and model answers
+  - timed, untimed and study modes; mock loops of four drills
+  - readiness per role with recency decay, down-weighting of repeats, level caps and a calibration
+    penalty from confidence ratings
+  - drill C code was checked with ASan/UBSan, and the bitmap allocator against a reference model
+    over 20,000 random trials; response-time and occupancy figures were recomputed independently
+- **Lesson checks** shuffle question and choice order on every attempt, and need a confidence rating
+  before checking (ADR-023).
+- **Studio.** 6 new scenarios (13 in total): emergency autoland, FMS, EV BMS, ADAS perception ECU,
+  GPU firmware scheduler, robot autonomy compute (ADR-025).
+- **90-day plan** (`/plan`, ADR-027). Diagnostic week, role-weighted depth blocks frozen at week 5,
+  simulation weeks, and a daily routine. Documented in `docs/90-day-learning-roadmap.md`.
+- **Concept coverage matrix** (ADR-026), generated and checked in CI. A unit test rejects a note
+  that calls a lesson "planned" when no outline exists: this caught two invented slugs in the map.
+- **GPU code is compiled, not run** (no GPU here): clang for `sm_80` plus NVIDIA `ptxas` (ADR-024).
+- **Migrations.** `0004_interview_readiness` (drill attempts, simulations, quiz confidence) and
+  `0005_study_plan`.
+- **Found while building.** Several problems were caught and fixed:
+  - integration tests leaked rows until the reset truncated the new tables
+  - the roadmap's first role orders were wrong for the safety-critical role (tied weights); the doc
+    now shows orders produced by running `orderDepth`
+  - an occupancy explanation was imprecise about the shared-memory reservation
+  - an earlier ADR draft claimed duplicate lessons were cross-linked, and that the ARP lesson had
+    moved track; neither was true, and both were corrected before commit
+- **Remaining gaps** (honest list in audit §8): the 14 shallow baseline lessons are not revised yet;
+  the GIC, RCU, ACPI/UEFI, DO-254, SOTIF, MISRA/static analysis and trace are missing; there are no
+  QEMU kernel labs and no GPU execution; scores are self-assessed; staff-level drills are thin.
+
 ## Next up (backlog)
 
-- More hand-written lessons + checks; the planned outlines are listed in `docs/CURRICULUM.md`
-  (Toolchain and RTOS modules first).
-- More exercises per track (Linux driver and protocol parsing exercises).
-- Diagrams in lessons.
-- Web push reminders for due cards (needs VAPID keys → owner decision).
-- Build images in CI and publish to GHCR (owner decision: package publishing from a public repo).
-- Progress export/import.
+- Revise the 14 shallow lessons listed in `docs/curriculum-audit.md` §5.
+- Write the GIC, RCU, UEFI/ACPI, hardware/software co-debugging (trace), boot-failure, MISRA/static
+  analysis, DO-254 and SOTIF lessons (outlines exist).
+- A QEMU-based kernel-module lab in the runner (the biggest practical-experience gap).
+- More staff-level drills, and C++ drills.
+- AI review of drill answers as an optional second opinion on self-scores (AI-on only, budgeted).
+- Remaining planned lessons in Automotive, Avionics and Interview Preparation.
+- Diagrams in lessons. Web push reminders (VAPID keys need an owner decision). GHCR images (owner
+  decision). Progress export/import.

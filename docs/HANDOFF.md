@@ -1,6 +1,6 @@
 # Handoff — state of the work and how to continue
 
-Last updated: 2026-12-20 (after the GPU track). Read this first in a new session, together with `CLAUDE.md`,
+Last updated: 2026-12-20 (after the curriculum audit and interview readiness round). Read this first in a new session, together with `CLAUDE.md`,
 `docs/PROGRESS.md` (history) and `docs/CURRICULUM.md` (generated coverage matrix).
 
 ## 1. Where things stand
@@ -18,44 +18,60 @@ backup and redeploys with automatic rollback. Claude must not touch the VPS, Doc
 without the owner's explicit approval for that specific action (CLAUDE.md hard rule 2). The owner has
 also declined SSH access and probing of the VPS or their computer: do not ask for or attempt either.
 
-**Curriculum: 80 / 104 lessons complete** ("complete" = hand-written lesson + hand-written check).
+**Curriculum: 109 / 136 lessons complete** ("complete" = hand-written lesson + hand-written check).
 
 | # | Track (slug) | Complete | State |
 |---|---|---|---|
-| 1 | Advanced Embedded C/C++ (`embedded-c`) | 20 / 20 | Done (PR #6, merged) |
-| 2 | ARM and SoC Architecture (`arm-soc`) | 21 / 21 | Done (PR #7, merged) |
-| 3 | Embedded Linux and Device Drivers (`embedded-linux`) | 22 / 22 | Done (PR #8) |
-| 4 | GPU and Semiconductor Firmware (`gpu-semiconductor`) | 9 / 9 | Done (PR #9) |
-| 5 | Automotive System Design (`automotive`) | 3 / 14 | Partial |
-| 6 | Avionics System Design (`avionics`) | 3 / 11 | Partial |
-| 7 | Senior Interview Preparation (`interview-prep`) | 2 / 7 | Partial |
+| 1 | Advanced Embedded C/C++ (`embedded-c`) | 24 / 24 | Complete |
+| 2 | ARM and SoC Architecture (`arm-soc`) | 24 / 25 | Partial |
+| 3 | Embedded Linux and Device Drivers (`embedded-linux`) | 26 / 28 | Partial |
+| 4 | GPU and Semiconductor Firmware (`gpu-semiconductor`) | 13 / 13 | Complete |
+| 5 | Debugging and Performance Engineering (`debug-perf`) | 4 / 6 | Partial |
+| 6 | Real-Time, Safety and System Architecture (`realtime-safety-architecture`) | 5 / 6 | Partial |
+| 7 | Engineering Mathematics and Systems Coding (`eng-math`) | 2 / 3 | Partial |
+| 8 | Automotive System Design (`automotive`) | 3 / 14 | Partial |
+| 9 | Avionics System Design (`avionics`) | 5 / 10 | Partial |
+| 10 | Senior Engineering Interview Preparation (`interview-prep`) | 3 / 7 | Partial |
 
-Never describe a partial track as complete (owner's curriculum rule).
+Never describe a partial track as complete (owner's curriculum rule). Tracks 2 and 3 were complete
+before the audit and became partial because the audit added outlines to them (GIC, UEFI/ACPI, RCU).
+
+**Interview readiness and planning.** `/interview` (37 drills, mock loops, readiness per role) and `/plan`
+(90-day plan). Read `docs/interview-readiness-framework.md` and `docs/90-day-learning-roadmap.md`
+before changing either, and ADR-021 to ADR-027 for the reasons behind them. The concept coverage
+matrix (`docs/curriculum-coverage-matrix.md`) is generated from `src/lib/learning/concept-map.ts`.
+When you write a lesson that closes a concept, add its slug to that concept's `lessons`, remove the
+`todo`, and run `npm run coverage`.
 
 ## 2. Work in flight
 
-Embedded Linux is complete: batch 1 (commit `a3379f0`, previous session) and batch 2 (this session) went
-into `main` together as PR #8 from branch `claude/stoic-sagan-brgz8m`. The GPU and Semiconductor track followed as PR #9 from
-the same branch. Next in order: Automotive, Avionics, Interview prep. Check the PR list for anything
-still open before starting; each later track or batch gets its own PR (see §4 for the process and the
-PR routine below).
+The audit and readiness round is on branch `claude/keen-goodall-ln3tin` (commits from `c171e77`
+on), **not yet merged**: the owner has not asked for a PR in that session. Check the PR list and
+the branch before starting. Audit §8 (`docs/curriculum-audit.md`) and the PROGRESS backlog list
+what to do next, in priority order.
 
 **PR routine:** open the PR into `main`, subscribe to its activity, set a safety-net check-in, merge
 with squash once CI (`verify` + `docker`) is green (the owner's standing directive authorises merging
 Claude's own PRs on green CI), then unsubscribe, delete the check-in and reset the working branch to
 `origin/main` (`git fetch origin main && git checkout -B <branch> origin/main && git push --force-with-lease`).
 
-## 3. Lessons still to write (24)
+## 3. Lessons still to write (27)
 
+- **ARM (1):** `gic-interrupt-controller`
+- **Embedded Linux (2):** `uefi-acpi-platform-firmware`, `rcu-in-depth`
+- **Debugging and Performance (2):** `hw-sw-co-debugging`, `boot-failure-debugging`
+- **Real-Time, Safety and Architecture (1):** `gpu-subsystem-architecture`
+- **Engineering Maths (1):** `systems-data-structures`
 - **Automotive (11):** `vehicle-ee-architecture`, `autosar-classic`, `autosar-adaptive`,
   `automotive-ethernet`, `lin-and-flexray`, `firmware-safety-mechanisms`, `sotif-iso-21448`,
   `iso-21434-cybersecurity`, `ecu-secure-boot-hsm`, `vehicle-ota-updates`, `can-bootloader-flashing`
-- **Avionics (8):** `federated-vs-ima`, `redundancy-and-voting`, `do-254-hardware`,
-  `arp4754a-arp4761`, `mil-std-1553`, `afdx-arinc-664`, `deterministic-scheduling-wcet`,
+- **Avionics (5):** `federated-vs-ima`, `do-254-hardware`, `mil-std-1553`, `afdx-arinc-664`,
   `coding-standards-static-analysis`
-- **Interview prep (5):** `interview-concurrency-questions`, `interview-debugging-scenarios`,
-  `design-practice-data-logger`, `senior-behavioural-interviews`,
-  `technical-leadership-design-reviews`
+- **Interview prep (4):** `interview-concurrency-questions`, `interview-debugging-scenarios`,
+  `design-practice-data-logger`, `technical-leadership-design-reviews`
+
+Priority for the target roles: the GIC, RCU, UEFI/ACPI, co-debugging/trace, MISRA, DO-254 and SOTIF
+first (see audit §8). The 14 shallow lessons listed in audit §5 also need revising.
 
 Each lesson's title, summary and objectives are in `src/lib/db/seed/curriculum/<track>.ts`. Cover
 every objective. List what is left at any time with:
@@ -145,6 +161,9 @@ APIs that changed recently, so check them against the headers: `timer_container_
 (was `from_timer`), `timer_delete[_sync]()` (was `del_timer[_sync]`), `hrtimer_setup()`,
 single-argument I²C `probe()`, `void` platform `remove()`, `devm_clk_get_enabled()`.
 
+**CUDA code** (ADR-024): compile device code with clang for `sm_80` and assemble with NVIDIA `ptxas`
+(`-v` gives register and shared-memory use). Nothing can run without a GPU, so say so in the lesson.
+
 **Conceptual tracks (GPU, Automotive, Avionics):** most code is host-testable C. Write each lesson's code
 between `/* ---- lesson code ---- */` and `/* ---- end lesson code ---- */` markers in a scratch file
 with a `main()` of assertions and simulated hardware (fault injection where it matters), then paste the
@@ -182,7 +201,7 @@ generator scripts to a file first, then run them.
 
 ## 8. Reminders for the owner
 
-- Run the install command (§1) on the VPS to publish tracks 2–3 content to the live site. Nothing
+- Run the install command (§1) on the VPS to publish merged content to the live site. Nothing
   else is required; the app keeps working without an Anthropic API key (AI features show an
   "AI off" mode).
 - Recommended but optional, as listed in `docs/PROGRESS.md`: a nightly backup cron and off-server

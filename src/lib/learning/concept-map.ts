@@ -69,7 +69,7 @@ export const AREAS: Area[] = [
       { topic: "Power management (runtime PM, suspend)", lessons: ["linux-power-management"], practice: ["platform-probe"] },
       { topic: "Oops analysis, ftrace, KGDB, perf", lessons: ["oops-analysis", "kernel-debugging-tracing", "performance-profiling"], practice: ["kernel-oops-null", "perf-regression"] },
       { topic: "Boot flow, Yocto/Buildroot", lessons: ["embedded-linux-boot-flow", "yocto-and-buildroot"], shallow: "no applied exercise" },
-      { topic: "ACPI and UEFI", lessons: [], todo: "acpi-for-driver-writers, uefi-acpi-platform-firmware (planned): decisive for Intel/AMD platform roles" },
+      { topic: "ACPI and UEFI", lessons: [], todo: "uefi-acpi-platform-firmware (planned): decisive for Intel/AMD platform roles" },
       { topic: "Hands-on kernel module labs", lessons: [], todo: "needs a QEMU lab environment in the runner; logic-only exercises exist" },
     ],
   },
@@ -101,7 +101,7 @@ export const AREAS: Area[] = [
       { topic: "Latency and throughput analysis", lessons: ["performance-math", "interrupt-latency"], practice: ["interrupt-latency-budget"] },
       { topic: "Logic analyser / oscilloscope, HW–SW co-debugging", lessons: ["debugging-methodology"], shallow: "instrumentation section only", todo: "hw-sw-co-debugging (planned)" },
       { topic: "Boot and watchdog failures", lessons: ["watchdogs", "debugging-methodology"], practice: ["intermittent-boot"], todo: "boot-failure-debugging (planned)" },
-      { topic: "Trace (ETM/ITM, CoreSight)", lessons: [], todo: "trace-based-debugging (planned)" },
+      { topic: "Trace (ETM/ITM, CoreSight)", lessons: [], todo: "hw-sw-co-debugging (planned) covers ITM/SWO and ETM trace" },
     ],
   },
   {
@@ -145,7 +145,7 @@ export const AREAS: Area[] = [
       { topic: "Throughput, bandwidth, Little's law, queueing", lessons: ["performance-math"], practice: ["perf-regression"] },
       { topic: "Algorithmic complexity for embedded data structures", lessons: ["performance-math"], practice: ["timer-management", "bitmap-allocator"] },
       { topic: "CRC and error detection", lessons: ["can-basics", "uart-basics"], practice: ["crc8-frame-check"], shallow: "CRC maths is taught in the exercise prompt, not a lesson" },
-      { topic: "Signal processing basics (sampling, filtering)", lessons: ["adc"], shallow: "oversampling only", todo: "planned" },
+      { topic: "Signal processing basics (sampling, filtering)", lessons: ["adc"], shallow: "oversampling only", todo: "no lesson or outline yet" },
     ],
   },
 ];
