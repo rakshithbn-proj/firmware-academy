@@ -142,4 +142,137 @@ export const avionicsQuizzes: Record<string, QuizQuestion[]> = {
       explanation: "Bit 32 makes the total number of ones in the word odd.",
     },
   ],
+
+  "redundancy-and-voting": [
+    {
+      question: "Why is mid-value select preferred to averaging for three redundant sensors?",
+      choices: [
+        "It is cheaper to compute",
+        "A single failed sensor, however extreme its value, cannot pull the middle value outside the range of the two good sensors; an average can be dragged arbitrarily far",
+        "Averaging is not allowed in avionics",
+        "It removes the need for monitoring",
+      ],
+      answerIndex: 1,
+      explanation: "In the lesson's test, a 1000-unit spike left the output at the good value. Monitoring is still needed to isolate the faulty channel.",
+    },
+    {
+      question: "Why does the voter require a disagreement to persist for several samples before failing a channel?",
+      choices: [
+        "To save CPU time",
+        "So transient spikes and noise don't cause nuisance failures; the persistence time is chosen shorter than the time a bad value takes to become hazardous",
+        "Because sensors start slowly",
+        "To allow automatic reintegration",
+      ],
+      answerIndex: 1,
+      explanation: "Mid-value select masks a bad value from the first sample, so persistence only delays isolation, not protection.",
+    },
+    {
+      question: "One channel of a triplex has failed. The remaining two now disagree persistently. What should the voter do?",
+      choices: [
+        "Pick the channel closest to the last output",
+        "Declare the function lost (or use independent analytical redundancy), because two disagreeing channels can't show which one is wrong",
+        "Average them and continue",
+        "Reintegrate the failed channel",
+      ],
+      answerIndex: 1,
+      explanation: "Duplex detects but cannot isolate. Guessing risks following the faulty channel.",
+    },
+    {
+      question: "How should the voter's disagreement tolerance be chosen?",
+      choices: [
+        "As small as possible",
+        "Larger than the worst-case disagreement between healthy channels (accuracy, inter-channel sampling skew × maximum rate of change, noise), yet small enough that an undetected error within it is harmless",
+        "Equal to the sensor's full range",
+        "By trial and error in flight test",
+      ],
+      answerIndex: 1,
+      explanation: "Too tight causes nuisance trips during fast manoeuvres; too loose lets dangerous errors through. Both limits come from analysis.",
+    },
+    {
+      question: "What is a Byzantine fault, and what does tolerating f of them require?",
+      choices: [
+        "A fault in old hardware; it requires replacement",
+        "A faulty node that sends different values to different receivers; tolerating f such faults needs 3f + 1 participants and agreement rounds, or hardware that prevents inconsistent broadcast",
+        "A power failure; it requires a battery",
+        "A software crash; it requires a watchdog",
+      ],
+      answerIndex: 1,
+      explanation: "Lamport, Shostak and Pease (1982). Self-checking pairs and guarded time-triggered buses are hardware answers.",
+    },
+    {
+      question: "In Qantas Flight 72 (2008), what allowed erroneous angle-of-attack data through the flight-control computers?",
+      choices: [
+        "All three sensors failed",
+        "A spike-rejection algorithm with a 1.2 s memorisation period could be defeated by a specific pattern of spikes 1.2 s apart from one faulty unit",
+        "The pilots disabled the monitors",
+        "A software update installed the wrong version",
+      ],
+      answerIndex: 1,
+      explanation: "The lesson's model shows isolated spikes rejected but a spike timed at the hold's expiry accepted. Test fault patterns, and re-validate before accepting values.",
+    },
+  ],
+
+  "arp4754a-arp4761": [
+    {
+      question: "Where does a software item's DAL come from?",
+      choices: [
+        "DO-178C assigns it based on code size",
+        "The system safety process: the FHA classifies failure conditions, and ARP4754B assigns FDALs and IDALs through the architecture, considering independence",
+        "The customer chooses it",
+        "It is always DAL A for flight software",
+      ],
+      answerIndex: 1,
+      explanation: "DO-178C says how to develop to a level. ARP4754B and ARP4761A determine which level and why.",
+    },
+    {
+      question: "What is the difference between the PSSA and the SSA?",
+      choices: [
+        "They are the same analysis",
+        "The PSSA evaluates the proposed architecture and derives safety requirements for items; the SSA verifies that the implemented system meets the targets",
+        "The PSSA is for software and the SSA for hardware",
+        "The SSA happens before the FHA",
+      ],
+      answerIndex: 1,
+      explanation: "Preliminary assessment during design, final assessment after implementation and verification. The FHA precedes both.",
+    },
+    {
+      question: "Under AMC 25.1309, what is the average probability objective for a catastrophic failure condition?",
+      choices: ["< 10⁻⁵ per flight hour", "< 10⁻⁷ per flight hour", "< 10⁻⁹ per flight hour, and no single failure may cause it", "No quantitative objective"],
+      answerIndex: 2,
+      explanation: "Hazardous is < 10⁻⁷ and major is < 10⁻⁵. Catastrophic failure conditions lead to FDAL A.",
+    },
+    {
+      question: "A top event needs an evident failure A and a latent failure B (both 10⁻⁵ per hour). B is checked every τ hours. Why does τ matter so much?",
+      choices: [
+        "It doesn't; only the failure rates matter",
+        "B stays failed until checked, so the average probability is about λA·λB·τ/2: τ = 10 h gives 5 × 10⁻¹⁰, but τ = 1000 h gives 5 × 10⁻⁸",
+        "Checks increase the failure rate",
+        "τ only affects maintenance cost",
+      ],
+      answerIndex: 1,
+      explanation: "Latent-failure exposure time is a safety parameter. It drives power-up BIT design and Certification Maintenance Requirements.",
+    },
+    {
+      question: "ARP4754B allows a lower development assurance level for some members of an architecture. What makes this acceptable?",
+      choices: [
+        "A shorter schedule",
+        "Demonstrated independence between members (for example, dissimilar designs or separate teams and tools), so one development error is unlikely to defeat both",
+        "Using more processors",
+        "Testing more hours",
+      ],
+      answerIndex: 1,
+      explanation: "Without a solid independence argument, the full level applies. Weak independence claims are a common certification finding.",
+    },
+    {
+      question: "Verification shows a monitor needs 80 ms to detect a runaway, but the PSSA assumed 50 ms. What is the correct action?",
+      choices: [
+        "Change the requirement to 80 ms and continue",
+        "Feed it back to the safety assessment: re-run the PSSA with the real latency, and redesign if the targets are no longer met",
+        "Ignore it if testing passes",
+        "Increase the processor clock and don't report it",
+      ],
+      answerIndex: 1,
+      explanation: "Safety assumptions are requirements. Changes flow back up to the PSSA, the system-level counterpart of DO-178C's feedback of derived requirements.",
+    },
+  ],
 };

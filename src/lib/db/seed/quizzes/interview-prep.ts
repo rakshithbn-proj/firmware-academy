@@ -100,4 +100,73 @@ export const interviewPrepQuizzes: Record<string, QuizQuestion[]> = {
       explanation: "Naming the alternatives and trade-offs shows you understand the design space, not just one answer.",
     },
   ],
+
+  "senior-behavioural-interviews": [
+    {
+      question: "In a STAR answer, where should most of the time go?",
+      choices: [
+        "Situation, to give full background",
+        "Action: your specific decisions, trade-offs and how you influenced others, about 60 % of the answer",
+        "Result only",
+        "Task, to describe the team's goals",
+      ],
+      answerIndex: 1,
+      explanation: "Interviewers score what you did. Keep situation and task brief, and close with a quantified result and a learning.",
+    },
+    {
+      question: "Why can a well-told story still lead to a lower level offer in a staff loop?",
+      choices: [
+        "Stories are not scored",
+        "If its scope is a single component or team, it shows senior-level behaviour; staff loops look for cross-team direction-setting and multiplying others",
+        "Staff loops have no behavioural rounds",
+        "The story was too short",
+      ],
+      answerIndex: 1,
+      explanation: "Scope caps level. For a staff loop, at least half the story bank should show cross-team impact.",
+    },
+    {
+      question: "What makes a strong answer to \"tell me about a failure\"?",
+      choices: [
+        "A strength disguised as a weakness, such as working too hard",
+        "A real failure with consequences, owning your part without blaming others, and spending most of the time on what you changed afterwards",
+        "A failure caused entirely by someone else",
+        "Saying you have never failed",
+      ],
+      answerIndex: 1,
+      explanation: "Evasive answers are scored as a lack of self-awareness. Honest ownership plus a concrete change shows judgement.",
+    },
+    {
+      question: "Which behaviour best demonstrates influence without authority?",
+      choices: [
+        "Escalating immediately to management",
+        "Gathering data, discussing it privately with the decision owner first, offering a workable alternative, and documenting both options for the decision-maker",
+        "Implementing your preferred design without telling anyone",
+        "Refusing to proceed until others agree",
+      ],
+      answerIndex: 1,
+      explanation: "Data plus a workable alternative, raised respectfully, changes decisions faster than escalation, and builds trust for the next one.",
+    },
+    {
+      question: "An aerospace engineer interviewing for a GPU firmware role says: \"I did DO-178C DAL A with MC/DC.\" How should they improve it?",
+      choices: [
+        "Repeat it with more acronyms",
+        "Translate it: explain it as the highest assurance level with full requirements traceability and condition-level test coverage, then connect it to what the team values, such as release confidence and reliability at scale",
+        "Avoid mentioning aerospace experience",
+        "Apologise that aerospace is slow",
+      ],
+      answerIndex: 1,
+      explanation: "Domain jargon doesn't transfer by itself. Translate the rigour into terms the new team cares about, and show speed alongside it.",
+    },
+    {
+      question: "A candidate answers: \"We had a tight schedule, we all worked hard, and the customer was happy.\" What is the main problem?",
+      choices: [
+        "It is too long",
+        "No specific situation, no evidence of the candidate's own actions or decisions, and no quantified result, so it can't be scored above the lowest level",
+        "It mentions the customer",
+        "It should have used a different story structure",
+      ],
+      answerIndex: 1,
+      explanation: "Rewrite from one concrete moment with stakes, give your own actions and trade-offs in the first person, and end with a measured outcome.",
+    },
+  ],
 };
