@@ -94,6 +94,7 @@ if healthy; then
     log "WARNING: container healthy but https://$HOST/api/health failed: check Traefik/DNS"
   fi
   docker image prune -f --filter "label=com.docker.compose.project=firmware-academy" >/dev/null
+  find backups -name 'pre-deploy-*.dump' -mtime +30 -delete
   exit 0
 fi
 

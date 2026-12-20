@@ -58,3 +58,9 @@ Each phase ends with: `npm run verify` green, docs/PROGRESS.md updated, commit +
 - Code exercises with an in-browser C simulator.
 - Export/import of progress (JSON).
 - Image/diagram support in lessons.
+
+## Phase 9 — Final directive (done, see PROGRESS.md)
+- 9A seven tracks + coverage matrix · 9B AI off mode · 9C library + exact resume · 9D System Design
+  Studio · 9E coding exercises + isolated runner · 9F offline downloads · 9G GitHub explorer ·
+  9H content · 9I deploy tooling (deploy.sh, CI rehearsal, manual workflow).
+- **Exit:** all suites green in CI; PR merged; deployment pending owner-controlled VPS access.

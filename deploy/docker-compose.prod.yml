@@ -1,7 +1,7 @@
 # Firmware Academy — production stack for the existing Traefik setup.
-# NOT applied automatically. See deploy/README.md for the runbook.
+# Deployed with deploy/deploy.sh (preflight, backup, health gate, rollback). See deploy/README.md.
 #
-#   cd /opt/firmware-academy && docker compose -f docker-compose.prod.yml --env-file app.env up -d --build
+#   cd /opt/firmware-academy && git checkout --detach <commit> && deploy/deploy.sh
 #
 # Secrets live in app.env on the server only (template: deploy/app.env.example).
 
