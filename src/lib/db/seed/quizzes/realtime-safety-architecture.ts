@@ -203,4 +203,137 @@ export const realtimeSafetyArchitectureQuizzes: Record<string, QuizQuestion[]> =
       explanation: "Use lockstep cores or an independent monitoring MCU (as in the E-Gas concept), diverse algorithms, and fault injection to justify coverage.",
     },
   ],
+
+  "system-architecture-method": [
+    {
+      question: "Which requirement is written in a verifiable form?",
+      choices: [
+        "The ECU shall respond quickly to the brake pedal",
+        "When brake pedal travel exceeds 5 mm, the ECU shall command brake pressure within 50 ms",
+        "The ECU should be as safe as possible",
+        "The ECU shall use a modern processor",
+      ],
+      answerIndex: 1,
+      explanation: "It has a trigger, a response and a measurable limit (the EARS event-driven pattern). Vague adjectives can't be verified.",
+    },
+    {
+      question: "Five unsynchronised periodic stages, with (period, worst response) in ms of (2, 0.5), (5, 1), (10, 4), (5, 1) and (1, 0.5), communicate through latest-value buffers. What is the worst-case end-to-end latency?",
+      choices: ["7 ms", "15 ms", "30 ms", "23 ms"],
+      answerIndex: 2,
+      explanation: "The sum of (T + R) is 30 ms, because an event can just miss each stage's sampling instant. Event-chaining the control task and the command frame removes 15 ms of period terms.",
+    },
+    {
+      question: "In the latency example, the periods contribute 23 ms of the 30 ms worst case. What is the most effective way to cut the latency?",
+      choices: [
+        "Optimise the control algorithm",
+        "Synchronise or event-chain the stages so data doesn't wait for the next periodic sample",
+        "Use a faster CAN bit rate only",
+        "Add more margin to the requirement",
+      ],
+      answerIndex: 1,
+      explanation: "Sampling delays dominate unsynchronised chains. Faster computation shrinks only the R terms.",
+    },
+    {
+      question: "Why should a safety requirement (such as meeting ASIL D) not be a weighted criterion in a trade study?",
+      choices: [
+        "Safety is hard to score",
+        "It is a constraint: options that cannot meet it must be eliminated first, and only the survivors are traded on cost, schedule and power",
+        "Weights must add up to one",
+        "Safety is always weighted highest anyway",
+      ],
+      answerIndex: 1,
+      explanation: "In the lesson's matrix, halving the safety weight flipped the winner to an option that probably can't reach ASIL D, which shows why it must be a gate, not a weight.",
+    },
+    {
+      question: "Which function most clearly belongs in hardware rather than software?",
+      choices: [
+        "A diagnostic logging service",
+        "An over-current shut-off that must act within microseconds, independently of firmware faults",
+        "A configuration menu",
+        "A communication protocol that changes often",
+      ],
+      answerIndex: 1,
+      explanation: "Hardware is chosen for determinism below software's guarantees, throughput, or independence from software faults. Flexibility favours software.",
+    },
+    {
+      question: "What is backward traceability (from code to requirements) used for?",
+      choices: [
+        "Speeding up compilation",
+        "Showing every piece of code exists to satisfy a requirement, which finds dead or unintended code",
+        "Generating requirements from code",
+        "Reducing test effort to zero",
+      ],
+      answerIndex: 1,
+      explanation: "Forward traceability shows each requirement is implemented and verified. Backward traceability shows nothing unintended was added, which DO-178C requires explicitly.",
+    },
+  ],
+
+  "autoland-architecture": [
+    {
+      question: "Why can a conventional CAT III autoland be fail-passive, while an emergency autoland for an incapacitated pilot must be fail-operational?",
+      choices: [
+        "Emergency autoland flies faster",
+        "A fail-passive system disconnects safely on a failure and the pilot takes over; with no pilot able to take over, the function itself must keep working after a failure",
+        "Fail-passive systems are not certifiable",
+        "Emergency autoland uses ILS",
+      ],
+      answerIndex: 1,
+      explanation: "This one observation drives the whole architecture: command/monitor lanes for erroneous output, plus redundancy that survives a failure.",
+    },
+    {
+      question: "A single command/monitor pair has lanes failing at 10⁻⁴ per hour. How does its probability of losing the function compare with one lane?",
+      choices: [
+        "Much lower, about 10⁻⁸",
+        "About twice as high (2 × 10⁻⁴), because a failure of either lane disengages it",
+        "The same",
+        "Zero, because the monitor catches every failure",
+      ],
+      answerIndex: 1,
+      explanation: "Command/monitor gives fail-safe behaviour, not availability. Triplex or dual-dual is needed to survive a failure.",
+    },
+    {
+      question: "Triplex lanes at 10⁻⁵ per hour give about 3 × 10⁻¹⁰ loss probability per hour assuming independence. What happens with a 1 % common-cause fraction?",
+      choices: [
+        "It stays about 3 × 10⁻¹⁰",
+        "It rises to about 10⁻⁷, dominated by common cause, so independence becomes the real design problem",
+        "It falls to 10⁻¹²",
+        "It becomes exactly 10⁻⁹",
+      ],
+      answerIndex: 1,
+      explanation: "β × λ = 10⁻⁷ swamps the independent term. Separate power, antennas and wiring, plus dissimilar designs, are needed to justify a tiny β.",
+    },
+    {
+      question: "Why is a complex route planner often paired with a simple monitor in a higher-assurance partition?",
+      choices: [
+        "To make the planner faster",
+        "The complex planner is hard to assure at DAL A; a simple DAL A checker verifies its output against terrain clearance, runway suitability and performance limits, and rejects unsafe plans",
+        "Monitors are required by ARINC 429",
+        "To save memory",
+      ],
+      answerIndex: 1,
+      explanation: "This doer–checker pattern also appears in autonomous vehicles and robots, where the planner can't be fully verified.",
+    },
+    {
+      question: "In fault-injection testing, one antenna-cable fault removes both GNSS receivers. Which analysis should have found this?",
+      choices: [
+        "Worst-case execution time analysis",
+        "Common-cause analysis (common mode and zonal analysis), because both receivers shared one antenna",
+        "A unit test of the GNSS driver",
+        "Stack usage analysis",
+      ],
+      answerIndex: 1,
+      explanation: "A fault tree assuming two independent receivers misses the shared antenna. Common-cause analysis tests that independence assumption.",
+    },
+    {
+      question: "Which evidence demonstrates that touchdown performance meets its statistical requirement?",
+      choices: [
+        "One successful flight test",
+        "Monte Carlo simulation of thousands of approaches across wind, turbulence, sensor errors, weight and runway conditions, validated by flight test",
+        "Code review of the flare law",
+        "MC/DC coverage alone",
+      ],
+      answerIndex: 1,
+      explanation: "Structural coverage shows the code was tested; it doesn't show landing performance. Dispersion requirements need statistical evidence.",
+    },
+  ],
 };
