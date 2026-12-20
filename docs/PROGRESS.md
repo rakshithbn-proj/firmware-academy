@@ -45,14 +45,14 @@ Status legend: ✅ done · 🚧 in progress · ⏳ pending · ⛔ blocked (needs
 |---|---|---|
 | Advanced Embedded C/C++ | 20 / 20 | **Complete** |
 | ARM and SoC Architecture | 21 / 21 | **Complete** |
-| Embedded Linux and Device Drivers | 6 / 22 | Partial |
+| Embedded Linux and Device Drivers | 22 / 22 | **Complete** |
 | GPU and Semiconductor Firmware | 2 / 9 | Partial |
 | Automotive System Design | 3 / 14 | Partial |
 | Avionics System Design | 3 / 11 | Partial |
 | Senior Interview Preparation | 2 / 7 | Partial |
-| **Total** | **57 / 104** (47 planned outlines) | |
+| **Total** | **73 / 104** (31 planned outlines) | |
 
-Advanced Embedded C/C++ and ARM and SoC Architecture are complete; the other five tracks are partial. Planned lessons show their outline and say so; with an API key they can be
+Advanced Embedded C/C++, ARM and SoC Architecture, and Embedded Linux and Device Drivers are complete; the other four tracks are partial. Planned lessons show their outline and say so; with an API key they can be
 generated on demand (labelled AI-written, not counted).
 
 ## Production
@@ -165,6 +165,40 @@ check now waits up to 2 minutes.
   a simulation of a target stuck mid-byte, because the target can pull SDA low again for its next 0 bit
   before the STOP. The lesson now uses the specification's fixed nine clocks and explains why.
 - Coverage: 57 / 104 complete.
+
+### 2026-12-20 — Lessons: Embedded Linux batch 1 (8 new lessons)
+- Embedded Linux and Device Drivers is now 14 / 22. New hand-written lessons with 5-question checks:
+  Embedded Linux Boot Flow, Yocto and Buildroot, Kernel Coding Rules, ioctl/mmap/poll, The Linux Device
+  Model, devm Managed Resources, Kernel Timers and Workqueues, I²C and SPI Client Drivers.
+- Every kernel example was built as an out-of-tree module with `W=1` against Ubuntu's 6.17 kernel headers
+  (current APIs: `timer_container_of`, `timer_delete`, `hrtimer_setup`, `timer_shutdown_sync`,
+  single-argument I²C `probe`, `void` platform `remove`). The user-space ioctl/mmap/poll client and the
+  custom init compile on the host. Modules were compile-checked only: the sandbox kernel cannot load them.
+- Coverage: 65 / 104 complete. See `docs/HANDOFF.md` for the state of the work and how to continue.
+
+### 2026-12-20 — Lessons: Embedded Linux completed (batch 2, 8 new lessons)
+- Embedded Linux and Device Drivers is now **complete (22 / 22)**. New hand-written lessons with
+  5-question checks: GPIO, Pinctrl and Regmap; Industrial I/O and Input Subsystems; The DMA API and
+  Coherent Memory; Memory Management for Driver Writers; PCIe Driver Basics; Kernel Debugging (printk,
+  dynamic debug, ftrace, function_graph, trace-cmd); Oops and Panic Analysis; Real-Time Linux
+  (PREEMPT_RT and latency).
+- Every kernel example builds as an out-of-tree module with `W=1` against Ubuntu's 6.17 headers
+  (compile-only), and a script confirmed that every C line in the lessons appears in the compiled
+  sources. Current APIs checked against the headers and v6.17 source: `iio_device_claim_direct()`
+  (bool), `iio_push_to_buffers_with_ts()`, `pcim_iomap_region()` (the bitmask variant is deprecated),
+  `PCI_IRQ_INTX`, `devm_dma_request_chan()`, `REGCACHE_MAPLE`, automatic freeing of MSI vectors after
+  `pcim_enable_device()`, and regcache sync behaviour after `regcache_mark_dirty()`.
+- Real output in the lessons: ftrace IRQ events and cyclictest results were captured on the cloud VM
+  (labelled as such); the oops lesson's `faddr2line` decoding was run on a module built with a NULL
+  dereference, and the oops header format was checked against v6.17 `dumpstack.c`. The real-time
+  control loop example was compiled and run on the host.
+- Found while checking: the first DMA draft mapped a dmaengine buffer for the peripheral's device; it
+  must be mapped for the DMA controller's device (`dmaengine_get_dma_device()`). gdb's
+  `list *(func+off)` on an unlinked `.ko` resolved to the wrong section; the lesson recommends
+  faddr2line, which got it right.
+- Batch 1 (previous session) passed `npm run test:e2e` and the 375 px check. The 375 px check script
+  now waits for the rendered lesson instead of measuring the loading skeleton.
+- Coverage: 73 / 104 complete.
 
 ## Next up (backlog)
 
