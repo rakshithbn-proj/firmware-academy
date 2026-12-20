@@ -8,7 +8,7 @@
 # Exit codes: 0 deployed and healthy · 1 preflight failed (nothing changed) · 2 rolled back.
 # FA_SKIP_BUILD=1 deploys images already present locally (e.g. built elsewhere and loaded) instead of
 # building on the server. FA_HOST overrides the public hostname; FA_HEALTH_TRIES (default 60, 3 s each)
-# bounds the health gate.
+# bounds the health gate; FA_PUBLIC_TRIES (default 12, 10 s each) bounds the public HTTPS check.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -89,7 +89,13 @@ healthy() {
 if healthy; then
   echo "$NEW" > .deployed
   log "healthy inside the container"
-  if curl -fsS --max-time 15 "https://$HOST/api/health" >/dev/null; then
+  # Traefik may still be obtaining the certificate on a first deploy: allow up to ~2 minutes.
+  local public_ok=0
+  for _ in $(seq 1 "${FA_PUBLIC_TRIES:-12}"); do
+    if curl -fsS --max-time 10 "https://$HOST/api/health" >/dev/null 2>&1; then public_ok=1; break; fi
+    sleep 10
+  done
+  if [ "$public_ok" = 1 ]; then
     log "healthy at https://$HOST (TLS via Traefik)"
   else
     log "WARNING: container healthy but https://$HOST/api/health failed: check Traefik/DNS"

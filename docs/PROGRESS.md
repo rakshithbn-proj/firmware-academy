@@ -55,17 +55,29 @@ Status legend: ✅ done · 🚧 in progress · ⏳ pending · ⛔ blocked (needs
 No track is complete. Planned lessons show their outline and say so; with an API key they can be
 generated on demand (labelled AI-written, not counted).
 
+## Production
+
+**Live at https://learning.srv922449.hstgr.cloud** (installed by the owner with `deploy/install.sh`
+on 2026-12-20). Verified from outside:
+
+- `/api/health` → `{"status":"ok"}`.
+- Let's Encrypt certificate for the host, valid until 2027-03-20 and renewed by Traefik.
+- HSTS, CSP and frame-deny headers are present.
+- Every page redirects to `/login`; `/api/chat` and `/api/reading` return 401 when logged out.
+- `robots.txt` disallows all crawlers.
+- The PWA manifest and service worker are served.
+
+The installer's first public check warned because it ran before the certificate was issued; the
+check now waits up to 2 minutes.
+
 ## Owner actions needed
 
-1. **Install on the VPS.** This build environment cannot reach the VPS. Paste one command into the
-   server's terminal (it asks for your app password and an optional Anthropic key):
-   `curl -fsSL https://raw.githubusercontent.com/rakshithbn-proj/firmware-academy/main/deploy/install.sh | sudo bash`.
-   The same command updates the app later. The GitHub workflow route (`deploy/README.md`) is an
-   alternative.
-2. **Anthropic API key** (optional, asked during install). Without it the app runs with AI off. Set a
-   spend limit in the Anthropic Console as well as `AI_MONTHLY_BUDGET_USD`.
-3. **Off-server backup copies.** Choose where nightly dumps are copied (same-disk backups only protect
-   against bad deploys, not disk loss).
+1. **Anthropic API key** (optional). If you skipped it during install, add `ANTHROPIC_API_KEY=` to
+   `/opt/firmware-academy/deploy/app.env` and paste the install command again. Also set a spend limit
+   in the Anthropic Console.
+2. **Off-server backup copies.** Install the nightly backup cron from `deploy/README.md`, then choose
+   where the dumps are copied (same-disk backups only protect against bad deploys, not disk loss).
+3. **Updates:** paste the install command again whenever `main` changes.
 
 ## Log
 
@@ -118,7 +130,7 @@ generated on demand (labelled AI-written, not counted).
   the other secrets on the server, runs `deploy.sh`). Rehearsed piped into bash, with a real terminal
   (password not echoed, short password rejected), as an update (secrets kept, backup taken), and with a
   browser login through Traefik over HTTPS.
-- Not done: deployment (owner action 1).
+- Deployed: the owner ran the installer on the VPS; the site is live and verified (see Production).
 
 ## Next up (backlog)
 

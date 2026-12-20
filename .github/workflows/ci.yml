@@ -138,7 +138,7 @@ jobs:
             echo "RUNNER_TOKEN=$(rnd)"
           } > deploy/app.env
           chmod 600 deploy/app.env
-          export FA_HOST=localhost FA_SKIP_BUILD=1 FA_HEALTH_TRIES=30
+          export FA_HOST=localhost FA_SKIP_BUILD=1 FA_HEALTH_TRIES=30 FA_PUBLIC_TRIES=1
           deploy/deploy.sh
           deploy/deploy.sh
           ls deploy/backups/*.dump
@@ -163,6 +163,7 @@ jobs:
           FA_HOST: localhost
           FA_SKIP_BUILD: "1"
           FA_HEALTH_TRIES: "30"
+          FA_PUBLIC_TRIES: "1"
         run: |
           set -euo pipefail
           bash deploy/install.sh

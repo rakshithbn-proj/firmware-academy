@@ -1,6 +1,6 @@
 # Deployment runbook
 
-> **Status:** rehearsed end to end (including `install.sh`), **not yet run on the VPS**. This repository is public:
+> **Status:** live at https://learning.srv922449.hstgr.cloud since 2026-12-20 (installed with `install.sh`). This repository is public:
 > `deploy/app.env`, `deploy/backups/` and `deploy/.deployed` stay on the server and are git-ignored.
 
 Target: Ubuntu VPS (4 GB RAM) with an existing Docker Compose + Traefik stack. The stack is the
@@ -93,8 +93,9 @@ cd /opt/firmware-academy && git fetch origin && git checkout --detach <commit> &
 4. **Build and start** (`compose build` + `up -d`). `FA_SKIP_BUILD=1` starts images that are already
    loaded instead of building, for when RAM is tight.
 5. **Health gate**: `/api/health` inside the app container must report `ok` within 3 minutes
-   (`FA_HEALTH_TRIES`, 3 s each). Then the public URL is checked; a failure there is a warning
-   (Traefik/DNS), not a rollback.
+   (`FA_HEALTH_TRIES`, 3 s each). Then the public URL is checked for up to 2 minutes
+   (`FA_PUBLIC_TRIES`, 10 s each; a first deploy waits for Traefik to obtain the certificate). A
+   failure there is a warning (Traefik/DNS), not a rollback.
 6. **Rollback** if the gate fails (exit 2): re-tag `:previous`, check out the previous commit,
    `up -d --no-build`, check health again. If even that fails, restore the backup (below).
 
