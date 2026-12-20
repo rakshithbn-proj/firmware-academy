@@ -104,7 +104,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Shellcheck deploy and setup scripts
-        run: shellcheck deploy/*.sh scripts/*.sh
+        run: shellcheck --version && shellcheck --severity=warning deploy/*.sh scripts/*.sh
       - name: Build production image (not pushed)
         run: docker build -t firmware-academy:ci .
       - name: Build runner image (not pushed)

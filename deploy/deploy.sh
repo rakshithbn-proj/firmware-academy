@@ -52,6 +52,7 @@ mkdir -p backups
 running=$("${COMPOSE[@]}" ps --status running --services 2>/dev/null || true)
 if grep -qx db <<<"$running"; then
   dump="backups/pre-deploy-$(date +%F-%H%M%S)-${PREV:0:7}.dump"
+  # shellcheck disable=SC2016  # $POSTGRES_* must expand inside the db container, not here
   "${COMPOSE[@]}" exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > "$dump"
   [ -s "$dump" ] || fail "backup $dump is empty"
   log "backup written: $dump ($(du -h "$dump" | cut -f1))"
