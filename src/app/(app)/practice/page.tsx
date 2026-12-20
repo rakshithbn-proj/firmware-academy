@@ -17,12 +17,13 @@ export default async function PracticePage() {
     { href: "/review", icon: "cards", title: "Review cards", body: due ? `${due} due now` : "Nothing due", testId: "practice-review" },
     { href: "/exercises", icon: "code", title: "Coding exercises", body: `${ex.solved}/${ex.total} solved`, testId: "practice-exercises" },
     { href: "/studio", icon: "clock", title: "Design Studio", body: "5 · 15 · 45 · 60 min sessions", testId: "practice-studio" },
+    { href: "/plan", icon: "flame", title: "90-day plan", body: "Your week's lessons, drills and loops", testId: "practice-plan" },
     { href: "/interview", icon: "target", title: "Interview readiness", body: `${drills.length} timed drills · mock loops`, testId: "practice-interview" },
   ];
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Practice" subtitle="Recall, code and design — the work that makes it stick." />
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {tiles.map((t) => (
           <li key={t.href}>
             <Link href={t.href} className="card flex h-full items-center gap-3 sm:flex-col sm:items-start" data-testid={t.testId}>

@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/ui";
 export const metadata: Metadata = { title: "More" };
 
 const LINKS = [
+  { href: "/plan", icon: "target", title: "90-day interview plan", body: "Diagnostic, weekly focus, daily routine and progress." },
   { href: "/library", icon: "note", title: "Notes, bookmarks & history", body: "Everything you've written, saved and read." },
   { href: "/explore", icon: "github", title: "Source explorer", body: "Read real firmware and kernel code from GitHub, pinned to a commit." },
   { href: "/downloads", icon: "download", title: "Offline lessons", body: "Download tracks to read without a connection." },

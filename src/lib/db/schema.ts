@@ -390,6 +390,17 @@ export const drillAttempts = pgTable(
   (t) => [index("drill_attempt_slug_idx").on(t.drillSlug), index("drill_attempt_started_idx").on(t.startedAt), index("drill_attempt_sim_idx").on(t.simulationId)],
 );
 
+/** The learner's 90-day plan (the newest row is the active one). */
+export const studyPlans = pgTable("study_plan", {
+  id: serial("id").primaryKey(),
+  role: text("role").notNull(),
+  /** ISO date (UTC) of day 1. */
+  startedOn: date("started_on", { mode: "string" }).notNull(),
+  /** Depth-block order, frozen when week 5 starts (null until then). */
+  depthOrder: jsonb("depth_order").$type<string[]>(),
+  createdAt: createdAt(),
+});
+
 // ─── Source explorer ─────────────────────────────────────────────────────────
 
 /** Files fetched from GitHub, pinned to a commit SHA (immutable, so safe to cache forever). */
