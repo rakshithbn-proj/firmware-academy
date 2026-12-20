@@ -1153,4 +1153,229 @@ export const armSocQuizzes: Record<string, QuizQuestion[]> = {
       explanation: "clk_summary shows the whole clock tree. pm_genpd_summary shows power domains and devices_deferred lists probes waiting on providers.",
     },
   ],
+
+  "cpu-microarchitecture": [
+    {
+      question: "Summing bytes ≥ 128 with an `if` takes 66 ms on random data and 13 ms after sorting the same data. What explains the difference?",
+      choices: [
+        "Sorted data fits in the cache better",
+        "Branch prediction: random data makes the branch unpredictable, and each misprediction flushes the wrongly fetched instructions",
+        "The sort converts the bytes to integers",
+        "The CPU throttles less on sorted data",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Both runs touch exactly the same bytes in the same pattern. Sorted data makes the branch a long run of not-taken then taken, which predicts almost perfectly. The measured cost was about 15 cycles per misprediction.",
+    },
+    {
+      question: "At plain -O2 the branchy and branchless versions ran at the same speed even on random data. Most likely reason?",
+      choices: [
+        "-O2 disables the branch predictor",
+        "The compiler applied if-conversion (conditional select) or vectorised the loop, so there was no data-dependent branch left",
+        "The data was cached from the previous run",
+        "-O2 sorts arrays automatically",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Compilers convert simple conditionals to `csel`/`cmov` or SIMD masks. Always read the generated code and measure branch-misses before hand-optimising.",
+    },
+    {
+      question: "Why does an out-of-order core still deliver precise exceptions?",
+      choices: [
+        "It disables out-of-order execution when an exception is possible",
+        "Instructions retire in program order from the reorder buffer, and exceptions are taken at retirement, discarding younger speculative work",
+        "Exceptions are handled by a separate in-order core",
+        "Precise exceptions are not supported on out-of-order cores",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Execution is out of order, but architectural state is committed in order. The ROB and register renaming let the core throw away everything younger than the faulting instruction.",
+    },
+    {
+      question: "Which loop gains least from an out-of-order core's ability to overlap cache misses?",
+      choices: [
+        "Summing a large array",
+        "Walking a linked list, where each node's address comes from the previous load",
+        "Copying one buffer to another",
+        "Looking up a batch of independent keys in a hash table",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A pointer chase is a serial dependency chain: the next address isn't known until the current miss returns, so memory-level parallelism is one.",
+    },
+    {
+      question: "Spectre v1 leaks data because speculatively executed loads…",
+      choices: [
+        "write the secret to an architectural register that survives the misprediction",
+        "leave cache footprints that depend on the secret, which an attacker can detect by timing",
+        "bypass the MMU's permission checks permanently",
+        "corrupt the branch target buffer",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Architectural results are discarded, but microarchitectural state such as cache contents is not. Linux uses `array_index_nospec()` (with `CSDB` on arm64) to stop a bounds check from being speculatively bypassed.",
+    },
+    {
+      question: "Why do hard real-time controllers often use in-order Cortex-R or Cortex-M cores with TCM rather than a faster out-of-order Cortex-A?",
+      choices: [
+        "Out-of-order cores cannot run C code",
+        "In-order pipelines and tightly coupled memory make worst-case execution time much easier to bound, which matters more than average speed",
+        "Cortex-A cores have no interrupts",
+        "TCM is larger than DRAM",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Speculation, deep queues and caches add large, history-dependent timing variation. Certification needs a defensible WCET, and determinism wins.",
+    },
+  ],
+
+  "coherence-and-barriers": [
+    {
+      question: "Core 0 holds line X in Modified. Core 1 reads X under MESI. What happens?",
+      choices: [
+        "Core 1 reads stale memory and Core 0 stays Modified",
+        "Core 0 supplies the dirty data (writing it back under MESI); both end in Shared",
+        "Core 0's copy is invalidated and Core 1 gets Exclusive",
+        "The read stalls until Core 0 evicts the line naturally",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The snoop finds the dirty copy, and the data is supplied and memory updated. Both copies become Shared. MOESI avoids the write-back by moving Core 0 to Owned.",
+    },
+    {
+      question: "Why does a heavily contended atomic counter scale badly across cores even with LSE atomics?",
+      choices: [
+        "Atomic instructions disable interrupts",
+        "Every update needs the line exclusively, so the line migrates between caches on each operation, costing an interconnect round trip",
+        "LSE atomics are microcoded",
+        "Atomics bypass the cache entirely",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Coherence serialises writes to one line. Per-CPU counters summed on read avoid the ping-pong.",
+    },
+    {
+      question: "After invalidating TLB entries with `TLBI` on arm64, what must follow before relying on the new translations?",
+      choices: [
+        "DMB ISHST only",
+        "DSB (to wait for the invalidation to complete), then ISB (so later instructions use the new context)",
+        "Nothing: TLBI is synchronous",
+        "A cache clean to the point of coherency",
+      ],
+      answerIndex: 1,
+      explanation:
+        "DMB orders accesses but does not wait for maintenance to finish. DSB waits for completion. ISB discards instructions already fetched under the old state.",
+    },
+    {
+      question: "On arm64 Linux, which instruction does `dma_wmb()` emit, and why is it preferred over `wmb()` for ordering descriptor writes in coherent memory?",
+      choices: [
+        "`dsb st`; it is stronger",
+        "`dmb oshst`; it orders the stores for DMA-capable observers without waiting for completion, so it is cheaper",
+        "`isb`; it flushes the pipeline",
+        "No instruction; it is a compiler barrier",
+      ],
+      answerIndex: 1,
+      explanation:
+        "From `arch/arm64/include/asm/barrier.h`: `__dma_wmb()` is `dmb(oshst)`, while `__wmb()` is `dsb(st)`. Ordering is all a descriptor-then-OWN sequence needs.",
+    },
+    {
+      question: "A driver writes a descriptor, then rings the doorbell with `writel_relaxed()`. What ordering is missing?",
+      choices: [
+        "None: MMIO writes are always ordered after memory writes",
+        "`writel_relaxed()` does not order earlier writes to DMA memory before the MMIO write, so the device may fetch a stale descriptor; use `writel()` or add a barrier",
+        "The doorbell needs `readl()` first",
+        "The descriptor must be marked volatile",
+      ],
+      answerIndex: 1,
+      explanation:
+        "On arm64, `writel()` issues `dma_wmb()` before the store. `_relaxed` accessors only keep ordering against other MMIO to the same device.",
+    },
+    {
+      question: "T0 runs `x=1; r1=y` and T1 runs `y=1; r2=x` with plain or acquire/release accesses. Where can both read 0 (r1=0, r2=0)?",
+      choices: [
+        "It is forbidden everywhere because stores are atomic",
+        "It is allowed on both x86 (store buffer) and Arm; only a full barrier or seq_cst between each store and load forbids it",
+        "It is allowed only on Arm",
+        "It is allowed only with uncached memory",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Store buffering is the one reordering x86-TSO permits. On Arm you need DMB ISH (or seq_cst atomics) between the store and the load on both sides.",
+    },
+  ],
+
+  "cache-aware-programming": [
+    {
+      question: "A random pointer chase takes 1.4 ns per load with a 32 KiB working set and about 200 ns with 128 MiB. What does the jump reflect?",
+      choices: [
+        "Compiler optimisation turning off for large arrays",
+        "Leaving the caches: the large working set misses in every cache level and the TLB, so each load waits for DRAM and page walks",
+        "Thermal throttling",
+        "The array being swapped to disk",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Latency steps up at each cache boundary. A dependent chase can't overlap misses, so it exposes the full DRAM and TLB-miss latency.",
+    },
+    {
+      question: "Summing one float field across 4 M 32-byte structs takes 13.5 ms; with a separate float array it takes 4.1 ms. Why?",
+      choices: [
+        "Floats in structs are slower to add",
+        "The AoS loop fetches 32 bytes per element but uses 4, wasting bandwidth; SoA uses every fetched byte and vectorises",
+        "SoA arrays are allocated in faster memory",
+        "AoS prevents the use of the FPU",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Memory moves in lines. Layout should follow the hot loop's access pattern. SoA wins when you touch one field across many elements.",
+    },
+    {
+      question: "Two threads each increment their own `atomic_ulong`, declared next to each other. Padding each to 64 bytes made it 12× faster. What was the problem?",
+      choices: [
+        "Atomic contention on the same variable",
+        "False sharing: both counters lived in one cache line, which bounced between cores on every increment",
+        "The scheduler put both threads on one core",
+        "Unaligned atomics",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Each variable had one writer, but coherence tracks whole lines. `perf c2c` identifies such lines by HITM events.",
+    },
+    {
+      question: "With 1,536 TLB entries and 4 KiB pages, roughly what is the TLB reach, and what increases it?",
+      choices: [
+        "6 MiB; huge pages (2 MiB) multiply the reach per entry",
+        "1.5 MiB; more cache ways",
+        "6 GiB; nothing is needed",
+        "64 KiB; disabling the MMU",
+      ],
+      answerIndex: 0,
+      explanation:
+        "1,536 × 4 KiB = 6 MiB. With 2 MiB pages the same entries cover gigabytes, which is why databases, GPU drivers and HPC code use huge pages.",
+    },
+    {
+      question: "A matrix transpose of a 4096 × 4096 float array is slow. Which change most directly improves cache behaviour?",
+      choices: [
+        "Use `double` instead of `float`",
+        "Process it in tiles small enough that each tile's source and destination lines stay in cache while being reused",
+        "Add `volatile` to the arrays",
+        "Unroll the inner loop by 64",
+      ],
+      answerIndex: 1,
+      explanation:
+        "One side of a transpose is always strided. Blocking keeps the touched lines resident until all their elements are used. It is the same idea as GPU shared-memory tiling.",
+    },
+    {
+      question: "On a Cortex-M7 control loop with a strict deadline, where should the ISR code, stack and hot state usually live?",
+      choices: [
+        "External SDRAM, since it is largest",
+        "ITCM/DTCM: single-cycle, deterministic memory that does not depend on cache state",
+        "Flash with the cache disabled",
+        "Anywhere, because the cache makes it irrelevant",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Caches help the average case but make the worst case depend on history. TCM gives fixed latency, which is what the timing analysis needs.",
+    },
+  ],
 };
