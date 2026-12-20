@@ -48,9 +48,9 @@ Status legend: ✅ done · 🚧 in progress · ⏳ pending · ⛔ blocked (needs
 | Embedded Linux and Device Drivers | 22 / 22 | **Complete** |
 | GPU and Semiconductor Firmware | 9 / 9 | **Complete** |
 | Automotive System Design | 14 / 14 | Complete |
-| Avionics System Design | 3 / 11 | Partial |
+| Avionics System Design | 11 / 11 | Complete |
 | Senior Interview Preparation | 2 / 7 | Partial |
-| **Total** | **91 / 104** (13 planned outlines) | |
+| **Total** | **99 / 104** (5 planned outlines) | |
 
 Advanced Embedded C/C++, ARM and SoC Architecture, Embedded Linux and Device Drivers, and GPU and Semiconductor Firmware are complete; the other three tracks are partial. Planned lessons show their outline and say so; with an API key they can be
 generated on demand (labelled AI-written, not counted).
@@ -233,6 +233,22 @@ check now waits up to 2 minutes.
   were computed, not estimated. The TARA risk matrix is explicitly labelled as an organisation-defined
   example.
 - Coverage: 91 / 104 complete.
+
+### 2026-12-20 — Lessons: Avionics System Design completed (8 new lessons)
+- Track 6 is now **complete (11 / 11)**. New hand-written lessons with 5-question checks: Federated vs
+  IMA; Redundancy and Voting; DO-254; ARP4754A and ARP4761; MIL-STD-1553; AFDX / ARINC 664 Part 7;
+  Deterministic Scheduling and WCET; Coding Standards and Static Analysis.
+- Every C example was compiled with `gcc -Wall -Wextra -Werror` and run against host tests with
+  assertions: a triplex mid-value-select voter with miscompare persistence and latching (including
+  INT32 extremes), a fault-tree evaluator (latent-failure example computed for two check intervals),
+  MIL-STD-1553 command/status words, odd parity and Manchester chips, AFDX VL bandwidth, the ARINC 664
+  jitter bound, integrity checking and first-valid-wins redundancy management, a cyclic executive with
+  overrun detection, and rate-monotonic utilisation and exact response-time analysis.
+- The static analysis lesson's tool output is real: GCC 13, cppcheck 2.13 with its MISRA add-on, and
+  Frama-C Eva (installed in the session) were run on the lesson's code. The add-on flags exactly the
+  annotated rules in the non-compliant example; Eva finds the out-of-bounds read and division by zero
+  that GCC and plain cppcheck miss, and proves the fixed version free of them at higher precision.
+- Coverage: 99 / 104 complete.
 
 ## Next up (backlog)
 
