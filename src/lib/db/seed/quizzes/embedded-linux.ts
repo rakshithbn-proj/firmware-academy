@@ -1210,4 +1210,304 @@ export const embeddedLinuxQuizzes: Record<string, QuizQuestion[]> = {
       explanation: "isolcpus keeps ordinary tasks off the CPU, nohz_full stops the tick, rcu_nocbs moves RCU callbacks away, and irqaffinity steers interrupts to the other CPUs. The task is then pinned there explicitly.",
     },
   ],
+
+  "linux-processes-and-scheduler": [
+    {
+      question: "To the Linux kernel, what distinguishes a thread created by `pthread_create()` from a process created by `fork()`?",
+      choices: [
+        "Threads use a different kernel structure than processes",
+        "Both are tasks (`task_struct`); threads are created with clone flags such as CLONE_VM, so they share the parent's `mm_struct`, files and signal handlers",
+        "Threads are scheduled by the C library, not the kernel",
+        "Processes cannot run on more than one CPU",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Linux has one schedulable entity, the task. What a new task shares is chosen by `clone()` flags. `fork()` shares nothing and copies memory lazily with copy-on-write.",
+    },
+    {
+      question: "On arm64, which register carries the system call number, and what instruction enters the kernel?",
+      choices: [
+        "x0, `bl`",
+        "x8, `svc #0`, which raises a synchronous exception from EL0 to EL1",
+        "x16, `hvc`",
+        "sp, `eret`",
+      ],
+      answerIndex: 1,
+      explanation:
+        "`do_el0_svc()` passes `regs->regs[8]` to `el0_svc_common()`, which indexes `sys_call_table` (with `array_index_nospec()`). Arguments are in x0–x5 and the return value goes back in x0.",
+    },
+    {
+      question: "Why can `clock_gettime(CLOCK_MONOTONIC)` be much cheaper than an ordinary system call?",
+      choices: [
+        "It is cached by the C library for one second",
+        "It runs in the vDSO: kernel-provided code mapped into user space that reads the clock without trapping into the kernel",
+        "It uses a hardware instruction that returns wall-clock time",
+        "It is not actually monotonic",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A trap costs tens of nanoseconds or more with mitigations. The vDSO reads the timekeeping data page and the architected counter directly.",
+    },
+    {
+      question: "In `cpu_switch_to()` on arm64, which registers are saved and restored?",
+      choices: [
+        "All 31 general-purpose registers and the FP/SIMD state",
+        "Only the callee-saved registers x19–x29, the stack pointer and the link register; the rest are saved at exception entry or by the calling convention",
+        "Only the program counter",
+        "None: arm64 has banked registers per task",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The switch happens inside a C function call, so caller-saved registers are already dead or saved. FP/SIMD and TLS registers are handled in `__switch_to()`.",
+    },
+    {
+      question: "Under EEVDF (Linux 6.6+), which runnable fair task is picked next?",
+      choices: [
+        "The one with the smallest vruntime, regardless of anything else",
+        "Among eligible tasks (lag ≥ 0, having received no more than their share), the one with the earliest virtual deadline",
+        "The one with the highest nice value",
+        "The one that has waited longest in wall-clock time",
+      ],
+      answerIndex: 1,
+      explanation:
+        "`vruntime_eligible()` checks lag and `pick_eevdf()` chooses the earliest virtual deadline. A short requested slice gives earlier deadlines (lower latency) without more total CPU.",
+    },
+    {
+      question: "A SCHED_FIFO 80 control thread overruns by milliseconds when log rotation runs, though cyclictest shows 60 µs maximum latency. Which cause is most likely?",
+      choices: [
+        "SCHED_FIFO is not real-time",
+        "The thread blocks: page faults on untouched memory, file I/O, or a mutex shared with a lower-priority logger",
+        "The scheduler's tick is too slow",
+        "cyclictest is inaccurate",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Scheduling latency is fine. The thread is giving up the CPU itself. Use `mlockall`, pre-fault buffers, a lock-free hand-off to a logger, and PI mutexes, then confirm with sched_switch tracing.",
+    },
+  ],
+
+  "linux-virtual-memory": [
+    {
+      question: "A process mmaps 256 MiB of anonymous memory. How much physical memory is allocated by the `mmap()` call itself?",
+      choices: [
+        "256 MiB, zeroed",
+        "Essentially none: a VMA is created and pages are allocated on first access by page faults",
+        "One huge page",
+        "It depends on the stack size",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Demand paging. Touching the region page by page caused 65,536 minor faults in the measurement. `MAP_POPULATE` or `mlock` moves that cost to setup time.",
+    },
+    {
+      question: "Which handler services the first write to a never-touched anonymous page?",
+      choices: [
+        "`do_wp_page()`",
+        "`do_anonymous_page()`, which allocates a zeroed page and installs the PTE",
+        "`do_fault()`, which reads from the page cache",
+        "`oom_kill_process()`",
+      ],
+      answerIndex: 1,
+      explanation:
+        "`handle_pte_fault()` dispatches to `do_anonymous_page()` for anonymous first touch, `do_fault()` for file-backed pages, and `do_wp_page()` for copy-on-write after fork.",
+    },
+    {
+      question: "With `MADV_HUGEPAGE`, touching 256 MiB took 128 faults instead of 65,536. What else improves after the faults?",
+      choices: [
+        "Nothing else",
+        "TLB reach: each entry maps 2 MiB, so fewer TLB misses during later accesses",
+        "The memory becomes non-swappable",
+        "DMA to the region needs no IOMMU",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Transparent huge pages reduce both the fault count and TLB pressure. The trade-offs are zeroing 2 MiB at a time and possible memory bloat.",
+    },
+    {
+      question: "After 10 days, a 4 MiB `dma_alloc_coherent()` fails although `free` shows 180 MiB available. What does `/proc/buddyinfo` most likely show, and what is the robust fix?",
+      choices: [
+        "No free pages at all; add swap",
+        "Few or no free high-order blocks (fragmentation); reserve a CMA region or allocate the buffers once at probe",
+        "Plenty of high-order blocks; the driver has a bug in its DMA mask",
+        "Only zone DMA32 is full; reboot",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Available memory is mostly scattered page cache. Contiguous allocation needs free high-order blocks. CMA guarantees a contiguous pool lent to movable pages until needed.",
+    },
+    {
+      question: "On an embedded system with no swap, which memory can reclaim actually free?",
+      choices: [
+        "Anonymous heap pages of any process",
+        "Clean page-cache pages (dropped), dirty page cache after writeback, and shrinkable slab caches — but not anonymous memory",
+        "Kernel stacks",
+        "Pages pinned with `pin_user_pages()`",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Without swap or zram, anonymous memory has nowhere to go, so leaks end in the OOM killer. Protect critical daemons with `oom_score_adj` and cgroup limits, and monitor PSI.",
+    },
+    {
+      question: "Why is direct reclaim a latency problem?",
+      choices: [
+        "It runs only at boot",
+        "When free memory falls below the min watermark, the allocating task itself performs reclaim, so an unrelated allocation can stall for a long time",
+        "It disables interrupts system-wide",
+        "It always triggers the OOM killer",
+      ],
+      answerIndex: 1,
+      explanation:
+        "kswapd reclaims in the background between the low and high watermarks. Below min, allocators do the work synchronously. Real-time paths should not allocate at all.",
+    },
+  ],
+
+  "iommu-and-dma-remapping": [
+    {
+      question: "Which is NOT a benefit an IOMMU provides?",
+      choices: [
+        "Restricting a device to memory mapped in its domain",
+        "Presenting scattered physical pages as one contiguous IOVA range",
+        "Letting a 32-bit device reach memory above 4 GiB without bounce buffers",
+        "Making DMA faster than with no translation at all",
+      ],
+      answerIndex: 3,
+      explanation:
+        "Translation adds IOTLB lookups and invalidation overhead. The benefits are isolation, address remapping and safe device assignment, at a performance cost that drivers manage with long-lived mappings and large pages.",
+    },
+    {
+      question: "How should a driver for a device behind an SMMU set up DMA?",
+      choices: [
+        "Program the SMMU page tables directly from the driver",
+        "Use the normal DMA API (`dma_map_sg`, `dma_alloc_coherent`); the IOMMU layer allocates IOVAs and maps them",
+        "Pass physical addresses from `virt_to_phys()` to the device",
+        "Disable the SMMU for that device",
+      ],
+      answerIndex: 1,
+      explanation:
+        "With a DMA domain, `dma_map_sg()` reaches `iommu_dma_map_sg()`. Drivers stay portable between IOMMU and non-IOMMU systems. Programming physical addresses causes translation faults.",
+    },
+    {
+      question: "The log shows `event: F_TRANSLATION client: 50000000.dma sid: 0x100 ... iova: 0xfff00000`. What does it mean?",
+      choices: [
+        "The device's StreamID is unknown to the SMMU",
+        "The device accessed an IOVA with no valid mapping in its domain — typically an unmapped, already-unmapped or physical address",
+        "A permission fault on a read-only page",
+        "The SMMU's command queue overflowed",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Translation faults mean no PTE exists. Permission faults are reported as F_PERMISSION. Check every address the driver gives the device came from the DMA API, and that buffers aren't used after unmap.",
+    },
+    {
+      question: "What does `iommu.strict=1` trade off?",
+      choices: [
+        "It enables passthrough for speed",
+        "Unmaps invalidate the IOTLB synchronously instead of in batched flush queues: stronger protection against stale device access, lower throughput",
+        "It forces 4 KiB IOVA pages only",
+        "It disables ATS",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The default lazy mode (`IOMMU_DOMAIN_DMA_FQ`) batches invalidations. Strict mode is useful to catch use-after-unmap during debugging and for high-assurance systems.",
+    },
+    {
+      question: "What does PASID enable, combined with PRI or pinning?",
+      choices: [
+        "Faster PCIe link training",
+        "Shared virtual addressing: the device's transactions are tagged with a process address space, so it can use the same virtual pointers as the CPU process",
+        "Encryption of DMA traffic",
+        "MSI-X interrupt remapping",
+      ],
+      answerIndex: 1,
+      explanation:
+        "PASID selects a context descriptor (and page tables) per process. PRI lets the device request page faults. Together they underpin SVA for accelerators and unified memory models.",
+    },
+    {
+      question: "Why can VFIO refuse to assign one device of a PCIe multi-function card to a VM?",
+      choices: [
+        "VFIO only supports single-function devices",
+        "The functions share an IOMMU group: without ACS they could DMA to each other bypassing translation, so the group must be assigned together",
+        "The VM has too little memory",
+        "The device lacks MSI-X",
+      ],
+      answerIndex: 1,
+      explanation:
+        "An IOMMU group is the smallest set of devices the IOMMU can isolate. Splitting a group would break the isolation guarantee.",
+    },
+  ],
+
+  "linux-power-management": [
+    {
+      question: "Why is `pm_runtime_resume_and_get()` preferred to `pm_runtime_get_sync()`?",
+      choices: [
+        "It is asynchronous",
+        "On failure it drops the usage count it took, whereas `get_sync` leaves it incremented and leaks a reference unless the caller remembers to put",
+        "It does not resume the device",
+        "It works in interrupt context",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Unbalanced counts keep a device, and maybe a power domain, on forever. `resume_and_get` returns an error with the count unchanged.",
+    },
+    {
+      question: "What does the autosuspend delay prevent?",
+      choices: [
+        "System suspend while a device is busy",
+        "Power-cycling the device between closely spaced accesses; it suspends only after it has been idle for the delay",
+        "Interrupts from waking the device",
+        "Clock rate changes",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Powering a block up and down costs energy and latency. In Linux 6.17, `pm_runtime_put_autosuspend()` marks last-busy itself; older kernels need `pm_runtime_mark_last_busy()` first.",
+    },
+    {
+      question: "In probe, the driver enables the clock and initialises the block. What must it call before enabling runtime PM, and why?",
+      choices: [
+        "`pm_runtime_forbid()`, to stop suspend",
+        "`pm_runtime_set_active()`, so the PM core knows the device is already powered; otherwise its state and the hardware disagree",
+        "`pm_runtime_disable()`, to reset the counters",
+        "Nothing: the PM core probes the hardware state",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The PM core assumes a device starts suspended. Without `set_active`, the first get calls resume on an already-running device, and parents and domains may be accounted wrongly.",
+    },
+    {
+      question: "What does `DEFINE_RUNTIME_DEV_PM_OPS(ops, sus, res, NULL)` do for system sleep?",
+      choices: [
+        "Nothing; system sleep needs separate callbacks",
+        "Uses `pm_runtime_force_suspend()` and `pm_runtime_force_resume()`, so the runtime callbacks also serve system suspend and resume",
+        "Disables system sleep for the device",
+        "Calls the callbacks twice",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The header documents it: the runtime callbacks are reused through the force helpers. That avoids duplicated save/restore code.",
+    },
+    {
+      question: "A driver hangs the bus about 1 s after boot, reading its registers; with `power/control = on` it works. What is the likely bug?",
+      choices: [
+        "The clock rate is too high",
+        "Some access path (IRQ handler, sysfs, debugfs, timer) touches registers without resuming the device, after autosuspend has gated its clock",
+        "The device tree is missing a compatible string",
+        "System suspend runs at boot",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The timing matches the autosuspend delay. Bracket every access with get and put. In IRQ handlers, use `pm_runtime_get_if_active()` to check without sleeping.",
+    },
+    {
+      question: "A latency-sensitive audio driver suffers glitches when CPUs enter deep idle states. Which mechanism lets it constrain idle-state exit latency?",
+      choices: [
+        "Raising the cpufreq governor's frequency",
+        "PM QoS, for example `cpu_latency_qos_add_request()`, which stops cpuidle choosing states whose exit latency exceeds the request",
+        "Disabling runtime PM for the audio device",
+        "Using a threaded IRQ",
+      ],
+      answerIndex: 1,
+      explanation:
+        "cpuidle selects states by residency and exit latency. PM QoS supplies the latency bound, and user space can do the same through `/dev/cpu_dma_latency`.",
+    },
+  ],
 };
