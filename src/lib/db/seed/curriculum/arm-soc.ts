@@ -20,6 +20,7 @@ export const armSoc: SeedTrack = {
             "Name the core registers and the role of MSP/PSP",
             "Explain thread vs handler mode and privilege levels",
           ],
+          estMinutes: 18,
         },
         {
           slug: "memory-map-and-buses",
@@ -30,6 +31,7 @@ export const armSoc: SeedTrack = {
             "Explain why peripherals sit on different buses and clock domains",
             "Reason about wait states and flash accelerators",
           ],
+          estMinutes: 18,
         },
         {
           slug: "clocks-and-plls",
@@ -40,6 +42,7 @@ export const armSoc: SeedTrack = {
             "Explain clock gating and why peripherals start disabled",
             "Calculate peripheral clock frequencies through prescalers",
           ],
+          estMinutes: 20,
         },
       ],
     },
@@ -68,6 +71,7 @@ export const armSoc: SeedTrack = {
             "Measure latency with a GPIO toggle and a logic analyzer",
             "Reduce jitter caused by critical sections and flash wait states",
           ],
+          estMinutes: 18,
         },
       ],
     },
@@ -85,6 +89,7 @@ export const armSoc: SeedTrack = {
             "Choose push-pull or open-drain for a given circuit",
             "Debounce a mechanical button in software",
           ],
+          estMinutes: 18,
         },
         {
           slug: "timers-and-pwm",
@@ -95,6 +100,7 @@ export const armSoc: SeedTrack = {
             "Generate PWM with a given duty cycle",
             "Use input capture to measure a pulse width",
           ],
+          estMinutes: 22,
         },
         {
           slug: "watchdogs",
@@ -105,6 +111,7 @@ export const armSoc: SeedTrack = {
             "Design a feeding strategy that detects stuck tasks",
             "Record and report the reset cause",
           ],
+          estMinutes: 18,
         },
       ],
     },
@@ -133,6 +140,7 @@ export const armSoc: SeedTrack = {
             "Drive chip select correctly for multi-byte transactions",
             "Read a sensor register over SPI",
           ],
+          estMinutes: 20,
         },
         {
           slug: "i2c",
