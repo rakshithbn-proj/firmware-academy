@@ -45,12 +45,12 @@ Status legend: ✅ done · 🚧 in progress · ⏳ pending · ⛔ blocked (needs
 |---|---|---|
 | Advanced Embedded C/C++ | 20 / 20 | **Complete** |
 | ARM and SoC Architecture | 21 / 21 | **Complete** |
-| Embedded Linux and Device Drivers | 6 / 22 | Partial |
+| Embedded Linux and Device Drivers | 14 / 22 | Partial |
 | GPU and Semiconductor Firmware | 2 / 9 | Partial |
 | Automotive System Design | 3 / 14 | Partial |
 | Avionics System Design | 3 / 11 | Partial |
 | Senior Interview Preparation | 2 / 7 | Partial |
-| **Total** | **57 / 104** (47 planned outlines) | |
+| **Total** | **65 / 104** (39 planned outlines) | |
 
 Advanced Embedded C/C++ and ARM and SoC Architecture are complete; the other five tracks are partial. Planned lessons show their outline and say so; with an API key they can be
 generated on demand (labelled AI-written, not counted).
@@ -165,6 +165,16 @@ check now waits up to 2 minutes.
   a simulation of a target stuck mid-byte, because the target can pull SDA low again for its next 0 bit
   before the STOP. The lesson now uses the specification's fixed nine clocks and explains why.
 - Coverage: 57 / 104 complete.
+
+### 2026-12-20 — Lessons: Embedded Linux batch 1 (8 new lessons)
+- Embedded Linux and Device Drivers is now 14 / 22. New hand-written lessons with 5-question checks:
+  Embedded Linux Boot Flow, Yocto and Buildroot, Kernel Coding Rules, ioctl/mmap/poll, The Linux Device
+  Model, devm Managed Resources, Kernel Timers and Workqueues, I²C and SPI Client Drivers.
+- Every kernel example was built as an out-of-tree module with `W=1` against Ubuntu's 6.17 kernel headers
+  (current APIs: `timer_container_of`, `timer_delete`, `hrtimer_setup`, `timer_shutdown_sync`,
+  single-argument I²C `probe`, `void` platform `remove`). The user-space ioctl/mmap/poll client and the
+  custom init compile on the host. Modules were compile-checked only: the sandbox kernel cannot load them.
+- Coverage: 65 / 104 complete. See `docs/HANDOFF.md` for the state of the work and how to continue.
 
 ## Next up (backlog)
 
