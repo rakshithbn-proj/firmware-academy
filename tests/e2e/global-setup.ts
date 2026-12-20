@@ -3,6 +3,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { runMigrations } from "../../src/lib/db/migrate";
 import { seedCurriculum } from "../../src/lib/db/seed/seed";
+import { testCurriculum, testQuizBank } from "../support/planned";
 import { resetDatabase } from "../support/reset-db";
 
 export default async function globalSetup() {
@@ -14,7 +15,8 @@ export default async function globalSetup() {
   try {
     const db = drizzle(sql);
     await resetDatabase(db);
-    await seedCurriculum(db);
+    // Two hand-written lessons are seeded as outlines, so planned-lesson behaviour stays testable.
+    await seedCurriculum(db, testCurriculum(), testQuizBank());
   } finally {
     await sql.end();
   }
