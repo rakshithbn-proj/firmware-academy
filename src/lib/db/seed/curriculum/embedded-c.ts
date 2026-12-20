@@ -133,6 +133,7 @@ export const embeddedC: SeedTrack = {
             "Catch read-only and reserved-bit misuse at compile time",
             "Verify that the abstraction generates the same instructions as raw C",
           ],
+          estMinutes: 20,
         },
       ],
     },
@@ -219,6 +220,7 @@ export const embeddedC: SeedTrack = {
             "Use hardware breakpoints and data watchpoints",
             "Inspect peripheral registers with SVD files",
           ],
+          estMinutes: 18,
         },
         {
           slug: "hardfault-analysis",
@@ -229,6 +231,7 @@ export const embeddedC: SeedTrack = {
             "Recover the faulting PC from the exception stack frame",
             "Write a fault handler that logs useful context",
           ],
+          estMinutes: 20,
         },
       ],
     },
@@ -246,6 +249,7 @@ export const embeddedC: SeedTrack = {
             "Verify image integrity and authenticity before boot",
             "Jump from a bootloader to an application safely",
           ],
+          estMinutes: 20,
         },
         {
           slug: "low-power-design",
@@ -256,6 +260,7 @@ export const embeddedC: SeedTrack = {
             "Configure wake-up sources and retain state",
             "Measure and budget average current consumption",
           ],
+          estMinutes: 18,
         },
         {
           slug: "testing-firmware",
@@ -266,6 +271,7 @@ export const embeddedC: SeedTrack = {
             "Mock register access and HAL calls",
             "Run firmware unit tests in CI",
           ],
+          estMinutes: 18,
         },
       ],
     },

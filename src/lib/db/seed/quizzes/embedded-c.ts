@@ -786,4 +786,417 @@ export const embeddedCQuizzes: Record<string, QuizQuestion[]> = {
         "A thin, intent-level interface with a fake implementation lets most of the firmware be built and tested off-target.",
     },
   ],
+  "cpp-without-heap-or-exceptions": [
+    {
+      question: "Why do many firmware projects compile C++ with -fno-exceptions?",
+      choices: [
+        "Exceptions are not part of standard C++",
+        "Unwind tables and runtime cost flash, and throw timing depends on stack depth, which is hard to bound",
+        "Exceptions only work with an RTOS",
+        "They make virtual functions slower",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Exception support often adds 10–30 KB of flash, and the time a throw takes is hard to bound, which conflicts with real-time requirements.",
+    },
+    {
+      question: "With -fno-rtti, which feature stops working?",
+      choices: ["Virtual functions", "dynamic_cast and typeid", "Templates", "constexpr"],
+      answerIndex: 1,
+      explanation: "RTTI provides dynamic_cast and typeid. Virtual dispatch uses vtables and works without RTTI.",
+    },
+    {
+      question: "What is the main risk of using the heap in long-running firmware?",
+      choices: [
+        "It uses too much stack",
+        "Fragmentation can make an allocation fail after days or weeks, and allocation time is unpredictable",
+        "The heap is read-only",
+        "malloc cannot be called from C++",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Repeated allocation and release fragment the heap, so a request can fail long after deployment. Static allocation and pools avoid this.",
+    },
+    {
+      question: "Why does a fixed-size object pool avoid fragmentation?",
+      choices: [
+        "It allocates from the stack",
+        "Every slot has the same size, so any free slot fits any request, and allocation is O(1)",
+        "It compacts memory periodically",
+        "It uses the heap with a larger block size",
+      ],
+      answerIndex: 1,
+      explanation:
+        "With identical slots there is no leftover gap that is too small. A free list gives constant-time allocation and release.",
+    },
+    {
+      question: "What does marking a function [[nodiscard]] achieve when it returns std::expected<T, Error>?",
+      choices: [
+        "The function can no longer fail",
+        "The compiler warns if a caller ignores the result, so errors are harder to drop silently",
+        "The result is allocated on the heap",
+        "Exceptions are re-enabled for that function",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Without exceptions, errors travel in return values. [[nodiscard]] makes ignoring them a compiler warning.",
+    },
+  ],
+  "cpp-type-safe-registers": [
+    {
+      question: "In `template <std::uintptr_t Address> struct Reg`, why is the address a template parameter?",
+      choices: [
+        "So the register can be moved at run time",
+        "So no object or pointer is stored and each access compiles to a load or store at a constant address",
+        "Because C++ forbids pointer constants",
+        "To allocate the register on the heap",
+      ],
+      answerIndex: 1,
+      explanation: "The address is known at compile time, so the abstraction disappears after inlining.",
+    },
+    {
+      question: "How does the typed-field approach stop `RCC_CFGR_SW::write(5)`?",
+      choices: [
+        "A run-time range check",
+        "The field accepts only its enum type, and no ClockSource has the value 5",
+        "The register is read-only",
+        "The linker rejects it",
+      ],
+      answerIndex: 1,
+      explanation: "The enum class makes illegal values unrepresentable, so passing an int fails to compile.",
+    },
+    {
+      question: "Why combine several field writes to one register into a single access?",
+      choices: [
+        "To use more flash",
+        "Separate read-modify-writes are slower and can enable a peripheral before its mode is configured",
+        "Because fields cannot be written separately",
+        "To avoid using volatile",
+      ],
+      answerIndex: 1,
+      explanation:
+        "One combined write is faster and applies the whole configuration at once, avoiding intermediate states the hardware might act on.",
+    },
+    {
+      question: "How should you check the claim that the abstraction costs nothing?",
+      choices: [
+        "Trust the library documentation",
+        "Compare the generated assembly against hand-written C with the real optimization flags",
+        "Measure flash size at -O0",
+        "Count lines of source code",
+      ],
+      answerIndex: 1,
+      explanation:
+        "With optimization on, each access should inline to a single ldr/str. Comparing assembly (for example on Compiler Explorer) proves it.",
+    },
+    {
+      question: "Where should a typed register map for a whole chip come from?",
+      choices: [
+        "Typed in by hand from the datasheet",
+        "Generated from the vendor's SVD file",
+        "Copied from another chip family",
+        "Read from the chip at run time",
+      ],
+      answerIndex: 1,
+      explanation: "The SVD describes every register and field. Generating code from it avoids transcription errors.",
+    },
+  ],
+  "swd-and-gdb": [
+    {
+      question: "Why must breakpoints in code that runs from internal flash be hardware breakpoints?",
+      choices: [
+        "Flash code runs faster",
+        "Software breakpoints patch the instruction with BKPT, which cannot be done in flash",
+        "Hardware breakpoints are unlimited",
+        "GDB cannot read flash",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A software breakpoint rewrites the instruction in memory. Flash cannot be rewritten that way, so the FPB unit's comparators are used.",
+    },
+    {
+      question: "A global changes value unexpectedly. What is the fastest way to find the code that writes it?",
+      choices: [
+        "Add printf calls everywhere",
+        "Set a write watchpoint on it and run until the core halts on the writing instruction",
+        "Single-step the whole program",
+        "Increase the stack size",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A DWT watchpoint halts on the exact instruction that writes the address, even a stray pointer in another module.",
+    },
+    {
+      question: "A watchpoint never triggers, but the buffer is clearly being overwritten. What is a likely explanation?",
+      choices: [
+        "The watchpoint is on the wrong core register",
+        "The writes come from DMA, which the watchpoint unit does not see",
+        "Watchpoints only work in flash",
+        "GDB was built without debug info",
+      ],
+      answerIndex: 1,
+      explanation: "DWT watchpoints compare CPU accesses. DMA writes bypass them.",
+    },
+    {
+      question: "Why can a conditional breakpoint on a hot line make the target dramatically slower?",
+      choices: [
+        "The condition is compiled into the firmware",
+        "Each hit halts the core and GDB evaluates the condition over USB before resuming",
+        "Conditional breakpoints disable interrupts",
+        "The probe reflashes the chip each time",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The hardware stops on every pass. Putting the condition in code with __BKPT avoids the round trip.",
+    },
+    {
+      question: "Why can an auto-refreshing register view change the behaviour you are debugging?",
+      choices: [
+        "It writes random values",
+        "Reading some registers has side effects, such as popping a UART FIFO or clearing status flags",
+        "It halts the core on every refresh",
+        "It changes the clock speed",
+      ],
+      answerIndex: 1,
+      explanation: "Registers with read side effects should not be refreshed automatically by the debugger.",
+    },
+  ],
+  "hardfault-analysis": [
+    {
+      question: "CFSR shows PRECISERR and BFARVALID, and BFAR is 0x00000008. What is the most likely cause?",
+      choices: [
+        "A stack overflow",
+        "Reading a field at offset 8 through a NULL pointer",
+        "Executing in ARM state",
+        "Dividing by zero",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A precise bus fault at a tiny address almost always means a struct accessed through a NULL pointer, at the field's offset.",
+    },
+    {
+      question: "Why does an IMPRECISERR bus fault point a few instructions past the real culprit?",
+      choices: [
+        "The PC register is not saved",
+        "A buffered write completed later, after execution had moved on",
+        "The debugger rounds addresses",
+        "Imprecise faults are caused by interrupts",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The write buffer lets execution continue before the store finishes. Disabling write buffering while debugging makes such faults precise.",
+    },
+    {
+      question: "What does bit 2 of EXC_RETURN (in LR at handler entry) tell a fault handler?",
+      choices: [
+        "Whether the FPU was used",
+        "Which stack holds the exception frame: PSP if set, MSP if clear",
+        "Whether the fault was precise",
+        "The interrupt priority",
+      ],
+      answerIndex: 1,
+      explanation: "The handler must read the frame from the stack that was active, which this bit identifies.",
+    },
+    {
+      question: "UFSR reports INVSTATE. What usually caused it?",
+      choices: [
+        "A misaligned load",
+        "A branch to an address with bit 0 clear, such as a corrupted function pointer",
+        "An MPU violation",
+        "A full write buffer",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Cortex-M only runs Thumb code. Branching to an even address attempts ARM state and raises INVSTATE.",
+    },
+    {
+      question: "What should a production HardFault handler do?",
+      choices: [
+        "Loop forever so the device can be inspected",
+        "Save PC, LR and the fault registers to no-init RAM or flash, reset, and report them on the next boot",
+        "Print the stack with printf",
+        "Restart the faulting task",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The system state is unreliable, so the handler records minimal context, resets to restore service, and reports after a clean boot.",
+    },
+  ],
+  "bootloaders-and-ota": [
+    {
+      question: "Why download the new image into the inactive slot while the application keeps running?",
+      choices: [
+        "It is faster",
+        "An interrupted download leaves the running image untouched, so the device stays usable",
+        "Bootloaders cannot receive data",
+        "It saves flash",
+      ],
+      answerIndex: 1,
+      explanation: "Nothing that boots is modified during the download, so a power loss there harms nothing.",
+    },
+    {
+      question: "What does a signature check add over a SHA-256 hash check?",
+      choices: [
+        "Faster verification",
+        "Proof that the image came from you, not just that it is uncorrupted",
+        "Compression",
+        "Rollback support",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Anyone can compute a matching hash for their own image. Only the holder of the private key can produce a valid signature.",
+    },
+    {
+      question: "A new image installs and passes the signature check but crashes in its network stack. What prevents a brick?",
+      choices: [
+        "The signature check",
+        "Trial boot: the image is not confirmed, so after the reset the bootloader reverts to the previous image",
+        "A larger flash",
+        "Disabling the watchdog",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Only an image that passes its self-checks confirms itself. A reset before confirmation triggers rollback.",
+    },
+    {
+      question: "What is anti-rollback protection for?",
+      choices: [
+        "Preventing the device from reverting after a failed update",
+        "Stopping an attacker from installing an older, validly signed image with a known vulnerability",
+        "Reducing flash wear",
+        "Speeding up the swap",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A security version in the signed header is compared with a monotonic counter in the device, so old versions are refused.",
+    },
+    {
+      question: "Which step is commonly forgotten when jumping from a bootloader to an application?",
+      choices: [
+        "Calling main() directly",
+        "Disabling and clearing pending interrupts, stopping SysTick and DMA, and setting VTOR",
+        "Erasing the bootloader",
+        "Enabling the MPU",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Leftover interrupts, timers or DMA from the bootloader fire or write into the application before it is ready.",
+    },
+  ],
+  "low-power-design": [
+    {
+      question: "A device is awake 5 ms at 4 mA and asleep 995 ms at 2 µA, once per second. What is its average current?",
+      choices: ["About 2 µA", "About 22 µA", "About 200 µA", "About 4 mA"],
+      answerIndex: 1,
+      explanation: "(4000 µA × 5 ms + 2 µA × 995 ms) / 1000 ms ≈ 20 + 2 = 22 µA.",
+    },
+    {
+      question: "What is lost when an STM32 enters Standby mode?",
+      choices: [
+        "Nothing; execution continues after WFI",
+        "RAM and register contents, except the backup domain; wake-up behaves like a reset",
+        "Only the PLL configuration",
+        "Only the GPIO configuration",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Standby powers down almost everything. State that must survive goes in backup registers, backup SRAM or flash.",
+    },
+    {
+      question: "Why does an RTOS need tickless idle to benefit from Stop mode?",
+      choices: [
+        "Stop mode requires an RTOS",
+        "A periodic tick would wake the CPU every millisecond, so it never stays in Stop long enough",
+        "Tickless idle increases the clock speed",
+        "Stop mode disables all timers permanently",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Tickless idle stops the tick while all tasks are blocked and wakes with a low-power timer at the next timeout.",
+    },
+    {
+      question: "A board sleeps at 340 µA instead of the 2 µA in the datasheet. Which cause is most likely?",
+      choices: [
+        "The CPU core is too fast",
+        "A board-level leak such as a pull-up held low by a load, a floating input or a peripheral left on",
+        "The flash is too large",
+        "Interrupts are disabled",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A 10 kΩ pull-up fighting a low line alone draws 330 µA at 3.3 V. Excess sleep current is almost always board or configuration.",
+    },
+    {
+      question: "Why measure sleep current with the debug probe disconnected?",
+      choices: [
+        "The probe adds noise to the ADC",
+        "An attached debugger keeps the debug domain powered and can prevent deep sleep",
+        "The probe discharges the battery",
+        "Measurements are only valid at night",
+      ],
+      answerIndex: 1,
+      explanation: "Debug connections commonly raise sleep current or block low-power modes entirely.",
+    },
+  ],
+  "testing-firmware": [
+    {
+      question: "Why should time be passed into logic as a parameter (now_ms) rather than read inside it?",
+      choices: [
+        "It is faster on the target",
+        "Tests can then feed any time, including values around tick-counter wraparound",
+        "The HAL forbids reading time",
+        "It saves RAM",
+      ],
+      answerIndex: 1,
+      explanation: "Time as an input makes timeouts and wraparound trivially testable on the host.",
+    },
+    {
+      question: "How can a driver's register configuration be tested on a PC?",
+      choices: [
+        "It cannot; drivers only run on target",
+        "Point the peripheral struct at a RAM instance in the test build and assert on the values written",
+        "Use a logic analyzer in CI",
+        "Compile it with -O0",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Redefining USART1 as a static struct lets the driver run unchanged while the test inspects what it wrote.",
+    },
+    {
+      question: "Why run host unit tests with AddressSanitizer and UndefinedBehaviorSanitizer?",
+      choices: [
+        "They make tests faster",
+        "They catch buffer overruns, use-after-free and signed overflow that would silently corrupt memory on target",
+        "They are required to cross-compile",
+        "They reduce flash size",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Microcontrollers rarely detect memory errors. The sanitizers turn them into immediate, located test failures.",
+    },
+    {
+      question: "What is a common reason to prefer fakes over strict mocks for most logic tests?",
+      choices: [
+        "Fakes cannot fail",
+        "Tests that assert on outcomes survive refactoring better than tests that assert on exact call sequences",
+        "Mocks are not available for C",
+        "Fakes run on the target",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Strict call-sequence expectations break when the implementation changes even if the behaviour is still correct.",
+    },
+    {
+      question: "What do hardware-in-the-loop tests cover that host tests cannot?",
+      choices: [
+        "Parser edge cases",
+        "Real timing, interrupts, DMA and peripherals driven by a rig that controls the device's inputs",
+        "State machine transitions",
+        "Fixed-point arithmetic",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Host tests cover logic. HIL rigs exercise the real hardware behaviour, including power cuts and bus traffic.",
+    },
+  ],
 };
