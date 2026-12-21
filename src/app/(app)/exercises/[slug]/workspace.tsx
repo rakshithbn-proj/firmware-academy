@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Icon } from "@/components/icons";
 import { runExerciseAction, saveDraftAction, type RunOutcome } from "./actions";
@@ -33,6 +34,7 @@ export function Workspace({
 }) {
   const [code, setCode] = useState(initialCode);
   const [result, setResult] = useState<RunOutcome | null>(null);
+  const router = useRouter();
   const [hintCount, setHintCount] = useState(0);
   const [showSolution, setShowSolution] = useState(false);
   const [saved, setSaved] = useState(true);
@@ -44,7 +46,10 @@ export function Workspace({
     if (code === initialCode) return;
     clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
-      saveDraftAction(slug, code).then(() => setSaved(true), () => {});
+      saveDraftAction(slug, code).then(
+        () => setSaved(true),
+        () => {},
+      );
     }, 2000);
     return () => clearTimeout(saveTimer.current);
   }, [code, initialCode, slug]);
@@ -54,6 +59,7 @@ export function Workspace({
       try {
         setResult(await runExerciseAction(slug, code));
         setSaved(true);
+        router.refresh(); // shows the new run under "Code review"
       } catch {
         setResult({ ok: false, error: "Couldn't reach the server. Your code is still here." });
       }
@@ -128,7 +134,11 @@ export function Workspace({
         </p>
       )}
       {result?.ok && (
-        <div className={`card text-sm ${result.status === "passed" ? "border-accent" : "border-danger"}`} role="status" data-testid="run-result">
+        <div
+          className={`card text-sm ${result.status === "passed" ? "border-accent" : "border-danger"}`}
+          role="status"
+          data-testid="run-result"
+        >
           <p className="mb-2 font-semibold">
             {STATUS_LABEL[result.status] ?? result.status}
             {result.total > 0 && ` — ${result.passed}/${result.total} checks`}
@@ -167,7 +177,10 @@ export function Workspace({
         )}
         <div className="mt-3 border-t border-border pt-3">
           {showSolution ? (
-            <pre className="max-h-96 overflow-auto rounded-lg bg-[var(--code-bg)] p-3 text-xs text-[var(--code-text)]" data-testid="solution">
+            <pre
+              className="max-h-96 overflow-auto rounded-lg bg-[var(--code-bg)] p-3 text-xs text-[var(--code-text)]"
+              data-testid="solution"
+            >
               <code>{solution}</code>
             </pre>
           ) : (

@@ -33,7 +33,10 @@ test("browse a repository pinned to a commit and make an AI lesson with validate
   // Whole excerpt + the mock's in-range citation; its out-of-range citation (L65–75) was dropped.
   const citations = page.getByTestId("citations").locator(":scope > li");
   await expect(citations).toHaveCount(2);
-  await expect(citations.first().getByRole("link")).toHaveAttribute("href", `https://github.com/acme/firmware/blob/${SHA}/src/uart.c#L9-L15`);
+  await expect(citations.first().getByRole("link")).toHaveAttribute(
+    "href",
+    `https://github.com/acme/firmware/blob/${SHA}/src/uart.c#L9-L15`,
+  );
   await expect(citations.first()).toContainText("UART_DR = (uint32_t)c;");
   await expect(page.getByTestId("citations")).not.toContainText("L65");
 
@@ -53,7 +56,10 @@ test("GitHub errors are explained", async ({ page }) => {
 test("attributes code to the repository's licence at the pinned commit, and a file's own SPDX tag (PW-19)", async ({ page }) => {
   await page.goto(`/explore/acme/firmware?sha=${SHA}&ref=main`);
   await expect(page.getByTestId("repo-licence")).toContainText("MIT License (MIT)");
-  await expect(page.getByTestId("repo-licence").getByRole("link")).toHaveAttribute("href", `https://github.com/acme/firmware/blob/${SHA}/LICENSE`);
+  await expect(page.getByTestId("repo-licence").getByRole("link")).toHaveAttribute(
+    "href",
+    `https://github.com/acme/firmware/blob/${SHA}/LICENSE`,
+  );
 
   await page.goto(`/explore/acme/firmware?sha=${SHA}&ref=main&path=src/gpio.c`);
   await expect(page.getByTestId("file-spdx")).toContainText("SPDX-License-Identifier: GPL-2.0-only OR MIT");
@@ -86,4 +92,24 @@ test("ask the tutor about selected lines: grounded, cited at the commit, unverif
   await page.reload();
   await expect(page.getByTestId("tutor-source")).toContainText("acme/firmware src/uart.c L9–15");
   await expect(page.getByTestId("assistant-message").last().getByRole("link", { name: "L9–L15" })).toBeVisible();
+});
+
+test("save a repository, find a file in its index, and see it listed (PW-22)", async ({ page }) => {
+  await page.goto(`/explore/acme/firmware?sha=${SHA}&ref=main`);
+  await page.getByTestId("save-repo").click();
+  await expect(page.getByTestId("repo-index-status")).toContainText("5 files indexed");
+  await expect(page.getByTestId("readme-excerpt")).toHaveText("Fixture repository.");
+
+  await page.getByTestId("find-file").fill("uart");
+  await page.getByTestId("find-submit").click();
+  await expect(page).toHaveURL(/find=uart/);
+  await expect(page.getByTestId("find-hit")).toHaveText(["src/uart.c"]);
+  await page.getByTestId("find-hit").click();
+  await expect(page.getByText("#define SR_TXE    (1u << 7)")).toBeVisible();
+
+  await page.goto("/explore");
+  await expect(page.getByTestId("saved-repo")).toContainText("acme/firmware");
+  await expect(page.getByTestId("saved-repo")).toContainText("5 files");
+  await page.getByTestId("remove-repo").click();
+  await expect(page.getByTestId("saved-repo")).toHaveCount(0);
 });

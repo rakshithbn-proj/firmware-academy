@@ -107,9 +107,7 @@ export function AnswerStep({ id, startedAt, limitSec, timed }: { id: number; sta
         }}
         data-testid="drill-answer"
       />
-      <p className="text-xs text-muted">
-        Two follow-up questions appear after you submit. {timed ? "The clock includes them." : ""}
-      </p>
+      <p className="text-xs text-muted">Two follow-up questions appear after you submit. {timed ? "The clock includes them." : ""}</p>
       {error && (
         <p role="alert" className="text-sm text-danger">
           {error}
@@ -219,7 +217,17 @@ export function FollowUpStep({
 
 type Item = { id: string; label: string; critical?: boolean };
 
-function ScoreRow({ item, value, onChange }: { item: Item; value: number | undefined; onChange: (v: number) => void }) {
+function ScoreRow({
+  item,
+  value,
+  suggested,
+  onChange,
+}: {
+  item: Item;
+  value: number | undefined;
+  suggested?: number;
+  onChange: (v: number) => void;
+}) {
   return (
     <fieldset className="rounded-xl bg-surface-2 p-3">
       <legend className="sr-only">{item.label}</legend>
@@ -227,6 +235,11 @@ function ScoreRow({ item, value, onChange }: { item: Item; value: number | undef
         {item.critical && <span className="chip mr-2 text-danger">Critical</span>}
         {item.label}
       </p>
+      {suggested !== undefined && (
+        <p className="mt-1 text-xs text-muted" data-testid="ai-suggested">
+          AI suggests: {SCORE_LABELS[suggested]}
+        </p>
+      )}
       <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label={item.label}>
         {SCORE_LABELS.map((label, v) => (
           <label
@@ -250,12 +263,17 @@ export function DrillSelfScore({
   followUps,
   initialSelf,
   initialFollowUps,
+  suggestedSelf,
+  suggestedFollowUps,
 }: {
   id: number;
   rubric: Item[];
   followUps: Item[];
   initialSelf: Record<string, number>;
   initialFollowUps: Record<string, number>;
+  /** AI suggestions (PW-21): shown per row and applied only when the learner asks. */
+  suggestedSelf?: Record<string, number>;
+  suggestedFollowUps?: Record<string, number>;
 }) {
   const router = useRouter();
   const [self, setSelf] = useState(initialSelf);
@@ -278,13 +296,40 @@ export function DrillSelfScore({
         });
       }}
     >
+      {suggestedSelf && (
+        <button
+          type="button"
+          className="btn-ghost self-start text-sm"
+          data-testid="apply-ai-scores"
+          onClick={() => {
+            setSelf((s) => ({ ...s, ...suggestedSelf }));
+            setFu((s) => ({ ...s, ...suggestedFollowUps }));
+          }}
+        >
+          Fill in the AI&apos;s suggestions (you still save)
+        </button>
+      )}
       <p className="text-xs font-semibold tracking-wide text-muted uppercase">Main answer</p>
       {rubric.map((item) => (
-        <ScoreRow key={item.id} item={item} value={self[item.id]} onChange={(v) => setSelf((s) => ({ ...s, [item.id]: v }))} />
+        <ScoreRow
+          key={item.id}
+          item={item}
+          value={self[item.id]}
+          suggested={suggestedSelf?.[item.id]}
+          onChange={(v) => setSelf((s) => ({ ...s, [item.id]: v }))}
+        />
       ))}
-      {followUps.length > 0 && <p className="mt-2 text-xs font-semibold tracking-wide text-muted uppercase">Follow-ups (40 % of the score)</p>}
+      {followUps.length > 0 && (
+        <p className="mt-2 text-xs font-semibold tracking-wide text-muted uppercase">Follow-ups (40 % of the score)</p>
+      )}
       {followUps.map((item) => (
-        <ScoreRow key={item.id} item={item} value={fu[item.id]} onChange={(v) => setFu((s) => ({ ...s, [item.id]: v }))} />
+        <ScoreRow
+          key={item.id}
+          item={item}
+          value={fu[item.id]}
+          suggested={suggestedFollowUps?.[item.id]}
+          onChange={(v) => setFu((s) => ({ ...s, [item.id]: v }))}
+        />
       ))}
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm text-muted">

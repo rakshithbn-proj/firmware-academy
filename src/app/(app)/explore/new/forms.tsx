@@ -43,7 +43,12 @@ export function ManualLessonForm({ fields, defaultTitle }: { fields: Record<stri
         <label htmlFor="notes" className="text-sm font-medium">
           Your explanation (markdown)
         </label>
-        <textarea id="notes" name="notes" className="input min-h-40" placeholder="What does this code do, and why is it written this way?" />
+        <textarea
+          id="notes"
+          name="notes"
+          className="input min-h-40"
+          placeholder="What does this code do, and why is it written this way?"
+        />
       </div>
       <button type="submit" className="btn-secondary" disabled={pending} data-testid="save-manual-lesson">
         {pending ? "Saving…" : "Save lesson"}

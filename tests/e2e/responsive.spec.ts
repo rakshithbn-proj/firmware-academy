@@ -22,6 +22,7 @@ const PAGES = [
   "/studio",
   "/tutor",
   "/more",
+  "/debug",
   "/library",
   "/explore",
   "/downloads",

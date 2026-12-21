@@ -1,8 +1,24 @@
 import "server-only";
 import type { BetaMessageParam } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { generateStructured, streamText } from "./client";
-import { mockDesignReview, mockSourceLesson, mockFlashcards, mockLesson, mockQuiz, mockTutorReply } from "./mock";
 import {
+  mockCodeReview,
+  mockDrillFeedback,
+  mockDebugAnalysis,
+  mockDesignReview,
+  mockSourceLesson,
+  mockFlashcards,
+  mockLesson,
+  mockQuiz,
+  mockTutorReply,
+} from "./mock";
+import {
+  CODE_REVIEW_SYSTEM,
+  codeReviewPrompt,
+  DRILL_FEEDBACK_SYSTEM,
+  drillFeedbackPrompt,
+  DEBUG_SYSTEM,
+  debugPrompt,
   DESIGN_REVIEW_SYSTEM,
   SOURCE_LESSON_SYSTEM,
   sourceLessonPrompt,
@@ -18,6 +34,9 @@ import {
   tutorLessonContext,
 } from "./prompts";
 import {
+  CodeReviewSchema,
+  DrillFeedbackSchema,
+  DebugAnalysisSchema,
   DesignReviewSchema,
   SourceLessonSchema,
   FlashcardsSchema,
@@ -136,4 +155,84 @@ export async function explainSource(d: {
     maxTokens: 16000,
     mock: () => mockSourceLesson(d),
   });
+}
+
+/**
+ * Analyse a crash dump or log (PW-20), building on the deterministic decode. Lesson slugs are
+ * filtered to the allowed list, so the model can only point at lessons that exist.
+ */
+export async function analyzeDump(d: {
+  kind: string;
+  facts: { label: string; value: string }[];
+  findings: string[];
+  trace: string[];
+  dump: string;
+  lessons: { slug: string; title: string }[];
+}) {
+  const allowed = new Set(d.lessons.map((l) => l.slug));
+  const out = await generateStructured({
+    feature: "debug_analysis",
+    system: [DEBUG_SYSTEM],
+    prompt: debugPrompt(d),
+    schema: DebugAnalysisSchema,
+    effort: "high",
+    maxTokens: 8000,
+    mock: () => mockDebugAnalysis({ kind: d.kind, findings: d.findings, lessonSlugs: d.lessons.map((l) => l.slug) }),
+  });
+  return { ...out, lessons: [...new Set(out.lessons.filter((s) => allowed.has(s)))].slice(0, 3) };
+}
+
+const clampScore = (n: number) => Math.min(2, Math.max(0, Math.round(n)));
+
+/** Keep one entry per known id (first wins), with scores clamped to 0–2. */
+function keepKnown<T extends { id: string; score: number }>(items: T[], ids: string[]): T[] {
+  const known = new Set(ids);
+  const seen = new Set<string>();
+  return items.flatMap((i) => (known.has(i.id) && !seen.has(i.id) && seen.add(i.id) ? [{ ...i, score: clampScore(i.score) }] : []));
+}
+
+/** Rubric feedback on a drill attempt (PW-21). Suggestions only: the learner's own scores stay authoritative. */
+export async function drillFeedback(d: {
+  title: string;
+  prompt: string;
+  answer: string;
+  rubric: { id: string; label: string; critical?: boolean }[];
+  followUps: { id: string; question: string; keyPoints: string[]; answer: string }[];
+}) {
+  const rubricIds = d.rubric.map((r) => r.id);
+  const followUpIds = d.followUps.map((f) => f.id);
+  const out = await generateStructured({
+    feature: "drill_feedback",
+    system: [DRILL_FEEDBACK_SYSTEM],
+    prompt: drillFeedbackPrompt(d),
+    schema: DrillFeedbackSchema,
+    effort: "high",
+    maxTokens: 8000,
+    mock: () => mockDrillFeedback({ rubricIds, followUpIds, answer: d.answer }),
+  });
+  return { ...out, rubric: keepKnown(out.rubric, rubricIds), followUps: keepKnown(out.followUps, followUpIds) };
+}
+
+/** Review of a submitted exercise solution (PW-21). Line numbers outside the code are dropped. */
+export async function reviewCode(d: {
+  title: string;
+  prompt: string;
+  code: string;
+  status: string;
+  passed: number;
+  total: number;
+  output: string;
+}) {
+  const lines = d.code.split("\n");
+  const numbered = lines.map((l, i) => `${String(i + 1).padStart(4)}  ${l}`).join("\n");
+  const out = await generateStructured({
+    feature: "code_review",
+    system: [CODE_REVIEW_SYSTEM],
+    prompt: codeReviewPrompt({ ...d, numbered }),
+    schema: CodeReviewSchema,
+    effort: "high",
+    maxTokens: 8000,
+    mock: () => mockCodeReview({ lines: lines.length, status: d.status }),
+  });
+  return { ...out, issues: out.issues.filter((i) => i.line === null || (i.line >= 1 && i.line <= lines.length)).slice(0, 6) };
 }

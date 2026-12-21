@@ -15,7 +15,12 @@ export default async function InterviewPage({ searchParams }: { searchParams: Pr
   const { role: roleParam } = await searchParams;
   const role = getRole(Array.isArray(roleParam) ? roleParam[0] : roleParam);
   const now = new Date();
-  const [attempts, answers, history, loops] = await Promise.all([attemptEvidence(now), answerEvidence(now), drillHistory(), recentSimulations()]);
+  const [attempts, answers, history, loops] = await Promise.all([
+    attemptEvidence(now),
+    answerEvidence(now),
+    drillHistory(),
+    recentSimulations(),
+  ]);
   const report = readinessReport(drills, attempts, answers, role, now);
   const r = report.role;
   const cal = report.calibration;
@@ -144,7 +149,13 @@ export default async function InterviewPage({ searchParams }: { searchParams: Pr
                     )}
                     <form action={startDrillAction} className="mt-2 flex flex-wrap gap-2">
                       <input type="hidden" name="drill" value={d.slug} />
-                      <button type="submit" name="mode" value="timed" className="btn-primary min-w-20" data-testid={`start-${d.slug}-timed`}>
+                      <button
+                        type="submit"
+                        name="mode"
+                        value="timed"
+                        className="btn-primary min-w-20"
+                        data-testid={`start-${d.slug}-timed`}
+                      >
                         Timed
                       </button>
                       <button type="submit" name="mode" value="untimed" className="btn-secondary" data-testid={`start-${d.slug}-untimed`}>
@@ -177,7 +188,9 @@ export default async function InterviewPage({ searchParams }: { searchParams: Pr
                       {MODE_TITLES[h.mode].split(" ")[0]} · {h.startedAt.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
                     </span>
                   </span>
-                  <span className="chip shrink-0">{h.status !== "review" ? "In progress" : h.mode === "study" ? "Studied" : h.score === null ? "Rate it" : pct(h.score)}</span>
+                  <span className="chip shrink-0">
+                    {h.status !== "review" ? "In progress" : h.mode === "study" ? "Studied" : h.score === null ? "Rate it" : pct(h.score)}
+                  </span>
                 </Link>
               </li>
             ))}
@@ -190,12 +203,19 @@ export default async function InterviewPage({ searchParams }: { searchParams: Pr
         <ul className="mt-2 list-disc space-y-1 pl-5 text-muted">
           <li>Each attempt draws two follow-up questions at random, hidden until your main answer is in. They are 40 % of the attempt.</li>
           <li>Missing a critical rubric point caps the attempt at 50 %, as it would fail the round.</li>
-          <li>Study mode shows the answer and scores nothing. Untimed attempts count half. Levels are only earned with a timed pass (≥ 70 %).</li>
-          <li>A category&apos;s score is capped by the highest level you have passed: foundation drills alone cannot make you senior-ready.</li>
+          <li>
+            Study mode shows the answer and scores nothing. Untimed attempts count half. Levels are only earned with a timed pass (≥ 70 %).
+          </li>
+          <li>
+            A category&apos;s score is capped by the highest level you have passed: foundation drills alone cannot make you senior-ready.
+          </li>
           <li>Repeating a drill counts less each time; three or more attempts in 30 days caps that drill at 85 %.</li>
           <li>Breadth matters: a category needs at least three different drills.</li>
           <li>Evidence fades with a 45-day half-life, so the score reflects what you can do now.</li>
-          <li>Quiz and drill confidence ratings feed calibration: if more than 10 % of your &quot;Sure&quot; answers are wrong, the overall score is reduced (up to 30 %).</li>
+          <li>
+            Quiz and drill confidence ratings feed calibration: if more than 10 % of your &quot;Sure&quot; answers are wrong, the overall
+            score is reduced (up to 30 %).
+          </li>
           <li>Self-scoring only works if it is honest. Score against the rubric as a demanding interviewer would.</li>
         </ul>
       </details>

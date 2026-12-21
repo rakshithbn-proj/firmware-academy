@@ -379,3 +379,44 @@ Code shown in the source explorer and quoted in source lessons now carries attri
   rewritten text) keeps the stored reply exactly as the model wrote it.
 - **Not chosen:** multi-file or whole-repository context (needs the registry and index of PW-22), and
   attaching saved source lessons (they already carry their own validated citations).
+
+## ADR-039 — Debugging assistant: deterministic decode first, AI second, nothing stored (PW-20)
+- **Decode without AI.** Fault-register bits, EXC_RETURN and oops anatomy are fixed facts, so a pure
+  decoder (`crash-decode.ts`) states them exactly and works when AI is off. The AI gets the decoded facts
+  and is told not to contradict them; it adds candidate causes (each with quoted evidence) and steps.
+- **Lessons, not free links.** Decoder findings point at named lesson sections (a unit test checks each
+  heading exists); the AI may only return slugs from an allowed list, and others are dropped.
+- **Untrusted input.** The dump is wrapped in `<dump>` tags and the system prompt says to ignore
+  instructions inside it. Input is capped at 20 000 characters, which also caps the cost per call.
+- **Nothing stored.** Crash dumps can reveal proprietary function names and addresses, and the app has
+  no use for them later, so they live only in the request. Usage and cost are still recorded.
+- **Not chosen:** symbolising addresses (needs an ELF/vmlinux upload and a toolchain on the server), and
+  a chat-style flow (the tutor already exists; a structured result is easier to check).
+
+## ADR-040 — AI feedback on drills and code suggests, the learner decides (PW-21)
+- **Self-scores stay authoritative.** Readiness and drill history come from scores the learner saves.
+  AI rubric feedback is stored separately (`drill_attempt.ai_feedback`) and shown as "AI suggests" per
+  row, with a button that fills the suggestions in; nothing is saved until the learner saves. This
+  keeps one source of truth, avoids readiness changing when a model changes, and still removes most of
+  the effort of honest self-scoring.
+- **Validated output.** Only rubric and follow-up ids from the drill are kept (first entry wins);
+  scores are rounded and clamped to 0–2. Answers are fenced as untrusted text in the prompt.
+- **Code review reviews a run, not the editor.** It reviews a stored submission with its test result,
+  so the review matches what was tested. The prompt asks for the idea of a fix, not the full solution
+  (the reference solution is already one click away and stays a deliberate choice). Line references
+  outside the submitted code are dropped.
+- **Not chosen:** an AI interviewer that asks its own follow-ups (the curated follow-ups with key points
+  are checkable; free follow-ups are not), and automatic review on every run (cost).
+
+## ADR-041 — Repository registry: one pinned index per repository, paths only (PW-22)
+- **One row per owner/repo, one SHA.** A saved repository is indexed at exactly one commit, like every
+  other view in the explorer, so search results always open at the indexed SHA. "Re-index" moves the
+  pin; it never mixes commits.
+- **Paths, not contents.** One `git/trees/<sha>?recursive=1` call returns every path and size, which is
+  enough for find-by-name and costs one API request even for the Linux kernel (where GitHub truncates
+  the tree; the app says so). Fetching every file for content search would take thousands of requests
+  and a lot of storage on a 4 GB VPS; files are still fetched and cached one at a time when opened.
+- **README without AI.** The opening paragraphs, with markup removed, describe a project well enough and
+  cannot invent anything. An AI summary can be added later behind the same budget gate.
+- **Not chosen yet:** multi-file source lessons (need a citation model across files and a selection UI
+  spanning files) and content search; both are recorded as the rest of PW-22.

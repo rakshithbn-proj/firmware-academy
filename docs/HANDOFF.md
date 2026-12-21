@@ -9,9 +9,11 @@ Last updated: 2026-12-21 (Phase 1 code batch and Phase 3 PW-08 of the audit road
 The live site was found to run a build from PR #5 or earlier (25 lessons); the owner must re-run the
 installer (PW-01). The owner asked to review the audit before the next major phase starts.
 
-**Next task: PW-20** (debugging assistant: paste a HardFault dump, kernel oops or log and get a
-structured analysis linked to lessons), built and tested with `AI_MOCK=1`; PW-18, PW-20 and PW-21 are
-only verified against the real API once the owner runs the live smoke test (PW-07). Phases 2 and 3 are complete. Done: Phase 1 code tasks (PR #15), PW-08 (the seven missing
+**Next task: PW-23** (Phase 5: choose and integrate a code editor for exercises, Monaco or CodeMirror 6,
+with an ADR on mobile weight). PW-22 is PARTIAL: multi-file source lessons and content search remain
+(register). Phase 4's AI features (PW-18, PW-20, PW-21) are built and tested
+with `AI_MOCK=1` only; they are verified against the real API once the owner runs the live smoke test
+(PW-07). Phases 2 and 3 are complete. Done: Phase 1 code tasks (PR #15), PW-08 (the seven missing
 lessons, PR #20), PW-10 (references in every lesson, PR #21, enforced by
 `tests/unit/lesson-references.test.ts`) and PW-09 (the 14 shallow lessons expanded, guarded by
 `tests/unit/lesson-depth.test.ts`) and PW-13 (offline quiz attempts, completion and notes, replayed
@@ -19,7 +21,10 @@ exactly once to `/api/sync`; ADR-033) PW-12 (the `/search` page over the local B
 time budget; ADR-034) and PW-37 (study profile in Settings; ADR-035) and PW-15 (page sweep at three widths with axe;
 ADR-036) PW-11 (six automotive/avionics drills, linked from their lessons) and PW-19 (licence attribution at
 the pinned SHA; ADR-037) and PW-18 (tutor threads grounded in a pinned excerpt, citations linked only
-inside it; ADR-038, mock-verified). The owner must re-run the installer for these to reach the live
+inside it; ADR-038, mock-verified) and PW-20 (the `/debug` assistant: deterministic crash decode plus
+optional AI analysis; ADR-039) and PW-21 (AI feedback on drill attempts as suggested scores, AI review
+of exercise runs; ADR-040) and PW-22 in part (saved repositories with a file index and README excerpt;
+ADR-041). The owner must re-run the installer for these to reach the live
 site (§9, PW-01).
 
 **Production.** The app is live at https://learning.srv922449.hstgr.cloud. The owner installed it on

@@ -8,6 +8,12 @@ export const metadata: Metadata = { title: "More" };
 const LINKS = [
   { href: "/search", icon: "search", title: "Search lessons", body: "Find any section in any lesson. Local search, no AI." },
   { href: "/plan", icon: "target", title: "90-day interview plan", body: "Diagnostic, weekly focus, daily routine and progress." },
+  {
+    href: "/debug",
+    icon: "bug",
+    title: "Debugging assistant",
+    body: "Decode a HardFault dump, kernel oops or log, with links to the lessons.",
+  },
   { href: "/library", icon: "note", title: "Notes, bookmarks & history", body: "Everything you've written, saved and read." },
   {
     href: "/explore",

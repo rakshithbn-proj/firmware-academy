@@ -39,7 +39,9 @@ export default async function ExercisesPage() {
               {items.map((e) => (
                 <li key={e.slug}>
                   <Link href={`/exercises/${e.slug}`} className="flex min-h-16 items-center gap-3 px-4 py-3" data-testid="exercise-link">
-                    <span className={`flex size-7 shrink-0 items-center justify-center rounded-full ${e.solved ? "bg-accent text-white dark:text-bg" : "text-muted"}`}>
+                    <span
+                      className={`flex size-7 shrink-0 items-center justify-center rounded-full ${e.solved ? "bg-accent text-white dark:text-bg" : "text-muted"}`}
+                    >
                       <Icon name={e.solved ? "check" : "code"} className="size-4" />
                     </span>
                     <span className="min-w-0 flex-1">

@@ -19,7 +19,9 @@ test("a timed design session autosaves, submits, and is self-assessed and review
   await page.reload();
   await expect(page.getByTestId("answer-requirements")).toHaveValue(/Signed images only/);
 
-  await page.getByTestId("answer-architecture").fill("Immutable bootloader verifies the app; staging slot in QSPI; resumable chunked download.");
+  await page
+    .getByTestId("answer-architecture")
+    .fill("Immutable bootloader verifies the app; staging slot in QSPI; resumable chunked download.");
   await page.getByTestId("submit-design").click();
 
   await expect(page.getByTestId("review-requirements")).toContainText("Signed images only");

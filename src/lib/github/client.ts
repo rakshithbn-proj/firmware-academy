@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { sourceFiles } from "@/lib/db/schema";
 import { env } from "@/lib/env";
-import { looksLikeText, MAX_FILE_BYTES, parseLicenseResponse, type RepoLicense } from "./source";
+import { type IndexedFile, looksLikeText, MAX_FILE_BYTES, parseLicenseResponse, parseTreeResponse, type RepoLicense } from "./source";
 
 export class GitHubError extends Error {
   constructor(
@@ -156,6 +156,11 @@ export async function repoLicense(owner: string, repo: string, sha: string): Pro
 }
 
 /** For tests. */
+/** Every file path at a commit, in one call (PW-22). */
+export async function repoTree(owner: string, repo: string, sha: string): Promise<{ files: IndexedFile[]; truncated: boolean }> {
+  return parseTreeResponse(await api<unknown>(`/repos/${owner}/${repo}/git/trees/${sha}?recursive=1`));
+}
+
 export function clearListingCache() {
   listingCache.clear();
   licenseCache.clear();

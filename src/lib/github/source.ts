@@ -282,3 +282,96 @@ export function linkSourceCitations(md: string, src: ThreadSource): string {
     )
     .join("");
 }
+
+// ─── Repository registry and file index (PW-22) ──────────────────────────────
+
+/** Files kept per indexed repository; GitHub's recursive tree itself stops at about 100 000 entries. */
+export const MAX_INDEX_FILES = 20_000;
+
+export type IndexedFile = { path: string; size: number };
+
+/** Files ("blob" entries) from `GET /repos/{o}/{r}/git/trees/{sha}?recursive=1`, sorted, capped. */
+export function parseTreeResponse(raw: unknown): { files: IndexedFile[]; truncated: boolean } {
+  const r = (raw ?? {}) as { tree?: unknown; truncated?: unknown };
+  const entries = Array.isArray(r.tree) ? (r.tree as { path?: unknown; type?: unknown; size?: unknown }[]) : [];
+  const files = entries
+    .filter((e) => e.type === "blob" && typeof e.path === "string" && RepoPath.safeParse(e.path).success)
+    .map((e) => ({ path: e.path as string, size: typeof e.size === "number" ? e.size : 0 }))
+    .sort((a, b) => a.path.localeCompare(b.path));
+  return { files: files.slice(0, MAX_INDEX_FILES), truncated: r.truncated === true || files.length > MAX_INDEX_FILES };
+}
+
+/** The root README, preferring markdown. */
+export function pickReadme(paths: string[]): string | null {
+  const root = paths.filter((p) => !p.includes("/") && /^readme(\.[a-z]+)?$/i.test(p));
+  return root.find((p) => /\.(md|markdown)$/i.test(p)) ?? root.find((p) => /^readme$/i.test(p)) ?? root[0] ?? null;
+}
+
+/**
+ * The opening prose of a README as plain text (no headings, badges, images, HTML or code), at most
+ * `max` characters. A deterministic summary: no AI, nothing invented.
+ */
+export function readmeExcerpt(md: string, max = 600): string {
+  const out: string[] = [];
+  let inFence = false;
+  let para: string[] = [];
+  const flush = () => {
+    const t = para.join(" ").trim();
+    if (t) out.push(t);
+    para = [];
+  };
+  for (const line of md.split(/\r?\n/)) {
+    if (/^\s*(```|~~~)/.test(line)) {
+      inFence = !inFence;
+      flush();
+      continue;
+    }
+    if (inFence) continue;
+    if (!line.trim() || /^\s*(#|=+\s*$|-+\s*$|<|\||>\s*\[!)/.test(line)) {
+      flush();
+      continue;
+    }
+    let text = line
+      .replace(/\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)/g, "") // linked badges
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, "") // images
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1"); // links → text
+    // Strip inline tags until nothing changes, then drop any stray angle brackets.
+    // The excerpt is rendered as plain text, but keep it free of markup anyway.
+    let prev: string;
+    do {
+      prev = text;
+      text = text.replace(/<[^<>]*>/g, "");
+    } while (text !== prev);
+    text = text
+      .replace(/[<>]/g, "")
+      .replace(/[`*_]{1,3}/g, "")
+      .trim();
+    if (text) para.push(text);
+    if (out.join(" ").length >= max) break;
+  }
+  flush();
+  const s = out.join("\n\n");
+  return s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s;
+}
+
+/**
+ * Find files by name: every space-separated term must appear in the path (case-insensitive). Ranked
+ * by where the last term matches: exact file name, then name prefix, then name, then anywhere.
+ */
+export function findFiles(paths: string[], query: string, limit = 50): string[] {
+  const terms = query.toLowerCase().split(/\s+/).filter(Boolean).slice(0, 5);
+  if (terms.length === 0) return [];
+  const last = terms[terms.length - 1];
+  const ranked: { p: string; rank: number }[] = [];
+  for (const p of paths) {
+    const lp = p.toLowerCase();
+    if (!terms.every((t) => lp.includes(t))) continue;
+    const name = lp.slice(lp.lastIndexOf("/") + 1);
+    const rank = name === last || name.replace(/\.[^.]+$/, "") === last ? 0 : name.startsWith(last) ? 1 : name.includes(last) ? 2 : 3;
+    ranked.push({ p, rank });
+  }
+  return ranked
+    .sort((a, b) => a.rank - b.rank || a.p.split("/").length - b.p.split("/").length || a.p.localeCompare(b.p))
+    .slice(0, limit)
+    .map((r) => r.p);
+}

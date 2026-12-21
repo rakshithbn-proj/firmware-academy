@@ -345,6 +345,8 @@ export const exerciseSubmissions = pgTable(
     passed: integer("passed").notNull().default(0),
     total: integer("total").notNull().default(0),
     output: text("output").notNull().default(""),
+    /** AI code review of this submission (PW-21). */
+    aiReview: jsonb("ai_review"),
     createdAt: createdAt(),
   },
   (t) => [index("exercise_submission_ex_idx").on(t.exerciseId, t.createdAt)],
@@ -416,6 +418,8 @@ export const drillAttempts = pgTable(
     followUpScores: jsonb("follow_up_scores").$type<Record<string, number>>().notNull().default(sql`'{}'::jsonb`),
     /** Combined 0–1, frozen once every item is rated (so later rubric edits do not rewrite history). */
     score: real("score"),
+    /** AI rubric feedback (PW-21): suggestions shown beside the self-scores, never the official score. */
+    aiFeedback: jsonb("ai_feedback"),
     startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
     answeredAt: timestamp("answered_at", { withTimezone: true }),
     submittedAt: timestamp("submitted_at", { withTimezone: true }),
@@ -453,6 +457,42 @@ export const sourceFiles = pgTable(
     fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("source_file_uq").on(t.owner, t.repo, t.sha, t.path)],
+);
+
+/** A repository the learner saved, indexed at one pinned commit (PW-22). One row per owner/repo. */
+export const savedRepos = pgTable(
+  "saved_repo",
+  {
+    id: serial("id").primaryKey(),
+    owner: text("owner").notNull(),
+    repo: text("repo").notNull(),
+    sha: text("sha").notNull(),
+    ref: text("ref").notNull(),
+    description: text("description"),
+    readmePath: text("readme_path"),
+    /** Opening prose of the README, extracted without AI. */
+    readmeExcerpt: text("readme_excerpt"),
+    fileCount: integer("file_count").notNull().default(0),
+    /** True when GitHub truncated the tree or the index hit MAX_INDEX_FILES. */
+    truncated: boolean("truncated").notNull().default(false),
+    indexedAt: timestamp("indexed_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("saved_repo_uq").on(t.owner, t.repo)],
+);
+
+/** File paths of a saved repository at its pinned commit (PW-22). */
+export const repoFiles = pgTable(
+  "repo_file",
+  {
+    id: serial("id").primaryKey(),
+    repoId: integer("repo_id")
+      .notNull()
+      .references(() => savedRepos.id, { onDelete: "cascade" }),
+    path: text("path").notNull(),
+    size: integer("size").notNull().default(0),
+  },
+  (t) => [uniqueIndex("repo_file_uq").on(t.repoId, t.path)],
 );
 
 export type SourceCitation = { path: string; startLine: number; endLine: number; note?: string };

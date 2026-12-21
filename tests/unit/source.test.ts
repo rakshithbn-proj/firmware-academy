@@ -18,6 +18,11 @@ import {
   sliceLines,
   splitLines,
   linkSourceCitations,
+  findFiles,
+  MAX_INDEX_FILES,
+  parseTreeResponse,
+  pickReadme,
+  readmeExcerpt,
   ThreadSource,
   validateCitations,
 } from "@/lib/github/source";
@@ -172,5 +177,78 @@ describe("repository-grounded tutor (PW-18)", () => {
   it("leaves code fences and existing links alone", () => {
     const md = "```c\nx[L10] = 1;\n```\n[L10](https://example.com)";
     expect(linkSourceCitations(md, src)).toBe(md);
+  });
+});
+
+describe("repository index (PW-22)", () => {
+  it("keeps only valid blob paths, sorted, and reports truncation", () => {
+    const t = parseTreeResponse({
+      truncated: false,
+      tree: [
+        { path: "src", type: "tree" },
+        { path: "src/b.c", type: "blob", size: 3 },
+        { path: "a.md", type: "blob" },
+        { path: "../evil", type: "blob", size: 1 },
+        { path: "sub", type: "commit" },
+      ],
+    });
+    expect(t).toEqual({
+      files: [
+        { path: "a.md", size: 0 },
+        { path: "src/b.c", size: 3 },
+      ],
+      truncated: false,
+    });
+    expect(parseTreeResponse({ tree: [], truncated: true }).truncated).toBe(true);
+    expect(parseTreeResponse(null)).toEqual({ files: [], truncated: false });
+    const many = Array.from({ length: MAX_INDEX_FILES + 1 }, (_, i) => ({ path: `f${i}.c`, type: "blob", size: 1 }));
+    const capped = parseTreeResponse({ tree: many });
+    expect(capped.files).toHaveLength(MAX_INDEX_FILES);
+    expect(capped.truncated).toBe(true);
+  });
+
+  it("picks the root README, preferring markdown", () => {
+    expect(pickReadme(["docs/README.md", "README", "README.md"])).toBe("README.md");
+    expect(pickReadme(["README.rst", "src/x.c"])).toBe("README.rst");
+    expect(pickReadme(["docs/README.md"])).toBeNull();
+  });
+
+  it("extracts the README's opening prose without markup", () => {
+    const md = [
+      "# Project",
+      "[![CI](https://x/badge.svg)](https://x)",
+      "",
+      "A **tiny** RTOS for [Cortex-M](https://arm.com) parts.",
+      "Runs in 2 KB of RAM.",
+      "",
+      "```c",
+      "int main(void);",
+      "```",
+      "<p align=center><img src=x></p>",
+      "",
+      "Second paragraph.",
+    ].join("\n");
+    expect(readmeExcerpt(md)).toBe("A tiny RTOS for Cortex-M parts. Runs in 2 KB of RAM.\n\nSecond paragraph.");
+    expect(readmeExcerpt("word ".repeat(400), 50)).toHaveLength(50);
+    expect(readmeExcerpt("# Only a heading")).toBe("");
+    expect(readmeExcerpt("Text <scr<script>ipt>alert(1)")).toBe("Text alert(1)");
+    expect(readmeExcerpt("Use <b>bold</b> > plain")).toBe("Use bold  plain");
+  });
+
+  it("finds files by name, best matches first, with every term required", () => {
+    const paths = [
+      "drivers/tty/serial/uart_core.c",
+      "src/uart.c",
+      "src/uart.h",
+      "docs/uart-notes.md",
+      "src/gpio.c",
+      "test/uart/uart_test.c",
+    ];
+    expect(findFiles(paths, "uart.c")[0]).toBe("src/uart.c");
+    expect(findFiles(paths, "uart").slice(0, 2)).toEqual(["src/uart.c", "src/uart.h"]);
+    expect(findFiles(paths, "serial uart")).toEqual(["drivers/tty/serial/uart_core.c"]);
+    expect(findFiles(paths, "GPIO")).toEqual(["src/gpio.c"]);
+    expect(findFiles(paths, "   ")).toEqual([]);
+    expect(findFiles(paths, "uart", 2)).toHaveLength(2);
   });
 });

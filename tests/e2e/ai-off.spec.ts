@@ -63,3 +63,23 @@ test("source lessons can be written by hand when AI is off", async ({ page }) =>
   await expect(page.getByTestId("citations")).toContainText("src/uart.c L17–23");
   await expect(page.getByTestId("citations")).toContainText("return (int)(UART_DR & 0xFFu);");
 });
+
+test("the debugging assistant decodes without AI and offers no AI button (PW-20)", async ({ page }) => {
+  await page.goto("/debug");
+  await expect(page.getByTestId("decode-ai")).toHaveCount(0);
+  await page.getByTestId("sample-atomic").click();
+  await page.getByTestId("decode").click();
+  await expect(page.getByTestId("decoded")).toContainText("Scheduling while atomic");
+});
+
+test("drill reviews say AI feedback is unavailable and keep self-scoring (PW-21)", async ({ page }) => {
+  await page.goto("/lessons/uds-diagnostics");
+  await page.getByTestId("lesson-drill-uds-flash-nrc").getByRole("button", { name: "Timed" }).click();
+  await page.getByTestId("drill-answer").fill("NRC 0x31.");
+  await page.getByTestId("submit-answer").click();
+  await page.getByTestId("drill-confidence-0").click();
+  await page.getByTestId("submit-follow-ups").click();
+  await expect(page.getByTestId("drill-feedback-off")).toBeVisible();
+  await expect(page.getByTestId("request-drill-feedback")).toHaveCount(0);
+  await expect(page.getByTestId("drill-self-score")).toBeVisible();
+});

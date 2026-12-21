@@ -39,24 +39,24 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | Daily learning plan | COMPLETE | "Today" list on the dashboard and `/plan` (PW-14, ADR-034): due cards, then items left from earlier weeks, then this week's share over the days left, within a daily budget (15 min–2 h, stored on the plan). Unit `daily-plan.test.ts`, integration `daily-plan.test.ts`, E2E `plan.spec.ts`. Estimates per item kind are fixed, not learned from your pace. |
 | Offline learning and synchronization | COMPLETE | Read downloaded tracks offline (E2E). Lesson-check attempts, completion and new notes made offline are queued on the device and replayed exactly once to `/api/sync` (ADR-033; unit, integration and E2E). Deleting notes, flashcard reviews, drills and Studio still need a connection. |
 
-## AI capabilities — 3.5 / 7 = 50 %
+## AI capabilities — 4 / 7 = 57 % (50 % at audit; +PW-20 debugging assistant)
 
 | Feature | Status | Evidence / gap |
 |---|---|---|
 | AI tutor | PARTIAL | Streamed, persisted threads, lesson context, offline BM25 fallback (E2E). Live API path never exercised. |
 | Contextual explanations | PARTIAL | Tutor receives the lesson; AI lesson/quiz/flashcard generation for outlines. Mock-verified only. |
 | Repository-grounded responses | PARTIAL | Source lessons and tutor threads (PW-18, ADR-038) are grounded in one pinned excerpt (≤ 200 lines) at a commit SHA; line citations are linked only when inside it. Built and tested in mock mode only: stays PARTIAL until the live smoke test (PW-07). One excerpt per thread, no multi-file context (PW-22). |
-| Debugging assistance | NOT STARTED | No log/oops/trace analysis feature; only the generic tutor. |
-| Interview simulations | PARTIAL | Timed drills, follow-ups, mock loops — but self-scored; no AI interviewer. |
-| AI assessment and feedback | PARTIAL | AI review exists only for Design Studio (mock-verified). Drills and exercises have no AI feedback. |
+| Debugging assistance | PARTIAL | `/debug` (PW-20, ADR-039): a deterministic decoder for Cortex-M fault registers (CFSR/HFSR bits, valid MMFAR/BFAR, EXC_RETURN, Thumb bit), Linux oops/BUG/WARNING reports (fault address, faulting function, taint, call trace) and plain logs, linked to lesson sections; works with AI off. Optional AI causes and next steps, lesson slugs filtered to real lessons. Unit `crash-decode.test.ts`, E2E `debug.spec.ts` and `ai-off.spec.ts`. The AI part is mock-verified only (PW-07); no symbol resolution (no ELF upload), nothing stored. |
+| Interview simulations | PARTIAL | Timed drills, follow-ups, mock loops. Scores are the learner's own; optional AI rubric feedback suggests scores (PW-21). No live AI interviewer that asks its own follow-ups. |
+| AI assessment and feedback | PARTIAL | AI rubric review for Design Studio, AI rubric feedback for drill attempts (suggested scores the learner can apply; their own saved scores count) and AI review of the latest exercise run (line references outside the code dropped) (PW-21, ADR-040). Unit `ai-feedback-prompts.test.ts`, integration `ai-feedback.test.ts`, E2E `interview.spec.ts`, `platform.spec.ts`, `ai-off.spec.ts`. All mock-verified only: stays PARTIAL until the live smoke test (PW-07). |
 | API failure handling | COMPLETE | Error mapping, refusal handling, budget gate, AI-off mode, offline fallback mid-stream. Integration + AI-off E2E. |
 
-## GitHub integration — 5 / 7 = 71 % (57 % at audit; +licence attribution, PW-19)
+## GitHub integration — 5.5 / 7 = 79 % (57 % at audit; +licence attribution, PW-19; +repository registry, PW-22)
 
 | Feature | Status | Evidence / gap |
 |---|---|---|
 | Repository registration | PARTIAL | Open any public repo by URL; 5 curated repos (FreeRTOS, Zephyr, Linux, MCUboot, CMSIS 6) in `github/source.ts`. No persisted list of registered repos. |
-| Repository ingestion | NOT STARTED | Browsing is on demand through the GitHub API; nothing is indexed or summarised. |
+| Repository ingestion | PARTIAL | Saved repositories (PW-22, ADR-041): every file path at a pinned commit is indexed from one recursive-tree call (capped at 20 000, truncation shown), searchable by name; the README's opening prose is extracted without AI. Unit `source.test.ts`, integration `github.test.ts`, E2E `explore.spec.ts`. Not done: multi-file source lessons, full-text search inside files, an AI summary. |
 | README and source exploration | COMPLETE | Directory tree, file view, line selection. Integration test against a fake GitHub; E2E `explore.spec.ts`. |
 | Commit pinning | COMPLETE | Every view resolves to a 40-char SHA; permalinks use it. Unit + integration. |
 | Source citations | COMPLETE | `validateCitations` rejects out-of-range citations. Unit tests. |

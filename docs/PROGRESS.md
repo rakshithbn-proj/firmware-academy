@@ -505,6 +505,44 @@ check now waits up to 2 minutes.
   2 integration (excerpt and prompt block from the fake GitHub; source stored on the thread), 1 E2E
   (select lines → ask → linked citation at the SHA, flagged out-of-range citation, survives reload).
 
+### 2026-12-21 — Phase 4 (audit follow-up): PW-20, debugging assistant
+- New `/debug` page (linked from More). `decodeDump()` in `src/lib/learning/crash-decode.ts` is pure
+  and needs no AI: Cortex-M CFSR/HFSR bits, MMFAR/BFAR only when their VALID bit is set, near-zero
+  addresses as NULL dereferences, EXC_RETURN (stack and frame type) and the Thumb bit; Linux NULL and
+  paging faults (poison patterns as use-after-free), faulting function, taint flags, scheduling while
+  atomic, lockups, BUG_ON/WARN, KASAN and the call trace; first error and watchdog/brown-out resets in
+  logs. Each finding links to a hand-written lesson section.
+- "Decode and analyse with AI" adds causes with quoted evidence, next steps and up to three lessons,
+  filtered to an allowed list (`analyzeDump`, feature `debug_analysis`; the dump is fenced as untrusted).
+  Nothing pasted is stored (ADR-039). Four samples are built in.
+- Tests: 12 unit (`crash-decode.test.ts`, including a check that every lesson section exists), 3 E2E
+  (`debug.spec.ts`), 1 AI-off E2E, and `/debug` added to the viewport and axe sweep.
+- Mock-verified only for the AI part (PW-07).
+
+### 2026-12-21 — Phase 4 (audit follow-up): PW-21, AI feedback on drills and code
+- Drill review pages offer "Get AI feedback": the AI scores the answer against the rubric and the
+  follow-up key points, with a comment per item and things to say differently. Its scores show beside
+  each self-score row ("AI suggests: …"), and a button fills them in; only scores the learner saves
+  count towards the score and readiness (ADR-040). Stored in `drill_attempt.ai_feedback`.
+- Exercises show the latest run under "Code review"; "Review this code" asks the AI to explain failures
+  or risks by line without writing the full fix. Out-of-range lines are dropped. Stored in
+  `exercise_submission.ai_review` (migration 0010).
+- Also fixed a flaky offline-sync E2E: concurrent outbox flushes now share one request.
+- Tests: 4 unit (prompts fence answers and code; mocks match schemas), 4 integration (unknown ids
+  dropped, scores clamped, feedback never sets the score, blank answers 0, code-review line filter,
+  debug-analysis slug filter), E2E in `interview.spec.ts`, `platform.spec.ts` and `ai-off.spec.ts`.
+- Mock-verified only (PW-07).
+
+### 2026-12-21 — Phase 4 (audit follow-up): PW-22, repository registry (partial)
+- "Save and index" on a repository's root stores it (`saved_repo`) and every file path at the pinned
+  commit (`repo_file`, from one `git/trees/<sha>?recursive=1` call, capped at 20 000 with truncation
+  shown) plus the README's opening prose, extracted without AI. Re-index moves the pin to the latest
+  commit of the branch. Saved repositories are listed (and removable) on /explore; the repository page
+  finds files by name in the index (ADR-041).
+- Not done (register): multi-file source lessons and search inside file contents.
+- Tests: 4 unit (tree parsing and caps, README choice, excerpt, ranking), 2 integration (index,
+  re-index, removal cascade; nothing saved on a GitHub error), 1 E2E (save → find → open → list → remove).
+
 ## Next up (backlog)
 
 - Applied drills for MISRA/static analysis, DO-254 and SOTIF, so those concepts reach "covered".
