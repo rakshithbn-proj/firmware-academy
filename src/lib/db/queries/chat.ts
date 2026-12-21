@@ -2,7 +2,7 @@ import "server-only";
 import { requireSession } from "@/lib/auth/session";
 import { asc, desc, eq } from "drizzle-orm";
 import { db } from "../client";
-import { chatMessages, chatThreads, lessons } from "../schema";
+import { chatMessages, chatThreads, lessons, type ThreadSourceRecord } from "../schema";
 
 export async function listThreads(limit = 50) {
   await requireSession();
@@ -29,19 +29,15 @@ export async function getThread(id: number) {
     .where(eq(chatThreads.id, id))
     .limit(1);
   if (!thread) return null;
-  const messages = await db()
-    .select()
-    .from(chatMessages)
-    .where(eq(chatMessages.threadId, id))
-    .orderBy(asc(chatMessages.id));
+  const messages = await db().select().from(chatMessages).where(eq(chatMessages.threadId, id)).orderBy(asc(chatMessages.id));
   return { ...thread.thread, lesson: thread.lesson, messages };
 }
 
-export async function createThread(title: string, lessonId?: number | null) {
+export async function createThread(title: string, lessonId?: number | null, source?: ThreadSourceRecord | null) {
   await requireSession();
   const [row] = await db()
     .insert(chatThreads)
-    .values({ title: title.slice(0, 120), lessonId: lessonId ?? null })
+    .values({ title: title.slice(0, 120), lessonId: lessonId ?? null, source: source ?? null })
     .returning();
   return row;
 }

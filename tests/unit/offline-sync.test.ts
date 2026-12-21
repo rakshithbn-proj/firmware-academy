@@ -86,7 +86,9 @@ describe("outbox", () => {
       bodies.push(body);
       return Response.json({
         // The first entry of each batch is "rejected" with an id the server could not read.
-        results: body.entries.map((e, i) => (i === 0 ? { id: "", status: "rejected", error: "invalid entry" } : { id: e.id, status: i % 3 ? "applied" : "duplicate" })),
+        results: body.entries.map((e, i) =>
+          i === 0 ? { id: "", status: "rejected", error: "invalid entry" } : { id: e.id, status: i % 3 ? "applied" : "duplicate" },
+        ),
       });
     }, s);
     expect(bodies.map((b) => b.entries.length)).toEqual([SYNC_BATCH_MAX, 3]);
@@ -107,5 +109,21 @@ describe("outbox", () => {
     }, s);
     expect(calls).toBe(2);
     expect(out).toMatchObject({ sent: 2, remaining: 0 });
+  });
+
+  it("shares one flush between concurrent callers, so entries are never sent twice", async () => {
+    const s = new MemStorage();
+    enqueue({ kind: "complete", slug: "gpio", completed: true }, s, now);
+    let calls = 0;
+    const fetchImpl = async (_url: string, init: RequestInit) => {
+      calls++;
+      await new Promise((r) => setTimeout(r, 5));
+      const body = JSON.parse(String(init.body)) as { entries: { id: string }[] };
+      return Response.json({ results: body.entries.map((e) => ({ id: e.id, status: "applied" })) });
+    };
+    const [a, b] = await Promise.all([flush(fetchImpl, s), flush(fetchImpl, s)]);
+    expect(calls).toBe(1);
+    expect(a).toBe(b);
+    expect(await flush(fetchImpl, s)).toMatchObject({ sent: 0, remaining: 0 });
   });
 });

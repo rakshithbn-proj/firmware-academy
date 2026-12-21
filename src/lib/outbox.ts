@@ -68,7 +68,18 @@ export type FlushOutcome = { sent: number; remaining: number; rejected: SyncResu
  * Send queued entries in batches, oldest first. Entries the server applied, had already applied, or
  * rejected are removed; on a network error, 401 or 5xx everything stays queued for the next attempt.
  */
-export async function flush(fetchImpl: Fetch = fetch, storage: Storage | null = browserStorage()): Promise<FlushOutcome> {
+export function flush(fetchImpl: Fetch = fetch, storage: Storage | null = browserStorage()): Promise<FlushOutcome> {
+  // Single flight: callers that arrive while a flush is running (the "online" event, the foreground
+  // event and "Sync now" can all fire together) share it instead of sending the same entries twice.
+  inFlight ??= flushOnce(fetchImpl, storage).finally(() => {
+    inFlight = null;
+  });
+  return inFlight;
+}
+
+let inFlight: Promise<FlushOutcome> | null = null;
+
+async function flushOnce(fetchImpl: Fetch, storage: Storage | null): Promise<FlushOutcome> {
   let sent = 0;
   const rejected: SyncResult[] = [];
   for (;;) {
@@ -99,7 +110,10 @@ export async function flush(fetchImpl: Fetch = fetch, storage: Storage | null = 
       else sent++;
     });
     // Re-read: entries may have been queued while the request was in flight.
-    writeOutbox(readOutbox(storage).filter((e) => !done.has(e.id)), storage);
+    writeOutbox(
+      readOutbox(storage).filter((e) => !done.has(e.id)),
+      storage,
+    );
   }
 }
 

@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { sourceFiles } from "@/lib/db/schema";
 import { env } from "@/lib/env";
-import { looksLikeText, MAX_FILE_BYTES } from "./source";
+import { looksLikeText, MAX_FILE_BYTES, parseLicenseResponse, type RepoLicense } from "./source";
 
 export class GitHubError extends Error {
   constructor(
@@ -81,7 +81,15 @@ export async function listPath(owner: string, repo: string, sha: string, path: s
   let listing: Listing;
   if (Array.isArray(raw)) {
     const entries = (raw as { name: string; path: string; type: string; size: number }[])
-      .map((e) => ({ name: e.name, path: e.path, size: e.size ?? 0, type: e.type === "dir" ? "dir" : e.type === "file" ? "file" : "other" }) as DirEntry)
+      .map(
+        (e) =>
+          ({
+            name: e.name,
+            path: e.path,
+            size: e.size ?? 0,
+            type: e.type === "dir" ? "dir" : e.type === "file" ? "file" : "other",
+          }) as DirEntry,
+      )
       .sort((a, b) => (a.type === b.type ? a.name.localeCompare(b.name) : a.type === "dir" ? -1 : b.type === "dir" ? 1 : 0));
     listing = { kind: "dir", entries };
   } else {
@@ -123,7 +131,32 @@ export async function getSourceFile(owner: string, repo: string, sha: string, pa
   return { content, size: buf.length };
 }
 
+// A licence at a commit SHA never changes either.
+const licenseCache = new Map<string, RepoLicense>();
+
+/**
+ * The repository's licence file at the pinned commit (PW-19). `null` when GitHub can't be asked
+ * (network, rate limit): attribution is then shown as unknown rather than blocking the page.
+ */
+export async function repoLicense(owner: string, repo: string, sha: string): Promise<RepoLicense | null> {
+  const key = `${owner}/${repo}@${sha}`;
+  const hit = licenseCache.get(key);
+  if (hit) return hit;
+  let lic: RepoLicense;
+  try {
+    lic = parseLicenseResponse(await api<unknown>(`/repos/${owner}/${repo}/license?ref=${sha}`));
+  } catch (err) {
+    if (!(err instanceof GitHubError)) throw err;
+    if (err.status !== 404) return null;
+    lic = { kind: "none" };
+  }
+  if (licenseCache.size >= LISTING_CACHE_MAX) licenseCache.delete(licenseCache.keys().next().value!);
+  licenseCache.set(key, lic);
+  return lic;
+}
+
 /** For tests. */
 export function clearListingCache() {
   listingCache.clear();
+  licenseCache.clear();
 }

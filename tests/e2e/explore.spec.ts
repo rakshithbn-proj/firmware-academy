@@ -49,3 +49,41 @@ test("GitHub errors are explained", async ({ page }) => {
   await page.goto(`/explore/acme/firmware?sha=${SHA}&path=src/blob.bin`);
   await expect(page.getByTestId("explore-error")).toContainText("binary");
 });
+
+test("attributes code to the repository's licence at the pinned commit, and a file's own SPDX tag (PW-19)", async ({ page }) => {
+  await page.goto(`/explore/acme/firmware?sha=${SHA}&ref=main`);
+  await expect(page.getByTestId("repo-licence")).toContainText("MIT License (MIT)");
+  await expect(page.getByTestId("repo-licence").getByRole("link")).toHaveAttribute("href", `https://github.com/acme/firmware/blob/${SHA}/LICENSE`);
+
+  await page.goto(`/explore/acme/firmware?sha=${SHA}&ref=main&path=src/gpio.c`);
+  await expect(page.getByTestId("file-spdx")).toContainText("SPDX-License-Identifier: GPL-2.0-only OR MIT");
+
+  await page.goto(`/explore/acme/firmware?sha=${SHA}&ref=main&path=src/uart.c`);
+  await expect(page.getByTestId("repo-licence")).toContainText("MIT License (MIT)");
+  await expect(page.getByTestId("file-spdx")).toHaveCount(0);
+});
+
+test("ask the tutor about selected lines: grounded, cited at the commit, unverified lines flagged (PW-18)", async ({ page }) => {
+  await page.goto(`/explore/acme/firmware?sha=${SHA}&ref=main&path=src/uart.c`);
+  await page.getByRole("button", { name: "Line 9", exact: true }).click();
+  await page.getByRole("button", { name: "Line 15", exact: true }).click();
+  await page.getByTestId("ask-tutor-lines").click();
+  await expect(page).toHaveURL(/\/tutor\/new\?owner=acme&repo=firmware/);
+  await expect(page.getByTestId("tutor-excerpt")).toContainText("void uart_putc(char c)");
+  await expect(page.getByTestId("licence-note")).toContainText("MIT");
+
+  await page.getByLabel("Message the tutor").fill("What does this loop wait for?");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page).toHaveURL(/\/tutor\/\d+$/);
+  const reply = page.getByTestId("assistant-message").last();
+  await expect(reply.getByRole("link", { name: "L9–L15" })).toHaveAttribute(
+    "href",
+    `https://github.com/acme/firmware/blob/${SHA}/src/uart.c#L9-L15`,
+  );
+  await expect(reply).toContainText("outside the attached excerpt, not verified");
+
+  // The thread keeps its source after a reload.
+  await page.reload();
+  await expect(page.getByTestId("tutor-source")).toContainText("acme/firmware src/uart.c L9–15");
+  await expect(page.getByTestId("assistant-message").last().getByRole("link", { name: "L9–L15" })).toBeVisible();
+});

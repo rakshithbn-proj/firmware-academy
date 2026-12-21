@@ -45,13 +45,13 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 |---|---|---|
 | AI tutor | PARTIAL | Streamed, persisted threads, lesson context, offline BM25 fallback (E2E). Live API path never exercised. |
 | Contextual explanations | PARTIAL | Tutor receives the lesson; AI lesson/quiz/flashcard generation for outlines. Mock-verified only. |
-| Repository-grounded responses | PARTIAL | Source lessons from one pinned excerpt (≤ 200 lines) with validated citations. The tutor itself is not repository-aware. |
+| Repository-grounded responses | PARTIAL | Source lessons and tutor threads (PW-18, ADR-038) are grounded in one pinned excerpt (≤ 200 lines) at a commit SHA; line citations are linked only when inside it. Built and tested in mock mode only: stays PARTIAL until the live smoke test (PW-07). One excerpt per thread, no multi-file context (PW-22). |
 | Debugging assistance | NOT STARTED | No log/oops/trace analysis feature; only the generic tutor. |
 | Interview simulations | PARTIAL | Timed drills, follow-ups, mock loops — but self-scored; no AI interviewer. |
 | AI assessment and feedback | PARTIAL | AI review exists only for Design Studio (mock-verified). Drills and exercises have no AI feedback. |
 | API failure handling | COMPLETE | Error mapping, refusal handling, budget gate, AI-off mode, offline fallback mid-stream. Integration + AI-off E2E. |
 
-## GitHub integration — 4 / 7 = 57 %
+## GitHub integration — 5 / 7 = 71 % (57 % at audit; +licence attribution, PW-19)
 
 | Feature | Status | Evidence / gap |
 |---|---|---|
@@ -60,7 +60,7 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | README and source exploration | COMPLETE | Directory tree, file view, line selection. Integration test against a fake GitHub; E2E `explore.spec.ts`. |
 | Commit pinning | COMPLETE | Every view resolves to a 40-char SHA; permalinks use it. Unit + integration. |
 | Source citations | COMPLETE | `validateCitations` rejects out-of-range citations. Unit tests. |
-| License attribution | NOT STARTED | No license lookup or display; saved excerpts carry no licence. |
+| License attribution | COMPLETE | Repository licence at the pinned SHA (GitHub licence detection, `?ref=<sha>`, cached per SHA) and the file's own `SPDX-License-Identifier` tag, shown on directory, file and source-lesson views (PW-19, ADR-037). Unit `source.test.ts`, integration `github.test.ts`, E2E `explore.spec.ts`. Facts as reported, not legal advice. |
 | AI-generated lessons from repositories | PARTIAL | Works for a single excerpt (mock-verified); manual lessons when AI is off (E2E). |
 
 ## Coding labs — 4.5 / 7 = 64 %

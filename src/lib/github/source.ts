@@ -175,7 +175,11 @@ export function parentPaths(path: string): { name: string; path: string }[] {
  */
 export function parseRepoInput(input: string): { owner: string; repo: string; ref?: string; path?: string } | null {
   let s = input.trim();
-  s = s.replace(/^https?:\/\/(www\.)?github\.com\//i, "").replace(/\.git$/, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+  s = s
+    .replace(/^https?:\/\/(www\.)?github\.com\//i, "")
+    .replace(/\.git$/, "")
+    .replace(/[?#].*$/, "")
+    .replace(/\/+$/, "");
   const parts = s.split("/").filter(Boolean);
   if (parts.length < 2) return null;
   const [owner, repo, kind, ref, ...rest] = parts;
@@ -192,4 +196,89 @@ export function parseRepoInput(input: string): { owner: string; repo: string; re
 export function numberLines(lines: string[], firstLine: number): string {
   const width = String(firstLine + lines.length - 1).length;
   return lines.map((l, i) => `${String(firstLine + i).padStart(width, " ")}| ${l}`).join("\n");
+}
+
+// ─── Licences (PW-19) ────────────────────────────────────────────────────────
+
+/** The repository's licence at a pinned commit, as GitHub's licence detection reports it. */
+export type RepoLicense =
+  | { kind: "spdx"; spdx: string; name: string; path: string }
+  | { kind: "unidentified"; path: string }
+  | { kind: "none" };
+
+const SpdxId = z.string().regex(/^[A-Za-z0-9.+-]{1,64}$/);
+const LicenseResponse = z.object({
+  path: RepoPath,
+  license: z
+    .object({ spdx_id: z.string().nullable().optional(), name: z.string().max(200).optional() })
+    .nullable()
+    .optional(),
+});
+
+/** Parse `GET /repos/{o}/{r}/license?ref={sha}`. GitHub reports unrecognised licences as NOASSERTION. */
+export function parseLicenseResponse(raw: unknown): RepoLicense {
+  const r = LicenseResponse.safeParse(raw);
+  if (!r.success) return { kind: "none" };
+  const id = r.data.license?.spdx_id ?? "";
+  if (!SpdxId.safeParse(id).success || id === "NOASSERTION" || id === "NONE") return { kind: "unidentified", path: r.data.path };
+  return { kind: "spdx", spdx: id, name: r.data.license?.name?.trim() || id, path: r.data.path };
+}
+
+/**
+ * The `SPDX-License-Identifier:` tag in a file's first lines (the Linux kernel and many firmware
+ * projects tag every file), or null. Only SPDX expression characters are kept.
+ */
+export function spdxFromHeader(content: string): string | null {
+  const head = content.split(/\r?\n/, 10).join("\n");
+  const m = /SPDX-License-Identifier:\s*([^\n]*)/.exec(head);
+  if (!m) return null;
+  // Drop a trailing comment terminator (C "*/", markup "--" + ">"); the whitelist below does the rest.
+  let raw = m[1];
+  for (const end of ["*/", "--"]) {
+    const i = raw.indexOf(end);
+    if (i >= 0) raw = raw.slice(0, i);
+  }
+  const expr = raw.trim().slice(0, 120);
+  return /^[A-Za-z0-9.+\-() ]+$/.test(expr) && /[A-Za-z0-9]/.test(expr) ? expr.replace(/\s+/g, " ") : null;
+}
+
+// ─── Repository-grounded tutor threads (PW-18) ───────────────────────────────
+
+/** A pinned excerpt attached to a tutor thread. */
+export const ThreadSource = z
+  .object({
+    owner: OwnerRepo,
+    repo: OwnerRepo,
+    sha: Sha,
+    path: RepoPath,
+    startLine: z.number().int().min(1).max(1_000_000),
+    endLine: z.number().int().min(1).max(1_000_000),
+  })
+  .refine((s) => s.endLine >= s.startLine && s.endLine - s.startLine + 1 <= MAX_EXCERPT_LINES, "Invalid line range");
+export type ThreadSource = z.infer<typeof ThreadSource>;
+
+const CITE = /\[L(\d{1,7})(?:\s*[-–]\s*L?(\d{1,7}))?\](?!\()/g;
+
+/**
+ * Turn the tutor's `[L12]` / `[L12-L18]` citations into permalinks at the pinned commit, but only
+ * when they fall inside the attached excerpt. A citation outside it is kept as plain text and marked
+ * unverified, so a hallucinated line number never looks like a source. Code blocks are left alone.
+ */
+export function linkSourceCitations(md: string, src: ThreadSource): string {
+  return md
+    .split(/(```[\s\S]*?(?:```|$))/)
+    .map((part, i) =>
+      i % 2 === 1
+        ? part
+        : part.replace(CITE, (_m, a: string, b?: string) => {
+            const s = Number(a);
+            const e = b ? Number(b) : s;
+            const lo = Math.min(s, e);
+            const hi = Math.max(s, e);
+            const label = lo === hi ? `L${lo}` : `L${lo}–L${hi}`;
+            if (lo < src.startLine || hi > src.endLine) return `${label} _(outside the attached excerpt, not verified)_`;
+            return `[${label}](${githubBlobUrl(src.owner, src.repo, src.sha, src.path, lo, hi)})`;
+          }),
+    )
+    .join("");
 }

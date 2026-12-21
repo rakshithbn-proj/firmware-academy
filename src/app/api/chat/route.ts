@@ -10,6 +10,9 @@ import { addMessage, createThread, getThread } from "@/lib/db/queries/chat";
 import { getLesson } from "@/lib/db/queries/curriculum";
 import { searchCorpus } from "@/lib/db/queries/lessons";
 import { aiMode } from "@/lib/env";
+import { GitHubError } from "@/lib/github/client";
+import { loadThreadExcerpt } from "@/lib/github/excerpt";
+import { ThreadSource } from "@/lib/github/source";
 import { offlineTutorReply, searchSections } from "@/lib/learning/search";
 
 export const dynamic = "force-dynamic";
@@ -17,8 +20,13 @@ export const maxDuration = 300;
 
 const Body = z.object({
   threadId: z.number().int().positive().optional(),
-  lessonSlug: z.string().regex(/^[a-z0-9-]{1,100}$/).optional(),
+  lessonSlug: z
+    .string()
+    .regex(/^[a-z0-9-]{1,100}$/)
+    .optional(),
   message: z.string().trim().min(1).max(8000),
+  /** Only on a thread's first message: a pinned excerpt to ground the thread in (PW-18). */
+  source: ThreadSource.optional(),
 });
 
 /**
@@ -31,7 +39,7 @@ export async function POST(request: Request) {
 
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "invalid request" }, { status: 400 });
-  const { threadId, lessonSlug, message } = parsed.data;
+  const { threadId, lessonSlug, message, source } = parsed.data;
 
   let thread = threadId ? await getThread(threadId) : null;
   if (threadId && !thread) return Response.json({ error: "thread not found" }, { status: 404 });
@@ -41,9 +49,22 @@ export async function POST(request: Request) {
     const full = await getLesson(thread.lesson.slug);
     lessonCtx = full ? toLessonContext(full) : null;
   }
+  // The excerpt is re-read at the pinned SHA on every turn (from the Postgres file cache), never
+  // taken from the client, so the tutor only ever sees the real lines.
+  const pinned = thread ? thread.source : (source ?? null);
+  let excerpt = null;
+  if (pinned) {
+    try {
+      excerpt = await loadThreadExcerpt(pinned);
+    } catch (err) {
+      if (!(err instanceof GitHubError)) throw err;
+      return Response.json({ error: err.message }, { status: 502 });
+    }
+    if (!excerpt) return Response.json({ error: "excerpt is outside the file" }, { status: 400 });
+  }
   if (!thread) {
     const lesson = lessonSlug ? await getLesson(lessonSlug) : null;
-    const created = await createThread(threadTitleFrom(message), lesson?.id ?? null);
+    const created = await createThread(threadTitleFrom(message), lesson?.id ?? null, source ?? null);
     thread = { ...created, lesson: lesson ?? null, messages: [] };
     lessonCtx = lesson ? toLessonContext(lesson) : null;
   }
@@ -70,6 +91,7 @@ export async function POST(request: Request) {
         const result = await tutorReply({
           history,
           lesson: lessonCtx,
+          source: excerpt && pinned ? { context: excerpt.context, startLine: pinned.startLine, endLine: pinned.endLine } : null,
           signal: request.signal,
           onText: (delta) => {
             text += delta;

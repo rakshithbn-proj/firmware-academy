@@ -4,8 +4,9 @@ import { Markdown } from "@/components/markdown";
 import { SourceExcerpt } from "@/components/source-excerpt";
 import { PageHeader } from "@/components/ui";
 import { getSourceLesson } from "@/lib/db/queries/sources";
-import { GitHubError, getSourceFile } from "@/lib/github/client";
-import { githubBlobUrl, splitLines } from "@/lib/github/source";
+import { LicenceNote } from "@/components/licence-note";
+import { GitHubError, getSourceFile, repoLicense } from "@/lib/github/client";
+import { githubBlobUrl, spdxFromHeader, splitLines } from "@/lib/github/source";
 import { deleteSourceLessonAction } from "../../actions";
 
 export const metadata: Metadata = { title: "Source lesson" };
@@ -17,9 +18,13 @@ export default async function SourceLessonPage({ params }: { params: Promise<{ i
   if (!l) notFound();
 
   let lines: string[] | null = null;
+  let fileSpdx: string | null = null;
   let fileError = "";
+  const licence = await repoLicense(l.owner, l.repo, l.sha);
   try {
-    lines = splitLines((await getSourceFile(l.owner, l.repo, l.sha, l.path)).content);
+    const content = (await getSourceFile(l.owner, l.repo, l.sha, l.path)).content;
+    lines = splitLines(content);
+    fileSpdx = spdxFromHeader(content);
   } catch (err) {
     if (!(err instanceof GitHubError)) throw err;
     fileError = err.message;
@@ -47,11 +52,17 @@ export default async function SourceLessonPage({ params }: { params: Promise<{ i
           {fileError}
         </p>
       )}
+      <LicenceNote owner={l.owner} repo={l.repo} sha={l.sha} licence={licence} fileSpdx={fileSpdx} />
       <ol className="flex flex-col gap-4" data-testid="citations">
         {l.citations.map((c, i) => (
           <li key={`${c.startLine}-${c.endLine}-${i}`} className="flex flex-col gap-2">
             <p className="text-sm">
-              <a href={githubBlobUrl(l.owner, l.repo, l.sha, c.path, c.startLine, c.endLine)} target="_blank" rel="noreferrer" className="font-medium text-accent underline">
+              <a
+                href={githubBlobUrl(l.owner, l.repo, l.sha, c.path, c.startLine, c.endLine)}
+                target="_blank"
+                rel="noreferrer"
+                className="font-medium text-accent underline"
+              >
                 {c.path} L{c.startLine}–{c.endLine}
               </a>
               {c.note ? <span className="text-muted"> — {c.note}</span> : null}

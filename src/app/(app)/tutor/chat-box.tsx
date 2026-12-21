@@ -4,17 +4,21 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
 import { Markdown } from "@/components/markdown";
+import { linkSourceCitations, type ThreadSource } from "@/lib/github/source";
 
 type Msg = { id: string; role: "user" | "assistant"; content: string };
 
 export function ChatBox({
   threadId: initialThreadId,
   lessonSlug,
+  source,
   initialMessages,
   suggestions = [],
 }: {
   threadId?: number;
   lessonSlug?: string;
+  /** Pinned excerpt (PW-18): sent with a new thread's first message; used to link citations. */
+  source?: ThreadSource;
   initialMessages: Msg[];
   suggestions?: string[];
 }) {
@@ -39,7 +43,11 @@ export function ChatBox({
     setError(null);
     setInput("");
     const assistantId = `a-${Date.now()}`;
-    setMessages((m) => [...m, { id: `u-${Date.now()}`, role: "user", content: message }, { id: assistantId, role: "assistant", content: "" }]);
+    setMessages((m) => [
+      ...m,
+      { id: `u-${Date.now()}`, role: "user", content: message },
+      { id: assistantId, role: "assistant", content: "" },
+    ]);
     setStreaming(true);
     const controller = new AbortController();
     abortRef.current = controller;
@@ -48,7 +56,7 @@ export function ChatBox({
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ threadId, lessonSlug: threadId ? undefined : lessonSlug, message }),
+        body: JSON.stringify({ threadId, lessonSlug: threadId ? undefined : lessonSlug, source: threadId ? undefined : source, message }),
         signal: controller.signal,
       });
       if (res.status === 401) {
@@ -101,7 +109,9 @@ export function ChatBox({
             ) : (
               <div className="card" data-testid="assistant-message">
                 {m.content ? (
-                  <Markdown className={`text-[15px] ${streaming && i === messages.length - 1 ? "typing" : ""}`}>{m.content}</Markdown>
+                  <Markdown className={`text-[15px] ${streaming && i === messages.length - 1 ? "typing" : ""}`}>
+                    {source ? linkSourceCitations(m.content, source) : m.content}
+                  </Markdown>
                 ) : (
                   <p className="typing text-sm text-muted">Thinking</p>
                 )}

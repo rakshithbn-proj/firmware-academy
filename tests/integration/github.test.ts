@@ -1,8 +1,10 @@
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createSourceLesson, getSourceLesson, listSourceLessons } from "@/lib/db/queries/sources";
+import { createThread, getThread } from "@/lib/db/queries/chat";
 import { resetEnvCache } from "@/lib/env";
-import { clearListingCache, getSourceFile, GitHubError, listPath, resolveRepo } from "@/lib/github/client";
+import { loadThreadExcerpt } from "@/lib/github/excerpt";
+import { clearListingCache, getSourceFile, GitHubError, listPath, repoLicense, resolveRepo } from "@/lib/github/client";
 import { createFakeGitHub, FAKE_SHA, UART_C } from "../support/fake-github.mjs";
 import { closeDb, freshDb } from "../support/db";
 
@@ -40,7 +42,7 @@ describe("GitHub client", () => {
 
   it("lists directories (dirs first) and recognises files", async () => {
     const root = await listPath("acme", "firmware", FAKE_SHA, "");
-    expect(root.kind === "dir" && root.entries.map((e) => e.name)).toEqual(["src", "README.md"]);
+    expect(root.kind === "dir" && root.entries.map((e) => e.name)).toEqual(["src", "LICENSE", "README.md"]);
     expect((await listPath("acme", "firmware", FAKE_SHA, "src/uart.c")).kind).toBe("file");
   });
 
@@ -51,6 +53,12 @@ describe("GitHub client", () => {
     const again = await getSourceFile("acme", "firmware", FAKE_SHA, "src/uart.c");
     expect(again.content).toBe(UART_C);
     await new Promise<void>((r) => server.listen(Number(new URL(process.env.GITHUB_API_URL!).port), "127.0.0.1", r));
+  });
+
+  it("reads the licence at the pinned commit, and degrades instead of failing (PW-19)", async () => {
+    expect(await repoLicense("acme", "firmware", FAKE_SHA)).toEqual({ kind: "spdx", spdx: "MIT", name: "MIT License", path: "LICENSE" });
+    expect(await repoLicense("acme", "firmware", "f".repeat(40))).toEqual({ kind: "none" });
+    expect(await repoLicense("acme", "limited", FAKE_SHA)).toBeNull();
   });
 
   it("refuses binary files", async () => {
@@ -74,5 +82,24 @@ describe("source lessons", () => {
     });
     expect((await getSourceLesson(id))?.citations).toEqual([{ path: "src/uart.c", startLine: 9, endLine: 15 }]);
     expect((await listSourceLessons()).map((l) => l.title)).toEqual(["Polled transmit"]);
+  });
+});
+
+describe("repository-grounded tutor threads (PW-18)", () => {
+  const src = { owner: "acme", repo: "firmware", sha: FAKE_SHA, path: "src/uart.c", startLine: 9, endLine: 15 };
+
+  it("loads the exact excerpt and a prompt block that pins the commit", async () => {
+    const ex = await loadThreadExcerpt(src);
+    expect(ex?.lines).toEqual(UART_C.split("\n").slice(8, 15));
+    expect(ex?.context).toContain(FAKE_SHA);
+    expect(ex?.context).toContain("src/uart.c");
+    expect(ex?.context).toMatch(/untrusted/i);
+    expect(await loadThreadExcerpt({ ...src, startLine: 900, endLine: 905 })).toBeNull();
+  });
+
+  it("stores the pinned source on the thread", async () => {
+    const t = await createThread("About uart.c", null, src);
+    expect((await getThread(t.id))?.source).toEqual(src);
+    expect((await getThread((await createThread("plain")).id))?.source).toBeNull();
   });
 });
