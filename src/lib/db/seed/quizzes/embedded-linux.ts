@@ -1509,4 +1509,137 @@ export const embeddedLinuxQuizzes: Record<string, QuizQuestion[]> = {
         "cpuidle selects states by residency and exit latency. PM QoS supplies the latency bound, and user space can do the same through `/dev/cpu_dma_latency`.",
     },
   ],
+  "rcu-in-depth": [
+    {
+      question: "A lookup does `rcu_read_lock(); c = find(id); rcu_read_unlock(); return c;` and the caller then uses `c`. Removal uses list_del_rcu() followed by kfree_rcu(). What is wrong, and what is the usual fix?",
+      choices: [
+        "Nothing: kfree_rcu() waits for all users of the object",
+        "The pointer escapes the read-side section; take a reference with refcount_inc_not_zero() inside it and free on the last put",
+        "kfree_rcu() must be replaced with kfree()",
+        "rcu_read_unlock() must be moved before find()",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A grace period only waits for readers inside rcu_read_lock() sections. Once the caller has unlocked, the object can be freed while still in use. A reference count taken inside the section keeps it alive beyond it.",
+    },
+    {
+      question: "A writer publishes a new version and calls synchronize_rcu(). A reader starts on another CPU while that grace period is in progress. Does the grace period have to wait for this reader?",
+      choices: [
+        "Yes: a grace period waits for every reader that is running at any point during it",
+        "No: the reader started after publication, so it can only find the new version, which is not being freed",
+        "Only if the reader runs on the same CPU as the writer",
+        "Only on non-preemptible kernels",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A grace period must outlast only the readers that began before it, because only they could hold the old pointer. Later readers see the new version, so they do not extend the wait.",
+    },
+    {
+      question: "A module frees list entries with kfree_rcu() and call_rcu(). Shortly after rmmod, the kernel oopses at an address with no symbol. What should the exit function have called?",
+      choices: [
+        "synchronize_rcu()",
+        "rcu_barrier(), which waits for already-queued RCU callbacks to finish",
+        "rcu_read_unlock()",
+        "synchronize_rcu_expedited()",
+      ],
+      answerIndex: 1,
+      explanation:
+        "synchronize_rcu() waits for readers, not for callbacks. Callbacks queued before unload may still run afterwards and jump into freed module text. rcu_barrier() waits for them.",
+    },
+    {
+      question: "A reader must wait for a firmware response (it sleeps) while holding a pointer to shared configuration. Which mechanism fits?",
+      choices: [
+        "Plain RCU with rcu_read_lock(), since readers are cheap",
+        "SRCU: srcu_read_lock() on a dedicated srcu_struct, so sleeping readers only delay that domain's updates",
+        "rcu_read_lock_bh()",
+        "call_rcu() from the reader",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Normal RCU readers must not block: preemptible RCU warns about a voluntary context switch and non-preemptible kernels report sleeping in atomic context. SRCU allows sleeping readers in a separate domain.",
+    },
+    {
+      question: "A reader calls rcu_dereference(dev->cfg) to read cfg->rate and, a few lines later, calls rcu_dereference(dev->cfg) again to read cfg->mode. Why is this a bug?",
+      choices: [
+        "rcu_dereference() may only be called once per kernel",
+        "The two loads can return different versions, so rate and mode may come from different configurations",
+        "The second call frees the first version",
+        "It is not a bug as long as both calls are inside rcu_read_lock()",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Each rcu_dereference() is a separate load, and a writer may publish between them. Load the pointer once into a local and read every field through it for a consistent snapshot.",
+    },
+    {
+      question: "A writer holding the update mutex reads the RCU pointer with rcu_dereference() and lockdep prints `WARNING: suspicious RCU usage`. What is the right accessor?",
+      choices: [
+        "A plain dereference, since the mutex is held",
+        "rcu_dereference_protected(p, lockdep_is_held(&update_mutex))",
+        "rcu_assign_pointer()",
+        "READ_ONCE() wrapped in rcu_read_lock()",
+      ],
+      answerIndex: 1,
+      explanation:
+        "On the update side, the lock rather than an RCU reader section is what makes the access safe. rcu_dereference_protected() states that condition, lockdep checks it, and it keeps sparse's __rcu checking happy.",
+    },
+  ],
+  "uefi-acpi-platform-firmware": [
+    {
+      question: "In which UEFI/PI phase is DRAM normally initialised on an x86 platform?",
+      choices: ["SEC", "PEI", "DXE", "BDS"],
+      answerIndex: 1,
+      explanation:
+        "SEC runs with cache as RAM and hands over quickly. PEI modules initialise the CPU, chipset and memory and pass the results to DXE as hand-off blocks (HOBs). DXE already runs from DRAM. On Arm, TF-A's BL2 usually does this job instead.",
+    },
+    {
+      question: "After the OS loader calls ExitBootServices(), which firmware services can Linux still call?",
+      choices: [
+        "All boot and runtime services",
+        "Only runtime services such as GetVariable/SetVariable, GetTime, ResetSystem and UpdateCapsule",
+        "Only the protocols installed by DXE drivers",
+        "None: firmware is gone completely",
+      ],
+      answerIndex: 1,
+      explanation:
+        "ExitBootServices() hands the hardware to the OS and tears down boot services (memory allocation, protocols, image loading). Runtime services stay mapped. Linux uses them through efivarfs, efibootmgr, rtc-efi and capsule updates.",
+    },
+    {
+      question: "An ACPI device has the correct _HID and a driver with a matching acpi_match_table, but no platform device is ever created for it. Which object should you check first in the disassembled DSDT?",
+      choices: ["_UID", "_STA, which may report the device as not present", "_PS3", "_OSC"],
+      answerIndex: 1,
+      explanation:
+        "The kernel enumerates only devices whose _STA reports them present (and enabled). Firmware often hides a device through _STA, depending on a setup option or a board strap. A missing _STA means present.",
+    },
+    {
+      question: "On an Arm ACPI system, a driver's interrupt is described as `Interrupt (ResourceConsumer, Level, ActiveHigh, Exclusive) { 37 }`. What does 37 mean?",
+      choices: [
+        "SPI number 37, so GIC INTID 69",
+        "The GIC INTID itself (SPI 5)",
+        "A Linux virtual IRQ number",
+        "An index into the MADT",
+      ],
+      answerIndex: 1,
+      explanation:
+        "ACPI interrupt resources carry the GIC INTID (global system interrupt) directly. The device tree GIC_SPI cell, by contrast, is offset by 32. Mixing the two conventions is a common porting bug.",
+    },
+    {
+      question: "A PCIe device on an Arm ACPI server enumerates, but its MSI-X interrupts never arrive and there are no SMMU faults. Another slot on a different root port works. Which table is the prime suspect?",
+      choices: ["MCFG", "IORT", "FADT", "SPCR"],
+      answerIndex: 1,
+      explanation:
+        "The IORT maps PCIe Requester IDs to SMMU StreamIDs and ITS DeviceIDs. A wrong range for one root complex sends that device's MSI writes to the ITS with an unmapped DeviceID, so they are dropped. MCFG only gives ECAM windows, and those clearly work.",
+    },
+    {
+      question: "You want one Linux driver that works on both device tree boards and ACPI platforms. Which approach does that?",
+      choices: [
+        "Use of_property_read_u32() and of_irq_get() everywhere",
+        "Provide both of_match_table and acpi_match_table, and read resources and properties with platform_get_irq() and device_property_*()",
+        "Write two separate drivers",
+        "Convert the ACPI tables to a device tree at boot",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The fwnode/device property API reads DT properties and ACPI _DSD properties with the same call, and the platform core translates both reg/interrupts and _CRS into resources. of_* calls only work with device tree.",
+    },
+  ],
 };

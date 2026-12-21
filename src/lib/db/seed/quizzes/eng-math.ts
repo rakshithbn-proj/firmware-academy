@@ -119,4 +119,78 @@ export const engMathQuizzes: Record<string, QuizQuestion[]> = {
       explanation: "Big-O decides at scale: by 4,096 elements binary search was 8× faster. Measure at the sizes you actually use.",
     },
   ],
+  "systems-data-structures": [
+    {
+      question: "What does `container_of(ptr, struct request, queue)` compute?",
+      choices: [
+        "The address of the `queue` member inside the request that `ptr` points to",
+        "The address of the enclosing `struct request`, by subtracting the offset of `queue` from `ptr`, where `ptr` points to that member",
+        "The number of requests on the queue",
+        "A copy of the request",
+      ],
+      answerIndex: 1,
+      explanation:
+        "An intrusive list links the embedded members, not the objects. container_of turns a pointer to the embedded link back into a pointer to the whole object with offsetof. It is only valid if ptr really is that member of that type.",
+    },
+    {
+      question: "Why do intrusive doubly linked lists with a sentinel head suit kernel and RTOS code?",
+      choices: [
+        "They sort elements automatically",
+        "Insertion never allocates or fails, deletion is O(1) without a search, there are no head or tail special cases, and an object can be on several lists through several embedded links",
+        "They use less memory than an array",
+        "They are lock-free by construction",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The node lives inside the object, so linking cannot fail for lack of memory. Each node knows its neighbours, so removal is four pointer writes. The circular sentinel removes the empty-list and end-of-list special cases.",
+    },
+    {
+      question: "A session is on two intrusive lists, `active` and `by_peer`. Teardown does `list_del(&s->by_peer)` then frees the session, and a later walk of `active` crashes. Why?",
+      choices: [
+        "list_del() frees the memory too early",
+        "Each embedded link is independent: the session is still linked on `active`, so the walk follows a link in freed (or reused) memory",
+        "Two lists cannot share an object",
+        "The `by_peer` list was not initialised",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Removing an object from one list does not touch its other links. Every link the object is on must be deleted before it is freed. Poisoning freed blocks in debug builds turns the bug into an immediate fault.",
+    },
+    {
+      question: "A timer service arms thousands of timeouts per second, and nearly all are cancelled before they expire. Which structure fits best, and why?",
+      choices: [
+        "A sorted linked list, because firing is O(1)",
+        "A hashed or hierarchical timer wheel, because arming and cancelling are O(1)",
+        "A binary min-heap, because it keeps exact order",
+        "A hash table keyed by timer ID",
+      ],
+      answerIndex: 1,
+      explanation:
+        "When most timers never fire, the cost of arming and cancelling dominates. A wheel puts a timer in the slot `expires mod N` in O(1) and unlinks it in O(1). The Linux timer wheel is built for exactly this timeout workload.",
+    },
+    {
+      question: "A hash table indexes sessions by a key that arrives in network packets. Which choice protects the worst-case lookup time?",
+      choices: [
+        "Use `key % 64` as the hash",
+        "Use a keyed hash (such as SipHash) with a secret key, so a sender cannot choose keys that all collide in one bucket",
+        "Resize the table whenever a chain gets long, in the packet path",
+        "Use open addressing at 95 % load",
+      ],
+      answerIndex: 1,
+      explanation:
+        "With chaining, colliding keys turn every lookup into a linear scan. If an attacker can predict the hash, they can force that. A keyed hash prevents it. Resizing in the packet path adds an O(n) latency spike, and very high load factors ruin open addressing.",
+    },
+    {
+      question: "An ID allocator uses a bitmap of 32-bit words where 1 means in use. How does it find the lowest free ID in a word quickly?",
+      choices: [
+        "Test each bit in a loop from bit 31 down",
+        "Invert the word and count trailing zeros (`__builtin_ctz(~word)`), which compiles to a single instruction (or two) on Arm and x86",
+        "Keep a sorted list of free IDs",
+        "Divide the word by two until it is odd",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Inverting turns free bits into ones, and count-trailing-zeros gives the index of the lowest one directly (RBIT+CLZ on Arm, TZCNT on x86). Skip full words first. A second-level bitmap of non-full words makes large maps O(1).",
+    },
+  ],
 };

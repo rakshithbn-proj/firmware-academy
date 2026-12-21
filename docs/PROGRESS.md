@@ -50,19 +50,19 @@ Status legend: ✅ done · 🚧 in progress · ⏳ pending · ⛔ blocked (needs
 | Track | Complete lessons | Status |
 |---|---|---|
 | Advanced Embedded C/C++ | 24 / 24 | **Complete** |
-| ARM and SoC Architecture | 24 / 25 | Partial (GIC planned) |
-| Embedded Linux and Device Drivers | 26 / 28 | Partial (UEFI/ACPI, RCU planned) |
+| ARM and SoC Architecture | 25 / 25 | **Complete** |
+| Embedded Linux and Device Drivers | 28 / 28 | **Complete** |
 | GPU and Semiconductor Firmware | 13 / 13 | **Complete** |
-| Debugging and Performance Engineering | 4 / 6 | Partial (co-debugging/trace, boot failures planned) |
-| Real-Time, Safety and System Architecture | 5 / 6 | Partial (GPU subsystem architecture planned) |
-| Engineering Mathematics and Systems Coding | 2 / 3 | Partial (systems data structures planned) |
+| Debugging and Performance Engineering | 6 / 6 | **Complete** |
+| Real-Time, Safety and System Architecture | 6 / 6 | **Complete** |
+| Engineering Mathematics and Systems Coding | 3 / 3 | **Complete** |
 | Automotive System Design | 14 / 14 | **Complete** |
 | Avionics System Design | 10 / 10 | **Complete** |
 | Senior Engineering Interview Preparation | 7 / 7 | **Complete** |
-| **Total** | **129 / 136** (7 planned outlines) | |
+| **Total** | **136 / 136** | |
 
-Concept coverage (`docs/curriculum-coverage-matrix.md`): 83 interview concepts, 60 covered, 18 partial,
-5 gaps. Practice: 16 coding exercises, 37 interview drills, 13 Design Studio scenarios. Planned lessons
+Concept coverage (`docs/curriculum-coverage-matrix.md`): 83 interview concepts, 60 covered, 21 partial,
+2 gaps. Practice: 16 coding exercises, 37 interview drills, 13 Design Studio scenarios. Planned lessons
 show their outline and say so; with an API key they can be generated on demand (labelled AI-written,
 not counted).
 
@@ -378,18 +378,26 @@ check now waits up to 2 minutes.
 - Ran: `npm run verify` (secrets, coverage, lint, types, 222 Vitest tests in 30 files, build) and
   Playwright 36/36, all green. Docker image build and deploy rehearsal run in CI.
 
+### 2026-12-21 — Phase 3 (audit follow-up): PW-08, the seven missing lessons
+- Wrote `gic-interrupt-controller`, `rcu-in-depth`, `uefi-acpi-platform-firmware`, `hw-sw-co-debugging`,
+  `boot-failure-debugging`, `gpu-subsystem-architecture` and `systems-data-structures`, each with a
+  6-question check (42 questions, checked against existing checks for duplicates), references,
+  a debug scenario and links in place of repeated material (ADR-030). Concept map: GIC, ACPI/UEFI and
+  trace moved from gap to partial; concepts are now 60 covered, 21 partial, 2 gaps.
+- Code in the lessons was compiled (clang for aarch64 and thumbv7em with CMSIS headers; kernel modules
+  against linux-headers 6.17; the SSDT with iasl) or run on the host under ASan/UBSan. Not checked:
+  running on real hardware, and the rendering on a phone beyond the E2E suite.
+- Curriculum: 136 / 136 complete; curriculum score 77 % → 80 %.
+
 ## Next up (backlog)
 
 - Revise the 14 shallow lessons listed in `docs/curriculum-audit.md` §5.
-- Write the 7 planned lessons, GIC, RCU, UEFI/ACPI and co-debugging/trace first (outlines exist).
 - Applied drills for MISRA/static analysis, DO-254 and SOTIF, so those concepts reach "covered".
 - A QEMU-based kernel-module lab in the runner (the biggest practical-experience gap).
 - More staff-level drills, and C++ drills.
 - AI review of drill answers as an optional second opinion on self-scores (AI-on only, budgeted).
 - Compare `main`'s pre-merge versions of the four overlapping lessons (ADR-029) and fold in anything
   better.
-- When writing `systems-data-structures`, link to `lock-free-programming` for the SPSC ring instead of
-  teaching it again (overlap review §5).
 - More exercises per track (Linux driver and protocol parsing exercises).
 - Diagrams in lessons. Web push reminders (VAPID keys need an owner decision). GHCR images (owner
   decision). Progress export/import.

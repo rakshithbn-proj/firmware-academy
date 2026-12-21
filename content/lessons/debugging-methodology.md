@@ -99,7 +99,7 @@ one store per marker. Keep the trace buffer in RAM that survives a warm reset (a
 a watchdog reset leaves you the last 4,096 events before the crash.
 
 Other low-disturbance tools: hardware watchpoints (DWT comparators, or `watch` in GDB on a hardware
-breakpoint unit), on-chip trace (ITM/SWO, ETM; see the planned lesson *Hardware/Software Co-Debugging: Scopes, Logic Analysers and Trace*), and Linux
+breakpoint unit), on-chip trace (ITM/SWO, ETM; see [Hardware/Software Co-Debugging: Scopes, Logic Analysers and Trace](/lessons/hw-sw-co-debugging#etm-what-the-core-actually-executed)), and Linux
 `ftrace`/`trace_printk()`, which writes to a per-CPU ring buffer.
 
 ## Write the root cause down

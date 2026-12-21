@@ -1376,4 +1376,73 @@ export const armSocQuizzes: Record<string, QuizQuestion[]> = {
         "Caches help the average case but make the worst case depend on history. TCM gives fixed latency, which is what the timing analysis needs.",
     },
   ],
+  "gic-interrupt-controller": [
+    {
+      question: "In GICv3, which block holds the enable, priority and routing configuration for a UART's shared peripheral interrupt (SPI)?",
+      choices: [
+        "The CPU interface system registers of the CPU that will handle it",
+        "The distributor (GICD), including GICD_IROUTER for the target affinity",
+        "The redistributor of CPU 0",
+        "The ITS device table",
+      ],
+      answerIndex: 1,
+      explanation:
+        "SPIs are system-wide, so the distributor owns them and routes each one by affinity (GICD_IROUTER<n>). Redistributors hold each CPU's private SGIs, PPIs and LPI tables; the CPU interface is for acknowledge, EOI and masking.",
+    },
+    {
+      question: "A device tree node says `interrupts = <GIC_SPI 42 IRQ_TYPE_LEVEL_HIGH>`. Which INTID does the handler read from ICC_IAR1_EL1?",
+      choices: ["42", "74", "58", "10"],
+      answerIndex: 1,
+      explanation:
+        "The device tree cell is the SPI number, and SPIs start at INTID 32, so 32 + 42 = 74. Mixing up the SPI number and the INTID is a classic bring-up bug.",
+    },
+    {
+      question: "A device holds its interrupt line high until every status bit is read. Device tree configures it as IRQ_TYPE_EDGE_RISING. Under load the device occasionally stops being serviced. Why?",
+      choices: [
+        "The GIC drops edges faster than 1 MHz",
+        "A second event while the line is still high produces no new rising edge, so the GIC never sees another interrupt",
+        "Edge interrupts cannot be routed to CPUs other than CPU 0",
+        "The priority of edge interrupts is always the lowest",
+      ],
+      answerIndex: 1,
+      explanation:
+        "An edge-configured input latches only transitions. If new status arrives before the line falls, it stays high, no edge occurs and the event is never signalled. Describe level outputs as level (and use IRQF_ONESHOT with a threaded handler) so the interrupt re-fires while any status remains.",
+    },
+    {
+      question: "How does a PCIe MSI become an interrupt on a GICv3 system with an ITS?",
+      choices: [
+        "The device pulls a dedicated SPI line that the distributor routes",
+        "The device writes its EventID to GITS_TRANSLATER; the ITS uses DeviceID + EventID to find an LPI and a target collection",
+        "The root complex sends an SGI to the target CPU",
+        "The SMMU raises a PPI on the CPU that owns the device",
+      ],
+      answerIndex: 1,
+      explanation:
+        "An MSI is a memory write. The ITS combines the DeviceID (derived from the Requester ID through msi-map or IORT) with the EventID, looks them up in the device's interrupt translation table and sets an LPI pending at the redistributor chosen by the collection.",
+    },
+    {
+      question: "A driver disables an LPI by clearing its enable bit in the LPI configuration table in memory, but the interrupt keeps arriving. What did it forget?",
+      choices: [
+        "To write GICD_ICENABLER for the LPI",
+        "To send an ITS INV (or INVALL) followed by SYNC so the redistributor reloads the cached configuration",
+        "To set ICC_PMR_EL1 to 0",
+        "To clear GICR_WAKER.ProcessorSleep",
+      ],
+      answerIndex: 1,
+      explanation:
+        "LPI configuration lives in memory and redistributors may cache it. Changes take effect only after an invalidate command for that LPI (or all of them) and a SYNC to wait for it. GICD enable registers do not cover LPIs.",
+    },
+    {
+      question: "A secondary CPU comes up but never takes any interrupt, not even its timer PPI. The GIC dump shows the timer interrupt pending at that CPU. Which step was most likely missed in that CPU's bring-up?",
+      choices: [
+        "Writing the SPI's GICD_IROUTER",
+        "Waking its redistributor (clear GICR_WAKER.ProcessorSleep) and enabling Group 1 at its CPU interface (ICC_IGRPEN1_EL1)",
+        "Programming the ITS collection table",
+        "Setting the distributor's RWP bit",
+      ],
+      answerIndex: 1,
+      explanation:
+        "PPIs never pass through the distributor. Each CPU must wake its own redistributor and open its CPU interface (SRE, PMR, IGRPEN1). A pending but undelivered PPI points at that per-CPU setup.",
+    },
+  ],
 };

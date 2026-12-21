@@ -336,4 +336,78 @@ export const realtimeSafetyArchitectureQuizzes: Record<string, QuizQuestion[]> =
       explanation: "Structural coverage shows the code was tested; it doesn't show landing performance. Dispersion requirements need statistical evidence.",
     },
   ],
+  "gpu-subsystem-architecture": [
+    {
+      question: "In the 'mechanism in firmware, policy in the kernel' split for GPU scheduling, which of these belongs to the kernel driver?",
+      choices: [
+        "Noticing doorbell writes and picking the next queue for an engine",
+        "Deciding each process's priority and quota, and authorising context creation",
+        "Saving engine context state during preemption",
+        "Running the microsecond DVFS control loop",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Firmware implements the fast mechanisms close to the hardware: doorbells, queue selection, preemption and DVFS. The kernel holds authority and policy: who may create contexts, at what priority and with which limits. It can change those without touching firmware.",
+    },
+    {
+      question: "Why should the full-device reset and firmware reload be performed by the kernel driver rather than by the GPU firmware?",
+      choices: [
+        "Firmware cannot write to registers",
+        "Because firmware itself can hang or crash: the layer that recovers must not depend on the layer that failed",
+        "Because resets are faster from the host",
+        "Because PCIe forbids firmware-initiated resets",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Firmware handles context and engine resets because it knows what is running and can act fast. But if the firmware is the thing that hung, only an independent watchdog in the kernel can notice and reset it with a function-level reset and a reload.",
+    },
+    {
+      question: "A driver sets a new `priority` field (added in interface 3.1) in every submit message. The fleet runs firmware 3.0, which accepts the larger message. What happens, and what is the driver's bug?",
+      choices: [
+        "The firmware crashes on the unknown field",
+        "Firmware ignores the unknown bytes and schedules at the default priority. The driver should have gated the feature on the negotiated minor version or a feature bit",
+        "Firmware reads the priority correctly because the struct is bigger",
+        "The message is rejected, so no work runs",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Size-prefixed, append-only messages let old firmware accept new layouts safely, but only the negotiated version says which fields the peer understands. A feature must be enabled only when the session supports it, or reported as unavailable.",
+    },
+    {
+      question: "The latency target says batch work must be preempted within 1 ms, but measured context-save time for a full compute workload is 800 µs. What is the architect's best response?",
+      choices: [
+        "Accept it: 800 µs is under 1 ms",
+        "Treat the budget as not closed (no margin for the decision, the restore and variation) and give the latency class reserved engines or a partition, or limit what batch jobs may occupy",
+        "Lower the hang-detection timeout",
+        "Move the scheduler into the kernel",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The budget must include the scheduling decision, the save, the restore of the new context and worst-case variation. 800 µs of save alone leaves no margin. Budgets drive partitioning: reserve resources for the latency class instead of relying on preemption.",
+    },
+    {
+      question: "One application's shader keeps hanging the GPU, and each time the driver recovers by resetting. What should the design add so other users are not disrupted repeatedly?",
+      choices: [
+        "A longer hang timeout",
+        "Ban the guilty context after repeated hangs (its submissions fail with an error), and complete its lost work's fences with an error",
+        "Reset the whole GPU more often",
+        "Disable preemption",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Containment includes stopping repeat offenders. Banning the context ends the reset loop, and error-completed fences tell the runtime what happened so it can report or rebuild state.",
+    },
+    {
+      question: "Why does giving each GPU context its own page tables (tagged with an address-space ID) matter for recovery, not only for security?",
+      choices: [
+        "It makes memory allocation faster",
+        "A bad access faults only that context, and the fault report identifies it, so the driver can kill the culprit instead of resetting the device",
+        "It removes the need for a GPU MMU",
+        "It lets contexts share data without synchronisation",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Isolation turns a wild write that could corrupt everyone into a fault attributed to one context. That attribution is what makes the smallest-scope recovery possible.",
+    },
+  ],
 };
