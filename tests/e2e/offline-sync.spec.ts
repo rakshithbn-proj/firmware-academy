@@ -37,6 +37,12 @@ test("a lesson check taken offline is scored on the device and synced on reconne
 test("a note and a completion made offline survive a reload and sync later", async ({ page, context }) => {
   await page.goto("/lessons/timers-and-pwm");
   await expect(page.getByRole("heading", { name: "Calculating PSC and ARR" })).toBeVisible();
+  // Start from "not done" even on a retry, which runs against the same database.
+  const toggle = page.getByTestId("toggle-complete");
+  if (/Mark as not done/.test(await toggle.innerText())) {
+    await toggle.click();
+    await expect(toggle).toHaveText(/Mark complete/);
+  }
 
   await context.setOffline(true);
   await page.getByTestId("toggle-complete").click();
@@ -55,10 +61,14 @@ test("a note and a completion made offline survive a reload and sync later", asy
   const synced = page.waitForResponse((r) => r.url().endsWith("/api/sync") && r.status() === 200);
   await context.setOffline(false);
   const body = (await (await synced).json()) as { results: { status: string }[] };
-  expect(body.results.map((r) => r.status)).toEqual(["applied", "applied"]);
+  // Applied once; a replay of the same ids would read "duplicate" (exactly-once is covered by the
+  // integration test). Nothing may be rejected, and the queue must drain.
+  expect(body.results).toHaveLength(2);
+  expect(body.results.every((r) => r.status === "applied" || r.status === "duplicate")).toBe(true);
+  await expect(page.getByTestId("outbox-status")).toHaveCount(0);
 
   await page.goto("/lessons/timers-and-pwm");
   await expect(page.getByText("Completed", { exact: true })).toBeVisible();
-  await expect(page.getByTestId("note")).toContainText("ARR = f_timer");
+  await expect(page.getByTestId("note").filter({ hasText: "ARR = f_timer" }).first()).toBeVisible();
   await expect(page.getByTestId("outbox-status")).toHaveCount(0);
 });
