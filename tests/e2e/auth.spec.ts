@@ -31,3 +31,33 @@ test("sign out ends the session", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/login/);
 });
+
+test("a signed-out cookie stays dead, and other devices can be signed out (PW-16)", async ({ browser, page }) => {
+  // Device A signs in; keep a copy of its cookie as if it had been stolen.
+  await login(page);
+  const stolen = await page.context().cookies();
+  await page.goto("/settings");
+  await page.getByTestId("logout").click();
+  await expect(page).toHaveURL(/\/login/);
+
+  const thief = await browser.newContext();
+  await thief.addCookies(stolen);
+  const tp = await thief.newPage();
+  await tp.goto("/tracks");
+  await expect(tp).toHaveURL(/\/login/); // revoked server-side, not just deleted in the browser
+  // The login page stays usable with a revoked-but-signed cookie (no redirect loop).
+  await expect(tp.getByLabel("Password")).toBeVisible();
+
+  // Device B signs in; device A signs in again and signs out every other device.
+  await login(tp);
+  await login(page);
+  await page.goto("/settings");
+  await expect(page.getByTestId("sessions")).toContainText("this device");
+  await page.getByTestId("logout-others").click();
+  await expect(page.getByTestId("logout-others-result")).toContainText(/Signed out [1-9]\d* other/);
+  await tp.goto("/tracks");
+  await expect(tp).toHaveURL(/\/login/);
+  await page.goto("/tracks");
+  await expect(page).toHaveURL("/tracks");
+  await thief.close();
+});

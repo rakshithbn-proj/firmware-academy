@@ -43,6 +43,7 @@ disk_gb=$(df -BG --output=avail . | tail -1 | tr -dc 0-9)
 [ "$disk_gb" -ge 5 ] || fail "only ${disk_gb} GB disk free; need 5 GB"
 getent hosts "$HOST" >/dev/null || fail "DNS for $HOST does not resolve"
 NEW=$(git rev-parse HEAD)
+export GIT_SHA="$NEW" # build arg: baked into the image, served at /api/version
 PREV=$(cat .deployed 2>/dev/null || true)
 log "deploying ${NEW:0:12} (previous: ${PREV:-none})"
 
@@ -86,7 +87,23 @@ healthy() {
   return 1
 }
 
+# The commit the running app reports at /api/version (PW-02).
+running_sha() {
+  "${COMPOSE[@]}" exec -T app node -e "fetch('http://127.0.0.1:3000/api/version').then(r=>r.json()).then(j=>process.stdout.write(String(j.sha))).catch(()=>process.exit(1))" 2>/dev/null || echo unreachable
+}
+
+version_ok=0
 if healthy; then
+  live_sha=$(running_sha)
+  if [ "$live_sha" = "$NEW" ]; then
+    version_ok=1
+    log "running commit verified: ${live_sha:0:12}"
+  else
+    log "VERSION MISMATCH: /api/version reports '${live_sha}', expected ${NEW} (image built from another commit?)"
+  fi
+fi
+
+if [ "$version_ok" = 1 ]; then
   echo "$NEW" > .deployed
   log "healthy inside the container"
   # Traefik may still be obtaining the certificate on a first deploy: allow up to ~2 minutes.
@@ -97,6 +114,12 @@ if healthy; then
   done
   if [ "$public_ok" = 1 ]; then
     log "healthy at https://$HOST (TLS via Traefik)"
+    public_sha=$(curl -fsS --max-time 10 "https://$HOST/api/version" 2>/dev/null | sed -n 's/.*"sha":"\([0-9a-f]*\)".*/\1/p')
+    if [ "$public_sha" = "$NEW" ]; then
+      log "https://$HOST/api/version reports ${NEW:0:12}"
+    else
+      log "WARNING: https://$HOST/api/version reports '${public_sha:-nothing}', expected ${NEW:0:12} (proxy routing to an old container?)"
+    fi
   else
     log "WARNING: container healthy but https://$HOST/api/health failed: check Traefik/DNS"
   fi
@@ -106,7 +129,7 @@ if healthy; then
 fi
 
 # ── Roll back ───────────────────────────────────────────────────────────────
-log "health check failed; app logs:"
+log "health or version check failed; app logs:"
 "${COMPOSE[@]}" logs --tail 80 app || true
 if docker image inspect firmware-academy:previous >/dev/null 2>&1; then
   log "rolling back to the previous images"

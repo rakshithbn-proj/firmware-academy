@@ -106,7 +106,7 @@ jobs:
       - name: Shellcheck deploy and setup scripts
         run: shellcheck --version && shellcheck --severity=warning deploy/*.sh scripts/*.sh
       - name: Build production image (not pushed)
-        run: docker build -t firmware-academy:ci .
+        run: docker build --build-arg GIT_SHA="$(git rev-parse HEAD)" -t firmware-academy:ci .
       - name: Build runner image (not pushed)
         run: docker build -t fa-runner:ci runner
       - name: Runner sandbox smoke test (production hardening, no network)

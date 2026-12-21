@@ -43,6 +43,13 @@
       "when": 1797783822384,
       "tag": "0005_study_plan",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797831319385,
+      "tag": "0006_auth-sessions",
+      "breakpoints": true
     }
   ]
 }

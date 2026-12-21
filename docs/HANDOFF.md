@@ -1,9 +1,13 @@
 # Handoff — state of the work and how to continue
 
-Last updated: 2026-12-21 (audit and interview-readiness round merged with the completed tracks). Read this first in a new session, together with `CLAUDE.md`,
+Last updated: 2026-12-21 (Phase 1 code batch of the audit roadmap; owner actions in §9). Read this first in a new session, together with `CLAUDE.md`,
 `docs/PROGRESS.md` (history) and `docs/CURRICULUM.md` (generated coverage matrix).
 
 ## 1. Where things stand
+
+**Audit (2026-12-21).** Read `docs/project-status-report.md` and `docs/pending-work-register.md` first.
+The live site was found to run a build from PR #5 or earlier (25 lessons); the owner must re-run the
+installer (PW-01). The owner asked to review the audit before the next major phase starts.
 
 **Production.** The app is live at https://learning.srv922449.hstgr.cloud. The owner installed it on
 the VPS with the one-command installer (`deploy/install.sh`). Content changes reach the live site
@@ -215,3 +219,111 @@ generator scripts to a file first, then run them.
   "AI off" mode).
 - Recommended but optional, as listed in `docs/PROGRESS.md`: a nightly backup cron and off-server
   copies of the backups.
+
+## 9. Owner actions — copy-paste commands
+
+Claude cannot do these (VPS, GitHub settings, API key). Each is independent; do them in this order.
+All VPS commands are run in the VPS terminal (Hostinger browser terminal is fine). For PW-03 and
+PW-06, become root first with `sudo -i` (docker needs it).
+
+### PW-01 — Put production on current `main` (P0, 15 min)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/rakshithbn-proj/firmware-academy/main/deploy/install.sh | sudo bash
+```
+
+From this release on, the deploy checks itself: it prints `running commit verified: <sha>` and rolls
+back if the container reports a different commit. Afterwards, from anywhere (phone browser is fine):
+open `https://learning.srv922449.hstgr.cloud/api/version` — `sha` must equal the latest commit on `main`.
+**You will be signed out once** (sessions are now server-side, ADR-031): sign in again.
+
+### PW-04 — Uptime alert within 5 minutes (10 min)
+
+1. Create a free account at uptimerobot.com (or any monitor you prefer) → **Add New Monitor**.
+2. Type **HTTP(s) – Keyword**; URL `https://learning.srv922449.hstgr.cloud/api/health`;
+   keyword `"status":"ok"` (alert when *not* present); interval **5 minutes**; alert contact: your
+   email and/or the UptimeRobot phone app.
+3. Optional, error notifications on your phone: install the **ntfy** app, subscribe to a topic with a
+   long random name, then on the VPS (replace the topic) and redeploy:
+
+```bash
+echo 'ERROR_WEBHOOK_URL=https://ntfy.sh/fa-REPLACE-WITH-RANDOM-NAME' | sudo tee -a /opt/firmware-academy/deploy/app.env
+curl -fsSL https://raw.githubusercontent.com/rakshithbn-proj/firmware-academy/main/deploy/install.sh | sudo bash
+```
+
+The GitHub workflow `Uptime` already checks twice an hour as a backup and warns about drift.
+
+### PW-03 — Nightly backups, off-server copy, one restore drill (30 min)
+
+Nightly dump at 03:15, 14 days kept (installs into root's crontab without opening an editor):
+
+```bash
+( sudo crontab -l 2>/dev/null | grep -v 'backups/fa-' ; echo "15 3 * * * umask 077; cd /opt/firmware-academy/deploy && mkdir -p backups && docker compose -f docker-compose.prod.yml --env-file app.env exec -T db sh -c 'pg_dump -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" -Fc' > backups/fa-\$(date +\%F).dump && find backups -name 'fa-*.dump' -mtime +14 -delete" ) | sudo crontab -
+sudo crontab -l    # check the line is there
+```
+
+Off-server copy: pick any storage you already have. With rclone (example: Google Drive; run
+`sudo rclone config` once and create a remote called `offsite`):
+
+```bash
+sudo apt-get install -y rclone && sudo rclone config
+( sudo crontab -l; echo "45 3 * * * rclone copy /opt/firmware-academy/deploy/backups offsite:firmware-academy-backups --max-age 48h" ) | sudo crontab -
+```
+
+Restore drill into a scratch database (does not touch the live one). Make one dump now, restore it,
+compare row counts — the two numbers on each line must match:
+
+```bash
+cd /opt/firmware-academy/deploy && C="docker compose -f docker-compose.prod.yml --env-file app.env"
+umask 077; $C exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > backups/drill.dump
+$C exec -T db sh -c 'createdb -U "$POSTGRES_USER" restore_test && pg_restore -U "$POSTGRES_USER" -d restore_test --no-owner' < backups/drill.dump
+for t in lesson lesson_progress quiz_attempt flashcard note; do
+  echo "$t $($C exec -T db sh -c "psql -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" -Atc 'select count(*) from $t'") $($C exec -T db sh -c "psql -U \"\$POSTGRES_USER\" -d restore_test -Atc 'select count(*) from $t'")"
+done
+$C exec -T db sh -c 'dropdb -U "$POSTGRES_USER" restore_test'
+```
+
+### PW-05 — Protect the repository (10 min, GitHub website)
+
+- **Settings → Rules → Rulesets → New branch ruleset**: target `main`; enable *Restrict deletions*,
+  *Block force pushes*, *Require a pull request before merging* (required approvals **0**, so Claude
+  can still merge its own PRs on green CI), *Require status checks to pass*: add `verify` and `docker`.
+- **Settings → Code security**: enable *Dependabot alerts*, *Dependabot security updates*,
+  *Secret scanning* and *Push protection*. Code scanning results from the new `CodeQL` workflow appear
+  under **Security → Code scanning** (enable it there if GitHub asks).
+- `.github/dependabot.yml` already asks for grouped monthly update PRs.
+
+### PW-06 — Server health snapshot (5 min)
+
+Paste the output into the next session (it contains no secrets):
+
+```bash
+free -h; df -h /; cd /opt/firmware-academy/deploy && docker compose -f docker-compose.prod.yml --env-file app.env ps; docker stats --no-stream
+```
+
+### PW-07 — Live AI smoke test (10 min, < $2)
+
+Runs in a Claude Code cloud session, not on the VPS. In the `firmware-academy` environment's settings,
+add a **network secret** for host `api.anthropic.com` with your API key (or let Claude ask for it
+with the credential form), then tell Claude: *"run the live AI smoke test"*. Claude runs:
+
+```bash
+AI_MOCK=0 ANTHROPIC_API_KEY=placeholder-proxy-injects AI_MONTHLY_BUDGET_USD=3 npm run ai:smoke -- --yes-spend-money
+```
+
+It calls each of the six AI features once, prints PASS/FAIL and the recorded cost per call.
+
+### PW-35 — Delete stale branches (2 min)
+
+All are merged or superseded (audit TD-14); `claude/wonderful-thompson-v7n859` held only the audit
+docs, now on `main`. On GitHub: **Branches** → delete each, or from any clone:
+
+```bash
+git push origin --delete claude/jolly-bohr-27rao6 claude/eloquent-ptolemy-omk9cb claude/stoic-sagan-brgz8m claude/keen-goodall-ln3tin claude/wonderful-thompson-v7n859
+```
+
+### PW-36 — CD workflow
+
+`.github/workflows/deploy.yml` only runs when triggered by hand and needs an SSH key in GitHub
+secrets, which you declined. Recommendation: leave it dormant (it does nothing without the secrets)
+and keep deploying with the installer. If you would rather delete it, say so and Claude will remove it.

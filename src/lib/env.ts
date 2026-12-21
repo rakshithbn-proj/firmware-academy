@@ -22,6 +22,8 @@ export const envSchema = z.object({
   /** API/raw endpoints; overridden only by tests (a local fake GitHub). */
   GITHUB_API_URL: z.string().url().default("https://api.github.com"),
   GITHUB_RAW_URL: z.string().url().default("https://raw.githubusercontent.com"),
+  /** Optional webhook (Slack/Discord/ntfy) that receives server errors, rate-limited (PW-04). */
+  ERROR_WEBHOOK_URL: z.string().url().optional(),
   /** Set to 1 only when served over plain HTTP outside development (e.g. local docker test). */
   INSECURE_COOKIES: boolish,
 });

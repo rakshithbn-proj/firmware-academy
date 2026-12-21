@@ -1,4 +1,5 @@
 import "server-only";
+import { requireSession } from "@/lib/auth/session";
 import { desc, eq } from "drizzle-orm";
 import type { Citation } from "@/lib/github/source";
 import { db } from "../client";
@@ -16,11 +17,13 @@ export async function createSourceLesson(v: {
   citations: Citation[];
   origin: "ai" | "manual";
 }) {
+  await requireSession();
   const [row] = await db().insert(sourceLessons).values(v).returning({ id: sourceLessons.id });
   return row.id;
 }
 
 export async function listSourceLessons(limit = 100) {
+  await requireSession();
   return db()
     .select({
       id: sourceLessons.id,
@@ -39,10 +42,12 @@ export async function listSourceLessons(limit = 100) {
 }
 
 export async function getSourceLesson(id: number) {
+  await requireSession();
   const [row] = await db().select().from(sourceLessons).where(eq(sourceLessons.id, id)).limit(1);
   return row ?? null;
 }
 
 export async function deleteSourceLesson(id: number) {
+  await requireSession();
   await db().delete(sourceLessons).where(eq(sourceLessons.id, id));
 }

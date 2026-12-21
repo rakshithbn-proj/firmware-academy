@@ -1,4 +1,5 @@
 import "server-only";
+import { requireSession } from "@/lib/auth/session";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { missedQuestionCards, scoreQuiz, type QuizResult } from "@/lib/learning/quiz";
 import { XP } from "@/lib/learning/streak";
@@ -22,6 +23,7 @@ async function latestBySource(lessonId: number, source: "seed" | "ai") {
 
 /** The lesson's current hand-written check and its newest AI quiz, with best scores. */
 export async function lessonQuizzes(lessonId: number) {
+  await requireSession();
   const [check, ai] = await Promise.all([latestBySource(lessonId, "seed"), latestBySource(lessonId, "ai")]);
   const best = await bestScores([check?.id, ai?.id].filter((x): x is number => typeof x === "number"));
   return {
@@ -32,6 +34,7 @@ export async function lessonQuizzes(lessonId: number) {
 
 /** A specific quiz of this lesson, or by default its lesson check, else its newest AI quiz. */
 export async function quizForLesson(lessonId: number, quizId?: number) {
+  await requireSession();
   if (quizId) {
     const [row] = await db()
       .select()
@@ -45,16 +48,19 @@ export async function quizForLesson(lessonId: number, quizId?: number) {
 
 /** Kept for callers that only need "the newest quiz" (AI generation redirect). */
 export async function latestQuiz(lessonId: number) {
+  await requireSession();
   const [row] = await db().select().from(quizzes).where(eq(quizzes.lessonId, lessonId)).orderBy(desc(quizzes.id)).limit(1);
   return row ?? null;
 }
 
 export async function getQuiz(id: number) {
+  await requireSession();
   const [row] = await db().select().from(quizzes).where(eq(quizzes.id, id)).limit(1);
   return row ?? null;
 }
 
 export async function createQuiz(lessonId: number, questions: QuizQuestion[]) {
+  await requireSession();
   const [row] = await db().insert(quizzes).values({ lessonId, questions, source: "ai" }).returning();
   return row;
 }
@@ -66,6 +72,7 @@ export type AttemptOutcome = QuizResult & { lessonCompleted: boolean; missedCoun
  * awarded once, by markLessonCompleted).
  */
 export async function submitAttempt(quizId: number, answers: number[], now = new Date(), confidence?: number[]): Promise<AttemptOutcome | null> {
+  await requireSession();
   const quiz = await getQuiz(quizId);
   if (!quiz) return null;
   const result = scoreQuiz(quiz.questions, answers);
@@ -79,6 +86,7 @@ export async function submitAttempt(quizId: number, answers: number[], now = new
 
 /** Add the questions missed in an attempt to the review deck, skipping cards the lesson already has. */
 export async function addMissedToDeck(quizId: number, answers: number[], now = new Date()) {
+  await requireSession();
   const quiz = await getQuiz(quizId);
   if (!quiz) return null;
   const existing = new Set((await cardsForLesson(quiz.lessonId)).map((c) => c.front.trim().toLowerCase()));
@@ -111,11 +119,13 @@ async function bestScores(quizIds: number[]) {
 }
 
 export async function bestAttempt(quizId: number) {
+  await requireSession();
   return (await bestScores([quizId])).get(quizId) ?? null;
 }
 
 /** Best quiz percentage per lesson (any quiz of the lesson), for curriculum lists. */
 export async function bestPercentByLesson() {
+  await requireSession();
   const rows = await db()
     .select({
       lessonId: quizzes.lessonId,
@@ -129,6 +139,7 @@ export async function bestPercentByLesson() {
 
 /** Lessons that have a quiz available (hand-written or generated). */
 export async function lessonIdsWithQuiz() {
+  await requireSession();
   const rows = await db().selectDistinct({ lessonId: quizzes.lessonId }).from(quizzes);
   return new Set(rows.map((r) => r.lessonId));
 }

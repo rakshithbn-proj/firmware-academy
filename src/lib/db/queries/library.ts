@@ -1,4 +1,5 @@
 import "server-only";
+import { requireSession } from "@/lib/auth/session";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import type { LessonStats } from "@/lib/learning/recommend";
 import { db } from "../client";
@@ -7,24 +8,29 @@ import { bookmarks, lessonProgress, lessons, lessonViews, modules, notes, tracks
 // ─── Notes ───────────────────────────────────────────────────────────────────
 
 export async function addNote(lessonId: number | null, body: string) {
+  await requireSession();
   const [row] = await db().insert(notes).values({ lessonId, body }).returning();
   return row;
 }
 
 export async function updateNote(id: number, body: string) {
+  await requireSession();
   const [row] = await db().update(notes).set({ body }).where(eq(notes.id, id)).returning();
   return row ?? null;
 }
 
 export async function deleteNote(id: number) {
+  await requireSession();
   await db().delete(notes).where(eq(notes.id, id));
 }
 
 export async function notesForLesson(lessonId: number) {
+  await requireSession();
   return db().select().from(notes).where(eq(notes.lessonId, lessonId)).orderBy(asc(notes.createdAt));
 }
 
 export async function allNotes() {
+  await requireSession();
   return db()
     .select({ id: notes.id, body: notes.body, updatedAt: notes.updatedAt, lessonSlug: lessons.slug, lessonTitle: lessons.title })
     .from(notes)
@@ -36,6 +42,7 @@ export async function allNotes() {
 
 /** Toggle a bookmark on a lesson (anchor "") or one of its sections. Returns the new state. */
 export async function toggleBookmark(lessonId: number, anchor: string, label: string): Promise<boolean> {
+  await requireSession();
   const deleted = await db()
     .delete(bookmarks)
     .where(and(eq(bookmarks.lessonId, lessonId), eq(bookmarks.anchor, anchor)))
@@ -46,10 +53,12 @@ export async function toggleBookmark(lessonId: number, anchor: string, label: st
 }
 
 export async function bookmarksForLesson(lessonId: number) {
+  await requireSession();
   return db().select().from(bookmarks).where(eq(bookmarks.lessonId, lessonId));
 }
 
 export async function allBookmarks() {
+  await requireSession();
   return db()
     .select({ id: bookmarks.id, anchor: bookmarks.anchor, label: bookmarks.label, createdAt: bookmarks.createdAt, lessonSlug: lessons.slug, lessonTitle: lessons.title })
     .from(bookmarks)
@@ -58,6 +67,7 @@ export async function allBookmarks() {
 }
 
 export async function deleteBookmark(id: number) {
+  await requireSession();
   await db().delete(bookmarks).where(eq(bookmarks.id, id));
 }
 
@@ -67,6 +77,7 @@ const COLLAPSE_MINUTES = 30;
 
 /** Record a visit; repeat visits to the same lesson within 30 minutes update the last row instead. */
 export async function recordLessonView(lessonId: number, now = new Date()) {
+  await requireSession();
   const [last] = await db().select().from(lessonViews).orderBy(desc(lessonViews.viewedAt), desc(lessonViews.id)).limit(1);
   if (last && last.lessonId === lessonId && now.getTime() - last.viewedAt.getTime() < COLLAPSE_MINUTES * 60_000) {
     await db().update(lessonViews).set({ viewedAt: now }).where(eq(lessonViews.id, last.id));
@@ -76,6 +87,7 @@ export async function recordLessonView(lessonId: number, now = new Date()) {
 }
 
 export async function history(limit = 50) {
+  await requireSession();
   return db()
     .select({ id: lessonViews.id, viewedAt: lessonViews.viewedAt, lessonSlug: lessons.slug, lessonTitle: lessons.title, trackTitle: tracks.title })
     .from(lessonViews)
@@ -87,6 +99,7 @@ export async function history(limit = 50) {
 }
 
 export async function saveReadingPosition(lessonId: number, scrollPct: number, anchor: string | null) {
+  await requireSession();
   const pct = Math.min(1, Math.max(0, scrollPct));
   await db()
     .insert(lessonProgress)
@@ -95,6 +108,7 @@ export async function saveReadingPosition(lessonId: number, scrollPct: number, a
 }
 
 export async function readingPosition(lessonId: number) {
+  await requireSession();
   const [row] = await db()
     .select({ scrollPct: lessonProgress.scrollPct, anchor: lessonProgress.anchor })
     .from(lessonProgress)
@@ -106,6 +120,7 @@ export async function readingPosition(lessonId: number) {
 // ─── Statistics for revision and weak topics ─────────────────────────────────
 
 export async function lessonStats(): Promise<LessonStats[]> {
+  await requireSession();
   const rows = await db().execute<{
     lesson_id: number;
     slug: string;

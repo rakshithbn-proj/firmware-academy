@@ -1,4 +1,5 @@
 import "server-only";
+import { requireSession } from "@/lib/auth/session";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { DesignReviewSchema } from "@/lib/ai/schemas";
@@ -12,12 +13,14 @@ import { recordActivity } from "./progress";
 export type DesignReview = z.infer<typeof DesignReviewSchema>;
 
 export async function startDesignSession(scenarioSlug: string, durationMin: number, now = new Date()) {
+  await requireSession();
   if (!getScenario(scenarioSlug) || !isDuration(durationMin)) return null;
   const [row] = await db().insert(designSessions).values({ scenarioSlug, durationMin, startedAt: now }).returning({ id: designSessions.id });
   return row.id;
 }
 
 export async function getDesignSession(id: number) {
+  await requireSession();
   const [row] = await db().select().from(designSessions).where(eq(designSessions.id, id)).limit(1);
   if (!row) return null;
   const scenario = getScenario(row.scenarioSlug);
@@ -34,6 +37,7 @@ export async function getDesignSession(id: number) {
 
 /** Autosave; only while the session is open. Returns false once submitted. */
 export async function saveDesignAnswers(id: number, answers: Record<string, unknown>) {
+  await requireSession();
   const s = await getDesignSession(id);
   if (!s || s.status !== "in_progress") return false;
   await db()
@@ -45,6 +49,7 @@ export async function saveDesignAnswers(id: number, answers: Record<string, unkn
 
 /** Submit once; awards XP the first time. Over-time submissions are accepted and shown as such. */
 export async function submitDesignSession(id: number, answers: Record<string, unknown>, now = new Date()) {
+  await requireSession();
   const s = await getDesignSession(id);
   if (!s) return false;
   if (s.status === "submitted") return true;
@@ -58,6 +63,7 @@ export async function submitDesignSession(id: number, answers: Record<string, un
 }
 
 export async function saveSelfScores(id: number, scores: Record<string, unknown>) {
+  await requireSession();
   const s = await getDesignSession(id);
   if (!s || s.status !== "submitted") return false;
   await db().update(designSessions).set({ selfScores: cleanScores(s.rubric, scores) }).where(eq(designSessions.id, id));
@@ -65,10 +71,12 @@ export async function saveSelfScores(id: number, scores: Record<string, unknown>
 }
 
 export async function saveDesignReview(id: number, review: DesignReview) {
+  await requireSession();
   await db().update(designSessions).set({ aiFeedback: JSON.stringify(review) }).where(eq(designSessions.id, id));
 }
 
 export async function designHistory(limit = 30) {
+  await requireSession();
   const rows = await db().select().from(designSessions).orderBy(desc(designSessions.startedAt), desc(designSessions.id)).limit(limit);
   return rows.flatMap((r) => {
     const scenario = getScenario(r.scenarioSlug);

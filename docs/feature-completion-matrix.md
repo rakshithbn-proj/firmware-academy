@@ -1,0 +1,136 @@
+# Feature Completion Matrix
+
+Audit date 2026-12-21, commit `ff5bda8`; statuses updated after each later batch (Phase 1 code batch,
+same day). See [project-status-report.md](project-status-report.md) for
+method and test evidence.
+
+**Statuses.** COMPLETE = implemented and covered by a test that passed in this audit. PARTIAL =
+implemented but incomplete or only partly tested. BROKEN = implemented but failing. NOT STARTED = not
+implemented. BLOCKED = cannot proceed or be verified without a named dependency.
+**Scoring.** COMPLETE 1 · PARTIAL 0.5 · others 0. "Mock-verified" means tested with `AI_MOCK=1` only.
+
+## Core platform — 6 / 8 = 75 %
+
+| Feature | Status | Evidence / gap |
+|---|---|---|
+| Dashboard | COMPLETE | `src/app/(app)/page.tsx`: next lesson, streak, due cards, weak topics, 7-day chart, AI spend. E2E `learning.spec.ts`. |
+| Navigation | COMPLETE | `bottom-nav.tsx` (5 tabs + More), desktop sidebar. Exercised by every E2E spec. |
+| Mobile responsiveness | PARTIAL | Mobile-first layout, safe-area insets, 44 px targets. Tested only at Pixel 7; no small-phone/tablet/desktop runs, no accessibility scan. |
+| Authentication | COMPLETE | scrypt + HS256 JWT cookie naming a server-side session row (revocable; sign out other devices), proxy + `requireSession()` in every query, IP rate limit. Unit, integration (`sessions.test.ts`) and E2E tests. TD-04/05 fixed (PW-16). |
+| User profile | NOT STARTED | Settings page shows AI status, usage and logout only. Low value for a single-user app. |
+| Course catalogue | COMPLETE | `/tracks`, `/tracks/[track]`, `/coverage` (complete vs planned). E2E. |
+| Lesson viewer | COMPLETE | Markdown + highlighting, objectives, notes, bookmarks, reading tracker, check. E2E. |
+| Search and discovery | PARTIAL | Recommendations, revision queue, coverage page. **No search box**: BM25 search exists (`learning/search.ts`) but is only used by the offline tutor. |
+
+## Learning engine — 10.5 / 12 = 88 %
+
+| Feature | Status | Evidence / gap |
+|---|---|---|
+| Lessons and learning objectives | COMPLETE | 129 hand-written lessons; objectives per lesson in `seed/curriculum/*.ts`. `tests/unit/curriculum.test.ts`. |
+| MCQs | COMPLETE | 129 checks, 680 questions; shuffled per attempt; pass ≥ 80 % completes. E2E `quiz.spec.ts`. |
+| Answer explanations | COMPLETE | Every question has an explanation (enforced by unit test); shown in review. |
+| Coding exercises | PARTIAL | 16 C exercises, linked to 12 lessons; none for Embedded Linux or Interview tracks; C only. |
+| Progress persistence | COMPLETE | `lesson_progress`, `quiz_attempt`, XP, activity days. Integration + E2E. |
+| Exact resume position | COMPLETE | `/api/reading` stores scroll anchor; E2E "a lesson reopens exactly where reading stopped". |
+| Notes and bookmarks | COMPLETE | Lesson + general notes, anchored bookmarks, history. E2E `platform.spec.ts`. |
+| Confidence tracking | COMPLETE | Confidence required per quiz answer and per drill; feeds weak topics/readiness. E2E + unit. |
+| Weak-topic identification | COMPLETE | `recommend.ts` `weakTopics` (quiz scores weighted by confidence). Unit tests. |
+| Spaced repetition | COMPLETE | SM-2 flashcards, due badge, missed questions → deck. Unit + E2E. |
+| Daily learning plan | PARTIAL | 90-day plan with weekly items (`/plan`), recommendations on the dashboard. No per-day schedule or time budget. |
+| Offline learning and synchronization | PARTIAL | Read downloaded tracks offline (E2E). **No sync**: quiz answers, completion and notes need a connection; nothing is queued offline. |
+
+## AI capabilities — 3.5 / 7 = 50 %
+
+| Feature | Status | Evidence / gap |
+|---|---|---|
+| AI tutor | PARTIAL | Streamed, persisted threads, lesson context, offline BM25 fallback (E2E). Live API path never exercised. |
+| Contextual explanations | PARTIAL | Tutor receives the lesson; AI lesson/quiz/flashcard generation for outlines. Mock-verified only. |
+| Repository-grounded responses | PARTIAL | Source lessons from one pinned excerpt (≤ 200 lines) with validated citations. The tutor itself is not repository-aware. |
+| Debugging assistance | NOT STARTED | No log/oops/trace analysis feature; only the generic tutor. |
+| Interview simulations | PARTIAL | Timed drills, follow-ups, mock loops — but self-scored; no AI interviewer. |
+| AI assessment and feedback | PARTIAL | AI review exists only for Design Studio (mock-verified). Drills and exercises have no AI feedback. |
+| API failure handling | COMPLETE | Error mapping, refusal handling, budget gate, AI-off mode, offline fallback mid-stream. Integration + AI-off E2E. |
+
+## GitHub integration — 4 / 7 = 57 %
+
+| Feature | Status | Evidence / gap |
+|---|---|---|
+| Repository registration | PARTIAL | Open any public repo by URL; 5 curated repos (FreeRTOS, Zephyr, Linux, MCUboot, CMSIS 6) in `github/source.ts`. No persisted list of registered repos. |
+| Repository ingestion | NOT STARTED | Browsing is on demand through the GitHub API; nothing is indexed or summarised. |
+| README and source exploration | COMPLETE | Directory tree, file view, line selection. Integration test against a fake GitHub; E2E `explore.spec.ts`. |
+| Commit pinning | COMPLETE | Every view resolves to a 40-char SHA; permalinks use it. Unit + integration. |
+| Source citations | COMPLETE | `validateCitations` rejects out-of-range citations. Unit tests. |
+| License attribution | NOT STARTED | No license lookup or display; saved excerpts carry no licence. |
+| AI-generated lessons from repositories | PARTIAL | Works for a single excerpt (mock-verified); manual lessons when AI is off (E2E). |
+
+## Coding labs — 4.5 / 7 = 64 %
+
+| Feature | Status | Evidence / gap |
+|---|---|---|
+| Monaco editor | NOT STARTED | Plain `<textarea>` (`exercises/[slug]/workspace.tsx:72`). |
+| C/C++ exercises | PARTIAL | 16 C exercises; **0 C++** (runner has no g++). |
+| Compiler integration | PARTIAL | gcc `-std=c11 -O1 -Wall -Wextra`; no C++, no ARM cross-compiler, no sanitizers. |
+| Sandboxed execution | COMPLETE | Separate container, no network, read-only FS, caps dropped, non-root. CI smoke test (fork refused, no network, malloc limit, timeout). |
+| Execution limits | COMPLETE | prlimit CPU/memory/file/process + wall-clock timeouts, output cap, one job at a time. Integration tests. |
+| Test case evaluation | COMPLETE | PASS/FAIL harness per exercise; every solution passes, every starter fails (integration test, real gcc). |
+| Security isolation | PARTIAL | Good container hardening, but default seccomp and a shared kernel; no gVisor/custom seccomp. Fine for one user. |
+
+## System Design Studio — 6 / 8 = 75 %
+
+| Feature | Status | Evidence / gap |
+|---|---|---|
+| Architecture exercises | COMPLETE | 13 hand-written scenarios with givens, sections, key points. E2E `studio.spec.ts`. |
+| Automotive scenarios | COMPLETE | 3 (zonal gateway, EV BMS, ADAS perception ECU). |
+| Avionics scenarios | COMPLETE | 3 (eVTOL FCC, emergency autoland, FMS). |
+| GPU and semiconductor scenarios | PARTIAL | 2 GPU (power management, firmware scheduler); **0 silicon bring-up / validation** scenarios. |
+| Timed interviews | COMPLETE | 5/15/45/60-minute sessions, timer, autosave. E2E. |
+| Architecture diagrams | NOT STARTED | Text answers only. |
+| Evaluation rubrics | COMPLETE | Per-section rubric, self-assessment 0–2. Unit + E2E. |
+| Design feedback | PARTIAL | Key points shown after submit (works offline); AI review mock-verified only. |
+
+## Interview preparation — 6 / 8 = 75 %
+
+37 drills (111 follow-ups) across 12 categories; mock loops; readiness per role.
+
+| Feature | Status | Evidence / gap |
+|---|---|---|
+| Coding interviews | PARTIAL | 7 drills (coding 4, DSA 3) answered in prose; not executed in the runner. |
+| Embedded systems interviews | COMPLETE | Architecture, RT scheduling, multithreading, memory-debugging drills (12) + interview lessons. |
+| Linux and driver interviews | PARTIAL | 3 drills only. |
+| GPU architecture interviews | PARTIAL | 3 drills only. |
+| Debugging interviews | COMPLETE | 6 drills (debugging + memory-debugging) + scenario lesson. |
+| System design interviews | COMPLETE | 3 drills + 13 Studio scenarios + 2 lessons. |
+| Behavioural and leadership | PARTIAL | 3 drills + 2 lessons; no personal STAR story bank. |
+| Readiness scoring | COMPLETE | `readiness.ts` per role, evidence-weighted. Unit (244 lines), integration, E2E. Inputs are self-scores. |
+
+## Infrastructure and deployment — 5.5 / 10 = 55 %
+
+| Feature | Status | Evidence / gap |
+|---|---|---|
+| Docker Compose + Traefik routing | COMPLETE | `deploy/docker-compose.prod.yml`; rehearsed in CI with Traefik v3; live routing works. |
+| HTTPS | COMPLETE | Live TLS + HSTS. Certificate issuer/expiry not independently verifiable from this sandbox. |
+| Container health | PARTIAL | `/api/health` 200 proves app + DB. Runner and container states: BLOCKED (no VPS access). |
+| Server RAM and disk | BLOCKED | Owner has declined SSH; needs owner to run `free -h`, `df -h`, `docker stats`. |
+| Deployed = latest `main` | BROKEN | Live build ≤ PR #5; `main` is at PR #14. Now verifiable: `/api/version` + `deploy.sh` refuses a mismatched release (PW-02); the redeploy itself is the owner's (PW-01). |
+| Database backup strategy | PARTIAL | Pre-deploy `pg_dump` (0600) in `deploy.sh`; nightly cron and off-server copy are unconfirmed owner actions. |
+| Recovery procedure | PARTIAL | Runbook + restore rehearsed in CI; never rehearsed on production. |
+| Logging and error monitoring | PARTIAL | Structured JSON error lines via `instrumentation.ts` + optional rate-limited webhook (unit tests); `/api/version`; backup `Uptime` workflow (health + drift). The 5-minute external monitor is an owner action (PW-04, HANDOFF §9). |
+| CI | COMPLETE | `verify` (secrets, coverage, lint, types, migrations-in-sync, tests, build, E2E) + `docker` (images, runner smoke, deploy + installer rehearsal). Green. |
+| CD | PARTIAL | Manual deploy workflow exists but has never run (secrets presumably unset); deploys are manual via `install.sh`. |
+
+## Testing and security — 10.5 / 12 = 88 %
+
+| Check | Status | Evidence |
+|---|---|---|
+| TypeScript | COMPLETE | `tsc --noEmit` clean |
+| Linting | COMPLETE | ESLint clean |
+| Unit tests | COMPLETE | part of 222 passing |
+| Integration tests | COMPLETE | part of 222 passing, real Postgres 16 |
+| End-to-end | COMPLETE | 36/36 |
+| Production build | COMPLETE | `next build` OK |
+| Database tests | COMPLETE | seed, migrations, queries |
+| API tests | PARTIAL | Route handlers covered via E2E/integration; no direct error-path tests for `/api/chat`, `/api/reading` |
+| Authentication tests | COMPLETE | unit + integration + E2E |
+| Mobile responsiveness tests | PARTIAL | one device profile |
+| PWA functionality | COMPLETE | manifest, SW, offline download E2E |
+| Security checks | PARTIAL | Secret scan + header tests; CodeQL workflow and Dependabot config added; repository settings (branch protection, alerts, secret scanning) are owner actions (PW-05) |

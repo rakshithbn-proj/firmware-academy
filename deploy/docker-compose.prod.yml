@@ -12,6 +12,8 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
+      args:
+        GIT_SHA: ${GIT_SHA:-unknown} # set by deploy.sh to the checked-out commit
     image: firmware-academy:latest
     restart: unless-stopped
     env_file: app.env

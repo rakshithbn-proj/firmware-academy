@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { clientIp } from "@/lib/auth/rate-limit";
 import { safeNext } from "@/lib/auth/redirect";
-import { createSessionToken, SESSION_TTL_SECONDS, verifySessionToken } from "@/lib/auth/token";
+import { createSessionToken, newSessionId, readSessionToken, SESSION_TTL_SECONDS, verifySessionToken } from "@/lib/auth/token";
 
 const SECRET = "a-test-secret-that-is-at-least-32-characters";
 
@@ -25,19 +25,40 @@ describe("password hashing", () => {
 });
 
 describe("session tokens", () => {
-  it("round-trips", async () => {
-    const t = await createSessionToken(SECRET);
+  it("round-trips and carries the session id", async () => {
+    const sid = newSessionId();
+    const t = await createSessionToken(SECRET, sid);
     expect(await verifySessionToken(t, SECRET)).toBe(true);
+    expect(await readSessionToken(t, SECRET)).toBe(sid);
+  });
+  it("generates unguessable, distinct session ids", () => {
+    const a = newSessionId();
+    expect(a).toMatch(/^[\w-]{43}$/);
+    expect(newSessionId()).not.toBe(a);
   });
   it("rejects a token signed with another secret", async () => {
-    const t = await createSessionToken("another-secret-that-is-at-least-32-characters");
+    const t = await createSessionToken("another-secret-that-is-at-least-32-characters", newSessionId());
     expect(await verifySessionToken(t, SECRET)).toBe(false);
   });
   it("rejects expired, missing and garbage tokens", async () => {
-    const old = await createSessionToken(SECRET, Date.now() - (SESSION_TTL_SECONDS + 60) * 1000);
+    const old = await createSessionToken(SECRET, newSessionId(), Date.now() - (SESSION_TTL_SECONDS + 60) * 1000);
     expect(await verifySessionToken(old, SECRET)).toBe(false);
     expect(await verifySessionToken(undefined, SECRET)).toBe(false);
     expect(await verifySessionToken("not.a.jwt", SECRET)).toBe(false);
+  });
+  it("rejects pre-revocation tokens that carry no session id", async () => {
+    const { SignJWT } = await import("jose");
+    const legacy = await new SignJWT({})
+      .setProtectedHeader({ alg: "HS256" })
+      .setSubject("owner")
+      .setIssuer("firmware-academy")
+      .setIssuedAt()
+      .setExpirationTime("1h")
+      .sign(new TextEncoder().encode(SECRET));
+    expect(await readSessionToken(legacy, SECRET)).toBeNull();
+  });
+  it("refuses to sign a malformed session id", async () => {
+    await expect(createSessionToken(SECRET, "short")).rejects.toThrow();
   });
 });
 

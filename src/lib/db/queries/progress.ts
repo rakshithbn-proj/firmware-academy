@@ -1,4 +1,5 @@
 import "server-only";
+import { requireSession } from "@/lib/auth/session";
 import { desc, eq, sql } from "drizzle-orm";
 import { currentStreak, isoDay, lastNDays, longestStreak, XP } from "@/lib/learning/streak";
 import { db } from "../client";
@@ -8,6 +9,7 @@ import { recordLessonView } from "./library";
 type ActivityDelta = { xp?: number; lessonsCompleted?: number; cardsReviewed?: number; quizzesTaken?: number };
 
 export async function recordActivity(delta: ActivityDelta, now = new Date()) {
+  await requireSession();
   const day = isoDay(now);
   const v = { xp: 0, lessonsCompleted: 0, cardsReviewed: 0, quizzesTaken: 0, ...delta };
   await db()
@@ -26,6 +28,7 @@ export async function recordActivity(delta: ActivityDelta, now = new Date()) {
 
 /** Opening a lesson marks it in progress (never downgrades a completed lesson) and logs history. */
 export async function markLessonViewed(lessonId: number, now = new Date()) {
+  await requireSession();
   await recordLessonView(lessonId, now);
   await db()
     .insert(lessonProgress)
@@ -42,6 +45,7 @@ export async function markLessonViewed(lessonId: number, now = new Date()) {
 
 /** Returns true if this call newly completed the lesson (XP awarded once). */
 export async function markLessonCompleted(lessonId: number, now = new Date()): Promise<boolean> {
+  await requireSession();
   const [existing] = await db().select().from(lessonProgress).where(eq(lessonProgress.lessonId, lessonId)).limit(1);
   if (existing?.status === "completed") return false;
   await db()
@@ -56,6 +60,7 @@ export async function markLessonCompleted(lessonId: number, now = new Date()): P
 }
 
 export async function markLessonIncomplete(lessonId: number) {
+  await requireSession();
   await db()
     .update(lessonProgress)
     .set({ status: "in_progress", completedAt: null })
@@ -63,6 +68,7 @@ export async function markLessonIncomplete(lessonId: number) {
 }
 
 export async function activitySummary(today = isoDay()) {
+  await requireSession();
   const rows = await db().select().from(activityDays).orderBy(desc(activityDays.day)).limit(400);
   const active = rows.filter((r) => r.xp > 0).map((r) => r.day);
   const byDay = new Map(rows.map((r) => [r.day, r]));

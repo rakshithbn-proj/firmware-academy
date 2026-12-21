@@ -1,4 +1,5 @@
 import "server-only";
+import { requireSession } from "@/lib/auth/session";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { env } from "@/lib/env";
 import { XP } from "@/lib/learning/streak";
@@ -18,6 +19,7 @@ export class RunnerUnavailableError extends Error {}
 
 /** Send code to the isolated runner. Never executes anything in the app process. */
 export async function runOnRunner(code: string, tests: string): Promise<RunResult> {
+  await requireSession();
   const e = env();
   if (!e.RUNNER_URL || !e.RUNNER_TOKEN) throw new RunnerUnavailableError("The code runner is not configured on this server.");
   let res: Response;
@@ -37,6 +39,7 @@ export async function runOnRunner(code: string, tests: string): Promise<RunResul
 }
 
 export async function listExercises() {
+  await requireSession();
   return db()
     .select({
       id: exercises.id,
@@ -57,15 +60,18 @@ export async function listExercises() {
 }
 
 export async function exerciseSummary() {
+  await requireSession();
   const rows = await listExercises();
   return { total: rows.length, solved: rows.filter((r) => r.solved).length };
 }
 
 export async function exercisesForLesson(lessonId: number) {
+  await requireSession();
   return db().select({ slug: exercises.slug, title: exercises.title, difficulty: exercises.difficulty }).from(exercises).where(eq(exercises.lessonId, lessonId)).orderBy(asc(exercises.position));
 }
 
 export async function getExercise(slug: string) {
+  await requireSession();
   const [row] = await db()
     .select({ exercise: exercises, lessonSlug: lessons.slug, lessonTitle: lessons.title })
     .from(exercises)
@@ -84,11 +90,13 @@ export async function getExercise(slug: string) {
 }
 
 export async function saveDraft(exerciseId: number, code: string) {
+  await requireSession();
   await db().insert(exerciseDrafts).values({ exerciseId, code }).onConflictDoUpdate({ target: exerciseDrafts.exerciseId, set: { code } });
 }
 
 /** Record a runner result. XP for the first pass only. */
 export async function recordSubmission(exerciseId: number, code: string, r: RunResult, now = new Date()) {
+  await requireSession();
   const [prior] = await db()
     .select({ id: exerciseSubmissions.id })
     .from(exerciseSubmissions)
