@@ -84,3 +84,8 @@ right/to/above, 11 = minus/south/west/left/from/below, 01 = NCD, 10 = functional
 - Never assume two labels arrive together or in order; they are independent words.
 - The label definitions come from the ICD of the transmitting LRU (and ARINC 429 Part 2 for standard
   labels). They are the contract, so version-control them alongside your code.
+
+## References
+
+- ARINC Specification 429P1, *Digital Information Transfer System (DITS), Part 1: Functional Description, Electrical Interface, Label Assignments and Word Formats*.
+- ARINC Specification 429P2, *Part 2: Discrete Word Data Standards*.

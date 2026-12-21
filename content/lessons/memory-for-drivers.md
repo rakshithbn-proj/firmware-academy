@@ -236,3 +236,9 @@ Things to know about CMA:
 - Leaking on error paths in probe; managed (`devm_`) allocations avoid most of these.
 - Requesting a huge contiguous buffer late in the system's life without CMA, and seeing it fail only
   after days of uptime.
+
+## References
+
+- Linux kernel `Documentation/core-api/memory-allocation.rst`.
+- Linux kernel `Documentation/admin-guide/mm/cma_debugfs.rst` and the `reserved-memory` device tree bindings.
+- Linux kernel `Documentation/driver-api/device-io.rst` (`ioremap`, `readl`/`writel`).

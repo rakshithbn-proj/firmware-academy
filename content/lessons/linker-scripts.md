@@ -137,3 +137,8 @@ arm-none-eabi-nm -n build/app.elf | grep -E "_sdata|_ebss|_estack|flash_erase_pa
 The first word of the image must be the initial stack pointer (`_estack`), and the second word must
 be the address of `Reset_Handler` with bit 0 set (Thumb). Checking those two words catches most
 broken scripts before the board is even powered.
+
+## References
+
+- GNU ld manual, chapter "Linker Scripts" (MEMORY, SECTIONS, output section LMA and `AT>`).
+- Arm, *ELF for the Arm Architecture* (IHI 0044).

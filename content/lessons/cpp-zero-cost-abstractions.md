@@ -107,3 +107,9 @@ move-only handle.
 - Mark helpers `constexpr` and `noexcept` where possible; keep templates thin by moving non-dependent
   code into ordinary functions.
 - Static allocation only: fixed-capacity containers (`std::array`, ETL-style containers).
+
+## References
+
+- ISO/IEC 14882:2020, *Programming languages — C++* (C++20): `constexpr`, templates and RAII semantics.
+- ISO/IEC TR 18015:2006, *Technical Report on C++ Performance*.
+- MISRA, *MISRA C++:2023 — Guidelines for the use of C++17 in critical systems*.

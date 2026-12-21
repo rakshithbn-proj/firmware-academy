@@ -229,3 +229,9 @@ even the serial console, a JTAG debugger with OpenOCD and gdb can stop the CPUs 
 5. Reproduce with debugging options on: `CONFIG_KASAN` for out-of-bounds and use-after-free,
    `CONFIG_PROVE_LOCKING` (lockdep) for lock problems, `CONFIG_DEBUG_ATOMIC_SLEEP` for sleeping in
    atomic context.
+
+## References
+
+- Linux kernel `Documentation/admin-guide/bug-hunting.rst` (decoding oopses, `faddr2line`, `decode_stacktrace.sh`).
+- Linux kernel `Documentation/admin-guide/kdump/kdump.rst` and `Documentation/admin-guide/ramoops.rst`.
+- Linux kernel `Documentation/process/debugging/kgdb.rst`.

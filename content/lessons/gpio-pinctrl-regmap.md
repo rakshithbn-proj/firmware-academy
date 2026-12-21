@@ -283,3 +283,9 @@ at resume.
 | Warning from `gpiod_set_value()` | Line on a sleeping controller (I²C expander) used without `_cansleep` |
 | "pin already requested" in the log | Two devices mux the same pad; check `/sys/kernel/debug/pinctrl/` |
 | Status register always reads the same value | Register not marked volatile, so regmap serves it from the cache |
+
+## References
+
+- Linux kernel `Documentation/driver-api/gpio/consumer.rst` (GPIO descriptors).
+- Linux kernel `Documentation/driver-api/pin-control.rst`.
+- Linux kernel `include/linux/regmap.h` (regmap configuration and caching).

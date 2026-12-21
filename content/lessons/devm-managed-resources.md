@@ -138,3 +138,8 @@ Cleanup code that never runs is cleanup code that does not work. Exercise it del
   kmemleak.
 - Run with KASAN and lockdep, which catch use-after-free and locking errors in teardown paths that
   would otherwise go unnoticed.
+
+## References
+
+- Linux kernel `Documentation/driver-api/driver-model/devres.rst` (devres and the list of managed interfaces).
+- Linux kernel `drivers/base/devres.c` (release order at unbind).

@@ -239,3 +239,9 @@ interface for free, instead of a custom character device that every application 
 For chips with many registers, **regmap** removes much of the boilerplate above: one configuration
 describes register and value sizes, and you get read, write and update-bits helpers, caching and
 debugfs dumps over I²C or SPI alike. The GPIO, pinctrl and regmap lesson shows it.
+
+## References
+
+- Linux kernel `Documentation/i2c/writing-clients.rst`.
+- Linux kernel `Documentation/spi/spi-summary.rst`.
+- Linux kernel `include/linux/i2c.h` and `include/linux/spi/spi.h`.

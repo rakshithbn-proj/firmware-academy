@@ -67,3 +67,9 @@ offsets honest. Many headers also mark read-only registers `volatile const`.
 1. Every hardware register access goes through a `volatile`-qualified lvalue.
 2. Flags shared with ISRs are `volatile` *and* accessed atomically or inside a critical section.
 3. `volatile` controls the compiler, not the CPU pipeline or the bus — barriers do that.
+
+## References
+
+- ISO/IEC 9899:2018, *Programming languages — C* (C17), §5.1.2.3 (program execution and observable behaviour) and §6.7.3 (type qualifiers, `volatile`).
+- GCC manual, section "When is a Volatile Object Accessed?".
+- Arm, *ARMv7-M Architecture Reference Manual* (DDI 0403), chapter on the memory model (Device and Strongly-ordered memory, barriers).

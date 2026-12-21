@@ -158,3 +158,8 @@ RAM section the startup code does not zero (a `.noinit` section). Before the res
 the WWDG early-wakeup handler writes the missing check-in bits and a timestamp there; after the reset,
 the firmware validates the record with a magic number and a checksum and reports it. Count watchdog
 resets as well, and after several in a row fall back to a safe mode instead of rebooting forever.
+
+## References
+
+- STMicroelectronics, *RM0090: STM32F405/415, STM32F407/417, STM32F427/437 and STM32F429/439 reference manual*, chapters "Independent watchdog (IWDG)" and "Window watchdog (WWDG)".
+- J. Ganssle, *Great Watchdog Timers for Embedded Systems* (ganssle.com).

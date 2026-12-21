@@ -109,3 +109,9 @@ On I²C the child `reg` is the 7-bit device address, so `#size-cells = <0>`.
 - `dtc -I fs -O dts /proc/device-tree` decompiles it back to source.
 - Driver not probing? Check `status`, the exact `compatible` spelling, and
   `/sys/kernel/debug/devices_deferred` for probes waiting on a clock, regulator or GPIO.
+
+## References
+
+- devicetree.org, *Devicetree Specification*, release v0.4.
+- Linux kernel `Documentation/devicetree/usage-model.rst` and `Documentation/devicetree/overlay-notes.rst`.
+- Linux kernel `Documentation/devicetree/bindings/writing-schema.rst` (dt-schema and `make dtbs_check`).

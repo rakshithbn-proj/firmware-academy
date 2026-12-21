@@ -138,3 +138,10 @@ call. Templates, `constexpr`, RAII lock guards and strong types cost nothing at 
 discipline is not "avoid C++" but "know which features allocate or unwind, and keep those out".
 
 **Going deeper:** what classes, virtual functions and moves cost at the machine level is in [The C++ Object Model: Layout, Virtual Dispatch and Move Semantics](/lessons/cpp-object-model).
+
+## References
+
+- GCC manual, "Options Controlling C++ Dialect" (`-fno-exceptions`, `-fno-rtti`).
+- ISO/IEC 14882:2024 (C++23), `std::expected` (§22.8).
+- H. Sutter, *Zero-overhead deterministic exceptions: Throwing values* (WG21 P0709).
+- Embedded Template Library (etlcpp.com): fixed-capacity containers without dynamic allocation.

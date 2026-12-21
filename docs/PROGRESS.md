@@ -389,6 +389,14 @@ check now waits up to 2 minutes.
   running on real hardware, and the rendering on a phone beyond the E2E suite.
 - Curriculum: 136 / 136 complete; curriculum score 77 % → 80 %.
 
+### 2026-12-21 — Phase 3 (audit follow-up): PW-10, references in every lesson
+- Added a `## References` section to the 100 lessons without one (every track), naming primary sources:
+  ISO/SAE/RTCA/ARINC standards, Arm architecture and vendor manuals, Linux kernel documentation,
+  and standard books. Every kernel documentation path was checked to exist upstream (one moved path fixed).
+- New `tests/unit/lesson-references.test.ts`: every lesson needs a References section with at least two
+  entries, as the last section. Checked that it fails for a lesson with one entry.
+- Curriculum score 80 % → 91 %. Not done: re-reading each citation against every claim in its lesson.
+
 ## Next up (backlog)
 
 - Revise the 14 shallow lessons listed in `docs/curriculum-audit.md` §5.

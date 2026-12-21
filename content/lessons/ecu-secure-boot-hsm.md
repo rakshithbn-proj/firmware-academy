@@ -172,3 +172,10 @@ without being exposed:
 - Secure boot implemented, but debug ports left open in production.
 - Seed-key security access using a fixed algorithm in every ECU of a model, so one reverse-engineered
   ECU unlocks all of them.
+
+## References
+
+- AUTOSAR, *Specification of Secure Onboard Communication* (AUTOSAR_SWS_SecureOnboardCommunication) and *Specification of Crypto Service Manager* (AUTOSAR_SWS_CryptoServiceManager).
+- HIS (Herstellerinitiative Software), *SHE — Secure Hardware Extension Functional Specification*, version 1.1.
+- EVITA project, Deliverable D3.2, *Secure On-board Architecture Specification* (2011), the origin of the full/medium/light HSM classes.
+- NIST SP 800-193, *Platform Firmware Resiliency Guidelines* (2018), on root of trust and recovery.

@@ -156,3 +156,9 @@ worst-case latency?
 - **Sending faster than the BAG** in application code, then wondering why the switch drops frames.
 - **SkewMax set too small**, so late copies from the slower network are delivered as duplicates.
 - **Ignoring per-network error counters**, so a failed network goes unnoticed until the second one fails.
+
+## References
+
+- ARINC Specification 664P7, *Aircraft Data Network, Part 7: Avionics Full-Duplex Switched Ethernet Network*.
+- IEEE 802.1Q-2022, *Bridges and Bridged Networks* (time-sensitive networking shapers), and IEEE 802.1CB-2017, *Frame Replication and Elimination for Reliability*.
+- J.-Y. Le Boudec and P. Thiran, *Network Calculus: A Theory of Deterministic Queuing Systems for the Internet*, Springer LNCS 2050 (2001), the basis of worst-case latency bounds for virtual links.

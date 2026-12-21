@@ -155,3 +155,9 @@ addresses or go through an **IOMMU** (SMMU on Arm) with its own translation tabl
 Linux DMA API returns two values: a CPU virtual address for the driver and a `dma_addr_t` to program
 into the device. Handing a CPU virtual address to a DMA engine is a classic bug: the device writes to
 whatever physical memory happens to have that number.
+
+## References
+
+- Arm, *Arm Architecture Reference Manual for A-profile architecture* (DDI 0487), chapter "The AArch64 Virtual Memory System Architecture".
+- Linux kernel `Documentation/arch/arm64/memory.rst` and `Documentation/core-api/dma-api-howto.rst` (CPU, bus and DMA addresses).
+- Arm, *Learn the architecture — AArch64 memory management* (developer.arm.com).

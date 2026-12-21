@@ -99,3 +99,10 @@ cycles.
 - Keep the DID table and the routine table data-driven (generated from the diagnostic description,
   ODX/CDD), not as hand-written `switch` sprawl.
 - Persist the DTC memory with wear-aware NVM writes; never block the main loop on a flash write.
+
+## References
+
+- ISO 14229-1:2020, *Road vehicles — Unified diagnostic services (UDS) — Part 1: Application layer*.
+- ISO 14229-3:2022, *Unified diagnostic services on CAN implementation (UDSonCAN)*, and ISO 14229-2 (session layer services and timing).
+- ISO 22901-1:2008, *Road vehicles — Open diagnostic data exchange (ODX)*, also published as ASAM MCD-2 D.
+- AUTOSAR, *Specification of Diagnostic Communication Manager* (AUTOSAR_SWS_DiagnosticCommunicationManager) and *Specification of Diagnostic Event Manager* (AUTOSAR_SWS_DiagnosticEventManager).

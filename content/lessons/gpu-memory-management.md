@@ -184,3 +184,9 @@ Firmware is involved at several points, depending on the GPU:
 - **Slow kernels with unified memory**: one fault per page; add prefetching or allocate in VRAM.
 - **Poor performance with plenty of VRAM free**: a hot buffer placed in system memory, or fragmented VRAM
   forcing 4 KB pages instead of large ones.
+
+## References
+
+- Linux kernel `Documentation/gpu/drm-mm.rst` (GEM, TTM and DRM GPUVM).
+- Linux kernel `Documentation/mm/hmm.rst`, *Heterogeneous Memory Management* (shared virtual memory and migration).
+- PCI-SIG, *PCI Express Base Specification*, chapters on Address Translation Services (ATS) and Page Request Interface (PRI).

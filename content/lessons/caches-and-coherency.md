@@ -86,3 +86,9 @@ data to a line.
 - Clean before a device reads; invalidate before *and* after a device writes.
 - Align and size DMA buffers to cache lines.
 - Use the OS's DMA API rather than hand-written maintenance whenever one exists.
+
+## References
+
+- Arm, *Arm Architecture Reference Manual for A-profile architecture* (DDI 0487), chapters on caches and cache maintenance instructions.
+- Arm, *AMBA AXI and ACE Protocol Specification* (IHI 0022), on hardware coherency.
+- Linux kernel `Documentation/core-api/dma-api-howto.rst` (streaming mappings and cache maintenance).

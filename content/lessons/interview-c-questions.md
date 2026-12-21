@@ -112,3 +112,9 @@ or a task.
   reason from first principles.
 - Turn traps into strengths: "this is undefined behaviour because…, and in production I'd catch it with
   -Wall -Wextra, UBSan in host tests, and MISRA rules."
+
+## References
+
+- ISO/IEC 9899:2018, *Programming languages — C* (C17): §6.3.1 (usual arithmetic conversions and integer promotions), §6.7.3 (type qualifiers, `volatile`) and §6.2.2 (linkage, `static`).
+- Barr Group, *Embedded C Coding Standard* (BARR-C:2018).
+- SEI CERT, *SEI CERT C Coding Standard*, rules INT30-C to INT36-C (integer conversions and overflow).

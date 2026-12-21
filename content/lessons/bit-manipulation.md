@@ -57,3 +57,9 @@ mask directly instead: `SR = FLAG;`.
 `struct { unsigned en:1; unsigned mode:3; }` looks neat, but bit order, padding and access width are
 implementation-defined. A compiler may perform a byte access to a register that requires 32-bit access.
 Use masks and shifts for hardware; reserve bit-fields for internal data where layout doesn't matter.
+
+## References
+
+- ISO/IEC 9899:2018, *Programming languages — C* (C17), §6.5.7 (bitwise shift operators) and §6.7.2.1 (bit-field layout is implementation-defined).
+- H. S. Warren, *Hacker's Delight*, 2nd edition (Addison-Wesley, 2012).
+- Arm, *CMSIS-Core* documentation, "Peripheral Access" (field masks and position macros).

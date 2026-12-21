@@ -166,3 +166,9 @@ are covered in [CPU–GPU Synchronisation, Error Handling and Recovery](/lessons
   compositor.
 - **One hang resets everything**: recovery that resets the whole GPU and cannot tell the guilty context
   from the innocent ones.
+
+## References
+
+- Linux kernel `Documentation/driver-api/dma-buf.rst`, section on DMA fences (signalling rules and timeouts).
+- Linux kernel `Documentation/gpu/drm-mm.rst`, section "GPU Scheduler" (job queues, timeouts and recovery).
+- Linux kernel `Documentation/gpu/drm-uapi.rst`, section on device reset and recovery expectations.

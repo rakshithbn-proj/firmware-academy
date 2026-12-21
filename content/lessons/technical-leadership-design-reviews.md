@@ -113,3 +113,9 @@ instead, and escaped interrupt bugs fell."
 - **Feedback that is vague, personal or unlabelled**, so the author can't tell what matters.
 - **Decisions that live only in meetings or chat**, lost when the people who made them move on.
 - **Claiming leadership without examples**: interviewers want specific situations and outcomes.
+
+## References
+
+- T. Reilly, *The Staff Engineer's Path* (O'Reilly, 2022).
+- W. Larson, *Staff Engineer: Leadership Beyond the Management Track* (2021).
+- M. Nygard, "Documenting Architecture Decisions" (2011), the original description of architecture decision records.

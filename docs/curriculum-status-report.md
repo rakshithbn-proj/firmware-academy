@@ -25,7 +25,7 @@ System Architecture; Engineering Mathematics). All ten are reported; the origina
 | Coding labs (C exercises, real gcc) | 16 |
 | Interview drills | 37 (111 follow-up questions), 12 categories |
 | Design Studio scenarios | 13 |
-| Lessons with a `## References` section | **29 / 129** (22 %) |
+| Lessons with a `## References` section | **29 / 129** (22 %) at audit; **136 / 136** after PW-10 |
 | Lessons with linked practice (exercise or drill) | 71 / 129 (55 %) |
 | Lessons flagged "shallow" by the previous audit and still not expanded | 14 |
 | Placeholder text (TODO/TBD/lorem) in lesson files | **None found** (the only `TODO`s are in exercise starter code, by design) |
@@ -120,7 +120,7 @@ have any linked exercise or drill.
   power/thermal, co-debugging, PREEMPT_RT, DO-254, SOTIF, Automotive SPICE, event-driven/state-machine
   architecture, Studio self-scoring, CRC theory, signal processing.
 
-## 7. Curriculum completion score — 80 % (77 % at audit)
+## 7. Curriculum completion score — 91 % (77 % at audit)
 
 Weighted so that volume alone cannot dominate:
 
@@ -128,13 +128,17 @@ Weighted so that volume alone cannot dominate:
 |---|---|---|---|---|
 | Lessons written | 50 % | 136 / 136 | 100 % | 50.0 |
 | Depth (not flagged shallow) | 20 % | 122 / 136 | 89.7 % | 17.9 |
-| Source references | 15 % | 36 / 136 | 26.5 % | 4.0 |
+| Source references | 15 % | 136 / 136 | 100 % | 15.0 |
 | Applied practice linked | 15 % | 71 / 136 | 52.2 % | 7.8 |
-| **Total** | | | | **79.7 %** |
+| **Total** | | | | **90.7 %** |
 
 Updated 2026-12-21 after PW-08: the seven outlines are now hand-written lessons with checks (722
 questions in total) and references. None of the seven has linked practice yet, so the practice ratio fell.
+Updated again after PW-10: every lesson has a References section (enforced by
+`tests/unit/lesson-references.test.ts`). The 100 new sections name primary sources (standards, Arm and
+vendor manuals, kernel documentation, books); every kernel documentation path was checked to exist
+upstream, but each citation was not re-read against every claim in its lesson.
 
 **Readiness verdict:** usable now for serious study of embedded C, ARM, Linux drivers, GPU firmware,
-automotive and avionics. Not yet senior-complete: the seven outlines are written (PW-08), but the shallow foundation lessons and
-the missing references must be closed before calling the curriculum finished.
+automotive and avionics. Not yet senior-complete: the seven outlines are written (PW-08), and every lesson cites sources (PW-10), but the shallow foundation
+lessons (PW-09) and practice for the newest lessons must be closed before calling the curriculum finished.

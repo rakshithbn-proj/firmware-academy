@@ -114,3 +114,9 @@ Non-halting tools help:
 - **DWT cycle counter** (`DWT->CYCCNT`): count cycles between two points to profile without a scope.
 
 Use breakpoints for logic, watchpoints for corruption, and trace for timing.
+
+## References
+
+- Arm, *Arm Debug Interface Architecture Specification ADIv5.0 to ADIv5.2* (IHI 0031).
+- GNU, *Debugging with GDB* (breakpoints, watchpoints, remote targets).
+- OpenOCD, *OpenOCD User's Guide*.

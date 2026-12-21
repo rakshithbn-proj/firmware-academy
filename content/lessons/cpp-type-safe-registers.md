@@ -116,3 +116,9 @@ Typed registers pay off in drivers that live for years and are touched by many p
 safety-related code where misuse must be impossible rather than unlikely. For a quick prototype, the
 vendor's C headers are fine. Either way, keep register access inside the driver layer, so the
 choice affects a few files rather than the whole codebase.
+
+## References
+
+- Arm, *CMSIS-SVD* specification (System View Description: registers, fields and access types).
+- ISO/IEC TR 18015:2006, *Technical Report on C++ Performance*, chapter on hardware addressing.
+- ISO/IEC 14882:2020 (C++20), on `constexpr` and templates.

@@ -126,3 +126,9 @@ The fix: `dev->config` can be NULL when the sensor failed to probe at boot. The 
 straight at the line, from a device thousands of kilometres away.
 
 **Going deeper:** finding the corruption that caused the fault, with watchpoints, sanitizers and stack guards, is in [Debugging Memory Corruption](/lessons/memory-corruption-debugging).
+
+## References
+
+- Arm, *ARMv7-M Architecture Reference Manual* (DDI 0403), fault handling and the fault status registers (CFSR, HFSR, MMFAR, BFAR).
+- Arm, *Cortex-M4 Devices Generic User Guide* (DUI 0553), "Fault handling".
+- J. Yiu, *The Definitive Guide to ARM Cortex-M3 and Cortex-M4 Processors*, 3rd edition (Newnes, 2014).

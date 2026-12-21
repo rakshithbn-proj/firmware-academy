@@ -68,3 +68,9 @@ __set_PRIMASK(primask);   // restores previous state — safe to nest
 
 On Cortex-M3 and above, `BASEPRI` can mask only interrupts below a priority threshold, leaving
 urgent ones live.
+
+## References
+
+- Arm, *ARMv7-M Architecture Reference Manual* (DDI 0403), the exception model and the NVIC.
+- Arm, *Cortex-M4 Devices Generic User Guide* (DUI 0553), "Nested Vectored Interrupt Controller".
+- Arm, *CMSIS-Core* documentation, "Interrupts and Exceptions (NVIC)".

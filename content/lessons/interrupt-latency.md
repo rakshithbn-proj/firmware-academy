@@ -109,3 +109,8 @@ DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
 
 Write the result down: the measured worst case and the conditions it was measured under belong in
 the design notes next to the timing requirement they satisfy.
+
+## References
+
+- Arm, *Cortex-M4 Technical Reference Manual* (DDI 0439), on exception entry timing, tail-chaining and late arrival.
+- J. Yiu, *The Definitive Guide to ARM Cortex-M3 and Cortex-M4 Processors*, 3rd edition (Newnes, 2014), chapter on interrupt latency and exception handling optimisations.

@@ -86,3 +86,9 @@ Interference comes in three kinds:
 - Safety mechanisms you implement: RAM/flash tests and ECC handling, program-flow monitoring, watchdogs,
   plausibility checks, safe-state handling.
 - Tool confidence: compilers, static analysers and test tools need a qualification argument (Part 8).
+
+## References
+
+- ISO 26262:2018, *Road vehicles — Functional safety*, Parts 1–12; especially Part 3 (concept phase: item definition, HARA, safety goals), Part 6 (software) and Part 8 (supporting processes, tool confidence).
+- ISO 26262-9:2018, *ASIL-oriented and safety-oriented analyses* (ASIL decomposition, dependent-failure analysis).
+- ISO 26262-6:2018, Annex D, *Freedom from interference between software elements*.

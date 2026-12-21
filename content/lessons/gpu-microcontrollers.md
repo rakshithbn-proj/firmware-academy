@@ -212,3 +212,9 @@ start:
   request.
 - **Structure mismatch after a compiler change**: implicit padding instead of explicit, fixed layout.
 - **Security bug in a firmware message handler**: validated a field in shared memory, then read it again.
+
+## References
+
+- Linux kernel `Documentation/gpu/amdgpu/driver-core.rst` (firmware-driven IP blocks and how the driver loads their microcode).
+- Linux kernel `Documentation/gpu/xe/xe_firmware.rst` (GuC and HuC firmware loading and version compatibility).
+- Linux kernel `Documentation/driver-api/firmware/` (request_firmware and firmware search paths).

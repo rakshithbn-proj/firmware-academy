@@ -203,3 +203,9 @@ loops with clear bounds, range checks at interfaces, and no clever pointer arith
 - **Deviations without justification**, or reusing one deviation for situations it was never meant to
   cover.
 - **Unqualified tools used for credit**, discovered during the certification audit.
+
+## References
+
+- MISRA, *MISRA C:2023 — Guidelines for the use of the C language in critical systems*, and *MISRA Compliance:2020* (deviations and guideline re-categorisation).
+- SEI CERT, *SEI CERT C Coding Standard* (Carnegie Mellon University, 2016 edition).
+- RTCA DO-333 / EUROCAE ED-216, *Formal Methods Supplement to DO-178C and DO-278A* (2011), on what analysis can replace testing.

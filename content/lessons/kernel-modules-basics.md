@@ -96,3 +96,9 @@ loaded.
 - Free in exactly the reverse order of setup, in both the error path and the exit path.
 - Prefer upstream APIs and the driver model over global state. A module that only works when loaded
   once, with no device, is a toy.
+
+## References
+
+- Linux kernel `Documentation/kbuild/modules.rst` (building external modules).
+- Linux kernel `Documentation/process/license-rules.rst` (`MODULE_LICENSE` and symbol export rules).
+- J. Corbet, A. Rubini and G. Kroah-Hartman, *Linux Device Drivers*, 3rd edition (O'Reilly, 2005; APIs have since changed, concepts still hold), chapter 2.

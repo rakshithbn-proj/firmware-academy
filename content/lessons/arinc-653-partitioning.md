@@ -73,3 +73,9 @@ Everything (partitions, memory, windows, ports, channels, HM tables) lives in a 
 in ARINC 653 Part 1). Integrators own it, it is verified like code, and changing one partition's
 window is a system-level change. This static design is what makes the system analysable and
 certifiable.
+
+## References
+
+- ARINC Specification 653P1-5, *Avionics Application Software Standard Interface, Part 1: Required Services* (2019): partitions, schedules, ports and health monitoring.
+- ARINC Specification 653P2, *Part 2: Extended Services*.
+- RTCA DO-297 / EUROCAE ED-124, *Integrated Modular Avionics (IMA) Development Guidance and Certification Considerations* (2005), on robust partitioning.

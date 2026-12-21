@@ -160,3 +160,9 @@ Linux gives you the tools to check each one:
   compared against the reference manual.
 - The vendor's BSP: when a mainline driver fails where the vendor kernel works, diffing the clock,
   reset and power-domain setup is often the quickest route to the answer.
+
+## References
+
+- Linux kernel `Documentation/driver-api/clk.rst` (common clock framework) and `Documentation/driver-api/reset.rst` (reset controller API).
+- Linux kernel `Documentation/driver-api/pm/devices.rst` and the `power-domain` device tree bindings (`Documentation/devicetree/bindings/power/power-domain.yaml`).
+- Arm, *Power Policy Unit Architecture Specification* (DEN 0051).

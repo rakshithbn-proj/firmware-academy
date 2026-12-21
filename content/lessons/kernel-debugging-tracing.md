@@ -226,3 +226,9 @@ my thread start 3 ms late?": you can see which task or interrupt held the CPU.
 - Also worth knowing: **kprobe events** (`kprobe_events` in tracefs) add a probe on almost any kernel
   function without rebuilding, and `perf` and BPF tools such as `bpftrace` build on the same
   infrastructure for statistics and profiling.
+
+## References
+
+- Linux kernel `Documentation/trace/ftrace.rst`.
+- Linux kernel `Documentation/admin-guide/dynamic-debug-howto.rst`.
+- Linux kernel `Documentation/core-api/printk-basics.rst`.

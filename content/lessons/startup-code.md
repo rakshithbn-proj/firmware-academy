@@ -112,3 +112,9 @@ most problems:
 1. Word 0 of the image is a valid RAM address and word 1 is odd (Thumb bit set).
 2. `_sidata`, `_sdata` and `_edata` match the `objdump -h` addresses for `.data`.
 3. Nothing before the copy loop reads an initialized global or uses floating point.
+
+## References
+
+- Arm, *ARMv7-M Architecture Reference Manual* (DDI 0403), sections on reset behaviour and the vector table.
+- Arm, *CMSIS-Core* documentation, "Startup File" and "System Configuration Files" (`SystemInit`).
+- GNU ld manual, chapter "Linker Scripts" (symbols for `.data` load and run addresses and `.bss`).

@@ -105,3 +105,9 @@ Start from the requirements, not from the processor:
 A common mistake is choosing an application processor and then trying to make Linux meet deadlines it
 was never designed for. When the real-time part is small and well defined, giving it its own core is
 usually simpler, cheaper to verify and more robust.
+
+## References
+
+- Arm, *Arm Architecture Reference Manual for A-profile architecture* (DDI 0487), *Arm Architecture Reference Manual for R-profile AArch32 architecture* and the *Armv8-M Architecture Reference Manual* (DDI 0553).
+- Arm, *big.LITTLE Technology: The Future of Mobile* (white paper, 2013).
+- Linux kernel `Documentation/staging/remoteproc.rst` and `Documentation/staging/rpmsg.rst` (Linux talking to companion M-class cores).

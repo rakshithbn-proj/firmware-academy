@@ -268,3 +268,8 @@ requests a channel by name, configures it for the peripheral and submits transfe
   every buffer is bounced. `/sys/kernel/debug/swiotlb/` shows bounce-buffer use.
 
 **Going deeper:** how the IOMMU or SMMU behind these mappings translates and isolates device accesses, and what it costs, is in [IOMMUs, SMMUs and DMA Remapping](/lessons/iommu-and-dma-remapping).
+
+## References
+
+- Linux kernel `Documentation/core-api/dma-api.rst` and `Documentation/core-api/dma-api-howto.rst`.
+- Linux kernel `Documentation/driver-api/dmaengine/client.rst` (DMA engine clients).

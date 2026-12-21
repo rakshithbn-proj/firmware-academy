@@ -115,3 +115,8 @@ They can be mixed. A common product shape is an RTOS hosting a high-priority con
 never shares data, plus a handful of active objects for everything else, all talking through queues.
 The constant is the rule from the HAL section: every module talks to hardware and to other modules
 through narrow, explicit interfaces.
+
+## References
+
+- M. Samek, *Practical UML Statecharts in C/C++*, 2nd edition (Newnes, 2008): active objects and event-driven frameworks.
+- R. G. Lavender and D. C. Schmidt, "Active Object: An Object Behavioral Pattern for Concurrent Programming" (1996).

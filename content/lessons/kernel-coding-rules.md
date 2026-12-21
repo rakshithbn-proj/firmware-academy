@@ -163,3 +163,9 @@ dev_dbg(dev, "irq status 0x%08x\n", status);
   `__user` misuse, and a debug kernel with lockdep, KASAN and `DEBUG_ATOMIC_SLEEP` for runtime bugs.
 - **Follow the coding style**: tabs of eight columns, braces as in `Documentation/process/coding-style.rst`.
   It looks arbitrary until you review other people's code all day.
+
+## References
+
+- Linux kernel `Documentation/process/coding-style.rst` and `Documentation/core-api/memory-allocation.rst` (GFP flags).
+- Linux kernel `include/linux/cleanup.h` (scope-based cleanup: `guard()`, `__free()`).
+- Linux kernel `Documentation/core-api/printk-basics.rst`.

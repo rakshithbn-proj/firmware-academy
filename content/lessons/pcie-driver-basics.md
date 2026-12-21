@@ -217,3 +217,9 @@ on the value. Drivers that want to recover from link errors reported by AER impl
 | Registers read `0xFFFFFFFF` | Link down, device in reset, or memory decoding not enabled |
 | DMA never completes | `pci_set_master()` missing, wrong DMA mask, or IOMMU faults in the log |
 | Interrupts never arrive | Vectors not unmasked in the device, or MSI blocked by the platform; check `/proc/interrupts` |
+
+## References
+
+- Linux kernel `Documentation/PCI/pci.rst`, *How To Write Linux PCI Drivers*.
+- Linux kernel `Documentation/PCI/msi-howto.rst` and `Documentation/PCI/pci-error-recovery.rst`.
+- PCI-SIG, *PCI Express Base Specification* (configuration space, enumeration, MSI/MSI-X).

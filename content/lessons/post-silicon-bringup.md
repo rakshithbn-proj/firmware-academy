@@ -190,3 +190,9 @@ static void apply_errata(void)
 - **No record of what was tried**: the same experiment repeated by three engineers. Keep a bring-up log.
 - **Blaming silicon without evidence**: most early failures are board or firmware issues.
 - **Workarounds applied unconditionally**: they then cost performance on fixed steppings, or break them.
+
+## References
+
+- IEEE 1149.1-2013, *Standard for Test Access Port and Boundary-Scan Architecture* (JTAG).
+- Arm, *CoreSight Architecture Specification* v3.0 (IHI 0029).
+- P. Mishra and F. Farahmandi (eds.), *Post-Silicon Validation and Debug* (Springer, 2019).

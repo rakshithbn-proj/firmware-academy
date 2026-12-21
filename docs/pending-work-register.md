@@ -25,7 +25,7 @@ be done by the owner (VPS, GitHub settings, API key).
 | PW-07 | Live AI smoke test | BLOCKED (owner key) | `npm run ai:smoke -- --yes-spend-money` written; needs the owner's key (HANDOFF §9) | P1 | 2 h + < $2 | Owner API key, budget cap |
 | PW-08 | Write the 7 outline lessons + checks | COMPLETE (2026-12-21) | GIC, RCU, UEFI/ACPI, HW–SW co-debugging/trace, boot-failure debugging, GPU subsystem architecture, systems data structures. Each has a 6-question check, concept-map entries and references; its code was compiled (clang aarch64/thumbv7em, kernel modules against 6.17 headers, iasl) or run on the host under ASan/UBSan. Not yet: rendering checked on a phone, and practice exercises | P1 | 7 d | — |
 | PW-09 | Expand the 14 shallow lessons | PARTIAL | Worked examples, failure analysis, interview depth | P1 | 7 d | — |
-| PW-10 | References for 100 lessons | PARTIAL | Primary sources (standards clauses, Arm ARM, kernel docs) per lesson; Automotive first | P1 | 3–4 d | — |
+| PW-10 | References for 100 lessons | COMPLETE (2026-12-21) | All 136 lessons have a References section with ≥2 primary sources (standards, Arm/vendor manuals, kernel docs, books), enforced by `tests/unit/lesson-references.test.ts`. Kernel doc paths checked to exist upstream; citations were not re-read clause by clause against each lesson | P1 | 3–4 d | — |
 | PW-11 | Practice for Automotive / Avionics / Interview tracks | PARTIAL | Drills or exercises for MISRA, DO-254, SOTIF, UDS, CAN, AUTOSAR | P1 | 3 d | — |
 | PW-12 | Search page | PARTIAL | UI over existing BM25 search | P2 | 0.5–1 d | — |
 | PW-13 | Offline progress sync | PARTIAL | IndexedDB outbox for quiz answers, completion, notes; replay on reconnect | P2 | 2–3 d | — |

@@ -135,3 +135,10 @@ explicitly:
   designed as a pure I/O gateway with no local fallback.
 - **Assuming consolidation removes the need for redundancy**: fewer, larger computers make redundancy more
   important, not less.
+
+## References
+
+- ISO 26262-9:2018, *Road vehicles — Functional safety — Part 9: ASIL-oriented and safety-oriented analyses* (ASIL decomposition and dependent-failure analysis, used when consolidating functions).
+- IEEE 802.3cg-2019, *10 Mb/s single-pair Ethernet* (10BASE-T1S multidrop, the usual zone-to-edge link).
+- IEEE 802.1Q-2022, *Bridges and Bridged Networks* (traffic classes, credit-based and scheduled shaping for backbone latency).
+- AUTOSAR, *Explanation of Adaptive Platform Design* (AUTOSAR_EXP_PlatformDesign), on central and zone computers.

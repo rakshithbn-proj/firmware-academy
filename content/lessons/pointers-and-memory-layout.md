@@ -94,3 +94,9 @@ big local arrays, deep call chains and recursion. Defences:
 2. Respect alignment; order struct members by size; verify with `_Static_assert`.
 3. Serialize multi-byte values with shifts, never by casting buffers or copying structs.
 4. Budget and monitor the stack: overflow is silent until something else breaks.
+
+## References
+
+- ISO/IEC 9899:2018, *Programming languages — C* (C17), §6.2.8 (alignment of objects) and §6.5 ¶7 (effective type and aliasing).
+- Arm, *Procedure Call Standard for the Arm Architecture* (AAPCS, IHI 0042): data alignment, endianness and stack rules.
+- GCC manual, "Common Type Attributes" (`packed`, `aligned`).

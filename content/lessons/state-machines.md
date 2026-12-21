@@ -136,3 +136,8 @@ Because the machine only reacts to events, it is the easiest firmware to unit-te
 row of the table, set the state, inject the event and check both the new state and the action called
 (recorded by a stub). Then test the events that must be ignored in each state. Those tests find the
 "what if the battery is removed during precharge?" bugs long before a customer does.
+
+## References
+
+- D. Harel, "Statecharts: A Visual Formalism for Complex Systems", *Science of Computer Programming* 8(3), 1987.
+- M. Samek, *Practical UML Statecharts in C/C++*, 2nd edition (Newnes, 2008).

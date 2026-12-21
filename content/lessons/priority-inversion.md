@@ -99,3 +99,9 @@ and a circular wait. Break any one and it cannot happen. In practice:
 4. Prefer resource-owner tasks with queues for anything slow, such as buses and flash.
 5. Use the watchdog as the last line of defence, and log *why* it fired: which task missed its
    check-in.
+
+## References
+
+- L. Sha, R. Rajkumar and J. P. Lehoczky, "Priority Inheritance Protocols: An Approach to Real-Time Synchronization", *IEEE Transactions on Computers* 39(9), 1990.
+- G. Reeves, "What really happened on Mars?" (1997), the Pathfinder team's own account.
+- T. P. Baker, "Stack-Based Scheduling of Realtime Processes", *Real-Time Systems* 3(1), 1991 (the stack resource policy, a ceiling protocol).

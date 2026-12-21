@@ -198,3 +198,9 @@ confidential workload before sending it any data.
 - A tested **key rotation and revocation** plan before the first key needs revoking.
 - A recovery path for a failed update that still requires signed images.
 - The SVN policy written down: which fixes raise it, and how many fuses remain.
+
+## References
+
+- NIST SP 800-193, *Platform Firmware Resiliency Guidelines* (2018).
+- Trusted Computing Group, *Hardware Requirements for a Device Identifier Composition Engine (DICE)*, and *TPM 2.0 Library Specification* (PCRs and measured boot).
+- DMTF DSP0274, *Security Protocol and Data Model (SPDM) Specification* (device attestation).

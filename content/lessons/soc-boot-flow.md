@@ -114,3 +114,10 @@ and controls everything it loads. Two further details matter:
 - Hang after "Starting kernel …": usually a wrong device tree, or a console mismatch. Add `earlycon`
   to `bootargs` so the kernel prints before its full console driver is up.
 - Know how to reach serial download mode before you start flashing experimental images.
+
+## References
+
+- Trusted Firmware-A documentation, "Firmware Design" (BL1, BL2, BL31, BL33) and "Trusted Board Boot".
+- Arm, *Trusted Base System Architecture for A-profile* and *Trusted Board Boot Requirements Client* (DEN 0006).
+- Linux kernel `Documentation/arch/arm64/booting.rst` (what the kernel expects from the bootloader).
+- U-Boot documentation (docs.u-boot.org), SPL and Falcon mode.

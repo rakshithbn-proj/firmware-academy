@@ -188,3 +188,9 @@ validation and response timing, and firmware works with their shared memory:
 - **Termination and stub problems**: long direct-coupled stubs or missing terminators that work on the
   bench and fail in the aircraft harness.
 - **ICD mismatches**: the BC and RT disagree about scaling or word order for a subaddress.
+
+## References
+
+- MIL-STD-1553B, *Digital Time Division Command/Response Multiplex Data Bus* (with Notices 1–4).
+- MIL-HDBK-1553A, *Multiplex Applications Handbook* (1988).
+- SAE AS15531, *Digital Time Division Command/Response Multiplex Data Bus* (the commercial equivalent of MIL-STD-1553B).

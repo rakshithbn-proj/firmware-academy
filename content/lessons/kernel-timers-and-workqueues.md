@@ -185,3 +185,8 @@ static void __exit acme_exit(void)
   down before that work is cancelled.
 - Never call a `_sync` cancel from inside the callback it waits for, or while holding a lock that the
   callback takes. Both deadlock.
+
+## References
+
+- Linux kernel `Documentation/core-api/workqueue.rst`.
+- Linux kernel `Documentation/timers/hrtimers.rst` and `Documentation/timers/delay_sleep_functions.rst`.

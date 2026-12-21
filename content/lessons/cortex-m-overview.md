@@ -98,3 +98,9 @@ a UsageFault (INVSTATE) on Armv7-M, a HardFault on Armv6-M.
   TrustZone for key storage or a secure bootloader.
 - High-rate DSP, graphics, fast control loops: **M7** (remember its cache and DMA coherency rules).
 - On-device ML inference: **M55** or **M85** with Helium, often with an Ethos NPU alongside.
+
+## References
+
+- Arm, *ARMv7-M Architecture Reference Manual* (DDI 0403) and *Armv8-M Architecture Reference Manual* (DDI 0553).
+- Arm, *Cortex-M4 Devices Generic User Guide* (DUI 0553): registers, modes and exception entry.
+- J. Yiu, *The Definitive Guide to ARM Cortex-M3 and Cortex-M4 Processors*, 3rd edition (Newnes, 2014).

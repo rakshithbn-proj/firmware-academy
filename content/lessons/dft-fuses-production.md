@@ -229,3 +229,8 @@ The last steps on the line are irreversible in practice:
 - Test modes **cannot be re-enabled** in the field without an authenticated, logged process.
 - Fuse maps and calibration formats are versioned and documented, because they outlive the engineers who
   defined them.
+
+## References
+
+- M. Bushnell and V. Agrawal, *Essentials of Electronic Testing for Digital, Memory and Mixed-Signal VLSI Circuits* (Springer, 2000): scan, ATPG and BIST.
+- IEEE 1149.1-2013 (JTAG boundary scan), IEEE 1500-2005 (embedded core test) and IEEE 1687-2014 (IJTAG instrument access).
