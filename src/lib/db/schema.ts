@@ -430,6 +430,8 @@ export const studyPlans = pgTable("study_plan", {
   startedOn: date("started_on", { mode: "string" }).notNull(),
   /** Depth-block order, frozen when week 5 starts (null until then). */
   depthOrder: jsonb("depth_order").$type<string[]>(),
+  /** Daily time budget in minutes for the "Today" list (PW-14). */
+  dailyMinutes: integer("daily_minutes").notNull().default(45),
   createdAt: createdAt(),
 });
 

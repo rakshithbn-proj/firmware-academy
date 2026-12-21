@@ -437,6 +437,18 @@ check now waits up to 2 minutes.
   its anchor; no-match message with markup shown as text; reachable from More; the roadmap check
   that "dma_map_single" ranks `linux-dma-api` first).
 
+### 2026-12-21 — Phase 2 (audit follow-up): PW-14, daily plan
+- "Today" card on the dashboard and on `/plan`: due cards, then items left from earlier weeks, then
+  this week's share spread over the days left, within a daily time budget (ADR-034). Pure
+  `todayPlan()` in `src/lib/learning/plan.ts`; `todayView()` / `setDailyMinutes()` in
+  `src/lib/db/queries/plan.ts`.
+- Budget stored on the plan (`study_plan.daily_minutes`, migration 0008, default 45), chosen on `/plan`
+  from 15 min to 2 h. With no plan, the dashboard offers to start one.
+- Tests: 10 unit (never over budget for any budget/day/card load; cards capped; share rises after missed
+  days; earlier weeks first; skip-and-continue; clamping), 2 integration (stored budget, completed
+  items drop out, catch-up after a missed week), 1 E2E (budget changes on `/plan`, 15 min shows what
+  is next, the dashboard follows).
+
 ## Next up (backlog)
 
 - Applied drills for MISRA/static analysis, DO-254 and SOTIF, so those concepts reach "covered".

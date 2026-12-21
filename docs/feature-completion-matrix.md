@@ -22,7 +22,7 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | Lesson viewer | COMPLETE | Markdown + highlighting, objectives, notes, bookmarks, reading tracker, check. E2E. |
 | Search and discovery | COMPLETE | `/search` (PW-12): local BM25 over every lesson section (`learning/search.ts`), no AI call; hits link to the section anchor, AI-written lessons are labelled. Reached from the Learn header, More and the desktop sidebar. Plus recommendations, revision queue, coverage page. Unit `search.test.ts`, E2E `search.spec.ts`. Not covered: notes, cards and source files are not indexed. |
 
-## Learning engine — 11 / 12 = 92 % (88 % at audit; +offline sync, PW-13)
+## Learning engine — 11.5 / 12 = 96 % (88 % at audit; +offline sync, PW-13; +daily plan, PW-14)
 
 | Feature | Status | Evidence / gap |
 |---|---|---|
@@ -36,7 +36,7 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | Confidence tracking | COMPLETE | Confidence required per quiz answer and per drill; feeds weak topics/readiness. E2E + unit. |
 | Weak-topic identification | COMPLETE | `recommend.ts` `weakTopics` (quiz scores weighted by confidence). Unit tests. |
 | Spaced repetition | COMPLETE | SM-2 flashcards, due badge, missed questions → deck. Unit + E2E. |
-| Daily learning plan | PARTIAL | 90-day plan with weekly items (`/plan`), recommendations on the dashboard. No per-day schedule or time budget. |
+| Daily learning plan | COMPLETE | "Today" list on the dashboard and `/plan` (PW-14, ADR-034): due cards, then items left from earlier weeks, then this week's share over the days left, within a daily budget (15 min–2 h, stored on the plan). Unit `daily-plan.test.ts`, integration `daily-plan.test.ts`, E2E `plan.spec.ts`. Estimates per item kind are fixed, not learned from your pace. |
 | Offline learning and synchronization | COMPLETE | Read downloaded tracks offline (E2E). Lesson-check attempts, completion and new notes made offline are queued on the device and replayed exactly once to `/api/sync` (ADR-033; unit, integration and E2E). Deleting notes, flashcard reviews, drills and Studio still need a connection. |
 
 ## AI capabilities — 3.5 / 7 = 50 %

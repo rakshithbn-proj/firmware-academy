@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { login } from "./helpers";
 
+// Serial: the second test uses the plan the first one starts.
+test.describe.configure({ mode: "serial" });
+
 test.beforeEach(async ({ page }) => login(page));
 
 test("start the 90-day plan for a role and see week 1 with its diagnostic", async ({ page }) => {
@@ -16,4 +19,31 @@ test("start the 90-day plan for a role and see week 1 with its diagnostic", asyn
   await expect(page.getByTestId("week-1")).toHaveAttribute("open", "");
   await expect(page.getByTestId("week-5")).toContainText("Depth");
   await expect(page.getByTestId("routine")).toContainText("Review due flashcards");
+});
+
+test("the daily plan fits the time budget on /plan and the dashboard (PW-14)", async ({ page }) => {
+  await page.goto("/plan");
+  const today = page.getByTestId("today");
+  await expect(today).toBeVisible();
+  await expect(page.getByTestId("today-minutes")).toContainText("of 45 min");
+  // Every week-1 item takes 20-30 min and cards take at most 15, so the first undone item fits.
+  await expect(today.getByTestId("today-item").first()).toBeVisible();
+  await expect(page.getByTestId("budget-45")).toHaveAttribute("aria-pressed", "true");
+
+  // 15 minutes: no week-1 item fits, and the card says what is next instead of overrunning.
+  await page.getByTestId("budget-15").click();
+  await expect(page.getByTestId("budget-15")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("today-minutes")).toContainText("of 15 min");
+  await expect(today.getByTestId("today-item")).toHaveCount(0);
+  await expect(today).toContainText(/Nothing fits 15 minutes today|Doesn.t fit today/);
+
+  await page.getByTestId("budget-60").click();
+  await expect(page.getByTestId("today-minutes")).toContainText("of 60 min");
+
+  await page.goto("/");
+  await expect(page.getByTestId("today")).toBeVisible();
+  await expect(page.getByTestId("today-minutes")).toContainText("of 60 min");
+  await expect(page.getByTestId("today-start-plan")).toHaveCount(0);
+  await page.getByTestId("today-plan-link").click();
+  await expect(page).toHaveURL(/\/plan$/);
 });

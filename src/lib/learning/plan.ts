@@ -268,7 +268,8 @@ export const SIMULATION_WEEKS: Week[] = [
 /** Depth blocks ordered by role-weighted gap (largest first); ties keep the default order. */
 export function orderDepth(role: Role, cats: CategoryReadiness[]): string[] {
   const score = new Map(cats.map((c) => [c.category, c.score]));
-  const gap = (w: Week) => w.categories.reduce((s, c) => s + role.weights[c] * (100 - (score.get(c) ?? 0)), 0) / Math.max(1, w.categories.length);
+  const gap = (w: Week) =>
+    w.categories.reduce((s, c) => s + role.weights[c] * (100 - (score.get(c) ?? 0)), 0) / Math.max(1, w.categories.length);
   return DEPTH_BLOCKS.map((w, i) => ({ w, i, g: gap(w) }))
     .sort((a, b) => b.g - a.g || a.i - b.i)
     .map((x) => x.w.key);
@@ -301,7 +302,9 @@ export function diagnosticDrills(role: Role): string[] {
     .slice(0, 6);
   const pref = ["intermediate", "advanced", "foundation", "senior", "staff"];
   return cats.flatMap((c) => {
-    const inCat = drills.filter((d) => d.category === c).sort((a, b) => pref.indexOf(a.level) - pref.indexOf(b.level) || LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level));
+    const inCat = drills
+      .filter((d) => d.category === c)
+      .sort((a, b) => pref.indexOf(a.level) - pref.indexOf(b.level) || LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level));
     return inCat.length ? [inCat[0].slug] : [];
   });
 }
@@ -311,9 +314,125 @@ export type RoutineBlock = { when: string; minutes: string; device: "phone" | "d
 /** The default weekly rhythm; the plan page shows it and the docs explain it. */
 export const ROUTINE: RoutineBlock[] = [
   { when: "Every day", minutes: "5", device: "phone", what: "Review due flashcards (spaced repetition decides what comes back)." },
-  { when: "Every day", minutes: "5–10", device: "phone", what: "One lesson check from this week, rating your confidence honestly on each answer." },
-  { when: "Every day", minutes: "2–5", device: "phone", what: "Re-read one drill's follow-ups and pitfalls, or a 5-minute Studio lightning sketch." },
-  { when: "Mon–Thu evenings", minutes: "60–90", device: "desk", what: "One lesson in depth, its coding exercise, then one timed drill from this week." },
+  {
+    when: "Every day",
+    minutes: "5–10",
+    device: "phone",
+    what: "One lesson check from this week, rating your confidence honestly on each answer.",
+  },
+  {
+    when: "Every day",
+    minutes: "2–5",
+    device: "phone",
+    what: "Re-read one drill's follow-ups and pitfalls, or a 5-minute Studio lightning sketch.",
+  },
+  {
+    when: "Mon–Thu evenings",
+    minutes: "60–90",
+    device: "desk",
+    what: "One lesson in depth, its coding exercise, then one timed drill from this week.",
+  },
   { when: "Saturday", minutes: "90–120", device: "desk", what: "A mock loop (from week 4) or a 45-minute Studio session, then score it." },
-  { when: "Sunday", minutes: "30", device: "desk", what: "Review the readiness page: retake any drill under 70 % whose lesson you have restudied; rest otherwise." },
+  {
+    when: "Sunday",
+    minutes: "30",
+    device: "desk",
+    what: "Review the readiness page: retake any drill under 70 % whose lesson you have restudied; rest otherwise.",
+  },
 ];
+
+// ─── Daily plan (PW-14) ──────────────────────────────────────────────────────
+//
+// "Today" is drawn from the 90-day plan within a daily time budget:
+//   1. due flashcards first (capped at a third of the budget, at least 5 minutes);
+//   2. unfinished items from earlier weeks (oldest first): after missed days these come first;
+//   3. this week's remaining items, spread over the days left in the week, so missing a day raises
+//      the per-day share instead of silently pushing work past the week.
+// Items are added greedily in that order while they fit; nothing is added that would exceed the budget.
+
+export const DAILY_BUDGET_OPTIONS = [15, 30, 45, 60, 90, 120] as const;
+export type DailyBudget = (typeof DAILY_BUDGET_OPTIONS)[number];
+export const DEFAULT_DAILY_MINUTES: DailyBudget = 45;
+/** Seconds per due card, from the review screen's typical pace (about four cards a minute). */
+export const CARD_SECONDS = 15;
+
+/** Estimated minutes for one sitting of a plan item (a loop item is one loop per day). */
+export function itemMinutes(item: PlanItem): number {
+  switch (item.kind) {
+    case "lesson":
+    case "exercise":
+      return 30;
+    case "drill":
+      return 20;
+    case "scenario":
+      return 45;
+    case "loop":
+      return 60;
+    case "weakest":
+      return Math.min(60, 20 * item.count);
+  }
+}
+
+export type TodayEntry<T> = { item: T; minutes: number; week: number; overdue: boolean };
+
+export type TodayPlan<T> = {
+  budget: number;
+  cards: { count: number; minutes: number } | null;
+  entries: TodayEntry<T>[];
+  totalMinutes: number;
+  /** Unfinished items from weeks before the current one. */
+  behind: number;
+  /** Unfinished items in the current week, and the days left in it (including today). */
+  remainingThisWeek: number;
+  daysLeftInWeek: number;
+  /** The first candidate that did not fit today's budget, if any. */
+  next: TodayEntry<T> | null;
+};
+
+export function todayPlan<T extends PlanItem & { done: boolean }>(input: {
+  weeks: { number: number; items: T[] }[];
+  day: number;
+  dueCards: number;
+  budgetMinutes: number;
+}): TodayPlan<T> {
+  const budget = Math.max(0, Math.floor(input.budgetMinutes));
+  const day = Math.min(PLAN_DAYS, Math.max(1, input.day));
+  const week = weekOf(day);
+  const daysLeftInWeek = Math.min(7, Math.max(1, 7 * week - day + 1));
+
+  let cards: TodayPlan<T>["cards"] = null;
+  let left = budget;
+  if (input.dueCards > 0 && budget > 0) {
+    const cap = Math.min(budget, Math.max(5, Math.round(budget / 3)));
+    const minutes = Math.min(cap, Math.ceil((input.dueCards * CARD_SECONDS) / 60));
+    const count = Math.min(input.dueCards, Math.floor((minutes * 60) / CARD_SECONDS));
+    cards = { count, minutes };
+    left -= minutes;
+  }
+
+  const pending = (w: { number: number; items: T[] }) =>
+    w.items.filter((it) => !it.done).map((item) => ({ item, minutes: itemMinutes(item), week: w.number, overdue: w.number < week }));
+  const overdue = input.weeks.filter((w) => w.number < week).flatMap(pending);
+  const current = input.weeks.filter((w) => w.number === week).flatMap(pending);
+  const share = Math.ceil(current.length / daysLeftInWeek);
+  const candidates = [...overdue, ...current.slice(0, share)];
+
+  const entries: TodayEntry<T>[] = [];
+  let next: TodayEntry<T> | null = null;
+  for (const c of candidates) {
+    if (c.minutes <= left) {
+      entries.push(c);
+      left -= c.minutes;
+    } else next ??= c;
+  }
+  return {
+    budget,
+    cards,
+    entries,
+    totalMinutes: budget - left,
+    behind: overdue.length,
+    remainingThisWeek: current.length,
+    daysLeftInWeek,
+    next,
+  };
+}

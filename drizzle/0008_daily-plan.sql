@@ -1,0 +1,1 @@
+ALTER TABLE "study_plan" ADD COLUMN "daily_minutes" integer DEFAULT 45 NOT NULL;

@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { PageHeader, ProgressBar } from "@/components/ui";
+import { TodayCard } from "@/components/today";
+import { dueCount } from "@/lib/db/queries/flashcards";
 import { planView } from "@/lib/db/queries/plan";
 import { getDrill } from "@/lib/learning/drill-bank";
 import { CATEGORY_TITLES } from "@/lib/learning/drills";
-import { diagnosticDrills, PLAN_DAYS, ROUTINE } from "@/lib/learning/plan";
+import { DAILY_BUDGET_OPTIONS, diagnosticDrills, PLAN_DAYS, ROUTINE, todayPlan } from "@/lib/learning/plan";
 import { ROLES, VERDICT_TITLES } from "@/lib/learning/readiness";
-import { startPlanAction } from "./actions";
+import { setDailyMinutesAction, startPlanAction } from "./actions";
 
 export const metadata: Metadata = { title: "90-day plan" };
 
@@ -35,16 +37,20 @@ function Routine() {
 }
 
 export default async function PlanPage() {
-  const v = await planView();
+  const [v, due] = await Promise.all([planView(), dueCount()]);
 
   if (!v) {
     return (
       <>
-        <PageHeader title="90-day interview plan" subtitle="13 weeks: foundations, depth in your weakest areas, then full mock loops." back={{ href: "/practice", label: "Practice" }} />
+        <PageHeader
+          title="90-day interview plan"
+          subtitle="13 weeks: foundations, depth in your weakest areas, then full mock loops."
+          back={{ href: "/practice", label: "Practice" }}
+        />
         <section className="card mb-4 text-sm">
           <p>
-            Week 1 starts with a diagnostic: one timed drill in each of your target role&apos;s six most-tested areas. From week 5 the
-            depth blocks are ordered by your role-weighted gaps at that point, then fixed. Pick the role you are interviewing for:
+            Week 1 starts with a diagnostic: one timed drill in each of your target role&apos;s six most-tested areas. From week 5 the depth
+            blocks are ordered by your role-weighted gaps at that point, then fixed. Pick the role you are interviewing for:
           </p>
           <ul className="mt-3 flex flex-col gap-2">
             {ROLES.map((r) => (
@@ -72,6 +78,7 @@ export default async function PlanPage() {
   const current = weeks[week - 1];
   const finished = day > PLAN_DAYS;
   const diagnostic = diagnosticDrills(role);
+  const today = todayPlan({ weeks, day, dueCards: due, budgetMinutes: v.plan.dailyMinutes });
 
   return (
     <>
@@ -96,10 +103,37 @@ export default async function PlanPage() {
         </p>
       </section>
 
+      {!finished && (
+        <div className="mb-4">
+          <TodayCard today={today}>
+            <form action={setDailyMinutesAction} className="mt-3 border-t border-border pt-3" data-testid="daily-budget">
+              <p className="mb-2 text-xs text-muted">Daily time budget</p>
+              <div className="flex flex-wrap gap-2">
+                {DAILY_BUDGET_OPTIONS.map((m) => (
+                  <button
+                    key={m}
+                    type="submit"
+                    name="minutes"
+                    value={m}
+                    aria-pressed={m === today.budget}
+                    className={`min-h-11 min-w-11 rounded-xl px-3 text-sm font-medium ${m === today.budget ? "bg-accent text-white dark:text-bg" : "bg-surface-2"}`}
+                    data-testid={`budget-${m}`}
+                  >
+                    {m < 60 ? `${m}m` : `${m / 60}h`}
+                  </button>
+                ))}
+              </div>
+            </form>
+          </TodayCard>
+        </div>
+      )}
+
       {week === 1 && (
         <section className="card mb-4" data-testid="diagnostic">
           <h2 className="font-semibold">Diagnostic (do these first, timed)</h2>
-          <p className="mt-1 text-sm text-muted">Answer without looking anything up. A low score here is useful: it decides what weeks 5–10 cover first.</p>
+          <p className="mt-1 text-sm text-muted">
+            Answer without looking anything up. A low score here is useful: it decides what weeks 5–10 cover first.
+          </p>
           <ul className="mt-2 flex flex-col gap-1 text-sm">
             {diagnostic.map((slug) => {
               const d = getDrill(slug)!;
@@ -140,7 +174,10 @@ export default async function PlanPage() {
                 {w.items.map((it, i) => (
                   <li key={`${it.kind}-${i}`}>
                     <Link href={it.href} className="flex min-h-11 items-start gap-3 rounded-xl bg-surface-2 p-3 text-sm">
-                      <Icon name={it.done ? "check" : "circle"} className={`mt-0.5 size-4 shrink-0 ${it.done ? "text-accent" : "text-muted"}`} />
+                      <Icon
+                        name={it.done ? "check" : "circle"}
+                        className={`mt-0.5 size-4 shrink-0 ${it.done ? "text-accent" : "text-muted"}`}
+                      />
                       <span className="min-w-0">
                         <span className="block">
                           <span className="mr-2 text-xs text-muted">{KIND[it.kind]}</span>

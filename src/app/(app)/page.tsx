@@ -4,20 +4,24 @@ import { ProgressBar } from "@/components/ui";
 import { monthToDateSpend } from "@/lib/ai/budget";
 import { continueLesson, overallProgress } from "@/lib/db/queries/curriculum";
 import { dueCount } from "@/lib/db/queries/flashcards";
+import { todayView } from "@/lib/db/queries/plan";
+import { TodayCard } from "@/components/today";
 import { activitySummary } from "@/lib/db/queries/progress";
 import { lessonStats } from "@/lib/db/queries/library";
 import { revisionQueue, weakTopics } from "@/lib/learning/recommend";
 import { RevisionCard, WeakTopicsCard } from "@/components/recommendations";
 import { aiMode, env } from "@/lib/env";
+import { PLAN_DAYS } from "@/lib/learning/plan";
 
 export default async function DashboardPage() {
-  const [next, progress, activity, due, spent, stats] = await Promise.all([
+  const [next, progress, activity, due, spent, stats, today] = await Promise.all([
     continueLesson(),
     overallProgress(),
     activitySummary(),
     dueCount(),
     monthToDateSpend(),
     lessonStats(),
+    todayView(),
   ]);
   const weak = weakTopics(stats, 3);
   const revision = revisionQueue(stats, new Date(), 3);
@@ -32,14 +36,40 @@ export default async function DashboardPage() {
           <p className="text-sm text-muted">Firmware Academy</p>
           <h1 className="text-2xl font-bold">Keep building</h1>
         </div>
-        <div className="flex items-center gap-1 rounded-full bg-surface px-3 py-1.5 text-sm font-semibold shadow-sm ring-1 ring-border" title="Day streak">
+        <div
+          className="flex items-center gap-1 rounded-full bg-surface px-3 py-1.5 text-sm font-semibold shadow-sm ring-1 ring-border"
+          title="Day streak"
+        >
           <Icon name="flame" className={`size-5 ${activity.streak > 0 ? "text-orange-500" : "text-muted"}`} />
           <span data-testid="streak">{activity.streak}</span>
         </div>
       </header>
 
+      {today && today.day <= PLAN_DAYS ? (
+        <TodayCard today={today}>
+          <Link href="/plan" className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm text-accent" data-testid="today-plan-link">
+            Open week {today.week} of the plan
+            <Icon name="arrowRight" className="size-4" />
+          </Link>
+        </TodayCard>
+      ) : (
+        !today && (
+          <Link href="/plan" className="card flex items-center gap-3" data-testid="today-start-plan">
+            <Icon name="target" className="size-5 shrink-0 text-accent" />
+            <span className="min-w-0 flex-1 text-sm">
+              <span className="block font-semibold">Get a daily list</span>
+              <span className="block text-muted">Start the 90-day interview plan to see what to do today within your time budget.</span>
+            </span>
+            <Icon name="arrowRight" className="size-4 text-muted" />
+          </Link>
+        )
+      )}
+
       {next ? (
-        <Link href={`/lessons/${next.slug}`} className="card block bg-gradient-to-br from-accent-soft to-surface transition-transform active:scale-[0.99]">
+        <Link
+          href={`/lessons/${next.slug}`}
+          className="card block bg-gradient-to-br from-accent-soft to-surface transition-transform active:scale-[0.99]"
+        >
           <p className="text-xs font-semibold tracking-wide text-accent uppercase">
             {next.status === "in_progress" ? "Continue" : "Up next"}
           </p>
