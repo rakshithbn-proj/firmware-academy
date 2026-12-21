@@ -1,6 +1,15 @@
 // Deterministic stand-ins for Claude, used when AI_MOCK=1 or no API key is configured.
 // They let tests, CI and keyless dev sessions exercise every AI flow with zero cost.
-import type { DebugAnalysisOutput, DesignReviewOutput, SourceLessonOutput, FlashcardsOutput, LessonOutput, QuizOutput } from "./schemas";
+import type {
+  CodeReviewOutput,
+  DebugAnalysisOutput,
+  DesignReviewOutput,
+  DrillFeedbackOutput,
+  SourceLessonOutput,
+  FlashcardsOutput,
+  LessonOutput,
+  QuizOutput,
+} from "./schemas";
 import type { LessonContext } from "./prompts";
 
 export function mockLesson(l: LessonContext): LessonOutput {
@@ -173,5 +182,30 @@ export function mockDebugAnalysis(d: { kind: string; findings: string[]; lessonS
     ],
     // The second slug is not allowed: the caller must drop it.
     lessons: [...d.lessonSlugs.slice(0, 1), "not-a-real-lesson"],
+  };
+}
+
+export function mockDrillFeedback(d: { rubricIds: string[]; followUpIds: string[]; answer: string }): DrillFeedbackOutput {
+  const blank = !d.answer.trim();
+  return {
+    summary: `_(AI mock mode — no API call was made.)_ ${blank ? "The answer was blank." : "A first pass over the rubric."}`,
+    rubric: [
+      ...d.rubricIds.map((id, i) => ({ id, score: blank ? 0 : i === 0 ? 2 : 1, comment: "Mock evidence." })),
+      { id: "not-a-rubric-item", score: 2, comment: "Unknown id: must be dropped." },
+    ],
+    followUps: d.followUpIds.map((id) => ({ id, score: blank ? 0 : 7, comment: "Out-of-range score: must be clamped." })),
+    improvements: ["Lead with the root cause before the details.", "Name the concrete register or API you would use."],
+  };
+}
+
+export function mockCodeReview(d: { lines: number; status: string }): CodeReviewOutput {
+  return {
+    summary: `_(AI mock mode — no API call was made.)_ The tests ${d.status === "passed" ? "pass" : "do not all pass"}.`,
+    issues: [
+      { line: 1, severity: "risk", comment: "Mock issue on the first line." },
+      { line: d.lines + 100, severity: "bug", comment: "Out-of-range line: must be dropped." },
+      { line: null, severity: "style", comment: "Mock general comment." },
+    ],
+    nextStep: "Add a test for the boundary case.",
   };
 }

@@ -17,11 +17,18 @@ import { XP } from "@/lib/learning/streak";
 import { db } from "../client";
 import { drillAttempts, interviewSimulations, quizAttempts, quizzes } from "../schema";
 import { recordActivity } from "./progress";
+import { DrillFeedbackSchema, type DrillFeedbackOutput } from "@/lib/ai/schemas";
 
 export type DrillAttemptRow = typeof drillAttempts.$inferSelect;
 
 /** Start an attempt. Study mode opens straight on the review (model answer visible, never scored). */
-export async function startDrillAttempt(slug: string, mode: Mode, simulationId: number | null = null, now = new Date(), rand: () => number = Math.random) {
+export async function startDrillAttempt(
+  slug: string,
+  mode: Mode,
+  simulationId: number | null = null,
+  now = new Date(),
+  rand: () => number = Math.random,
+) {
   await requireSession();
   const drill = getDrill(slug);
   if (!drill) return null;
@@ -29,7 +36,15 @@ export async function startDrillAttempt(slug: string, mode: Mode, simulationId: 
   const followUpIds = study ? drill.followUps.map((f) => f.id) : pickFollowUps(drill, undefined, rand);
   const [row] = await db()
     .insert(drillAttempts)
-    .values({ drillSlug: slug, mode, simulationId, followUpIds, status: study ? "review" : "answering", startedAt: now, submittedAt: study ? now : null })
+    .values({
+      drillSlug: slug,
+      mode,
+      simulationId,
+      followUpIds,
+      status: study ? "review" : "answering",
+      startedAt: now,
+      submittedAt: study ? now : null,
+    })
     .returning({ id: drillAttempts.id });
   return row.id;
 }
@@ -42,7 +57,9 @@ export async function getDrillAttempt(id: number) {
   if (!drill) return null;
   const followUps = row.followUpIds.flatMap((fid) => drill.followUps.filter((f) => f.id === fid));
   const result = scoreAttempt(drill, row.followUpIds, row.selfScores, row.followUpScores);
-  return { ...row, drill, followUps, result, limitSec: timeLimitSec(drill, row.mode === "study" ? 0 : followUps.length) };
+  const parsed = row.aiFeedback == null ? null : DrillFeedbackSchema.safeParse(row.aiFeedback);
+  const feedback = parsed?.success ? parsed.data : null;
+  return { ...row, drill, followUps, result, feedback, limitSec: timeLimitSec(drill, row.mode === "study" ? 0 : followUps.length) };
 }
 
 /** Main answer in; reveals the follow-ups. Idempotent once past this step. */
@@ -53,7 +70,12 @@ export async function submitMainAnswer(id: number, answer: string, now = new Dat
   if (a.status !== "answering") return true;
   await db()
     .update(drillAttempts)
-    .set({ answer: answer.slice(0, MAX_ANSWER_CHARS), answeredAt: now, status: a.followUps.length ? "follow_ups" : "review", submittedAt: a.followUps.length ? null : now })
+    .set({
+      answer: answer.slice(0, MAX_ANSWER_CHARS),
+      answeredAt: now,
+      status: a.followUps.length ? "follow_ups" : "review",
+      submittedAt: a.followUps.length ? null : now,
+    })
     .where(and(eq(drillAttempts.id, id), eq(drillAttempts.status, "answering")));
   if (!a.followUps.length) await recordActivity({ xp: XP.drillAttempt }, now);
   return true;
@@ -90,12 +112,20 @@ export async function saveDrillScores(id: number, selfScores: Record<string, unk
   return result;
 }
 
+/** Store AI rubric feedback (PW-21). Suggestions only: it never changes the self-scores or the score. */
+export async function saveDrillFeedback(id: number, feedback: DrillFeedbackOutput) {
+  await requireSession();
+  await db().update(drillAttempts).set({ aiFeedback: feedback }).where(eq(drillAttempts.id, id));
+}
+
 export async function drillHistory(limit = 20) {
   await requireSession();
   const rows = await db().select().from(drillAttempts).orderBy(desc(drillAttempts.startedAt), desc(drillAttempts.id)).limit(limit);
   return rows.flatMap((r) => {
     const d = getDrill(r.drillSlug);
-    return d ? [{ id: r.id, title: d.title, category: d.category, mode: r.mode, status: r.status, score: r.score, startedAt: r.startedAt }] : [];
+    return d
+      ? [{ id: r.id, title: d.title, category: d.category, mode: r.mode, status: r.status, score: r.score, startedAt: r.startedAt }]
+      : [];
   });
 }
 
@@ -132,7 +162,12 @@ export async function answerEvidence(now = new Date()): Promise<AnswerEvidence[]
   await requireSession();
   const since = new Date(now.getTime() - EVIDENCE_DAYS * 86_400_000);
   const rows = await db()
-    .select({ answers: quizAttempts.answers, confidence: quizAttempts.confidence, at: quizAttempts.createdAt, questions: quizzes.questions })
+    .select({
+      answers: quizAttempts.answers,
+      confidence: quizAttempts.confidence,
+      at: quizAttempts.createdAt,
+      questions: quizzes.questions,
+    })
     .from(quizAttempts)
     .innerJoin(quizzes, eq(quizAttempts.quizId, quizzes.id))
     .where(and(isNotNull(quizAttempts.confidence), gte(quizAttempts.createdAt, since)));
@@ -145,7 +180,8 @@ export async function answerEvidence(now = new Date()): Promise<AnswerEvidence[]
     });
   }
   for (const a of await attemptEvidence(now)) {
-    if (a.confidence === 0 || a.confidence === 1 || a.confidence === 2) out.push({ correct: (a.score ?? 0) >= PASS, confidence: a.confidence, at: a.startedAt });
+    if (a.confidence === 0 || a.confidence === 1 || a.confidence === 2)
+      out.push({ correct: (a.score ?? 0) >= PASS, confidence: a.confidence, at: a.startedAt });
   }
   return out;
 }
@@ -155,7 +191,10 @@ export async function startSimulation(roleSlug: string, now = new Date(), rand: 
   const role = getRole(roleSlug);
   const stats = drillStats(await attemptEvidence(now), now);
   const slugs = pickSimulation(role, drills, stats, now, rand);
-  const [row] = await db().insert(interviewSimulations).values({ role: role.slug, drillSlugs: slugs, startedAt: now }).returning({ id: interviewSimulations.id });
+  const [row] = await db()
+    .insert(interviewSimulations)
+    .values({ role: role.slug, drillSlugs: slugs, startedAt: now })
+    .returning({ id: interviewSimulations.id });
   return row.id;
 }
 
@@ -171,7 +210,8 @@ export async function getSimulation(id: number) {
     return [{ drill, attempt: attempt ? { id: attempt.id, status: attempt.status, score: attempt.score } : null }];
   });
   const scored = rounds.filter((r) => r.attempt?.score != null);
-  const mean = scored.length === rounds.length && rounds.length ? scored.reduce((s, r) => s + (r.attempt!.score as number), 0) / rounds.length : null;
+  const mean =
+    scored.length === rounds.length && rounds.length ? scored.reduce((s, r) => s + (r.attempt!.score as number), 0) / rounds.length : null;
   return { ...sim, role: getRole(sim.role), rounds, mean };
 }
 
@@ -188,12 +228,21 @@ export async function startSimulationRound(simulationId: number, slug: string, n
 
 export async function recentSimulations(limit = 5) {
   await requireSession();
-  const sims = await db().select().from(interviewSimulations).orderBy(desc(interviewSimulations.startedAt), desc(interviewSimulations.id)).limit(limit);
+  const sims = await db()
+    .select()
+    .from(interviewSimulations)
+    .orderBy(desc(interviewSimulations.startedAt), desc(interviewSimulations.id))
+    .limit(limit);
   if (!sims.length) return [];
   const attempts = await db()
     .select({ simulationId: drillAttempts.simulationId, score: drillAttempts.score })
     .from(drillAttempts)
-    .where(inArray(drillAttempts.simulationId, sims.map((s) => s.id)));
+    .where(
+      inArray(
+        drillAttempts.simulationId,
+        sims.map((s) => s.id),
+      ),
+    );
   return sims.map((s) => {
     const mine = attempts.filter((a) => a.simulationId === s.id);
     const done = mine.filter((a) => a.score !== null).length;

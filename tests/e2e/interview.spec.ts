@@ -81,3 +81,25 @@ test("a lesson links the drills that practise it, and one starts from the lesson
   await expect(page.getByTestId("study-note")).toBeVisible();
   await expect(page.getByTestId("model-answer")).toContainText("maxNumberOfBlockLength");
 });
+
+test("AI feedback on a drill is a suggestion the learner can apply, never the score itself (PW-21)", async ({ page }) => {
+  await page.goto("/lessons/uds-diagnostics");
+  await page.getByTestId("lesson-drill-uds-flash-nrc").getByRole("button", { name: "Timed" }).click();
+  await expect(page).toHaveURL(/\/interview\/attempt\/\d+$/);
+  await page.getByTestId("drill-answer").fill("NRC 0x31 on RequestDownload: the block length exceeds maxNumberOfBlockLength.");
+  await page.getByTestId("submit-answer").click();
+  await page.getByTestId("follow-up-answer-0").fill("Check the security access level first.");
+  await page.getByTestId("drill-confidence-1").click();
+  await page.getByTestId("submit-follow-ups").click();
+
+  await page.getByTestId("request-drill-feedback").click();
+  await expect(page.getByTestId("drill-feedback-summary")).toContainText("AI mock mode");
+  await expect(page.getByTestId("drill-ai-feedback")).toContainText("AI-written suggestions");
+  await expect(page.getByTestId("drill-score")).toHaveText("Rate below");
+  await expect(page.getByTestId("ai-suggested").first()).toContainText("AI suggests: Covered");
+
+  await page.getByTestId("apply-ai-scores").click();
+  await expect(page.getByTestId("drill-score")).toHaveText("Rate below"); // nothing saved yet
+  await page.getByTestId("save-drill-scores").click();
+  await expect(page.getByTestId("drill-score")).not.toHaveText("Rate below");
+});

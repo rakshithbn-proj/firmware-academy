@@ -33,7 +33,10 @@ test("browse a repository pinned to a commit and make an AI lesson with validate
   // Whole excerpt + the mock's in-range citation; its out-of-range citation (L65–75) was dropped.
   const citations = page.getByTestId("citations").locator(":scope > li");
   await expect(citations).toHaveCount(2);
-  await expect(citations.first().getByRole("link")).toHaveAttribute("href", `https://github.com/acme/firmware/blob/${SHA}/src/uart.c#L9-L15`);
+  await expect(citations.first().getByRole("link")).toHaveAttribute(
+    "href",
+    `https://github.com/acme/firmware/blob/${SHA}/src/uart.c#L9-L15`,
+  );
   await expect(citations.first()).toContainText("UART_DR = (uint32_t)c;");
   await expect(page.getByTestId("citations")).not.toContainText("L65");
 
@@ -53,7 +56,10 @@ test("GitHub errors are explained", async ({ page }) => {
 test("attributes code to the repository's licence at the pinned commit, and a file's own SPDX tag (PW-19)", async ({ page }) => {
   await page.goto(`/explore/acme/firmware?sha=${SHA}&ref=main`);
   await expect(page.getByTestId("repo-licence")).toContainText("MIT License (MIT)");
-  await expect(page.getByTestId("repo-licence").getByRole("link")).toHaveAttribute("href", `https://github.com/acme/firmware/blob/${SHA}/LICENSE`);
+  await expect(page.getByTestId("repo-licence").getByRole("link")).toHaveAttribute(
+    "href",
+    `https://github.com/acme/firmware/blob/${SHA}/LICENSE`,
+  );
 
   await page.goto(`/explore/acme/firmware?sha=${SHA}&ref=main&path=src/gpio.c`);
   await expect(page.getByTestId("file-spdx")).toContainText("SPDX-License-Identifier: GPL-2.0-only OR MIT");

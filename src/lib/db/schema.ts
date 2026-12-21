@@ -345,6 +345,8 @@ export const exerciseSubmissions = pgTable(
     passed: integer("passed").notNull().default(0),
     total: integer("total").notNull().default(0),
     output: text("output").notNull().default(""),
+    /** AI code review of this submission (PW-21). */
+    aiReview: jsonb("ai_review"),
     createdAt: createdAt(),
   },
   (t) => [index("exercise_submission_ex_idx").on(t.exerciseId, t.createdAt)],
@@ -416,6 +418,8 @@ export const drillAttempts = pgTable(
     followUpScores: jsonb("follow_up_scores").$type<Record<string, number>>().notNull().default(sql`'{}'::jsonb`),
     /** Combined 0–1, frozen once every item is rated (so later rubric edits do not rewrite history). */
     score: real("score"),
+    /** AI rubric feedback (PW-21): suggestions shown beside the self-scores, never the official score. */
+    aiFeedback: jsonb("ai_feedback"),
     startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
     answeredAt: timestamp("answered_at", { withTimezone: true }),
     submittedAt: timestamp("submitted_at", { withTimezone: true }),

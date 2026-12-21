@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Markdown } from "@/components/markdown";
+import { ActionButton } from "@/components/action-button";
 import { PageHeader } from "@/components/ui";
+import { aiMode } from "@/lib/env";
+import { requestDrillFeedbackAction } from "../../actions";
 import { lessonTitles } from "@/lib/db/queries/curriculum";
 import { getDrillAttempt } from "@/lib/db/queries/interview";
-import { CATEGORY_TITLES, CONFIDENCE_LABELS, formatClock, LEVEL_TITLES, MODE_TITLES } from "@/lib/learning/drills";
+import { CATEGORY_TITLES, CONFIDENCE_LABELS, formatClock, LEVEL_TITLES, MODE_TITLES, SCORE_LABELS } from "@/lib/learning/drills";
 import { AnswerStep, DrillSelfScore, FollowUpStep } from "./workspace";
 
 export const metadata: Metadata = { title: "Interview drill" };
@@ -18,7 +21,9 @@ export default async function DrillAttemptPage({ params }: { params: Promise<{ a
   if (!a) notFound();
   const d = a.drill;
   const timed = a.mode === "timed";
-  const back = a.simulationId ? { href: `/interview/loop/${a.simulationId}`, label: "Mock loop" } : { href: "/interview", label: "Interview readiness" };
+  const back = a.simulationId
+    ? { href: `/interview/loop/${a.simulationId}`, label: "Mock loop" }
+    : { href: "/interview", label: "Interview readiness" };
 
   const header = (
     <PageHeader
@@ -158,6 +163,58 @@ export default async function DrillAttemptPage({ params }: { params: Promise<{ a
       </section>
 
       {!study && (
+        <section className="card mb-4 flex flex-col gap-3" data-testid="drill-ai-feedback">
+          <h2 className="font-semibold">AI feedback</h2>
+          {a.feedback ? (
+            <>
+              <p className="text-xs text-muted">AI-written suggestions. Your own scores below are the ones that count.</p>
+              <p className="text-sm" data-testid="drill-feedback-summary">
+                {a.feedback.summary}
+              </p>
+              <ul className="flex flex-col gap-2 text-sm">
+                {[
+                  ...a.feedback.rubric.map((f) => ({ ...f, label: d.rubric.find((r) => r.id === f.id)?.label ?? f.id })),
+                  ...a.feedback.followUps.map((f) => ({ ...f, label: a.followUps.find((x) => x.id === f.id)?.question ?? f.id })),
+                ].map((f) => (
+                  <li key={f.id} data-testid="drill-feedback-item">
+                    <span className="font-medium">{SCORE_LABELS[f.score]}</span> — {f.label}
+                    <span className="block text-xs text-muted">{f.comment}</span>
+                  </li>
+                ))}
+              </ul>
+              <div>
+                <h3 className="text-sm font-medium">Say it better next time</h3>
+                <ul className="mt-1 list-disc pl-5 text-sm">
+                  {a.feedback.improvements.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </div>
+            </>
+          ) : aiMode() === "off" ? (
+            <p className="text-sm text-muted" data-testid="drill-feedback-off">
+              AI feedback is unavailable on this server (no API key). The reference answer and the rubric are the full review.
+            </p>
+          ) : (
+            <>
+              <p className="text-sm text-muted">
+                Ask the AI to score your answer against the rubric and follow-up key points
+                {aiMode() === "mock" ? " (mock mode: no real AI call)" : ""}. Its scores are suggestions; yours count.
+              </p>
+              <ActionButton
+                action={requestDrillFeedbackAction}
+                fields={{ id: String(a.id) }}
+                label="Get AI feedback"
+                pendingLabel="Reading your answer…"
+                icon="sparkles"
+                testId="request-drill-feedback"
+              />
+            </>
+          )}
+        </section>
+      )}
+
+      {!study && (
         <>
           <h2 className="mb-2 text-lg font-semibold">Score yourself</h2>
           <p className="mb-3 text-sm text-muted">
@@ -170,6 +227,8 @@ export default async function DrillAttemptPage({ params }: { params: Promise<{ a
               followUps={a.followUps.map((f) => ({ id: f.id, label: f.question }))}
               initialSelf={a.selfScores}
               initialFollowUps={a.followUpScores}
+              suggestedSelf={a.feedback ? Object.fromEntries(a.feedback.rubric.map((f) => [f.id, f.score])) : undefined}
+              suggestedFollowUps={a.feedback ? Object.fromEntries(a.feedback.followUps.map((f) => [f.id, f.score])) : undefined}
             />
           </div>
         </>

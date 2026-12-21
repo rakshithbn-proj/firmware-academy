@@ -24,8 +24,8 @@ export default async function LoopPage({ params }: { params: Promise<{ loop: str
         back={{ href: `/interview?role=${sim.role.slug}`, label: "Interview readiness" }}
       />
       <p className="mb-4 text-sm text-muted">
-        Take the rounds in order without looking anything up. Score each round honestly before moving on; the loop result appears when
-        every round is scored.
+        Take the rounds in order without looking anything up. Score each round honestly before moving on; the loop result appears when every
+        round is scored.
       </p>
       <ol className="mb-6 flex flex-col gap-3" data-testid="loop-rounds">
         {sim.rounds.map((r, i) => (
@@ -52,7 +52,11 @@ export default async function LoopPage({ params }: { params: Promise<{ loop: str
                 <form action={startRoundAction}>
                   <input type="hidden" name="loop" value={sim.id} />
                   <input type="hidden" name="drill" value={r.drill.slug} />
-                  <button type="submit" className={next?.drill.slug === r.drill.slug ? "btn-primary" : "btn-secondary"} data-testid={`start-round-${i}`}>
+                  <button
+                    type="submit"
+                    className={next?.drill.slug === r.drill.slug ? "btn-primary" : "btn-secondary"}
+                    data-testid={`start-round-${i}`}
+                  >
                     Start
                   </button>
                 </form>

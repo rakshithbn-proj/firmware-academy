@@ -7,7 +7,16 @@ import { aiMode, aiMockEnabled, env } from "@/lib/env";
 import { assertWithinBudget, recordUsage } from "./budget";
 import { chunk } from "./mock";
 
-export type Feature = "tutor" | "lesson" | "quiz" | "flashcards" | "design_review" | "source_lesson" | "debug_analysis";
+export type Feature =
+  | "tutor"
+  | "lesson"
+  | "quiz"
+  | "flashcards"
+  | "design_review"
+  | "source_lesson"
+  | "debug_analysis"
+  | "drill_feedback"
+  | "code_review";
 export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 
 /** Server-side refusal fallbacks (re-run on a fallback model if the primary declines). */

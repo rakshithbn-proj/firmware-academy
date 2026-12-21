@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ActionButton } from "@/components/action-button";
 import { Markdown } from "@/components/markdown";
 import { PageHeader } from "@/components/ui";
-import { getExercise, runnerConfigured } from "@/lib/db/queries/exercises";
+import { getExercise, parseCodeReview, runnerConfigured } from "@/lib/db/queries/exercises";
+import { aiMode } from "@/lib/env";
+import { reviewSubmissionAction } from "./actions";
 import { Workspace } from "./workspace";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -17,6 +20,9 @@ export default async function ExercisePage({ params }: Props) {
   const ex = await getExercise((await params).slug);
   if (!ex) notFound();
   const solved = ex.recent.some((s) => s.status === "passed");
+  const latest = ex.recent[0];
+  const review = latest ? parseCodeReview(latest.aiReview) : null;
+  const mode = aiMode();
   return (
     <>
       <PageHeader
@@ -57,6 +63,51 @@ export default async function ExercisePage({ params }: Props) {
           recent={ex.recent.map((s) => ({ id: s.id, status: s.status, passed: s.passed, total: s.total, at: s.createdAt.toISOString() }))}
         />
       </div>
+      {latest && (
+        <section className="card mt-4 flex flex-col gap-3" data-testid="code-review">
+          <h2 className="font-semibold">Code review of your latest run</h2>
+          <p className="text-xs text-muted">
+            Run from {latest.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC: {latest.status.replace("_", " ")} ({latest.passed}
+            /{latest.total} tests).
+          </p>
+          {review ? (
+            <>
+              <p className="text-xs text-muted">AI-written: check each point against your code and the test output.</p>
+              <p className="text-sm" data-testid="code-review-summary">
+                {review.summary}
+              </p>
+              {review.issues.length > 0 && (
+                <ul className="flex flex-col gap-2 text-sm">
+                  {review.issues.map((i, n) => (
+                    <li key={n} data-testid="code-review-issue">
+                      <span className="chip mr-2">{i.severity}</span>
+                      {i.line !== null && <span className="mr-1 font-mono text-xs">L{i.line}</span>}
+                      {i.comment}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="text-sm">
+                <span className="font-medium">Next: </span>
+                {review.nextStep}
+              </p>
+            </>
+          ) : mode === "off" ? (
+            <p className="text-sm text-muted" data-testid="code-review-off">
+              AI review is unavailable on this server (no API key). The tests, hints and reference solution still work.
+            </p>
+          ) : (
+            <ActionButton
+              action={reviewSubmissionAction}
+              fields={{ slug: ex.slug, submission: String(latest.id) }}
+              label={`Review this code${mode === "mock" ? " (mock)" : ""}`}
+              pendingLabel="Reviewing…"
+              icon="sparkles"
+              testId="request-code-review"
+            />
+          )}
+        </section>
+      )}
     </>
   );
 }

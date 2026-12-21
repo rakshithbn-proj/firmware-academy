@@ -67,6 +67,35 @@ export const DebugAnalysisSchema = z.object({
 });
 export type DebugAnalysisOutput = z.infer<typeof DebugAnalysisSchema>;
 
+const ScoredItem = z.object({
+  id: z.string().describe("The item id, copied exactly"),
+  score: z.number().int().describe("0 = missed, 1 = partly covered, 2 = fully covered"),
+  comment: z.string().describe("One sentence of evidence from the learner's answer"),
+});
+
+export const DrillFeedbackSchema = z.object({
+  summary: z.string().describe("2-3 sentences: how an interviewer would read this answer"),
+  rubric: z.array(ScoredItem).describe("One entry per rubric item"),
+  followUps: z.array(ScoredItem).describe("One entry per follow-up question"),
+  improvements: z.array(z.string()).describe("2-4 concrete things to say differently next time, most important first"),
+});
+export type DrillFeedbackOutput = z.infer<typeof DrillFeedbackSchema>;
+
+export const CodeReviewSchema = z.object({
+  summary: z.string().describe("2-3 sentences on the code and the test result"),
+  issues: z
+    .array(
+      z.object({
+        line: z.number().int().nullable().describe("Line number in the submitted code, or null if not tied to one line"),
+        severity: z.enum(["bug", "risk", "style"]),
+        comment: z.string().describe("What is wrong and why, without writing the fix in full"),
+      }),
+    )
+    .describe("0-6 issues, most serious first"),
+  nextStep: z.string().describe("The single most useful thing to try next"),
+});
+export type CodeReviewOutput = z.infer<typeof CodeReviewSchema>;
+
 export type SourceLessonOutput = z.infer<typeof SourceLessonSchema>;
 
 export type DesignReviewOutput = z.infer<typeof DesignReviewSchema>;

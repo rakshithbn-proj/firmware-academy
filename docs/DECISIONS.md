@@ -392,3 +392,18 @@ Code shown in the source explorer and quoted in source lessons now carries attri
   no use for them later, so they live only in the request. Usage and cost are still recorded.
 - **Not chosen:** symbolising addresses (needs an ELF/vmlinux upload and a toolchain on the server), and
   a chat-style flow (the tutor already exists; a structured result is easier to check).
+
+## ADR-040 — AI feedback on drills and code suggests, the learner decides (PW-21)
+- **Self-scores stay authoritative.** Readiness and drill history come from scores the learner saves.
+  AI rubric feedback is stored separately (`drill_attempt.ai_feedback`) and shown as "AI suggests" per
+  row, with a button that fills the suggestions in; nothing is saved until the learner saves. This
+  keeps one source of truth, avoids readiness changing when a model changes, and still removes most of
+  the effort of honest self-scoring.
+- **Validated output.** Only rubric and follow-up ids from the drill are kept (first entry wins);
+  scores are rounded and clamped to 0–2. Answers are fenced as untrusted text in the prompt.
+- **Code review reviews a run, not the editor.** It reviews a stored submission with its test result,
+  so the review matches what was tested. The prompt asks for the idea of a fix, not the full solution
+  (the reference solution is already one click away and stays a deliberate choice). Line references
+  outside the submitted code are dropped.
+- **Not chosen:** an AI interviewer that asks its own follow-ups (the curated follow-ups with key points
+  are checkable; free follow-ups are not), and automatic review on every run (cost).

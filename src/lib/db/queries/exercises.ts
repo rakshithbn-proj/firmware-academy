@@ -1,4 +1,5 @@
 import "server-only";
+import { CodeReviewSchema, type CodeReviewOutput } from "@/lib/ai/schemas";
 import { requireSession } from "@/lib/auth/session";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { env } from "@/lib/env";
@@ -35,7 +36,12 @@ export async function runOnRunner(code: string, tests: string): Promise<RunResul
   }
   if (!res.ok) throw new RunnerUnavailableError(`The code runner returned an error (${res.status}).`);
   const body = (await res.json()) as RunResult;
-  return { status: body.status, passed: Number(body.passed) || 0, total: Number(body.total) || 0, output: String(body.output ?? "").slice(0, 20_000) };
+  return {
+    status: body.status,
+    passed: Number(body.passed) || 0,
+    total: Number(body.total) || 0,
+    output: String(body.output ?? "").slice(0, 20_000),
+  };
 }
 
 export async function listExercises() {
@@ -67,7 +73,11 @@ export async function exerciseSummary() {
 
 export async function exercisesForLesson(lessonId: number) {
   await requireSession();
-  return db().select({ slug: exercises.slug, title: exercises.title, difficulty: exercises.difficulty }).from(exercises).where(eq(exercises.lessonId, lessonId)).orderBy(asc(exercises.position));
+  return db()
+    .select({ slug: exercises.slug, title: exercises.title, difficulty: exercises.difficulty })
+    .from(exercises)
+    .where(eq(exercises.lessonId, lessonId))
+    .orderBy(asc(exercises.position));
 }
 
 export async function getExercise(slug: string) {
@@ -102,9 +112,24 @@ export async function recordSubmission(exerciseId: number, code: string, r: RunR
     .from(exerciseSubmissions)
     .where(and(eq(exerciseSubmissions.exerciseId, exerciseId), eq(exerciseSubmissions.status, "passed")))
     .limit(1);
-  await db().insert(exerciseSubmissions).values({ exerciseId, code, status: r.status, passed: r.passed, total: r.total, output: r.output, createdAt: now });
+  await db()
+    .insert(exerciseSubmissions)
+    .values({ exerciseId, code, status: r.status, passed: r.passed, total: r.total, output: r.output, createdAt: now });
   await saveDraft(exerciseId, code);
   const firstPass = r.status === "passed" && !prior;
   await recordActivity({ xp: firstPass ? XP.exerciseSolved : XP.exerciseAttempt }, now);
   return { firstPass };
+}
+
+/** Store an AI code review on a submission (PW-21). */
+export async function saveCodeReview(submissionId: number, review: CodeReviewOutput) {
+  await requireSession();
+  await db().update(exerciseSubmissions).set({ aiReview: review }).where(eq(exerciseSubmissions.id, submissionId));
+}
+
+/** A stored review, or null when there is none or it no longer matches the schema. */
+export function parseCodeReview(raw: unknown): CodeReviewOutput | null {
+  if (raw == null) return null;
+  const r = CodeReviewSchema.safeParse(raw);
+  return r.success ? r.data : null;
 }

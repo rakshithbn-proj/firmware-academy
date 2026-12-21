@@ -60,6 +60,12 @@ test("coding exercise: failing and passing runs through the isolated runner", as
   await expect(page.getByTestId("run-result")).toContainText("All tests passed");
   await expect(page.getByTestId("run-result")).toContainText("+30 XP");
 
+  // AI review of the latest run (PW-21, mock): line references outside the code are dropped.
+  await expect(page.getByTestId("code-review")).toContainText("passed");
+  await page.getByTestId("request-code-review").click();
+  await expect(page.getByTestId("code-review-summary")).toContainText("AI mock mode");
+  await expect(page.getByTestId("code-review-issue")).toHaveCount(2);
+
   // Draft persisted; solved state shows in the list and on the practice hub.
   await page.reload();
   await expect(page.getByTestId("code-editor")).toHaveValue(ex.solution);
