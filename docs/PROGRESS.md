@@ -425,6 +425,18 @@ check now waits up to 2 minutes.
   replay, back-dated XP, rejection, transaction rollback), 2 E2E (offline quiz synced on reconnect;
   offline note and completion surviving a reload). Not covered: note deletion, reviews, drills, Studio.
 
+### 2026-12-21 — Phase 2 (audit follow-up): PW-12, search page
+- New `/search?q=` page: the local BM25 index (`src/lib/learning/search.ts`) over every lesson section,
+  server-rendered, no AI call, so it works with the tutor off. Up to 25 hits, each linking to
+  `/lessons/<slug>#<anchor>` with a plain-text excerpt; lessons whose body is AI-written carry an
+  "AI-written" label (`searchCorpus()` now returns `contentSource`).
+- `parseSearchQuery` normalises `?q=` (first value, whitespace collapsed, 200-character cap).
+- Linked from the Learn header (search icon), the More page and the desktop sidebar; the Learn tab
+  stays highlighted on `/search`.
+- Tests: 5 unit (query parsing, stop-word-only query), 4 E2E (search from Learn and open the hit at
+  its anchor; no-match message with markup shown as text; reachable from More; the roadmap check
+  that "dma_map_single" ranks `linux-dma-api` first).
+
 ## Next up (backlog)
 
 - Applied drills for MISRA/static analysis, DO-254 and SOTIF, so those concepts reach "covered".

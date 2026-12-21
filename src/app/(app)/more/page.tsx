@@ -6,9 +6,15 @@ import { PageHeader } from "@/components/ui";
 export const metadata: Metadata = { title: "More" };
 
 const LINKS = [
+  { href: "/search", icon: "search", title: "Search lessons", body: "Find any section in any lesson. Local search, no AI." },
   { href: "/plan", icon: "target", title: "90-day interview plan", body: "Diagnostic, weekly focus, daily routine and progress." },
   { href: "/library", icon: "note", title: "Notes, bookmarks & history", body: "Everything you've written, saved and read." },
-  { href: "/explore", icon: "github", title: "Source explorer", body: "Read real firmware and kernel code from GitHub, pinned to a commit." },
+  {
+    href: "/explore",
+    icon: "github",
+    title: "Source explorer",
+    body: "Read real firmware and kernel code from GitHub, pinned to a commit.",
+  },
   { href: "/downloads", icon: "download", title: "Offline lessons", body: "Download tracks to read without a connection." },
   { href: "/coverage", icon: "check", title: "Curriculum coverage", body: "Which lessons are complete, partial or planned." },
   { href: "/settings", icon: "settings", title: "Settings", body: "AI status, budget, install and sign out." },
