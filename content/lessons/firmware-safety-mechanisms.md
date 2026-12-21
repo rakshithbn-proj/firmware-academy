@@ -191,3 +191,10 @@ steering at speed is itself dangerous; the safe state may be a reduced-assist mo
 handle. Firmware implements the reaction chain: detect, decide, act within the FTTI, record a diagnostic
 trouble code, and signal the driver where required. Test the chain end to end by injecting each fault
 type, since a mechanism that detects a fault but reacts too slowly or wrongly provides no safety.
+
+## References
+
+- ISO 26262-5:2018, Annex D, *Evaluation of the diagnostic coverage* (mechanisms and their achievable coverage).
+- ISO 26262-6:2018, Annex D, *Freedom from interference between software elements* (timing, memory, exchange of information).
+- AUTOSAR, *E2E Protocol Specification* (AUTOSAR_PRS_E2EProtocol) and *Specification of Watchdog Manager* (AUTOSAR_SWS_WatchdogManager).
+- ISO 26262-11:2018, *Guidelines on application of ISO 26262 to semiconductors* (lockstep cores, ECC, hardware safety mechanisms).

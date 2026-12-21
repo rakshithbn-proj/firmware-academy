@@ -164,3 +164,9 @@ Measure before optimising:
 Common wins: drop the boot delay and unused probing in U-Boot; `quiet` on a slow serial console;
 remove drivers the board does not have; build the storage and root filesystem drivers into the kernel;
 defer non-essential services until after the application starts.
+
+## References
+
+- Linux kernel `Documentation/admin-guide/kernel-parameters.rst` and `Documentation/filesystems/ramfs-rootfs-initramfs.rst`.
+- Linux kernel `Documentation/arch/arm64/booting.rst` (registers and the device tree pointer at kernel entry).
+- U-Boot documentation (docs.u-boot.org), "Booting from a FIT image" and the `bootm`/`booti` commands.

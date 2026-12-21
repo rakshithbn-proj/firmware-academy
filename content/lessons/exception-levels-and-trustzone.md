@@ -70,3 +70,9 @@ BL31.
   secure memory map.
 - Armv9's Confidential Compute Architecture adds a Realm world (managed by RMM firmware) beside Secure
   and Non-secure. The same principles apply.
+
+## References
+
+- Arm, *Arm Architecture Reference Manual for A-profile architecture* (DDI 0487), chapters on exception levels and Security states.
+- Arm, *SMC Calling Convention* (DEN 0028) and *Power State Coordination Interface* (DEN 0022).
+- Trusted Firmware-A documentation (trustedfirmware-a.readthedocs.io) and OP-TEE documentation (optee.readthedocs.io).

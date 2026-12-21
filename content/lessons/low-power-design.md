@@ -99,3 +99,8 @@ or a source-measure unit. Then:
 - Let DMA and low-power peripherals do the waiting while the core sleeps.
 - Put power budgets in the requirements: average current, sleep floor and peak current, which the
   battery and regulator must be able to deliver.
+
+## References
+
+- Arm, *Cortex-M4 Devices Generic User Guide* (DUI 0553), "Power management" (WFI, WFE, SLEEPDEEP, sleep-on-exit).
+- E. White, *Making Embedded Systems*, 2nd edition (O'Reilly, 2024), chapter on reducing power consumption.

@@ -259,3 +259,10 @@ requirement for new vehicles in the markets that apply them, rather than a good 
   compromised gateway can install anything everywhere.
 - **No record of what was installed**, so the backend's view of the fleet drifts from reality and
   recalls can't be targeted.
+
+## References
+
+- Uptane Alliance, *Uptane Standard for Design and Implementation*, version 2.1.0 (uptane.org).
+- UNECE, *UN Regulation No. 156 — Software update and software update management system*.
+- The Update Framework, *TUF Specification* (theupdateframework.io), which Uptane builds on.
+- ISO 24089:2023, *Road vehicles — Software update engineering*.

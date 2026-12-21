@@ -216,3 +216,9 @@ hard sub-10 µs deadlines or safety certification often split the work: Linux on
 for networking, UI and logging, and the hard real-time loop on a Cortex-M or Cortex-R core in the same
 SoC, running an RTOS or bare-metal code, talking to Linux through shared memory and a mailbox
 (remoteproc and RPMsg).
+
+## References
+
+- Linux kernel `Documentation/core-api/real-time/` (PREEMPT_RT differences for kernel code).
+- rt-tests, `cyclictest` documentation (git.kernel.org/pub/scm/utils/rt-tests/rt-tests.git).
+- Linux kernel `Documentation/admin-guide/kernel-parameters.rst` (`isolcpus`, `nohz_full`, `rcu_nocbs`).

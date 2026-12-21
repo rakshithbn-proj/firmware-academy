@@ -164,3 +164,9 @@ point at 12 / 14 ≈ 86 %.
 5. Read the error counters and the last error code register. They say what kind of error is happening.
 6. Use a CAN interface on a laptop (a USB-CAN adapter with SocketCAN's `candump` on Linux, for
    example) to see the actual traffic and error frames.
+
+## References
+
+- ISO 11898-1:2024, *Road vehicles — Controller area network (CAN) — Part 1: Data link layer and physical coding sublayer*, and ISO 11898-2:2024 (high-speed physical medium attachment).
+- Bosch, *CAN Specification*, version 2.0 (1991).
+- CAN in Automation, CiA 601-3, *CAN FD system design — Recommendation for bit timing* (also applies to choosing sample points for classical CAN).

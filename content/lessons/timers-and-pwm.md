@@ -164,3 +164,8 @@ wrapped between the two captures, as long as the pulse is shorter than one full 
 - **One-pulse mode**: the counter stops after one period, producing a single pulse of precise width.
 - **Triggering other peripherals**: an update or compare event can start an ADC conversion or a DMA
   transfer, so sampling happens at exact intervals without the CPU.
+
+## References
+
+- STMicroelectronics, *RM0090: STM32F405/415, STM32F407/417, STM32F427/437 and STM32F429/439 reference manual*, chapters on the advanced-control and general-purpose timers.
+- STMicroelectronics, *AN4776: General-purpose timer cookbook for STM32 microcontrollers*.

@@ -131,3 +131,8 @@ A typical continuous-sampling design:
 Calibrate where it matters. Many ADCs have a built-in self-calibration that should run after power-up
 (on STM32 families that support it, before enabling the ADC). For absolute accuracy, measure known
 reference voltages during production test and store offset and gain corrections.
+
+## References
+
+- W. Kester (ed.), *Data Conversion Handbook* (Analog Devices / Newnes, 2005).
+- STMicroelectronics, *AN2834: How to get the best ADC accuracy in STM32 microcontrollers*.

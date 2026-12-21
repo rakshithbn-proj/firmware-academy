@@ -141,3 +141,9 @@ Call it from a periodic timer tick or RTOS task. If you need the button to wake 
 use the edge interrupt only as a wake-up: disable it in the handler, then let the sampled debouncer
 decide what happened, and re-enable it once the button is released. An RC filter feeding a
 Schmitt-trigger input helps too, but software filtering is still needed for reliable results.
+
+## References
+
+- STMicroelectronics, *RM0090: STM32F405/415, STM32F407/417, STM32F427/437 and STM32F429/439 reference manual*, chapter "General-purpose I/Os (GPIO)".
+- STMicroelectronics, *AN4899: STM32 GPIO configuration for hardware settings and low-power consumption*.
+- J. Ganssle, *A Guide to Debouncing* (ganssle.com, 2008).

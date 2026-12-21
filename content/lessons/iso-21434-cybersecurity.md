@@ -178,3 +178,9 @@ consider, and requires reporting on monitoring activities to the approval author
   message that needed it is unprotected.
 - **No plan for after production**: no monitoring, no incident response, and no way to update the
   vulnerable ECU.
+
+## References
+
+- ISO/SAE 21434:2021, *Road vehicles — Cybersecurity engineering*; Clause 15 (TARA methods) and Annex G (attack feasibility rating).
+- UNECE, *UN Regulation No. 155 — Cyber security and cyber security management system*.
+- ISO/PAS 5112:2022, *Road vehicles — Guidelines for auditing cybersecurity engineering*.

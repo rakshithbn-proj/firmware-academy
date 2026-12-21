@@ -85,3 +85,8 @@ Use the **System Design Studio** (Practice → Design Studio). Each scenario has
 rubric. Do one scenario at 15 minutes, then repeat it at 45 a few days later.
 
 **Going deeper:** the full method, with verifiable requirements, closing budgets, trade studies and traceability, is in [System Architecture: From Requirements to a Defensible Design](/lessons/system-architecture-method).
+
+## References
+
+- E. White, *Making Embedded Systems*, 2nd edition (O'Reilly, 2024).
+- J. D. C. Little, "A Proof for the Queuing Formula: L = λW", *Operations Research* 9(3), 1961 (the budget arithmetic behind buffers and queues).

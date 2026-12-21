@@ -79,3 +79,10 @@ payloads, often in **zonal architectures** that carry IP traffic over CAN.
 - Fix the bit timing per network, not per ECU, and verify it with an oscilloscope at temperature extremes.
 - Reserve payload bytes for E2E protection (counter + CRC) and, if required, SecOC MAC truncations.
 - Keep a bus-load budget in the network database and recompute it on every change.
+
+## References
+
+- ISO 11898-1:2024, *Road vehicles — Controller area network (CAN) — Part 1: Data link layer and physical coding sublayer* (classical CAN, CAN FD and CAN XL).
+- Bosch, *CAN with Flexible Data-Rate Specification*, version 1.0 (2012), the original CAN FD definition.
+- CAN in Automation, CiA 610-1, *CAN XL specifications and test plans — Data link layer*.
+- CAN in Automation, CiA 601-3, *CAN FD system design — Recommendation for bit timing*.

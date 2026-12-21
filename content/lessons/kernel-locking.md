@@ -90,3 +90,9 @@ Enable **lockdep** (`CONFIG_PROVE_LOCKING`) on development kernels. It records e
 actually happens and reports a *possible* deadlock the first time two paths disagree, even if the
 deadlock never triggered. It also catches taking a non-irq-safe lock in an interrupt handler. Pair it with
 `CONFIG_DEBUG_ATOMIC_SLEEP` to catch sleeping under a spinlock.
+
+## References
+
+- Linux kernel `Documentation/kernel-hacking/locking.rst`, *Unreliable Guide To Locking*.
+- Linux kernel `Documentation/locking/lockdep-design.rst` and `Documentation/locking/mutex-design.rst`.
+- Linux kernel `Documentation/RCU/whatisRCU.rst`.

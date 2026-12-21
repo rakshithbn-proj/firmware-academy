@@ -91,3 +91,9 @@ Practical rules:
   as a fast ISR, can be placed in RAM (or ITCM on an M7) so its timing is predictable.
 - Measure. The difference between accelerator on and off is easy to see by toggling a GPIO around a
   loop and timing it with a logic analyser.
+
+## References
+
+- Arm, *ARMv7-M Architecture Reference Manual* (DDI 0403), "System address map".
+- STMicroelectronics, *RM0090: STM32F405/415, STM32F407/417, STM32F427/437 and STM32F429/439 reference manual*, sections on the memory map, bus matrix and flash access latency.
+- Arm, *AMBA 5 AHB Protocol Specification* (IHI 0033) and *AMBA APB Protocol Specification* (IHI 0024).

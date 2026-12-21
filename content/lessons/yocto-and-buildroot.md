@@ -155,3 +155,9 @@ Whichever tool you choose, the same practices separate a product build from a de
   answer "are we affected by this CVE?".
 - **Build an SDK.** `bitbake -c populate_sdk <image>` (Yocto) or `make sdk` (Buildroot) gives
   application developers the exact toolchain and libraries of the image, without building the image.
+
+## References
+
+- Yocto Project, *Yocto Project Reference Manual* and *Development Tasks Manual* (docs.yoctoproject.org).
+- Buildroot, *The Buildroot user manual* (buildroot.org/downloads/manual/manual.html).
+- Reproducible Builds project, documentation at reproducible-builds.org.

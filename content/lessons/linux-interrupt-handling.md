@@ -91,3 +91,9 @@ mustn't.
 - `/proc/irq/<n>/smp_affinity`: which CPUs may service it.
 - Threaded handlers show up as `irq/<n>-<name>` kernel threads, so their priority can be tuned. This
   matters with PREEMPT_RT.
+
+## References
+
+- Linux kernel `Documentation/core-api/genericirq.rst`.
+- Linux kernel `include/linux/interrupt.h` (`request_threaded_irq`, `IRQF_ONESHOT`).
+- J. Corbet, A. Rubini and G. Kroah-Hartman, *Linux Device Drivers*, 3rd edition (O'Reilly, 2005; APIs have since changed, concepts still hold), chapter 10.

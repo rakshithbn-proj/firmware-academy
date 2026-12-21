@@ -82,3 +82,9 @@ the wrap.
 2. Narrow types promote to `int` before arithmetic; cast back when you want narrow results.
 3. Never mix signed and unsigned in comparisons without thinking; enable `-Wall -Wextra`.
 4. Do bit operations and wrap-around arithmetic on unsigned types.
+
+## References
+
+- ISO/IEC 9899:2018, *Programming languages — C* (C17), §6.3.1.1 (integer promotions), §6.3.1.8 (usual arithmetic conversions) and §7.20 (`<stdint.h>`).
+- SEI CERT, *SEI CERT C Coding Standard*, rules INT30-C to INT36-C.
+- MISRA, *MISRA C:2023*, the essential type model (Rules 10.1–10.8).

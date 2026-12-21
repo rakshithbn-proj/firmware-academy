@@ -145,3 +145,9 @@ A practical rule: if a node is a simple actuator or sensor attached to one ECU, 
 control signals with moderate bandwidth, use CAN FD. If the function needs a fixed time grid and
 redundant channels and the vehicle platform already has FlexRay, use it; on new platforms, the same
 requirements are usually met with Ethernet and TSN.
+
+## References
+
+- ISO 17987 series, *Road vehicles — Local Interconnect Network (LIN)* (Parts 1–8), and the LIN Specification Package 2.2A it is based on.
+- ISO 17458 series, *Road vehicles — FlexRay communications system* (Parts 1–5).
+- FlexRay Consortium, *FlexRay Communications System Protocol Specification*, version 3.0.1 (2010).

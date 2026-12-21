@@ -140,3 +140,9 @@ traceability just like ISO 26262 safety mechanisms.
   automated driving.
 - **No field monitoring loop**, so triggering conditions discovered by customers never reach the
   development team.
+
+## References
+
+- ISO 21448:2022, *Road vehicles — Safety of the intended functionality*.
+- ISO 34502:2022, *Road vehicles — Test scenarios for automated driving systems — Scenario based safety evaluation framework*.
+- UL 4600, *Standard for Evaluation of Autonomous Products*, 3rd edition (2023).

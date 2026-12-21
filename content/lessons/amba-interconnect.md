@@ -132,3 +132,8 @@ BusFault**, with no valid fault address. Both make the instruction in the crash 
 look. While debugging, making such accesses precise helps: on Cortex-M, disabling write buffering
 (`DISDEFWBUF` in `SCnSCB->ACTLR` on M3/M4) turns imprecise faults into precise ones, as the HardFault
 analysis lesson describes.
+
+## References
+
+- Arm, *AMBA AXI and ACE Protocol Specification* (IHI 0022).
+- Arm, *AMBA 5 AHB Protocol Specification* (IHI 0033) and *AMBA APB Protocol Specification* (IHI 0024).

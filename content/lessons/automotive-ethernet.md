@@ -161,3 +161,10 @@ lessons cover how these choices follow from a threat analysis.
   client and server.
 - **Occasional latency spikes on control traffic**: no traffic shaping or priorities, so control frames
   queue behind bulk transfers such as software downloads.
+
+## References
+
+- IEEE 802.3bw-2015 (100BASE-T1), IEEE 802.3bp-2016 (1000BASE-T1) and IEEE 802.3cg-2019 (10BASE-T1S).
+- AUTOSAR, *SOME/IP Protocol Specification* (AUTOSAR_PRS_SOMEIPProtocol) and *SOME/IP Service Discovery Protocol Specification* (AUTOSAR_PRS_SOMEIPServiceDiscoveryProtocol).
+- IEEE 802.1AS-2020 (gPTP time synchronisation), IEEE 802.1Qbv (scheduled traffic, now in IEEE 802.1Q-2022) and IEEE 802.1Qav (credit-based shaper).
+- IEEE 802.1AE-2018, *MAC Security (MACsec)*.

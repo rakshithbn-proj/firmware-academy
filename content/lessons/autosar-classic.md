@@ -191,3 +191,10 @@ a signal means changing ARXML, regenerating and rebuilding.
   from converting between DBC and ARXML.
 - **Runnables mapped to the wrong task**, so a 10 ms function runs at the priority of a background task
   and misses its deadline under load.
+
+## References
+
+- AUTOSAR, *Layered Software Architecture* (AUTOSAR_EXP_LayeredSoftwareArchitecture), Classic Platform.
+- AUTOSAR, *Virtual Functional Bus* (AUTOSAR_EXP_VFB) and *Specification of RTE Software* (AUTOSAR_SWS_RTE).
+- AUTOSAR, *Specification of Communication* (AUTOSAR_SWS_COM) and *Specification of PDU Router* (AUTOSAR_SWS_PDURouter).
+- AUTOSAR, *Specification of Operating System* (AUTOSAR_SWS_OS), on mapping runnables to tasks.

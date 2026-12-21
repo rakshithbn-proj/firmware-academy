@@ -92,3 +92,9 @@ Design points:
 - Short boost above sustainable power, limited by thermal mass and current limits (time-windowed
   power limits).
 - Response time vs. stability of each loop. Measure with step workloads, not averages.
+
+## References
+
+- Linux kernel `Documentation/driver-api/thermal/power_allocator.rst` (a PID-based thermal governor with power budgets).
+- Linux kernel `Documentation/gpu/amdgpu/thermal.rst` (GPU power, clock and temperature controls exposed by firmware).
+- S. Kaxiras and M. Martonosi, *Computer Architecture Techniques for Power-Efficiency* (Morgan & Claypool, 2008).

@@ -173,3 +173,9 @@ and host unit tests of the record format and log scanning.
   run units in the field with battery voltage reported in their status.
 - *"Where is your single point of failure?"* The coin cell under cold, high-current pulses; that's why the
   capacitor and the voltage check exist.
+
+## References
+
+- SD Association, *SD Specifications Part 1: Physical Layer Simplified Specification* (power, write timing and wear behaviour of SD cards).
+- littlefs project, *DESIGN.md* (github.com/littlefs-project/littlefs): power-loss resilience and wear levelling on raw flash.
+- E. White, *Making Embedded Systems*, 2nd edition (O'Reilly, 2024), chapters on power and updating code.

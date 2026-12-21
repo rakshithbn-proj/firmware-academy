@@ -144,3 +144,8 @@ Common failure signatures:
 | Values shifted by one bit | CPOL/CPHA mismatch |
 | Works slowly, fails fast | Wiring too long, missing ground return, ringing on SCK, MISO round trip too slow |
 | Writes ignored | CS raised too early (before `BSY` cleared) or not raised between commands |
+
+## References
+
+- P. Dhaker, "Introduction to SPI Interface", *Analog Dialogue* 52-09 (Analog Devices, 2018).
+- STMicroelectronics, *RM0090: STM32F405/415, STM32F407/417, STM32F427/437 and STM32F429/439 reference manual*, chapter "Serial peripheral interface (SPI)" (CPOL, CPHA and NSS handling).

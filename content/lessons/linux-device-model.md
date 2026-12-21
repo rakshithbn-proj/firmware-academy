@@ -188,3 +188,9 @@ records an alias in the module (`of:N*T*Cacme,adc` for this driver). When the ke
 device for a node with `compatible = "acme,adc"`, its uevent carries a matching modalias, and udev runs
 `modprobe` with it. Forgetting `MODULE_DEVICE_TABLE` gives the classic "works when I insmod it by
 hand, never loads at boot" bug.
+
+## References
+
+- Linux kernel `Documentation/driver-api/driver-model/` (overview, bus, device, driver).
+- Linux kernel `Documentation/core-api/kobject.rst` and `Documentation/filesystems/sysfs.rst`.
+- Linux kernel `Documentation/ABI/README` (documenting sysfs attributes).

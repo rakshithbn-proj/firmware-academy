@@ -107,3 +107,9 @@ Key rules:
 Return negative errno values: `-EINVAL` for bad arguments, `-EFAULT` for bad pointers, `-EAGAIN` when a
 non-blocking (`O_NONBLOCK`) call would block, `-ERESTARTSYS` when a sleep is interrupted by a signal. The C
 library turns them into `-1` plus `errno`.
+
+## References
+
+- J. Corbet, A. Rubini and G. Kroah-Hartman, *Linux Device Drivers*, 3rd edition (O'Reilly, 2005; APIs have since changed, concepts still hold), chapter 3.
+- Linux kernel `include/linux/fs.h` (`struct file_operations`) and `include/linux/cdev.h`.
+- Linux kernel `Documentation/admin-guide/devices.rst` (allocated device numbers).

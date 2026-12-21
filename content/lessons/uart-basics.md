@@ -70,3 +70,9 @@ void USART2_IRQHandler(void) {
 - **Noise flag** — samples within a bit disagreed.
 
 Check and clear these flags; an un-cleared overrun can stop reception on some MCUs.
+
+## References
+
+- STMicroelectronics, *RM0090: STM32F405/415, STM32F407/417, STM32F427/437 and STM32F429/439 reference manual*, chapter "Universal synchronous asynchronous receiver transmitter (USART)" (oversampling, noise and framing errors).
+- Analog Devices (Maxim Integrated), *AN2141: Determining Clock Accuracy Requirements for UART Communications*.
+- TIA/EIA-232-F, *Interface Between Data Terminal Equipment and Data Circuit-Terminating Equipment Employing Serial Binary Data Interchange* (signal levels).

@@ -291,3 +291,9 @@ review and maintain than a driver.
   make the device visible at once; finish hardware setup first.
 - **Stack buffers for SPI transfers** in an IIO driver: as in any SPI client, transfer buffers must be
   DMA-safe. IIO provides `IIO_DMA_MINALIGN` for aligning them inside the driver's private structure.
+
+## References
+
+- Linux kernel `Documentation/driver-api/iio/` (core, buffers, triggers) and `Documentation/iio/`.
+- Linux kernel `Documentation/input/input-programming.rst`.
+- Linux kernel `Documentation/ABI/testing/sysfs-bus-iio` (attribute names and units).

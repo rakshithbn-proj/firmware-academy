@@ -154,3 +154,9 @@ can reach which memories: on some parts the TCMs are not accessible to the gener
 DMA is also a shared resource. Streams on the same controller arbitrate for its bus port, and the DMA
 competes with the CPU in the bus matrix. High-rate streams belong on high DMA priority, with their
 buffers in a RAM bank the CPU is not hammering.
+
+## References
+
+- STMicroelectronics, *AN4031: Using the STM32F2, STM32F4 and STM32F7 Series DMA controller*.
+- STMicroelectronics, *AN4839: Level 1 cache on STM32F7 Series and STM32H7 Series*.
+- STMicroelectronics, *RM0090: STM32F405/415, STM32F407/417, STM32F427/437 and STM32F429/439 reference manual*, chapter "DMA controller (DMA)".

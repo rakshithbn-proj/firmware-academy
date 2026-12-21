@@ -132,3 +132,8 @@ covers.
   a safe state, because all your baud rates and timer periods are now wrong.
 - **Update the bookkeeping.** Libraries compute baud rates from `SystemCoreClock` or a similar
   variable. Change the clock without updating it and every derived value is wrong.
+
+## References
+
+- STMicroelectronics, *RM0090: STM32F405/415, STM32F407/417, STM32F427/437 and STM32F429/439 reference manual*, chapter "Reset and clock control (RCC)".
+- STMicroelectronics, *AN2867: Oscillator design guide for STM8AF/AL/S, STM32 MCUs and MPUs*.

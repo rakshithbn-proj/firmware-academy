@@ -244,3 +244,8 @@ int main(void)
 
 One `ioctl` to learn the buffer size, one `mmap` to see the buffer, then a loop that sleeps in `poll()`
 until the driver has news and drains it with `read()`.
+
+## References
+
+- Linux kernel `Documentation/driver-api/ioctl.rst` (ioctl based interfaces) and `Documentation/userspace-api/ioctl/ioctl-number.rst`.
+- J. Corbet, A. Rubini and G. Kroah-Hartman, *Linux Device Drivers*, 3rd edition (O'Reilly, 2005; APIs have since changed, concepts still hold), chapters 6 (ioctl, blocking I/O, poll) and 15 (mmap).

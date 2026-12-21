@@ -113,3 +113,10 @@ falls back to a safe state on its own.
   found but its data is misread.
 - **Putting a hard real-time loop on the Adaptive machine** without measuring worst-case latency under full
   load.
+
+## References
+
+- AUTOSAR, *Explanation of Adaptive Platform Design* (AUTOSAR_EXP_PlatformDesign).
+- AUTOSAR, *Specification of Communication Management* (AUTOSAR_SWS_CommunicationManagement), the ara::com API.
+- AUTOSAR, *Specification of Execution Management* (AUTOSAR_SWS_ExecutionManagement) and the manifest specification (AUTOSAR_TPS_ManifestSpecification).
+- AUTOSAR, *SOME/IP Protocol Specification* (AUTOSAR_PRS_SOMEIPProtocol), one ara::com binding.

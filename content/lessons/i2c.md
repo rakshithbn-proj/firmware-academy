@@ -146,3 +146,8 @@ device can still hang the bus, give it a reset pin or a power switch under firmw
   "is the device alive and at the address I think?" in one step.
 - **Use DMA or interrupts** for long transfers, especially at 100 kHz, where one byte takes about
   90 µs.
+
+## References
+
+- NXP, *UM10204: I²C-bus specification and user manual* (timing, clock stretching, pull-up sizing, bus clear).
+- Texas Instruments, *SLVA689: I2C Bus Pullup Resistor Calculation*.

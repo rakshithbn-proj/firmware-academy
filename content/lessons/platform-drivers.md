@@ -118,3 +118,8 @@ Never busy-wait for a dependency inside `probe()`.
 Every `devm_*` resource is released automatically, in reverse order, when probe fails or the device
 unbinds. That removes most error-path bugs. Here no `remove()` callback is needed at all. When you do
 need one, note that since Linux 6.11 `.remove` returns `void`.
+
+## References
+
+- Linux kernel `Documentation/driver-api/driver-model/platform.rst`.
+- Linux kernel `Documentation/driver-api/driver-model/driver.rst` (probe, deferred probe, remove).

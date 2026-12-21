@@ -117,3 +117,9 @@ system shows "impossible" corruption, check stack high-water marks first.
   call the RTOS at all.
 - Budget CPU time per task. If the highest-priority task can consume 100 % of the CPU, everything
   below it starves.
+
+## References
+
+- C. L. Liu and J. W. Layland, "Scheduling Algorithms for Multiprogramming in a Hard-Real-Time Environment", *Journal of the ACM* 20(1), 1973.
+- R. Barry, *Mastering the FreeRTOS Real Time Kernel* (FreeRTOS.org).
+- Arm, *ARMv7-M Architecture Reference Manual* (DDI 0403), exception model (PendSV, SysTick, exception entry and return).

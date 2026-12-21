@@ -125,3 +125,9 @@ When deciding whether a function goes on the IMA platform or in its own box, con
   verification.
 - **No headroom**: a platform filled to 100 % at entry into service can't host the functions added later,
   which was one of IMA's selling points.
+
+## References
+
+- RTCA DO-297 / EUROCAE ED-124, *Integrated Modular Avionics (IMA) Development Guidance and Certification Considerations* (2005).
+- SAE ARP4754B, *Guidelines for Development of Civil Aircraft and Systems* (2023), and SAE ARP4761A, *Guidelines for Conducting the Safety Assessment Process on Civil Aircraft, Systems, and Equipment* (2023), including common-mode analysis.
+- ARINC Specification 653P1, *Avionics Application Software Standard Interface, Part 1: Required Services*.

@@ -101,3 +101,10 @@ Two builds of the same commit should give the same binary. Pin the toolchain ver
 image or a checked-in version file), avoid `__DATE__`/`__TIME__` in code, and pass
 `-ffile-prefix-map=$(PWD)=.` so absolute paths do not leak into debug information. Then a binary
 hash tells you exactly which source produced a device's firmware.
+
+## References
+
+- GCC manual, "Overall Options" (the preprocess, compile, assemble and link stages).
+- GNU ld manual, "Command-line Options" (`-Map`, `--gc-sections`).
+- Arm, *ELF for the Arm Architecture* (IHI 0044).
+- Reproducible Builds project, documentation at reproducible-builds.org (`SOURCE_DATE_EPOCH`, path prefix maps).

@@ -174,3 +174,9 @@ behavioural round, the same story becomes an example of ownership.
 - Naming tools without saying what question each answers.
 - Ignoring the hardware: supply, signal integrity and temperature cause many "firmware" bugs.
 - Forgetting the field: how you get data from devices you can't attach a debugger to.
+
+## References
+
+- D. J. Agans, *Debugging: The 9 Indispensable Rules for Finding Even the Most Elusive Software and Hardware Problems* (AMACOM, 2002).
+- Arm, *ARMv7-M Architecture Reference Manual* (DDI 0403), fault status registers (CFSR, HFSR, MMFAR, BFAR).
+- NXP, *UM10204: I²C-bus specification and user manual* (recovering a bus held low by a slave: bus clear).

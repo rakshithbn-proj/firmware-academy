@@ -229,3 +229,9 @@ static enum boot_choice boot_decide(const struct app_header *h, const uint8_t *c
   erased by mistake.
 - **Endless bootloader loop**: programming request flag never cleared.
 - **Slow flashing**: small block length, large STmin, or flash written in small chunks; profile each.
+
+## References
+
+- ISO 15765-2:2024, *Road vehicles — Diagnostic communication over Controller Area Network (DoCAN) — Part 2: Transport protocol and network layer services* (ISO-TP).
+- ISO 14229-1:2020, *Unified diagnostic services (UDS) — Part 1: Application layer* (services 0x10, 0x27, 0x31, 0x34, 0x36, 0x37, 0x11).
+- AUTOSAR, *Specification of CAN Transport Layer* (AUTOSAR_SWS_CANTransportLayer), for block size and STmin handling.

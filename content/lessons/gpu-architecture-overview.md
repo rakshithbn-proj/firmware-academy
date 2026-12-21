@@ -78,3 +78,9 @@ queues**.
   extras.
 - Pre-silicon, firmware is developed against simulators and emulators long before chips exist. Post-silicon
   bring-up is where it meets reality.
+
+## References
+
+- NVIDIA, *CUDA C++ Programming Guide*, chapter "Hardware Implementation" (SIMT architecture, hardware multithreading).
+- Linux kernel `Documentation/gpu/amdgpu/driver-core.rst` (IP blocks and the graphics, compute, RLC and SMU microcontrollers).
+- AMD, *RDNA 3 Instruction Set Architecture Reference Guide* (wave execution, scalar and vector units).

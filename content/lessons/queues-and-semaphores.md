@@ -130,3 +130,9 @@ handle.
 
 When in doubt, prefer giving each resource a single owning task and sending it requests through a
 queue. No lock means no inversion and no deadlock.
+
+## References
+
+- R. Barry, *Mastering the FreeRTOS Real Time Kernel* (queues, semaphores, mutexes and task notifications).
+- Zephyr Project documentation, "Kernel Services" (message queues, semaphores, mutexes).
+- E. W. Dijkstra, *Cooperating Sequential Processes* (EWD 123, 1965).

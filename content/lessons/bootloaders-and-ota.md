@@ -122,3 +122,9 @@ hardware, continuously:
 Use a proven bootloader (MCUboot, or your vendor's secure bootloader) rather than writing your own.
 Your effort then goes into the parts specific to your product: the download protocol, the
 confirmation criteria and the power-cut testing.
+
+## References
+
+- MCUboot, *Design* documentation (docs.mcuboot.com): image slots, swap, trial boot and rollback.
+- IETF RFC 9019, *A Firmware Update Architecture for Internet of Things* (2021).
+- NIST SP 800-193, *Platform Firmware Resiliency Guidelines* (2018).

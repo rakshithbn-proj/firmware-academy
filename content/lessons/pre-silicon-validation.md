@@ -154,3 +154,9 @@ Principles that make the plan work:
   analog block that the FPGA replaced with a stub.
 - A boot ROM path that was never exercised pre-silicon turns out to be broken on silicon, and now needs
   a workaround in fuses or a metal fix.
+
+## References
+
+- IEEE 1666-2023, *Standard for Standard SystemC Language Reference Manual* (TLM virtual platforms).
+- IEEE 1800.2-2020, *Standard for Universal Verification Methodology Language Reference Manual*.
+- Accellera, *Portable Test and Stimulus Standard (PSS)* 2.1 (reusing tests across simulation, emulation and silicon).

@@ -163,3 +163,9 @@ What earns credit in the interview is what you say while you write it:
   latency for queues.
 - Tie answers to experience: "we had a lost-event bug exactly like this; we found it by adding a counter
   for every event set and handled, and the two diverged".
+
+## References
+
+- L. Sha, R. Rajkumar and J. P. Lehoczky, "Priority Inheritance Protocols: An Approach to Real-Time Synchronization", *IEEE Transactions on Computers* 39(9), 1990.
+- ISO/IEC 9899:2018 (C17), §5.1.2.4 (multi-threaded executions and data races) and §7.17 (atomics, `<stdatomic.h>`).
+- M. Herlihy and N. Shavit, *The Art of Multiprocessor Programming*, 2nd edition (Morgan Kaufmann, 2020).

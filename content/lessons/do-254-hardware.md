@@ -120,3 +120,9 @@ Hardware and firmware mitigations include:
 - **Derived requirements that never reach the safety assessment**, such as an unspecified output state
   during reset.
 - **Ignoring single event upsets** in SRAM-based FPGAs used for safety functions.
+
+## References
+
+- RTCA DO-254 / EUROCAE ED-80, *Design Assurance Guidance for Airborne Electronic Hardware* (2000).
+- FAA Advisory Circular AC 20-152A, *Development Assurance for Airborne Electronic Hardware* (2020), and EASA AMC 20-152A.
+- JEDEC JESD89, *Measurement and Reporting of Alpha Particle and Terrestrial Cosmic Ray-Induced Soft Errors in Semiconductor Devices*, on single event upsets.

@@ -121,3 +121,9 @@ hardware, ideally automatically in CI on a board farm:
 
 A healthy ratio: hundreds of host tests that run in seconds on every push, tens of target tests on
 every merge, and HIL runs nightly and before each release.
+
+## References
+
+- J. W. Grenning, *Test-Driven Development for Embedded C* (Pragmatic Bookshelf, 2011).
+- ThrowTheSwitch.org, *Unity* and *CMock* documentation.
+- M. Feathers, *Working Effectively with Legacy Code* (Prentice Hall, 2004): seams for breaking hardware dependencies.
