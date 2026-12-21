@@ -543,6 +543,18 @@ check now waits up to 2 minutes.
 - Tests: 4 unit (tree parsing and caps, README choice, excerpt, ranking), 2 integration (index,
   re-index, removal cascade; nothing saved on a GitHub error), 1 E2E (save → find → open → list → remove).
 
+### 2026-12-21 — Phase 5 (audit follow-up): PW-23, code editor (IN PROGRESS, not merged)
+- Exercises use CodeMirror 6 (`src/components/code-editor.tsx`): C highlighting in the same palette
+  as lesson code blocks, line numbers, bracket matching and closing, auto-indent, undo history, Tab to
+  indent, Ctrl/Cmd+Enter to run. It loads on demand (about 66 KB gzipped, only on exercise pages);
+  until then, if it fails, or when "Plain text" is chosen (remembered per device), the textarea is used.
+- axe found the default highlight colours and the scroller; both fixed (lesson palette, focusable
+  content).
+- Tests: `platform.spec.ts` types the solution into CodeMirror, runs it, and checks the plain-text
+  toggle shows the exact saved draft and is remembered across a reload; the axe sweep covers the page.
+- **Not finished:** that E2E fails about half the time when other spec files run before it (the
+  run reports 0/9 although the editor holds the solution). Not merged; see HANDOFF §2.
+
 ## Next up (backlog)
 
 - Applied drills for MISRA/static analysis, DO-254 and SOTIF, so those concepts reach "covered".

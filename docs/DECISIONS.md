@@ -420,3 +420,18 @@ Code shown in the source explorer and quoted in source lessons now carries attri
   cannot invent anything. An AI summary can be added later behind the same budget gate.
 - **Not chosen yet:** multi-file source lessons (need a citation model across files and a selection UI
   spanning files) and content search; both are recorded as the rest of PW-22.
+
+## ADR-042 — CodeMirror 6, not Monaco, for the exercise editor (PW-23)
+- **Mobile first.** Monaco (VS Code's editor) does not support mobile browsers: touch selection and
+  the on-screen keyboard are unreliable, and its own docs say so. The owner works from a phone.
+  CodeMirror 6 was built for contenteditable and touch, and is the editor most mobile web IDEs use.
+- **Weight.** Monaco is several MB and needs web workers (a CSP change). The CodeMirror modules used
+  here are about 66 KB gzipped, loaded only on exercise pages with a dynamic import, and need neither
+  eval nor workers, so the CSP is unchanged.
+- **Fallback kept.** The textarea stays: it renders before the editor loads, takes over if loading
+  fails, and can be chosen with "Plain text" (stored in localStorage), which also helps screen-reader
+  users and anyone who prefers the native keyboard behaviour.
+- **Accessibility.** Highlight colours are the lesson code-block palette (AA on `--code-bg`); the
+  content element is focusable so the scrollable region is keyboard-reachable (axe).
+- **Not chosen:** language-server features (completion, diagnostics). The runner's compiler output is
+  the diagnostics; revisit if C++ labs (PW-24) make completion worthwhile.

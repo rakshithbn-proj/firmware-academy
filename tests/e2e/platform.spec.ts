@@ -54,8 +54,21 @@ test("coding exercise: failing and passing runs through the isolated runner", as
 
   await page.getByTestId("run-tests").click();
   await expect(page.getByTestId("run-result")).toContainText("Some tests failed");
+  // The run also refreshes the page (the latest run appears under "Code review"); let that settle.
+  await expect(page.getByTestId("code-review")).toContainText("failed");
 
-  await page.getByTestId("code-editor").fill(ex.solution);
+  // CodeMirror (PW-23): highlighted, line-numbered; typing goes into its content element.
+  const cm = page.getByTestId("code-editor-cm");
+  await expect(cm).toHaveAttribute("data-ready", "1");
+  await expect(cm.locator(".cm-lineNumbers")).toBeVisible();
+  await cm.locator(".cm-content").fill(ex.solution);
+  // fill() edits the DOM; CodeMirror reads that back asynchronously (typing is immediate).
+  await expect(page.getByTestId("editor-status")).toHaveText("Editing…");
+  // The draft autosaves; after a reload the editor reopens on it.
+  await expect(page.getByTestId("editor-status")).toHaveText("Saved", { timeout: 10_000 });
+  await page.reload();
+  await expect(cm).toHaveAttribute("data-ready", "1");
+  await expect(cm.locator(".cm-content")).toContainText("mask_of");
   await page.getByTestId("run-tests").click();
   await expect(page.getByTestId("run-result")).toContainText("All tests passed");
   await expect(page.getByTestId("run-result")).toContainText("+30 XP");
@@ -68,7 +81,13 @@ test("coding exercise: failing and passing runs through the isolated runner", as
 
   // Draft persisted; solved state shows in the list and on the practice hub.
   await page.reload();
+  // The plain-text editor shows the exact saved draft, and the choice is remembered.
+  await page.getByTestId("editor-plain-toggle").click();
   await expect(page.getByTestId("code-editor")).toHaveValue(ex.solution);
+  await page.reload();
+  await expect(page.getByTestId("code-editor")).toHaveValue(ex.solution);
+  await page.getByTestId("editor-plain-toggle").click();
+  await expect(page.getByTestId("code-editor-cm")).toHaveAttribute("data-ready", "1");
   await page.goto("/practice");
   await expect(page.getByTestId("practice-exercises")).toContainText(`1/${seedExercises.length} solved`);
   await page.goto("/lessons/bit-manipulation");
