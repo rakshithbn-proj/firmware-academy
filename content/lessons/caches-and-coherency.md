@@ -19,6 +19,24 @@ nastiest kind of bug: data that is *usually* right.
 - **Write-through**: every write also goes to memory. Simpler coherency, more bus traffic.
 - **Write-allocate**: a write miss loads the line into the cache first.
 
+### A worked address split
+
+A Cortex-M7 with a 16 KB, 4-way data cache and 32-byte lines has 16384 / (32 × 4) = **128 sets**. An
+address then splits into 5 offset bits, 7 index bits and a 20-bit tag:
+
+```text
+address 0x2001_1234
+offset = addr & 0x1F         = 0x14   (byte 20 within the line)
+index  = (addr >> 5) & 0x7F  = 17     (set 17)
+tag    = addr >> 12          = 0x20011
+```
+
+The useful consequence: addresses that differ by a multiple of 128 × 32 = **4 KB** land in the same
+set. Five buffers at `0x2001_0000`, `0x2001_1000`, … `0x2001_4000` all map to set 0, which has four
+ways, so code that walks all five in a loop evicts its own data on every pass (**conflict misses**),
+while the rest of the cache sits idle. If a loop over several arrays is mysteriously slow, check their
+addresses modulo the way size, and offset one of them by a line or two.
+
 The memory type comes from the MMU or MPU attributes: *Normal* cacheable memory for RAM, *Device*
 memory (never cached, no speculation) for peripheral registers.
 
@@ -49,7 +67,8 @@ the same data.
 3. **Invalidate again** before the CPU reads, because speculative prefetches may have pulled stale lines
    back in during the transfer.
 
-On a Cortex-M7 that is `SCB_CleanDCache_by_Addr()` / `SCB_InvalidateDCache_by_Addr()`. The buffer must be
+On a Cortex-M7 that is `SCB_CleanDCache_by_Addr()` / `SCB_InvalidateDCache_by_Addr()` (the
+calls in place are in [Direct Memory Access](/lessons/dma#dma-and-caches-on-cortex-m7)). The buffer must be
 **aligned to and sized in whole cache lines**. Invalidating a line that also holds an unrelated variable
 silently throws away that variable's latest value.
 
@@ -57,6 +76,36 @@ silently throws away that variable's latest value.
 /* 32-byte aligned and padded: owns its cache lines exclusively */
 static uint8_t rx_buf[512] __attribute__((aligned(32)));
 ```
+
+### The alternative: make DMA memory non-cacheable
+
+Maintenance on every transfer is easy to forget on one path. For small, frequently used buffers such
+as descriptor rings, it is often simpler to put all DMA memory in one region and mark it non-cacheable
+with the MPU. Built against CMSIS `mpu_armv7.h` for a Cortex-M7:
+
+```c
+/* Linker places .dma_buffers in a 16 KB block aligned to 16 KB (an MPU region must be
+ * naturally aligned to its size). */
+extern uint8_t __dma_start[];
+
+void mpu_dma_region_uncached(void)
+{
+    ARM_MPU_Disable();
+    ARM_MPU_SetRegion(
+        ARM_MPU_RBAR(0, (uint32_t)__dma_start),           /* region 0 at the DMA block    */
+        ARM_MPU_RASR(1,                                    /* XN: never execute from it    */
+                     ARM_MPU_AP_FULL,                      /* read/write, any privilege    */
+                     1, 0, 0, 0,                           /* TEX=1, S=0, C=0, B=0: Normal, non-cacheable */
+                     0,                                    /* no subregions disabled       */
+                     ARM_MPU_REGION_SIZE_16KB));
+    ARM_MPU_Enable(MPU_CTRL_PRIVDEFENA_Msk);               /* default map for everything else */
+}
+```
+
+The trade-off is speed: every CPU access to that region goes to RAM. That is right for descriptors
+and small control blocks; for large payload buffers the CPU reads many times, cacheable memory with
+maintenance is usually faster. Some parts also have memory outside the cache (TCM), but check which
+DMA masters can reach it.
 
 In Linux, drivers never issue these instructions directly. The DMA API does it: `dma_map_single()`
 cleans or invalidates according to the direction, and `dma_sync_single_for_cpu()` /
@@ -79,6 +128,40 @@ writing different variables in the same line, makes the line bounce between cach
 data to a line.
 
 **Going deeper:** the protocol behind hardware coherency (MESI states, snooping versus directories) and the Arm barriers are in [Cache Coherence, MESI and Memory Barriers](/lessons/coherence-and-barriers). How to lay out data so caches work for you, including false sharing, is in [Cache-Aware Programming and False Sharing](/lessons/cache-aware-programming).
+
+## Debug this
+
+> A Cortex-M7 Ethernet driver passes every test. In the field, about one frame in 10 000 arrives with
+> the first 32 bytes of the previous frame. Separately, a statistics counter declared next to the
+> receive buffer occasionally jumps backwards.
+
+1. **"Exactly one line of old data" is a cache signature.** 32 bytes is the line size. A DMA bug
+   would corrupt arbitrary lengths; a cache bug corrupts whole lines.
+2. **Check the maintenance on the receive path.** The driver invalidates after the DMA completes, but
+   not before starting it. A dirty line left from the CPU's last read-modify-write of a header can be
+   evicted while the DMA is writing, overwriting the new data with old.
+3. **Check alignment.** `rx_buf` was declared `uint8_t rx_buf[1524]`: neither 32-byte aligned nor a
+   whole number of lines. Its last line also holds `rx_frames`, the counter. Each invalidate throws
+   away the counter's latest increment if it was still only in the cache. That is the counter going
+   backwards.
+4. **Fix:** align and pad the buffer (`aligned(32)`, size rounded up to 1536), invalidate both before
+   and after the transfer, and add `_Static_assert`s for the alignment and size. Or move the
+   descriptors and buffers to an MPU region marked non-cacheable, as above.
+5. **Test it under load:** the bug needs a cache eviction at the wrong moment, so a test that only
+   sends frames on an idle system will never see it. Run reception while another task streams through
+   a large array to force evictions.
+
+## Interview answer
+
+> **"Your DMA receive buffer sometimes contains stale data on a Cortex-M7. What is going on?"**
+>
+> The data cache is not coherent with the DMA engine. When the DMA writes RAM, the CPU can still read
+> old copies from its cache, and a dirty line evicted during the transfer can overwrite the new data.
+> So I invalidate the buffer before starting the transfer and again before the CPU reads it, and I
+> clean before any transfer the device reads. Maintenance works on whole 32-byte lines, so the buffer
+> must be aligned and padded to lines, or an invalidate destroys a neighbouring variable. For
+> descriptors I would rather mark a region non-cacheable with the MPU. On larger SoCs with I/O
+> coherency the hardware snoops instead, and in Linux the DMA API does all of this for you.
 
 ## Checklist
 

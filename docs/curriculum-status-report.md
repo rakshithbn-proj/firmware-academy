@@ -120,17 +120,17 @@ have any linked exercise or drill.
   power/thermal, co-debugging, PREEMPT_RT, DO-254, SOTIF, Automotive SPICE, event-driven/state-machine
   architecture, Studio self-scoring, CRC theory, signal processing.
 
-## 7. Curriculum completion score — 91 % (77 % at audit)
+## 7. Curriculum completion score — 93 % (77 % at audit)
 
 Weighted so that volume alone cannot dominate:
 
 | Component | Weight | Measure | Value | Points |
 |---|---|---|---|---|
 | Lessons written | 50 % | 136 / 136 | 100 % | 50.0 |
-| Depth (not flagged shallow) | 20 % | 122 / 136 | 89.7 % | 17.9 |
+| Depth (not flagged shallow) | 20 % | 136 / 136 | 100 % | 20.0 |
 | Source references | 15 % | 136 / 136 | 100 % | 15.0 |
 | Applied practice linked | 15 % | 71 / 136 | 52.2 % | 7.8 |
-| **Total** | | | | **90.7 %** |
+| **Total** | | | | **92.8 %** |
 
 Updated 2026-12-21 after PW-08: the seven outlines are now hand-written lessons with checks (722
 questions in total) and references. None of the seven has linked practice yet, so the practice ratio fell.
@@ -138,7 +138,11 @@ Updated again after PW-10: every lesson has a References section (enforced by
 `tests/unit/lesson-references.test.ts`). The 100 new sections name primary sources (standards, Arm and
 vendor manuals, kernel documentation, books); every kernel documentation path was checked to exist
 upstream, but each citation was not re-read against every claim in its lesson.
+Updated again after PW-09: the 14 lessons flagged as shallow in `curriculum-audit.md` §5 were
+expanded (now 1 300–1 700 words each) with measured or compiled worked examples, a "Debug this" failure
+analysis and an interview answer, guarded by `tests/unit/lesson-depth.test.ts`. The remaining gap is
+applied practice (exercises and drills) for 65 lessons.
 
 **Readiness verdict:** usable now for serious study of embedded C, ARM, Linux drivers, GPU firmware,
-automotive and avionics. Not yet senior-complete: the seven outlines are written (PW-08), and every lesson cites sources (PW-10), but the shallow foundation
-lessons (PW-09) and practice for the newest lessons must be closed before calling the curriculum finished.
+automotive and avionics. Not yet senior-complete: the seven outlines are written (PW-08), every lesson cites sources (PW-10) and the shallow lessons are expanded
+(PW-09); practice for the lessons without exercises or drills must be closed before calling the curriculum finished.

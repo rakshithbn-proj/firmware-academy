@@ -28,6 +28,14 @@ lights", with its boundaries and interfaces. Then comes the **Hazard Analysis an
 **Example**: "unintended full steering torque at highway speed": S3 (fatal crash likely), E4 (highway
 driving is common), C3 (most drivers can't correct a sudden full-torque input) → 3+4+3 = 10 → **ASIL D**.
 
+The same item usually produces several hazardous events with different ASILs. "Loss of assist at
+highway speed" might be rated S2 (a crash is possible), E4, C2 (at speed little steering torque is
+needed, so most drivers keep control) → 8 → **ASIL B**. The two events lead to different safety
+goals, and their requirements can end up on different parts of the design: the monitor that prevents
+unintended torque carries ASIL D, while availability of assist carries ASIL B. (These ratings
+illustrate the method; a real project's HARA is reviewed with the vehicle manufacturer, and its
+parameters come from field data and driving studies.)
+
 ## From safety goals to software requirements
 
 Each hazardous event gets a **safety goal**, a top-level requirement with an ASIL, a **safe state** and a
@@ -45,7 +53,28 @@ Safety goal (vehicle)
 ```
 
 Every requirement inherits an ASIL and must be **traceable** both ways, to its parent and to the design
-and tests that satisfy it. Detection time plus reaction time must fit inside the FTTI.
+and tests that satisfy it.
+
+### Fitting the reaction inside the FTTI
+
+ISO 26262:2018 splits the time available after a fault occurs: the **fault detection time interval**
+(FDTI) and the **fault reaction time interval** (FRTI) together form the fault handling time interval,
+which must end before the FTTI runs out. A worked budget for the 50 ms steering goal:
+
+| Step | Design choice | Worst case |
+|---|---|---|
+| Fault occurs just after a monitor run | torque plausibility monitor every 5 ms | 5 ms |
+| Debounce, so noise doesn't trip the system | 3 consecutive failed checks | +10 ms (FDTI = 15 ms) |
+| Decide and command the safe state | software reaction in the same 5 ms task | +5 ms |
+| Actuator reaches the safe state | motor driver disabled, phase relay opens | +12 ms (FRTI = 17 ms) |
+| **Total fault handling time** | | **32 ms** |
+| Margin to the 50 ms FTTI | | 18 ms |
+
+Every row is a requirement with its own verification: the task period and debounce count go into the
+software safety requirements, the relay opening time into the hardware requirements, and a
+fault-injection test on the target measures the whole chain end to end. If the debounce were raised
+to 8 checks "because of false trips", the budget would grow to 57 ms and the safety goal would no
+longer be met. That is why a safety requirement constrains changes that look like tuning.
 
 ## ASIL decomposition
 
@@ -86,6 +115,41 @@ Interference comes in three kinds:
 - Safety mechanisms you implement: RAM/flash tests and ECC handling, program-flow monitoring, watchdogs,
   plausibility checks, safe-state handling.
 - Tool confidence: compilers, static analysers and test tools need a qualification argument (Part 8).
+
+## Debug this: a decomposition that does not hold
+
+> A steering ECU decomposes the ASIL D goal into a main control path at ASIL B(D) and a monitor at
+> ASIL B(D) on a second core. In the safety assessment, the dependent-failure analysis is rejected.
+
+1. **List what the two channels share.** Both read motor current through the same ADC, using the same
+   voltage reference. Both run code built with the same compiler. Both take their torque limit from
+   the same calibration parameter in flash.
+2. **Ask which shared element can fail both at once.** A drifting voltage reference scales both
+   channels' readings identically, so the monitor agrees with the faulty main path. That is a common
+   cause failure, and it defeats the decomposition: in effect there is one channel.
+3. **Fix the dependencies, not the paperwork.** Give the monitor its own sensing path (a separate ADC
+   or an independent shunt with its own reference), a diverse plausibility check (for example
+   comparing current against motor position and speed, not against the same current reading), and a
+   separately stored, CRC-protected limit. Argue compiler independence through tool qualification
+   rather than a second compiler.
+4. **Re-run the DFA** with the remaining shared elements (supply, clock, die) and show the mechanisms
+   that cover them: supply and clock monitors, and the lockstep or separate-die argument. The method
+   for common-cause analysis is in
+   [Safety Analysis: FMEA, FTA, FMEDA and Diagnostic Coverage](/lessons/safety-analysis#common-cause-failures-why-redundancy-isnt-squared).
+
+## Interview answer
+
+> **"Walk me through how ISO 26262 turns a hazard into firmware requirements."**
+>
+> It starts with the item and a HARA: malfunctioning behaviours in operational situations, rated for
+> severity, exposure and controllability, which gives an ASIL from QM to D. Each hazardous event gets a
+> safety goal with a safe state and an FTTI. That is refined into functional and technical safety
+> requirements and then into hardware and software safety requirements, all traceable both ways. For
+> firmware that means concrete things: a monitor period and debounce count that fit the fault detection
+> interval, a reaction path that reaches the safe state in time, freedom from interference if lower-ASIL
+> code shares the ECU, and Part 6 methods such as MISRA, unit testing with structural coverage, and
+> fault-injection tests. If we decompose, the independence argument is where reviews spend their time.
+
 
 ## References
 
