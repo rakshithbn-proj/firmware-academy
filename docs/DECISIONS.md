@@ -304,3 +304,33 @@ not, and new notes.
   append, and the last completion toggle wins.
 - **Sign-out** clears the outbox with the other offline data (ADR-017), after asking for confirmation if
   unsynced changes would be lost.
+
+## ADR-034 — Daily plan: a greedy "Today" list inside a fixed time budget (PW-14)
+The 90-day plan (ADR-028) said what to do each week, not each day. The dashboard and `/plan` now show
+"Today", computed by the pure `todayPlan()` (`src/lib/learning/plan.ts`) from the plan's week items and
+the due-card count.
+- **Order:** due flashcards first (spaced repetition loses value when skipped), capped at a third of
+  the budget and at least 5 minutes, at 15 s per card. Then unfinished items from earlier weeks, oldest
+  first. Then this week's remaining items, `ceil(remaining / days left in the week)` of them.
+- **Adapting to missed days** comes from those two rules, with no stored history: a missed day leaves
+  more items for fewer days, so the share rises; a missed week turns its leftovers into "behind" items
+  that come first. Nothing is rescheduled into the future, so the plan never silently grows past 91 days.
+- **The budget is a hard limit.** Items are added greedily in order while they fit; one that does not
+  fit is skipped (smaller ones after it can still fit) and named as "doesn't fit today", so the learner
+  can choose to do it anyway. Fixed estimates per kind: lesson or exercise 30 min, drill 20, Studio
+  scenario 45, mock loop 60 (one per day), retake 20 per drill up to 60.
+- **Storage:** one column, `study_plan.daily_minutes` (default 45), chosen from 15/30/45/60/90/120 on
+  `/plan`. A per-plan budget keeps it next to the role it serves; the profile page (PW-37) can edit the
+  same column rather than add a second source of truth.
+- **Rejected:** learning per-item estimates from past durations (too little data for one learner);
+  a calendar with per-weekday budgets (more settings than a single-user phone app needs).
+
+## ADR-035 — The study profile edits the active plan; no separate profile table (PW-37)
+The profile asked for was "target role, weekly hours (feeds the daily plan)". Both already live on the
+active `study_plan` row (role, and `daily_minutes` from ADR-034), so the Settings "Study profile" form
+edits that row instead of adding a `profile` table that would need keeping in step with it.
+- Changing the role keeps the start date and all progress. A depth order already frozen at week 5
+  stays frozen (ADR-028); before week 5 the provisional order follows the new role.
+- Time is chosen per day (the unit the "Today" list uses) and shown with its weekly total in hours.
+- With no plan, saving the profile starts one today with the chosen role and time.
+- Not added: display name, avatar, theme. One user, and the theme follows the system (`prefers-color-scheme`).

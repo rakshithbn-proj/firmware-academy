@@ -437,6 +437,27 @@ check now waits up to 2 minutes.
   its anchor; no-match message with markup shown as text; reachable from More; the roadmap check
   that "dma_map_single" ranks `linux-dma-api` first).
 
+### 2026-12-21 — Phase 2 (audit follow-up): PW-14, daily plan
+- "Today" card on the dashboard and on `/plan`: due cards, then items left from earlier weeks, then
+  this week's share spread over the days left, within a daily time budget (ADR-034). Pure
+  `todayPlan()` in `src/lib/learning/plan.ts`; `todayView()` / `setDailyMinutes()` in
+  `src/lib/db/queries/plan.ts`.
+- Budget stored on the plan (`study_plan.daily_minutes`, migration 0008, default 45), chosen on `/plan`
+  from 15 min to 2 h. With no plan, the dashboard offers to start one.
+- Tests: 10 unit (never over budget for any budget/day/card load; cards capped; share rises after missed
+  days; earlier weeks first; skip-and-continue; clamping), 2 integration (stored budget, completed
+  items drop out, catch-up after a missed week), 1 E2E (budget changes on `/plan`, 15 min shows what
+  is next, the dashboard follows).
+
+### 2026-12-21 — Phase 2 (audit follow-up): PW-37, study profile
+- Settings has a "Study profile" form: target role and daily study time (with the weekly total in
+  hours). It edits the active plan in place (`saveStudyProfile()`; the role change keeps progress and
+  a frozen depth order), or starts the plan when there is none (ADR-035).
+- `dailyBudgetSchema` (zod) now validates budgets for both the `/plan` buttons and the profile form.
+- Tests: 2 unit (weekly hours, budget parsing), 1 integration (start from the profile, then edit in
+  week 6 keeping progress and the frozen order), 1 E2E (change role and time in Settings, `/plan`
+  follows).
+
 ## Next up (backlog)
 
 - Applied drills for MISRA/static analysis, DO-254 and SOTIF, so those concepts reach "covered".

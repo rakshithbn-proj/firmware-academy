@@ -7,11 +7,33 @@ import { aiMode, env } from "@/lib/env";
 import { activeSessions } from "@/lib/auth/session";
 import { LogoutButton } from "./logout-button";
 import { OtherDevicesButton } from "./other-devices-button";
+import { saveStudyProfileAction } from "./actions";
+import { activePlan } from "@/lib/db/queries/plan";
+import { DAILY_BUDGET_OPTIONS, DEFAULT_DAILY_MINUTES, weeklyHours } from "@/lib/learning/plan";
+import { getRole, ROLES } from "@/lib/learning/readiness";
 
 function deviceLabel(ua: string | null): string {
   if (!ua) return "Unknown device";
-  const os = /Android/.test(ua) ? "Android" : /iPhone|iPad/.test(ua) ? "iOS" : /Mac OS X/.test(ua) ? "macOS" : /Windows/.test(ua) ? "Windows" : /Linux/.test(ua) ? "Linux" : "Other";
-  const browser = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "Browser";
+  const os = /Android/.test(ua)
+    ? "Android"
+    : /iPhone|iPad/.test(ua)
+      ? "iOS"
+      : /Mac OS X/.test(ua)
+        ? "macOS"
+        : /Windows/.test(ua)
+          ? "Windows"
+          : /Linux/.test(ua)
+            ? "Linux"
+            : "Other";
+  const browser = /Edg\//.test(ua)
+    ? "Edge"
+    : /Firefox\//.test(ua)
+      ? "Firefox"
+      : /Chrome\//.test(ua)
+        ? "Chrome"
+        : /Safari\//.test(ua)
+          ? "Safari"
+          : "Browser";
   return `${browser} on ${os}`;
 }
 
@@ -21,9 +43,48 @@ export default async function SettingsPage() {
   const usage = await usageSummary();
   const mode = aiMode();
   const { current, sessions } = await activeSessions();
+  const plan = await activePlan();
+  const role = plan ? getRole(plan.role) : null;
+  const minutes = plan?.dailyMinutes ?? DEFAULT_DAILY_MINUTES;
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Settings" />
+
+      <section className="card" data-testid="study-profile">
+        <h2 className="mb-1 flex items-center gap-2 font-semibold">
+          <Icon name="target" className="size-5 text-accent" /> Study profile
+        </h2>
+        <p className="mb-3 text-sm text-muted" data-testid="study-profile-summary">
+          {role
+            ? `${role.title}, ${minutes} min a day (about ${weeklyHours(minutes)} h a week). Changing the role keeps your progress and start date.`
+            : "No plan yet. Saving starts the 90-day plan today with this role and daily time."}
+        </p>
+        <form action={saveStudyProfileAction} className="flex flex-col gap-3">
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="font-medium">Target role</span>
+            <select name="role" defaultValue={role?.slug ?? ROLES[0].slug} className="input min-h-11" data-testid="profile-role">
+              {ROLES.map((r) => (
+                <option key={r.slug} value={r.slug}>
+                  {r.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="font-medium">Daily study time</span>
+            <select name="minutes" defaultValue={minutes} className="input min-h-11" data-testid="profile-minutes">
+              {DAILY_BUDGET_OPTIONS.map((m) => (
+                <option key={m} value={m}>
+                  {m} min a day (about {weeklyHours(m)} h a week)
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="submit" className="btn-primary self-start" data-testid="profile-save">
+            {plan ? "Save profile" : "Save and start the plan"}
+          </button>
+        </form>
+      </section>
 
       <section className="card">
         <h2 className="mb-3 flex items-center gap-2 font-semibold">
@@ -87,7 +148,10 @@ export default async function SettingsPage() {
 
       <section className="card text-sm text-muted">
         <h2 className="mb-2 font-semibold text-text">About</h2>
-        <p>Firmware Academy is a private, single-user learning space. Lessons, quizzes and flashcards you generate are stored in your own database.</p>
+        <p>
+          Firmware Academy is a private, single-user learning space. Lessons, quizzes and flashcards you generate are stored in your own
+          database.
+        </p>
       </section>
 
       <LogoutButton />
