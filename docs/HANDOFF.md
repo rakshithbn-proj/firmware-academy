@@ -5,6 +5,10 @@ Last updated: 2026-12-21 (audit and interview-readiness round merged with the co
 
 ## 1. Where things stand
 
+**Audit (2026-12-21).** Read `docs/project-status-report.md` and `docs/pending-work-register.md` first.
+The live site was found to run a build from PR #5 or earlier (25 lessons); the owner must re-run the
+installer (PW-01). The owner asked to review the audit before the next major phase starts.
+
 **Production.** The app is live at https://learning.srv922449.hstgr.cloud. The owner installed it on
 the VPS with the one-command installer (`deploy/install.sh`). Content changes reach the live site
 only when the owner runs the same command again on the VPS:

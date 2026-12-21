@@ -62,6 +62,9 @@ not counted).
 
 ## Production
 
+> **Audit 2026-12-21:** the live site runs a build from PR #5 or earlier, not current `main`
+> (evidence in `docs/project-status-report.md` §2). The verification below describes the original install.
+
 **Live at https://learning.srv922449.hstgr.cloud** (installed by the owner with `deploy/install.sh`
 on 2026-12-20). Verified from outside:
 
@@ -340,6 +343,20 @@ check now waits up to 2 minutes.
   remaining pairs above 0.40 test different facts.
 - New `tests/unit/lesson-links.test.ts`: every link must reach a hand-written lesson, with its
   current title and an existing section.
+
+### 2026-12-21 — Full project status audit (no feature work)
+- Evidence-based audit of code, content, tests, CI and the live site. Reports:
+  `docs/project-status-report.md`, `docs/feature-completion-matrix.md`, `docs/curriculum-status-report.md`,
+  `docs/pending-work-register.md`, `docs/technical-debt-register.md`, `docs/remaining-development-roadmap.md`.
+- Ran in this session, all green: secret scan (403 files), coverage check, ESLint, `tsc`, Vitest 198 tests /
+  26 files (Postgres 16, real gcc runner), `next build`, Playwright 35/35. `npm audit --omit=dev`: 0.
+- **Production is behind `main`.** The live stylesheet lacks CSS added in PR #6 and PR #13 while all other
+  chunks match a fresh build, so the live build is from a commit ≤ `2a1147e` (PR #5): 25 lessons instead of
+  129, no `/interview` or `/plan`. Owner action: re-run the installer (PW-01). No version endpoint exists to
+  check this directly (PW-02).
+- Other findings: AI features verified only in mock mode; `main` not branch-protected and Dependabot off;
+  no monitoring; backups/off-site unconfirmed; 100 of 129 lessons lack references; 14 shallow lessons remain.
+- No production system was touched; no critical security issue required an immediate fix.
 
 ## Next up (backlog)
 
