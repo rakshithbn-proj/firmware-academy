@@ -57,7 +57,6 @@ export function Reviewer({ cards }: { cards: Card[] }) {
         onClick={() => setShown(true)}
         disabled={shown}
         className="card flex min-h-56 flex-col items-stretch gap-4 text-left disabled:cursor-default"
-        aria-label={shown ? "Card" : "Tap to reveal answer"}
         data-testid="flashcard"
       >
         {card.lessonTitle && <span className="chip self-start">{card.lessonTitle}</span>}

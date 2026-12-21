@@ -31,6 +31,19 @@ export default defineConfig({
       use: { ...devices["Pixel 7"] },
       testIgnore: /ai-off\.spec\.ts/,
     },
+    // PW-15: the read-only page sweep (overflow, navigation, axe) at a small phone (dark) and a desktop width.
+    // The full suite runs once, at Pixel 7: its specs share one test database (ADR-036).
+    {
+      name: "small-phone",
+      // Dark mode here, so both themes get the contrast check.
+      use: { ...devices["Pixel 7"], viewport: { width: 360, height: 640 }, colorScheme: "dark" },
+      testMatch: /responsive\.spec\.ts/,
+    },
+    {
+      name: "desktop",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
+      testMatch: /responsive\.spec\.ts/,
+    },
     // Same build, second server with no API key and no mock: verifies graceful AI-unavailable mode.
     {
       name: "ai-off",

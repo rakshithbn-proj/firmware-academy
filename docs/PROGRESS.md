@@ -458,6 +458,16 @@ check now waits up to 2 minutes.
   week 6 keeping progress and the frozen order), 1 E2E (change role and time in Settings, `/plan`
   follows).
 
+### 2026-12-21 — Phase 2 (audit follow-up): PW-15, viewports and accessibility
+- New Playwright projects `small-phone` (360 px, dark) and `desktop` (1280 px) run
+  `tests/e2e/responsive.spec.ts`: 20 pages plus sign-in, each checked for sideways scrolling, the
+  right navigation for the width, and serious/critical axe violations (ADR-036). 60 checks in all.
+- The first run failed on most pages. Fixed: light accent `#0f9d7a` → `#047857` and warn
+  `#b45309` → `#92400e` for 4.5:1 contrast; scrolling code blocks are keyboard-focusable; the
+  loading skeleton's `aria-label` now sits on `role="status"`; the flashcard button no longer hides its
+  question behind an `aria-label`; a 75 %-opacity label made solid.
+- Phase 2 of the audit roadmap is complete (PW-12, PW-13, PW-14, PW-15, PW-37).
+
 ## Next up (backlog)
 
 - Applied drills for MISRA/static analysis, DO-254 and SOTIF, so those concepts reach "covered".

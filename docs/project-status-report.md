@@ -116,7 +116,7 @@ Companion reports:
 | E2E (Playwright, Pixel 7 + AI-off server) | `npx playwright test --trace off` | **PASS** — 35/35 (29 mobile + 6 AI-off) |
 | Auth tests | unit (9), integration, E2E `auth.spec.ts` | **PASS** |
 | PWA tests | E2E `pwa.spec.ts`, `offline.spec.ts` | **PASS** |
-| Mobile responsiveness | E2E at Pixel 7 only | **PASS, narrow** — no tablet/desktop/small-phone runs, no accessibility scan |
+| Mobile responsiveness | E2E at Pixel 7; page sweep at 360 px (dark), Pixel 7 and 1280 px with axe (PW-15) | **PASS** — no tablet width, full suite at Pixel 7 only |
 | API tests | `/api/chat` and `/api/reading` via E2E and integration | **PASS, partial** — no direct contract tests for error paths |
 | Dependency audit (production deps) | `npm audit --omit=dev` | **0 vulnerabilities** |
 | Dependency audit (all) | `npm audit` | 4 moderate, all dev-only (`drizzle-kit` → `@esbuild-kit/*` → old `esbuild` dev-server CORS issue) |
@@ -146,7 +146,7 @@ weighted content formula. Full per-criterion breakdown in
 
 | Area | Score | Points |
 |---|---|---|
-| Core application | **88 %** | 7 / 8 (75 % at audit; +PW-12 search page, +PW-37 study profile) |
+| Core application | **94 %** | 7.5 / 8 (75 % at audit; +PW-12 search page, +PW-37 study profile, +PW-15 responsive/a11y) |
 | Learning engine | **96 %** | 11.5 / 12 (88 % at audit; +PW-13 offline sync, +PW-14 daily plan) |
 | Curriculum | **93 %** | weighted (see curriculum report; 77 % at audit, +PW-08, +PW-10, +PW-09) |
 | AI capabilities | **50 %** | 3.5 / 7 |
@@ -155,7 +155,7 @@ weighted content formula. Full per-criterion breakdown in
 | System Design Studio | **75 %** | 6 / 8 |
 | Interview preparation | **75 %** | 6 / 8 |
 | Infrastructure and deployment | **55 %** | 5.5 / 10 (was 50 % at audit; +error logging, PW-04) |
-| Testing and security | **88 %** | 10.5 / 12 |
+| Testing and security | **92 %** | 11 / 12 (88 % at audit; +PW-15 viewport and axe tests) |
 
 These measure breadth against your feature list, not polish. A 75 % area still has the gaps listed in
 the matrix.
