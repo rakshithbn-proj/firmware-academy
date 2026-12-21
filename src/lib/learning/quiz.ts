@@ -84,3 +84,31 @@ export function shuffleChoices(q: QuizQuestion): QuizQuestion {
   }
   return { ...q, choices: order.map((i) => q.choices[i]), answerIndex: order.indexOf(q.answerIndex) };
 }
+
+/** Fisher–Yates permutation of 0..n−1. `rand` returns [0, 1). */
+export function permutation(n: number, rand: () => number = Math.random): number[] {
+  const p = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [p[i], p[j]] = [p[j], p[i]];
+  }
+  return p;
+}
+
+export type DisplayOrder = { order: number[]; choiceOrder: number[][] };
+
+/**
+ * A fresh question order and choice order for one attempt, so a retake cannot be passed by remembering
+ * positions ("B, D, A…"). Answers are always stored against the original indices.
+ */
+export function displayOrder(questions: QuizQuestion[], rand: () => number = Math.random): DisplayOrder {
+  return { order: permutation(questions.length, rand), choiceOrder: questions.map((q) => permutation(q.choices.length, rand)) };
+}
+
+export function isDisplayOrder(o: unknown, questions: QuizQuestion[]): o is DisplayOrder {
+  if (!o || typeof o !== "object") return false;
+  const { order, choiceOrder } = o as DisplayOrder;
+  const isPerm = (p: unknown, n: number) =>
+    Array.isArray(p) && p.length === n && [...p].sort((a, b) => a - b).every((v, i) => v === i);
+  return isPerm(order, questions.length) && Array.isArray(choiceOrder) && questions.every((q, i) => isPerm(choiceOrder[i], q.choices.length));
+}

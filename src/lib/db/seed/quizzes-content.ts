@@ -8,15 +8,21 @@ import { armSocQuizzes } from "./quizzes/arm-soc";
 import { automotiveQuizzes } from "./quizzes/automotive";
 import { avionicsQuizzes } from "./quizzes/avionics";
 import { embeddedCQuizzes } from "./quizzes/embedded-c";
+import { debugPerfQuizzes } from "./quizzes/debug-perf";
 import { embeddedLinuxQuizzes } from "./quizzes/embedded-linux";
+import { engMathQuizzes } from "./quizzes/eng-math";
 import { gpuSemiconductorQuizzes } from "./quizzes/gpu-semiconductor";
 import { interviewPrepQuizzes } from "./quizzes/interview-prep";
+import { realtimeSafetyArchitectureQuizzes } from "./quizzes/realtime-safety-architecture";
 
 export const seedQuizzes: Record<string, QuizQuestion[]> = {
   ...embeddedCQuizzes,
   ...armSocQuizzes,
   ...embeddedLinuxQuizzes,
   ...gpuSemiconductorQuizzes,
+  ...debugPerfQuizzes,
+  ...realtimeSafetyArchitectureQuizzes,
+  ...engMathQuizzes,
   ...automotiveQuizzes,
   ...avionicsQuizzes,
   ...interviewPrepQuizzes,

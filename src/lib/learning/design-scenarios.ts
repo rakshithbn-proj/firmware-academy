@@ -483,6 +483,391 @@ export const scenarios: Scenario[] = [
       },
     },
   },
+  {
+    slug: "emergency-autoland",
+    title: "Emergency autoland for a general-aviation aircraft",
+    track: "avionics",
+    level: "staff",
+    brief:
+      "Design a system that, at the press of a button by a passenger (pilot incapacitated), lands a single-engine turboprop at a suitable airport with no further human input: choosing the airport, communicating with ATC, flying the approach, landing and stopping.",
+    givens: [
+      "The aircraft already has a certified autopilot with autothrottle, dual GNSS/SBAS, AHRS, air data, radar altimeter and a weather datalink.",
+      "Not every runway has an ILS; SBAS LPV approaches are widely available.",
+      "The function is used only in an emergency, but a wrong landing decision or a runway excursion can be catastrophic.",
+      "The aircraft is certified under small-aircraft rules (14 CFR Part 23 / CS-23).",
+    ],
+    sections: {
+      requirements: {
+        prompts: ["What does the system decide, and what does it fly?", "How do you classify its failure conditions?"],
+        keyPoints: [
+          "Functions: activation (button or incapacitation detection), destination selection (runway length, weather, terrain, fuel/range), route and descent planning, approach and flare, braking and stop, ATC/passenger communication",
+          "FHA per failure condition: e.g. erroneous guidance during approach or flare is likely catastrophic; loss of the function after activation also needs classification since no pilot is available",
+          "Explicit assumptions: no pilot backup once engaged, so availability matters as much as integrity",
+        ],
+      },
+      architecture: {
+        prompts: ["How do you split decision-making from flight control?", "Where does redundancy come from?"],
+        keyPoints: [
+          "Separate mission/decision function (airport selection, route) from the guidance and control path (approach, flare, rollout), with clear authority boundaries",
+          "Approach guidance from SBAS LPV (geometric, works without ground ILS) cross-checked against radar altimeter and terrain/runway databases",
+          "Integrity monitoring: GNSS integrity (protection levels vs alert limits), cross-comparison of dual sensors, reversion rules when integrity is lost",
+          "Use of the existing autopilot servos and autothrottle with monitored command paths rather than new actuators",
+        ],
+      },
+      interfaces: {
+        prompts: ["What data does destination selection need, and how is it kept current?", "How does the system talk to ATC and passengers?"],
+        keyPoints: [
+          "Inputs: navigation database (runways, approaches), terrain/obstacle database, weather datalink, fuel and performance model; database currency and integrity (DO-200B style processes)",
+          "Automated transponder emergency code (7700) and synthesised radio broadcasts with intentions, plus clear passenger display/voice instructions",
+          "Defined interface to the autopilot (modes, limits, disconnect behaviour) and to brakes for the stop",
+        ],
+      },
+      failure: {
+        prompts: ["What if GNSS integrity is lost on short final?", "What if the destination becomes unusable mid-route?"],
+        keyPoints: [
+          "Below a decision point, defined behaviour when integrity alerts occur (go-around and re-plan if energy allows, otherwise continue with alternate references); above it, divert",
+          "Continuous re-evaluation of destination with weather/fuel updates; re-plan logic that is deterministic and testable",
+          "Common-mode threats: single database error, GNSS jamming affecting both receivers; mitigations and the residual risk argued explicitly",
+        ],
+      },
+      verification: {
+        prompts: ["How do you show the landing performance across conditions?", "What assurance level does the software need?"],
+        keyPoints: [
+          "Monte Carlo simulation over winds, weights, runway conditions and sensor errors to show touchdown dispersion and stopping within runway limits",
+          "Development assurance derived from the FHA via ARP4754B (Part 23 allows levels scaled to aircraft class); DO-178C objectives for the software at that level",
+          "Flight test campaign including degraded conditions, plus hardware-in-the-loop for failure injection",
+        ],
+      },
+      production: {
+        prompts: ["How do you keep databases and software current in the fleet?", "What happens after the landing?"],
+        keyPoints: [
+          "Database update cycle (28-day AIRAC) with integrity checks on load; the system refuses or limits operation with expired data",
+          "Post-landing: engine shutdown, brakes set, messages to ATC and passengers; recorded data for investigation",
+          "Human factors: one obvious activation control, protection against inadvertent activation and a clear way for a recovered pilot to take over",
+        ],
+      },
+    },
+  },
+  {
+    slug: "flight-management-system",
+    title: "Flight management system: navigation and performance core",
+    track: "avionics",
+    level: "senior",
+    brief:
+      "Design the core software of a flight management system for a regional jet: the navigation database, flight plan, lateral and vertical guidance, and performance predictions, hosted in an IMA partition.",
+    givens: [
+      "Hosted on an ARINC 653 IMA platform; the FMS gets fixed time windows and memory.",
+      "Inputs from dual GNSS, IRS, air data and radio navigation; outputs to the autopilot and displays over ARINC 429 or AFDX.",
+      "Erroneous guidance could be hazardous; loss of the FMS is major (crew can revert to other navigation).",
+      "The navigation database is updated every 28 days.",
+    ],
+    sections: {
+      requirements: {
+        prompts: ["What are the main functions and their criticality?", "What timing does guidance need?"],
+        keyPoints: [
+          "Functions: position estimation (sensor blending), flight plan management, lateral (LNAV) and vertical (VNAV) guidance, performance predictions (fuel, ETA), database management",
+          "Criticality from the FHA: erroneous guidance hazardous → DAL B for the guidance path; predictions may be lower if partitioned and independent",
+          "Guidance outputs at a fixed rate (e.g. tens of Hz) with bounded latency, while predictions can run in background windows",
+        ],
+      },
+      architecture: {
+        prompts: ["How do you structure the software within the partition (or across partitions)?", "How is position computed?"],
+        keyPoints: [
+          "Separate partitions or rate groups for guidance (high rate, high integrity) and predictions/flight planning (heavy, lower rate)",
+          "Position from a Kalman-style blend of GNSS, IRS and radio aids, with integrity (RAIM/SBAS protection levels) and estimated position uncertainty for RNP",
+          "Flight plan as a sequence of ARINC 424 path terminators (TF, CF, RF, …) turned into a geometric path with turn construction",
+        ],
+      },
+      interfaces: {
+        prompts: ["What do you send to the autopilot and how is it protected?", "How is the database loaded and checked?"],
+        keyPoints: [
+          "Guidance outputs (cross-track error, track angle error, roll command, vertical deviation) with validity/SSM labels so the receiver can reject stale or failed data",
+          "Database loaded via data loader with CRC/integrity check; data quality requirements per DO-200B; database effective dates enforced",
+          "Crew interface (MCDU or touch) with confirmation for plan changes (temporary flight plan, execute)",
+        ],
+      },
+      failure: {
+        prompts: ["What if GNSS is lost on an RNP approach?", "What if the partition overruns its window?"],
+        keyPoints: [
+          "Navigation degrades to IRS/radio with growing uncertainty; alert when estimated position uncertainty exceeds the RNP value",
+          "Partition time budgets enforced by the ARINC 653 OS; health monitoring response defined (restart partition, flag outputs invalid)",
+          "Outputs marked invalid rather than frozen on failure, so the autopilot disconnects or reverts cleanly",
+        ],
+      },
+      verification: {
+        prompts: ["How do you verify guidance geometry?", "How do you meet DO-178C objectives efficiently?"],
+        keyPoints: [
+          "Requirements-based tests plus large path-geometry test suites (procedures from real databases) compared against a reference model",
+          "Structural coverage (MC/DC only if level A; decision coverage at B) and robustness tests for numerics (wrap-around of angles, poles, antimeridian)",
+          "Partition WCET measured on target under worst case to set the window",
+        ],
+      },
+      production: {
+        prompts: ["How are database updates handled across a fleet?", "How do you handle a field issue in guidance?"],
+        keyPoints: [
+          "AIRAC cycle management, dual database storage (active/next), crew swap at effective date",
+          "Problem reporting process and service bulletins; modification under change impact analysis",
+          "Data and software part numbers configuration-controlled per aircraft",
+        ],
+      },
+    },
+  },
+  {
+    slug: "ev-battery-management",
+    title: "EV battery management system",
+    track: "automotive",
+    level: "senior",
+    brief:
+      "Design the battery management system for a 400 V electric-vehicle pack: cell monitoring, state estimation, balancing, contactor control, thermal management and the safety mechanisms that prevent thermal runaway.",
+    givens: [
+      "96 cells in series (lithium-ion NMC), several modules, each module with a cell-monitoring IC on an isolated daisy-chain.",
+      "Hazards include fire from over-charge, over-discharge, over-temperature and external short; the relevant safety goals are typically ASIL C or D.",
+      "Contactors connect the pack to the inverter and charger; pre-charge is required.",
+      "Vehicle CAN to the VCU and charger.",
+    ],
+    sections: {
+      requirements: {
+        prompts: ["What are the safety goals and their timing?", "What does the BMS estimate and how accurately?"],
+        keyPoints: [
+          "Safety goals: prevent cell over-voltage, under-voltage, over-temperature and over-current beyond safe limits; open contactors within the fault tolerant time interval",
+          "Estimates: state of charge, state of health, power limits (charge/discharge) for the VCU; accuracy targets for SoC (a few percent) drive sensor choice",
+          "Cell voltage measurement accuracy in the millivolt range because NMC SoC curves are flat in places",
+        ],
+      },
+      architecture: {
+        prompts: ["How are measurements collected and acted on?", "Where are the independent safety paths?"],
+        keyPoints: [
+          "Cell monitor ICs per module measure cells and temperatures, daisy-chained over isolated links to the BMS controller",
+          "Main controller (ASIL-capable MCU, lockstep) runs estimation and limits; an independent hardware path (secondary comparators in monitor ICs) can open contactors on gross over/under-voltage",
+          "Current sensing with redundancy (shunt plus Hall sensor) for coulomb counting and over-current detection; pyro fuse for external short",
+        ],
+      },
+      interfaces: {
+        prompts: ["What does the BMS tell the vehicle?", "How is the contactor sequence controlled?"],
+        keyPoints: [
+          "CAN signals with E2E protection: power limits, SoC, faults, contactor state; VCU must respect limits",
+          "Pre-charge sequence: close negative contactor, pre-charge through resistor until DC link voltage matches pack, then close positive contactor; check welding on open",
+          "Charger interface for current requests and termination",
+        ],
+      },
+      failure: {
+        prompts: ["What if a cell-monitor link fails?", "What if a contactor welds?"],
+        keyPoints: [
+          "Loss of communication with a module is treated as unknown cell state: limit power and move to safe state within the FTTI",
+          "Diagnostics for measurement chain: open-wire detection, ADC self-tests, plausibility between redundant measurements",
+          "Welded contactor detection by voltage checks when commanded open; the other contactor and the pyro fuse provide fallback isolation",
+        ],
+      },
+      verification: {
+        prompts: ["How do you validate SoC estimation?", "How do you show the hardware metrics are met?"],
+        keyPoints: [
+          "Drive and charge cycle tests against lab reference (precision coulomb counting, OCV rests), across temperature and ageing",
+          "FMEDA for the BMS hardware to show SPFM/LFM/PMHF targets for the ASIL; fault injection on HIL rig",
+          "Abuse testing at cell and pack level per relevant standards, with the BMS shown to react before hazardous limits",
+        ],
+      },
+      production: {
+        prompts: ["How do you calibrate and balance in production and in service?", "How do updates and logging work?"],
+        keyPoints: [
+          "End-of-line calibration of current sensor offset/gain and verification of cell measurement accuracy",
+          "Passive balancing during charge/rest (resistive bleed) with thermal limits; active balancing as a cost/efficiency trade",
+          "Lifetime data logging for warranty and SoH; secure OTA updates with safety re-validation",
+        ],
+      },
+    },
+  },
+  {
+    slug: "adas-perception-ecu",
+    title: "ADAS perception ECU for automatic emergency braking",
+    track: "automotive",
+    level: "staff",
+    brief:
+      "Design the compute platform and software architecture of a front-camera plus radar ECU that performs perception and requests automatic emergency braking (AEB).",
+    givens: [
+      "SoC with Arm Cortex-A cores, a neural-network accelerator, an image signal processor, and a separate safety MCU (lockstep Cortex-R).",
+      "Camera 8 MP at 30 fps; front radar provides object lists over CAN FD or Ethernet.",
+      "Unintended full braking at speed can be hazardous (high ASIL); missed braking is addressed by both ISO 26262 and ISO 21448 (SOTIF).",
+      "End-to-end latency from photon to brake request must be bounded (on the order of 100 ms).",
+    ],
+    sections: {
+      requirements: {
+        prompts: ["Which hazards come from faults, and which from performance limits?", "What is the latency budget?"],
+        keyPoints: [
+          "ISO 26262 covers malfunctions (e.g. hardware fault causing a false brake request); ISO 21448 covers hazards without faults (misdetection in glare, rain, unusual objects)",
+          "Latency budget split: exposure and readout, ISP, NN inference, tracking and fusion, decision, bus to brake ECU, each with worst-case numbers",
+          "Different integrity for false activation (high ASIL) versus missed activation (often lower ASIL plus SOTIF validation)",
+        ],
+      },
+      architecture: {
+        prompts: ["What runs on the SoC and what on the safety MCU?", "How do you prevent a false brake from a perception error?"],
+        keyPoints: [
+          "High-performance perception (NN on accelerator, Linux or QNX on Cortex-A) treated as lower integrity; the safety MCU hosts plausibility checks and the final brake request",
+          "Sensor fusion: camera and radar must agree (or confidence thresholds) before high-deceleration braking; radar provides independent range/velocity",
+          "Freedom from interference between mixed-criticality software (hypervisor or separate MCU), with E2E protected interfaces",
+        ],
+      },
+      interfaces: {
+        prompts: ["How do perception results reach the safety MCU?", "What do you send to the brake system?"],
+        keyPoints: [
+          "Object lists with timestamps, confidence and sequence counters over a protected link (E2E profile), with timeouts",
+          "Deceleration requests with ramp limits and arbitration with driver inputs; brake ECU retains final authority",
+          "Time synchronisation (gPTP) across camera, radar and ECU for consistent fusion",
+        ],
+      },
+      failure: {
+        prompts: ["What if the accelerator returns corrupted results?", "What if the camera is blinded?"],
+        keyPoints: [
+          "Random hardware faults in the SoC detected by safety mechanisms (ECC, lockstep where available, watchdogs, sanity checks on outputs); the MCU defaults to no automatic braking request on loss of trust",
+          "Sensor degradation detection (blockage, glare, low contrast) leading to reduced function and driver warning",
+          "Graceful degradation: radar-only reduced AEB, or function off with notification",
+        ],
+      },
+      verification: {
+        prompts: ["How do you validate perception for SOTIF?", "How do you verify latency?"],
+        keyPoints: [
+          "Scenario-based validation: known hazardous scenarios, triggering condition analysis, large recorded datasets, simulation and track testing (Euro NCAP AEB scenarios as one input)",
+          "Measure end-to-end latency on target with hardware timestamps under worst-case load, not just per-stage averages",
+          "Fault injection into the SoC and communication paths to show the MCU reacts within the FTTI",
+        ],
+      },
+      production: {
+        prompts: ["How do you update NN models safely?", "What data do you collect from the fleet?"],
+        keyPoints: [
+          "Model updates go through the same safety validation and are configuration-controlled with the software; signed OTA",
+          "Fleet data collection for triggering conditions (with privacy constraints) to grow the validation set",
+          "Thermal and power design of the SoC to sustain inference in hot climates without throttling below the latency budget",
+        ],
+      },
+    },
+  },
+  {
+    slug: "gpu-firmware-scheduler",
+    title: "GPU firmware: hardware scheduling of work queues",
+    track: "gpu-semiconductor",
+    level: "staff",
+    brief:
+      "Design the firmware that runs on a GPU's embedded microcontroller to schedule work from many user-mode queues onto hardware engines: priorities, time-slicing, preemption and hang detection.",
+    givens: [
+      "An embedded RISC-V or Arm microcontroller inside the GPU with local SRAM, access to doorbells and engine registers.",
+      "Up to thousands of user queues (applications, containers or VMs) submitting via doorbells into ring buffers in memory.",
+      "Engines: graphics, several compute, copy; they support preemption at some granularity.",
+      "The kernel driver must remain in control of policy and recovery.",
+    ],
+    sections: {
+      requirements: {
+        prompts: ["What must the scheduler guarantee?", "Which decisions belong to firmware and which to the kernel driver?"],
+        keyPoints: [
+          "Goals: low submission latency (no kernel round trip per job), fairness and priority (real-time/high priority queues), isolation between tenants, forward progress",
+          "Kernel driver owns policy (priorities, quotas, which queues exist), memory mapping and recovery; firmware executes the policy at high rate",
+          "Bounded preemption latency for high-priority work (e.g. compositor) and quality-of-service for virtualised tenants",
+        ],
+      },
+      architecture: {
+        prompts: ["How does the firmware find runnable work?", "How is time-slicing and preemption done?"],
+        keyPoints: [
+          "Doorbell-driven: a doorbell write marks a queue runnable (bitmap or event); firmware maps a subset of queues to hardware queue slots (oversubscription when there are more queues than slots)",
+          "Per-priority run lists with time slices; on slice expiry or higher-priority arrival, request engine preemption and save context to memory",
+          "Firmware main loop is event-driven with bounded work per iteration; no dynamic allocation; state in SRAM with careful sizing",
+        ],
+      },
+      interfaces: {
+        prompts: ["How do the driver and firmware communicate?", "How do user queues describe work?"],
+        keyPoints: [
+          "Shared-memory command/response rings (mailbox) between driver and firmware, versioned ABI, with sequence numbers",
+          "User queues: ring buffer of commands plus read/write pointers, doorbell page mapped to the process; fences written to memory on completion",
+          "Firmware loaded and authenticated by the driver/boot ROM; version negotiation at init",
+        ],
+      },
+      failure: {
+        prompts: ["What if a queue's work never completes?", "What if the firmware itself hangs?"],
+        keyPoints: [
+          "Per-job or per-slice progress watchdog in firmware; on timeout, attempt preemption, then report the guilty queue to the driver",
+          "Driver-side watchdog on firmware heartbeat; recovery by resetting the microcontroller and engines, reloading firmware, re-registering queues",
+          "Malicious or buggy queues must not starve others: preemption plus quota enforcement, and the driver can ban a context",
+        ],
+      },
+      verification: {
+        prompts: ["How do you test scheduling behaviour pre-silicon?", "How do you measure fairness and latency?"],
+        keyPoints: [
+          "Run firmware on a simulator/emulator model of the GPU (pre-silicon) with synthetic queue loads; unit tests of scheduling logic on the host",
+          "Metrics: doorbell-to-start latency distribution, preemption latency, share of engine time per queue versus policy",
+          "Stress with many queues, adversarial workloads (long shaders) and fault injection (hung engines)",
+        ],
+      },
+      production: {
+        prompts: ["How is firmware updated and secured?", "What telemetry helps diagnose field issues?"],
+        keyPoints: [
+          "Signed firmware verified before execution, delivered with the driver; anti-rollback via version fuses or driver policy",
+          "Trace buffer in memory (ring of scheduler events) readable by the driver for debugging",
+          "Counters per queue and engine exposed to tools for performance analysis",
+        ],
+      },
+    },
+  },
+  {
+    slug: "robot-autonomy-compute",
+    title: "Autonomous mobile robot: compute and real-time architecture",
+    track: "realtime-safety-architecture",
+    level: "senior",
+    brief:
+      "Design the compute architecture for a warehouse autonomous mobile robot: perception and planning on an embedded GPU SoC, real-time motor control and a safety system that stops the robot before it hits a person.",
+    givens: [
+      "Embedded SoC with GPU (Linux), a microcontroller for motor control, wheel encoders, IMU, 2D safety lidar, cameras.",
+      "Maximum speed 2 m/s; people work nearby.",
+      "Industrial safety standards apply (functional safety for the stop function, e.g. ISO 13849 / IEC 61508 family, and robot-specific standards).",
+      "Battery powered; 10-hour shifts.",
+    ],
+    sections: {
+      requirements: {
+        prompts: ["What is safety-critical and what is not?", "What are the timing requirements for each loop?"],
+        keyPoints: [
+          "Safety function: protective stop when an obstacle enters a speed-dependent protective field; certified safety lidar and safety controller, independent of the Linux autonomy stack",
+          "Stopping distance arithmetic: 2 m/s with response time plus braking deceleration defines the protective field size",
+          "Loop rates: motor current/velocity control (kHz) on the MCU, localisation and planning (10–50 Hz) on the SoC",
+        ],
+      },
+      architecture: {
+        prompts: ["How do you partition across SoC, MCU and safety controller?", "How is the software on the SoC organised?"],
+        keyPoints: [
+          "Three tiers: autonomy (SoC, ROS 2 or similar, GPU perception), real-time control (MCU, RTOS), safety (certified lidar + safety controller cutting motor power via safe torque off)",
+          "On the SoC: PREEMPT_RT or careful thread priorities, isolated cores for time-critical nodes, zero-copy transport for camera data",
+          "Velocity commands flow SoC → MCU with timeout; the MCU stops if commands stop",
+        ],
+      },
+      interfaces: {
+        prompts: ["What crosses the SoC-MCU link?", "How does the safety layer interact with the autonomy?"],
+        keyPoints: [
+          "SoC → MCU: velocity setpoints with sequence counter and timestamp; MCU → SoC: odometry, motor state, faults",
+          "Safety controller selects protective field set by speed (input from the MCU/encoders through a safe channel), and stops the robot independently",
+          "Time synchronisation between sensors for fusion",
+        ],
+      },
+      failure: {
+        prompts: ["What if Linux freezes?", "What if localisation is wrong?"],
+        keyPoints: [
+          "Command timeout on the MCU (e.g. 100 ms) → controlled stop; watchdog on the SoC",
+          "Localisation confidence monitoring; slow down or stop when uncertain; the safety layer still protects people regardless of localisation",
+          "Encoder/IMU plausibility for wheel slip; motor fault detection",
+        ],
+      },
+      verification: {
+        prompts: ["How do you validate the safety function?", "How do you test autonomy at scale?"],
+        keyPoints: [
+          "Safety function validated per the applicable standard: measured response time and stopping distance at all speeds and payloads",
+          "Simulation for autonomy regression, plus replay of recorded data; field trials with metrics (interventions per hour)",
+          "Latency and jitter measurements of the control path under full perception load",
+        ],
+      },
+      production: {
+        prompts: ["How does power budget affect compute choice?", "How do you update a fleet of robots?"],
+        keyPoints: [
+          "Power budget: SoC power modes and GPU clocks traded against perception rate to meet a 10-hour shift with motor loads",
+          "Fleet OTA with staged rollout; safety controller firmware updated only through a controlled, re-validated process",
+          "Fleet telemetry for faults, near misses (protective stops) and performance",
+        ],
+      },
+    },
+  },
 ];
 
 export function getScenario(slug: string): Scenario | undefined {

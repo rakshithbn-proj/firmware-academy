@@ -9,7 +9,7 @@ test("coverage page distinguishes complete from planned content", async ({ page 
   await expect(page.getByRole("link", { name: /Advanced Embedded Linux and Device Drivers/ })).toBeVisible();
   await page.getByTestId("coverage-link").click();
   await expect(page.getByTestId("coverage-summary")).toContainText(/\d+ lessons: \d+ complete, \d+ partial, \d+ planned/);
-  await expect(page.getByTestId("coverage-track")).toHaveCount(7);
+  await expect(page.getByTestId("coverage-track")).toHaveCount(10);
 });
 
 test("notes, bookmarks and history are saved and listed in the library", async ({ page }) => {

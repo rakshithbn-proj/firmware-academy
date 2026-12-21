@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { plannedLessonSlugs } from "../support/planned";
-import { login } from "./helpers";
+import { answerCurrent, login } from "./helpers";
 
 // The first planned lesson: generated here in mock mode (ai-off.spec.ts uses the second).
 const [generatedSlug] = plannedLessonSlugs();
@@ -32,9 +32,7 @@ test("generate a missing lesson, take the quiz", async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`/lessons/${generatedSlug}/quiz\\?q=\\d+$`));
   await expect(page.getByRole("heading", { level: 1, name: "AI quiz" })).toBeVisible();
   for (let i = 0; i < 5; i++) {
-    await page.getByRole("radio").nth(1).click();
-    await page.getByRole("button", { name: "Check answer" }).click();
-    await expect(page.getByRole("status")).toBeVisible();
+    await answerCurrent(page, () => 1);
     const next = page.getByRole("button", { name: i < 4 ? "Next question" : "See results" });
     await next.click();
   }

@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => login(page));
 test("a timed design session autosaves, submits, and is self-assessed and reviewed", async ({ page }) => {
   await page.goto("/practice");
   await page.getByTestId("practice-studio").click();
-  await expect(page.getByTestId("scenario")).toHaveCount(7);
+  await expect(page.getByTestId("scenario")).toHaveCount(13);
   await page.getByTestId("start-fleet-ota-updates-15").click();
 
   await expect(page).toHaveURL(/\/studio\/\d+$/);

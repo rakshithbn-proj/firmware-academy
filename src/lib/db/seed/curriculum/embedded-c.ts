@@ -275,5 +275,67 @@ export const embeddedC: SeedTrack = {
         },
       ],
     },
+    {
+      slug: "concurrency-memory-model",
+      title: "Concurrency and the Memory Model",
+      summary: "Data races, atomics, memory ordering and lock-free data structures.",
+      lessons: [
+        {
+          slug: "memory-model-and-atomics",
+          title: "The C/C++ Memory Model and Atomics",
+          summary: "Why volatile is not enough: data races, atomics, acquire/release ordering, and what the compiler and CPU actually emit.",
+          objectives: [
+            "Define a data race and explain why it is undefined behaviour",
+            "Choose between relaxed, acquire/release and seq_cst ordering and justify it",
+            "Read the AArch64 code a compiler emits for atomics (LDAR/STLR, LDXR/STXR, LSE)",
+            "Explain when volatile is still correct (MMIO) and when it is a bug",
+          ],
+          estMinutes: 26,
+        },
+        {
+          slug: "lock-free-programming",
+          title: "Lock-Free Data Structures",
+          summary: "SPSC and MPMC ring buffers, compare-and-swap loops, ABA, and progress guarantees.",
+          objectives: [
+            "Implement a single-producer single-consumer ring buffer with correct ordering",
+            "Write a compare-and-swap loop and explain spurious failure",
+            "Explain the ABA problem and two ways to defeat it",
+            "Distinguish lock-free, wait-free and obstruction-free, and say when a lock is the better choice",
+          ],
+          estMinutes: 26,
+        },
+      ],
+    },
+    {
+      slug: "language-rules",
+      title: "Language Rules That Bite",
+      summary: "Undefined behaviour, aliasing, object lifetime and the C++ object model.",
+      lessons: [
+        {
+          slug: "ub-aliasing-lifetime",
+          title: "Undefined Behaviour, Strict Aliasing and Object Lifetime",
+          summary: "What the optimiser assumes about your code, and how to write C that survives -O2.",
+          objectives: [
+            "Classify behaviour as undefined, unspecified or implementation-defined",
+            "Explain strict aliasing and type-pun safely with memcpy",
+            "Reason about storage duration, object lifetime and thread-local storage",
+            "Use UBSan and ASan to catch these bugs early",
+          ],
+          estMinutes: 24,
+        },
+        {
+          slug: "cpp-object-model",
+          title: "The C++ Object Model: Layout, Virtual Dispatch and Move Semantics",
+          summary: "What a class costs in memory and cycles, how virtual calls work, and how ownership moves.",
+          objectives: [
+            "Predict object layout including vptr placement",
+            "Explain virtual dispatch, its cost and alternatives (CRTP, function pointers)",
+            "Apply move semantics and the rule of zero/five",
+            "Choose between unique_ptr, references and static ownership in firmware",
+          ],
+          estMinutes: 24,
+        },
+      ],
+    },
   ],
 };

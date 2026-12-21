@@ -127,5 +127,60 @@ export const gpuSemiconductor: SeedTrack = {
         },
       ],
     },
+    {
+      slug: "gpu-compute-performance",
+      title: "GPU Compute, Memory and Performance",
+      summary: "The GPU itself: SIMT execution, the memory hierarchy, CUDA fundamentals, performance analysis and recovery.",
+      lessons: [
+        {
+          slug: "gpu-simt-and-occupancy",
+          title: "SIMT Execution, Warps and Occupancy",
+          summary: "How a streaming multiprocessor schedules warps, what divergence costs, and how to calculate occupancy.",
+          objectives: [
+            "Contrast SIMT with SIMD and explain warp execution and divergence",
+            "Explain how warp schedulers hide latency",
+            "Calculate occupancy from registers, shared memory and block size",
+            "Use Little's law to estimate how much parallelism a kernel needs",
+          ],
+          estMinutes: 26,
+        },
+        {
+          slug: "gpu-memory-hierarchy",
+          title: "The GPU Memory Hierarchy and CUDA Fundamentals",
+          summary: "Global, shared, local and constant memory; coalescing, bank conflicts and unified memory, with CUDA examples.",
+          objectives: [
+            "Write and launch a simple CUDA kernel and explain the thread hierarchy",
+            "Explain coalescing and compute the transactions for an access pattern",
+            "Explain shared-memory bank conflicts and how padding removes them",
+            "Describe unified memory, page migration and its costs",
+          ],
+          estMinutes: 26,
+        },
+        {
+          slug: "gpu-performance-analysis",
+          title: "GPU Performance Analysis: Roofline, Bandwidth and Interconnects",
+          summary: "Find the bottleneck: arithmetic intensity, the roofline model, PCIe and NVLink arithmetic, and profiler metrics.",
+          objectives: [
+            "Compute arithmetic intensity and place a kernel on a roofline",
+            "Calculate PCIe and memory transfer times and decide what to overlap",
+            "Identify compute-, memory- and latency-bound kernels from profiler metrics",
+            "Explain launch overhead, streams and overlap of copy and compute",
+          ],
+          estMinutes: 24,
+        },
+        {
+          slug: "gpu-sync-and-recovery",
+          title: "CPU–GPU Synchronisation, Error Handling and Recovery",
+          summary: "Fences, semaphores, PCIe ordering, write-combining, and how a GPU stack detects, contains and recovers from faults.",
+          objectives: [
+            "Explain PCIe posted-write ordering and why doorbells need barriers",
+            "Describe fences, timeline semaphores and dma_fence in Linux",
+            "Explain hang detection, engine reset and full-GPU recovery",
+            "Classify GPU errors (page faults, ECC, Xid-style reports) and their containment",
+          ],
+          estMinutes: 24,
+        },
+      ],
+    },
   ],
 };

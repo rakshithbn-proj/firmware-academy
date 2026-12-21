@@ -29,6 +29,20 @@
       "when": 1797704736065,
       "tag": "0003_source_lesson_origin",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797783188410,
+      "tag": "0004_interview_readiness",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797783822384,
+      "tag": "0005_study_plan",
+      "breakpoints": true
     }
   ]
 }

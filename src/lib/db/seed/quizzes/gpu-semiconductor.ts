@@ -499,4 +499,293 @@ export const gpuSemiconductorQuizzes: Record<string, QuizQuestion[]> = {
       explanation: "Production stations run unattended at high volume. Steps that can safely be repeated turn interruptions into retries instead of scrapped parts.",
     },
   ],
+
+  "gpu-simt-and-occupancy": [
+    {
+      question: "How does SIMT differ from a SIMD vector unit from the programmer's point of view?",
+      choices: [
+        "SIMT has no hardware vector lanes",
+        "In SIMT you write scalar code for one thread; the hardware groups 32 threads into a warp and masks lanes on divergence, whereas SIMD makes software manage vector width and masks explicitly",
+        "SIMD supports branches but SIMT does not",
+        "SIMT runs each thread on its own core with its own instruction fetch",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A warp issues one instruction for 32 lanes, much like a 32-wide SIMD unit, but the programming model is per-thread and the hardware handles divergence with active masks.",
+    },
+    {
+      question: "A kernel branches on `threadIdx.x % 2`, with a different math function on each path. What happens inside each warp?",
+      choices: [
+        "Each lane runs only its own path, so there is no cost",
+        "The warp executes both paths one after the other, with half its lanes masked off each time: roughly half the throughput for that region",
+        "The compiler splits the warp into two warps of 16",
+        "The kernel fails to compile",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Divergence within a warp serialises the paths. Branching on `threadIdx.x / 32` keeps whole warps on one path and costs nothing extra.",
+    },
+    {
+      question: "Why do GPUs keep many warps resident on each SM?",
+      choices: [
+        "To increase the clock frequency",
+        "To hide latency: when one warp stalls on a memory load the scheduler issues from another ready warp, so the latency × bandwidth product stays covered (Little's law)",
+        "Because each warp needs its own L2 cache",
+        "To reduce the register count per thread",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A GPU tolerates latency through parallelism rather than large caches and out-of-order execution. Work in flight = latency × throughput.",
+    },
+    {
+      question: "On a compute capability 8.0 SM (64 warp slots, 65,536 registers allocated in units of 256 per warp), a kernel uses 256-thread blocks and 34 registers per thread. What is the theoretical occupancy?",
+      choices: [
+        "100 %, because 34 × 256 is less than 65,536",
+        "75 %: 34 × 32 = 1,088 rounds up to 1,280 registers per warp, so 51 warps fit, which is 6 whole blocks of 8 warps = 48 of 64 slots",
+        "53 %: 34 / 64",
+        "50 %, because the block limit is reached",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Register allocation granularity matters. 65,536 / 1,280 = 51 warps, but blocks are allocated whole, so 6 blocks × 8 warps = 48 warps.",
+    },
+    {
+      question: "A block of 32 threads uses 16 registers and no shared memory on that same SM, which allows at most 32 resident blocks. What limits occupancy?",
+      choices: [
+        "Registers",
+        "The resident-block limit: 32 blocks × 1 warp = 32 of 64 warp slots, so 50 %",
+        "Shared memory",
+        "Nothing; occupancy is 100 %",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Very small blocks run into the per-SM block limit before warps or registers. Use at least 64 threads per block on this architecture.",
+    },
+    {
+      question: "Why is maximum occupancy not always the goal?",
+      choices: [
+        "Occupancy has no effect on performance",
+        "Once latency is hidden, more warps add nothing; a kernel can run faster at lower occupancy if extra registers per thread give more instruction-level parallelism or avoid spills",
+        "High occupancy damages the GPU",
+        "Occupancy only matters for graphics shaders",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Occupancy is a means of hiding latency, not a target. Forcing registers down with `__launch_bounds__` can cause spills to local memory, which is slower. Measure both ways.",
+    },
+  ],
+
+  "gpu-memory-hierarchy": [
+    {
+      question: "A warp of 32 threads loads 32 consecutive, aligned 4-byte floats. How many 32-byte sectors does the access touch?",
+      choices: ["1", "4", "32", "128"],
+      answerIndex: 1,
+      explanation: "32 × 4 B = 128 B, which is four 32-byte sectors, and every fetched byte is used. This is a fully coalesced access.",
+    },
+    {
+      question: "The same warp reads floats with a stride of 8 elements (32 bytes). What fraction of fetched bytes is useful?",
+      choices: ["100 %", "50 %", "25 %", "12.5 %"],
+      answerIndex: 3,
+      explanation:
+        "Each lane's float lands in its own sector: 32 sectors (1,024 bytes) fetched for 128 useful bytes. Array-of-structs layouts often produce exactly this pattern.",
+    },
+    {
+      question: "A tiled transpose declares `__shared__ float tile[32][32]` and reads it by columns. Why is that slow, and what is the usual fix?",
+      choices: [
+        "Shared memory cannot be read by columns",
+        "Every element of a column maps to the same one of the 32 four-byte banks, causing a 32-way bank conflict; padding to `tile[32][33]` shifts each row by one bank",
+        "The tile is too large for shared memory",
+        "Columns must be read with atomics",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Bank = (address / 4) mod 32. With a 32-float pitch, column c of every row is in bank c. With a pitch of 33, row r's element is in bank (r + c) mod 32, so all banks differ.",
+    },
+    {
+      question: "Why do CUDA programs call both `cudaGetLastError()` and `cudaDeviceSynchronize()` (or check a later synchronising call) after a launch while debugging?",
+      choices: [
+        "Kernel launches are synchronous, so only one call is needed",
+        "The launch is asynchronous: `cudaGetLastError()` catches launch configuration errors immediately, while faults inside the kernel are reported only at a later synchronisation point",
+        "`cudaDeviceSynchronize()` clears the error before it can be read",
+        "Both calls are required for the kernel to start",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Without the synchronisation, an illegal address inside the kernel surfaces at some unrelated later API call, which misleads debugging.",
+    },
+    {
+      question: "A kernel that touches `cudaMallocManaged` memory first written on the CPU runs much slower on its first launch than on later ones. Why, and what helps?",
+      choices: [
+        "The kernel is recompiled at first launch",
+        "The GPU page-faults on CPU-resident pages and the driver migrates them during the kernel; `cudaMemPrefetchAsync()` moves the data to the GPU before the launch",
+        "Unified memory is always uncached",
+        "The GPU clock starts low and needs a warm-up kernel",
+      ],
+      answerIndex: 1,
+      explanation:
+        "On-demand migration stalls warps on GPU page faults. Prefetching, `cudaMemAdvise()` hints, or explicit copies from pinned memory avoid the stalls.",
+    },
+    {
+      question: "Why is copying from pinned (page-locked) host memory faster and more predictable than from ordinary pageable memory?",
+      choices: [
+        "Pinned memory is located on the GPU",
+        "The copy engine DMAs directly from pages that cannot move; pageable memory first has to be staged through a pinned bounce buffer by the driver",
+        "Pinned memory is compressed",
+        "Pageable memory cannot be copied to the GPU at all",
+      ],
+      answerIndex: 1,
+      explanation:
+        "DMA needs physical pages that stay put. Pinned buffers also allow `cudaMemcpyAsync` to overlap with kernel execution in streams.",
+    },
+  ],
+
+  "gpu-performance-analysis": [
+    {
+      question: "A GPU has 19.5 TFLOP/s of FP32 and 1,555 GB/s of DRAM bandwidth. SAXPY does 2 FLOPs and moves 12 bytes per element. What is its best possible throughput?",
+      choices: [
+        "19.5 TFLOP/s, the compute peak",
+        "About 259 GFLOP/s: intensity 0.167 FLOP/byte × 1,555 GB/s, about 1.3 % of peak, because it is memory-bound",
+        "About 9.7 TFLOP/s, half the peak",
+        "About 1,555 GFLOP/s",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The ridge point is 19.5e12 / 1.555e12 ≈ 12.5 FLOP/byte. SAXPY sits far to the left of it, so bandwidth sets the roof. Judge it by achieved bandwidth, not FLOP/s.",
+    },
+    {
+      question: "How does tiling a matrix multiply through shared memory change its position on the roofline?",
+      choices: [
+        "It raises the compute peak",
+        "It raises arithmetic intensity by reusing each loaded element many times, moving the kernel right, towards the compute-bound region",
+        "It lowers DRAM bandwidth",
+        "It has no effect; GEMM is always compute-bound",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A naive GEMM rereads operands from DRAM and is memory-bound. Tiling cuts DRAM bytes per FLOP, so it approaches the ideal intensity of 2N³ FLOPs over 3N² elements.",
+    },
+    {
+      question: "What is the raw per-direction bandwidth of a PCIe Gen4 x16 link?",
+      choices: [
+        "16 GB/s",
+        "About 31.5 GB/s: 16 lanes × 16 GT/s × 128/130 ÷ 8",
+        "64 GB/s",
+        "600 GB/s",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Gen4 runs 16 GT/s per lane with 128b/130b encoding. Protocol overhead brings achievable throughput to roughly 80 % of raw. Gen5 doubles it to about 63 GB/s.",
+    },
+    {
+      question: "A pipeline copies 256 MB to the GPU (10.2 ms), runs a 0.33 ms kernel and copies the result back (10.2 ms). With 4 or more streams and separate copy engines, what is the best achievable time?",
+      choices: [
+        "0.33 ms, because everything overlaps with the kernel",
+        "About 10.2 ms: overlap hides faster stages behind the slowest one, but cannot beat the slowest, which is PCIe",
+        "20.8 ms, because streams do not overlap copies",
+        "5.1 ms",
+      ],
+      answerIndex: 1,
+      explanation:
+        "With N chunks the time approaches d + (h + k)/N, which tends to the slowest stage. The real fix for a transfer-bound pipeline is keeping data resident on the GPU.",
+    },
+    {
+      question: "Nsight Compute shows a kernel at 20 % of SM throughput and 25 % of memory throughput, with warp stalls dominated by \"long scoreboard\". What is the most likely limiter?",
+      choices: [
+        "Compute throughput",
+        "Memory bandwidth",
+        "Memory latency that is not hidden: too few warps or too little independent work in flight",
+        "PCIe bandwidth",
+      ],
+      answerIndex: 2,
+      explanation:
+        "Neither roof is close, so the machine is waiting. Long-scoreboard stalls are waits on L1TEX and global memory results. Add parallelism or ILP, or prefetch into shared memory.",
+    },
+    {
+      question: "An inference workload launches thousands of tiny kernels per request, and the timeline shows short kernels separated by gaps. Which fix targets the actual problem?",
+      choices: [
+        "Increase the clock frequency",
+        "Fuse kernels and/or capture the sequence in a CUDA Graph to cut per-launch overhead",
+        "Use more registers per thread",
+        "Switch to unified memory",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Each launch costs microseconds of CPU and front-end time. When kernels are that short, launch overhead dominates and the SMs sit idle between kernels.",
+    },
+  ],
+
+  "gpu-sync-and-recovery": [
+    {
+      question: "Why does a driver issue a barrier such as `mb()` between writing commands into the ring and writing the doorbell register?",
+      choices: [
+        "To flush the GPU's caches",
+        "So that the command writes, which may go through write-combining or cached mappings, are visible before the doorbell MMIO write tells the GPU to fetch them",
+        "Because PCIe reorders all writes",
+        "To wait for the previous job to finish",
+      ],
+      answerIndex: 1,
+      explanation:
+        "PCIe keeps posted writes in order once they leave the CPU, but the CPU's store and write-combining buffers can reorder them first. Without the barrier the GPU can fetch stale commands.",
+    },
+    {
+      question: "A device DMA-writes results to host memory and then sends an MSI interrupt. Without Relaxed Ordering, why can the driver read the results as soon as the interrupt arrives?",
+      choices: [
+        "The driver always reads a device register first",
+        "Both are posted writes in the same direction, and PCIe forbids a posted write from passing an earlier posted write",
+        "MSIs are delayed by a fixed time",
+        "The IOMMU orders them",
+      ],
+      answerIndex: 1,
+      explanation:
+        "This is the PCIe producer–consumer guarantee. Setting the Relaxed Ordering attribute on the data writes would remove it.",
+    },
+    {
+      question: "The GPU wrote fence sequence number 2 after the driver had processed up to 0xFFFFFFFF. How should the driver decide which fences to signal?",
+      choices: [
+        "Use `hw_seq > last_seq`; 2 > 0xFFFFFFFF is false, so signal nothing",
+        "Use a wrap-safe comparison such as `(int32_t)(hw_seq - last_seq) > 0` and signal every fence from last_seq + 1 to hw_seq: here 0, 1 and 2",
+        "Signal only fence 2",
+        "Reset the GPU, because sequence numbers must never wrap",
+      ],
+      answerIndex: 1,
+      explanation:
+        "32-bit sequence numbers wrap. The kernel's `__dma_fence_is_later()` uses the same signed-difference test, and one interrupt may complete several jobs.",
+    },
+    {
+      question: "Why must a `dma_fence` always signal in bounded time, even when the GPU hangs?",
+      choices: [
+        "To keep the GPU clock running",
+        "Memory reclaim, other drivers and user space may wait on it; an unsignalled fence can deadlock the kernel, so hung work is reset and its fence signalled with an error",
+        "Because fences are allocated on the stack",
+        "It is only a recommendation for performance",
+      ],
+      answerIndex: 1,
+      explanation:
+        "This is why the signalling path must not allocate with GFP_KERNEL, which lockdep checks through `dma_fence_begin_signalling()`, and why GPU reset is mandatory, not optional.",
+    },
+    {
+      question: "In amdgpu's timeout handler, what is the order of recovery attempts?",
+      choices: [
+        "Full GPU reset first, then soft recovery",
+        "Capture a core dump, try soft recovery of the guilty VMID, then a per-ring reset, then mark the job failed and do a full GPU recovery",
+        "Reboot the machine",
+        "Resubmit the same job until it completes",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Escalate from the smallest reset that contains the fault, capturing evidence before any reset destroys it. Innocent work is resubmitted after a full reset.",
+    },
+    {
+      question: "A fleet node logs NVIDIA Xid 79 (\"GPU has fallen off the bus\"). What is the right reaction?",
+      choices: [
+        "Restart the application",
+        "Treat the whole device as lost: MMIO reads return all ones and the driver can only tear down; drain the node and service the hardware or link",
+        "Ignore it; it is a correctable error",
+        "Lower the clock and continue",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Containment depends on the error class. A page fault points to one application, a contained ECC error kills one job, and a lost PCIe link takes out the device.",
+    },
+  ],
 };

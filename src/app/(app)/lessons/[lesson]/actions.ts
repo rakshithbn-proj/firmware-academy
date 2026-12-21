@@ -82,9 +82,11 @@ export async function generateFlashcardsAction(_prev: ActionState, formData: For
 const Answers = z.array(z.number().int().min(-1).max(20)).max(20);
 const QuizId = z.number().int().positive();
 
-export async function submitQuizAction(quizId: number, answers: number[]) {
+const Confidence = z.array(z.number().int().min(-1).max(2)).max(20);
+
+export async function submitQuizAction(quizId: number, answers: number[], confidence?: number[]) {
   await requireSession();
-  const result = await submitAttempt(QuizId.parse(quizId), Answers.parse(answers));
+  const result = await submitAttempt(QuizId.parse(quizId), Answers.parse(answers), new Date(), confidence ? Confidence.parse(confidence) : undefined);
   if (!result) throw new Error("Quiz not found");
   revalidatePath("/", "layout");
   return result;

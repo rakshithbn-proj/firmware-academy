@@ -1,120 +1,163 @@
-## Why behavioural rounds decide senior offers
+## The idea
 
-At senior and staff level, most candidates who reach the final rounds are technically strong. What separates
-them is evidence of **scope** (how big the problems they owned were), **influence** (how they changed what
-others did), **judgement** (how they made decisions with incomplete information) and **ownership** (what
-they did when things went wrong). Behavioural questions ask for that evidence in the form of stories from
-your past. "Tell me about a time…" means exactly that: a specific time, not what you would generally do.
+At senior and staff level, behavioural interviews carry as much weight as technical ones, and are where
+strong engineers are most often under-levelled. The interviewer is trying to predict how you will
+operate. What scope of problem do you take on? How do you decide under ambiguity? How do you influence
+people you don't manage? What do you do when things go wrong? The only evidence they have is your
+stories, so the preparation is to **choose, structure and rehearse a small bank of true stories** that
+show those behaviours at the level you're targeting.
 
-## The STAR structure
+## Why it matters
 
-Structure every story so the interviewer can follow it and pull out the evidence:
+Hiring loops at NVIDIA, Qualcomm, AMD, Intel, Arm and robotics companies include at least one
+behavioural or "leadership" round. Some publish the competencies they look for: Amazon's Leadership
+Principles are the most explicit public example. A candidate who solves the technical problems but tells
+vague, "we did it" stories gets levelled down or rejected. For an engineer moving from aerospace into
+semiconductors or robotics, these rounds are also where you translate safety-critical experience into
+evidence the new domain values: rigour, ownership of hard problems, and cross-team leadership.
 
-- **Situation**: the context in two or three sentences. Product, team, stakes.
-- **Task**: what you were responsible for, and what made it hard.
-- **Action**: what **you** did, step by step. This should be most of the answer.
-- **Result**: the outcome, with numbers where possible, and what you learned.
+## What is assessed, by level
 
-Add a short **reflection** at the end for senior roles: what you'd do differently, or how the experience
-changed how you work. It shows judgement and self-awareness.
+| Dimension | Senior | Staff / principal |
+|---|---|---|
+| **Scope** | owns a large component or feature end to end | sets technical direction across several teams or a product area |
+| **Ambiguity** | turns a defined problem into a plan | finds and frames the problem nobody has defined yet |
+| **Influence** | leads a small project; reviews and mentors | aligns teams and leaders without authority; changes how the organisation works |
+| **Judgement** | sound trade-offs within the system | trade-offs across systems, with cost, schedule and risk made explicit |
+| **Impact** | measurable result for the team | measurable result for the business or the product line |
+| **Multiplying others** | mentors individuals | grows other leaders; creates standards, tools and processes others adopt |
 
-Keep stories to about two to three minutes. Interviewers will ask follow-up questions; leave room for them.
+Will Larson's staff archetypes (tech lead, architect, solver, right hand) and Tanya Reilly's *The Staff
+Engineer's Path* describe the staff column in detail. The practical point: **a story told at the wrong
+scope caps your level**, however well you tell it. For a staff loop, at least half your stories should
+show cross-team scope.
 
-## A weak and a strong answer
+## STAR, used properly
 
-*"Tell me about a time you dealt with a difficult technical problem."*
+**Situation → Task → Action → Result**, plus a closing **Learning**. Aim for about 2–3 minutes, spending
+roughly 20 % on situation and task, 60 % on your actions, and 20 % on result and learning.
 
-**Weak**: "We had a problem with devices resetting in the field. We looked at it for a while, found it was a
-stack overflow and fixed it. It was a good learning experience."
-
-There is no scope, no personal action and no result. "We looked at it" hides who did what.
-
-**Strong** (an example of the shape a good answer takes; use your own real stories):
-
-> **Situation**: About 2 % of our deployed sensor gateways were rebooting several times a week, and a large
-> customer was threatening to stop a rollout of 5000 units.
-> **Task**: I was the firmware lead and owned the investigation. The resets didn't happen on any bench unit.
-> **Action**: I first added reset-cause logging and a crash record in no-init RAM to the next maintenance
-> release, so the field units would tell us what happened. Within a week the data showed hard faults, all
-> with the stacked PC in the TLS library, and all on units with long certificate chains. I reproduced it
-> with that chain on the bench, measured the stack high-water mark, and found the TLS task's stack was
-> 600 bytes too small for that path. I fixed the stack size, but also added stack watermark reporting to
-> our health telemetry and a CI test that runs the largest certificate chain we support.
-> **Result**: Resets dropped to zero on the updated units, the customer continued the rollout, and the
-> watermark telemetry has since caught two other tasks running close to their limit before they failed.
-> **Reflection**: The real gap was observability. I now push for crash records and reset causes in the
-> first release of any product, not after the first field problem.
-
-It shows evidence before theory, ownership of the outcome, and prevention beyond the immediate fix.
+- **Situation and task:** only the context needed to understand the stakes. One or two numbers: team
+  size, deadline, what was at risk.
+- **Action:** the core. Say **"I"** for what you did, and be specific about decisions, alternatives you
+  rejected, how you persuaded people, and what was hard. "We" hides your contribution.
+- **Result:** quantified: hours saved, defects prevented, schedule recovered, the certification
+  milestone met, adoption by other teams. If the outcome was mixed, say so.
+- **Learning:** what you do differently now. This shows judgement grows from experience.
 
 ## Build a story bank
 
-Prepare eight to ten real stories before the interview, and map each to the themes companies ask about.
-One good story can serve several questions.
+Prepare 8–10 true stories, each told cleanly in under 3 minutes, then map them against the competencies
+interviewers probe. A single strong story often covers three or four competencies, told from different
+angles:
 
-| Theme | Typical questions |
+| Competency probed | Typical question |
 |---|---|
-| Ownership and delivery | A project you led end to end; a time you went beyond your role |
-| Technical judgement | A hard trade-off; a decision you made with incomplete data; a design you changed your mind about |
-| Failure | A mistake you made; a project that failed; a bug you shipped |
-| Conflict | A disagreement with a colleague, manager or another team |
-| Influence | Convincing others without authority; changing a team practice |
-| Ambiguity | A problem with unclear requirements; a new domain you had to learn fast |
-| Mentoring and growth | Helping someone grow; raising a team's skills |
-| Pressure | A deadline you couldn't meet; a production incident |
+| Technical depth on a hard problem | "Tell me about the hardest technical problem you've solved." |
+| Ownership and delivery under pressure | "Tell me about a time a project was at risk. What did you do?" |
+| Influence without authority | "Describe a time you convinced another team to change direction." |
+| Conflict and disagreement | "Tell me about a technical disagreement with a peer or manager." |
+| Failure and learning | "Tell me about a mistake you made and what happened." |
+| Ambiguity | "Describe a problem with no clear owner or definition. What did you do?" |
+| Raising the bar, mentoring | "How have you made the engineers around you better?" |
+| Customer or user focus | "Tell me about a time you pushed back on a requirement." |
 
-Firmware engineering gives rich material: hardware bring-up when the board was late, a field failure, a
-certification audit, a supplier's silicon erratum that forced a redesign, a cross-team interface dispute
-between hardware and firmware.
+Story sources an embedded engineer with safety-critical experience usually has, to rewrite with your
+own facts and numbers:
 
-## Calibrate to the level
+- a field or integration bug you root-caused under schedule pressure (see *Root-Cause Debugging*);
+- a certification finding or audit you resolved, and the process change that followed;
+- an architecture decision you drove across hardware, systems and software teams;
+- a time you stopped or delayed a release for a safety concern, and how you handled the pressure;
+- a tool, standard or test framework you created that other teams adopted;
+- a disagreement with a systems or hardware lead that you resolved with data;
+- someone you mentored into a lead role.
 
-The same question has different strong answers at different levels:
+**Translate domain jargon.** "DO-178C DAL A MC/DC" means little to a GPU team. Say "the highest
+assurance level, where every requirement is traced and every condition in the code is shown to
+independently affect a decision in testing", then connect it to what they care about: reliability at
+scale and confidence in releases. Anticipate the stereotype that aerospace is slow, and show speed with
+rigour: what you automated, how you shortened a cycle.
 
-- **Senior engineer**: you owned a significant component or project end to end, made sound technical
-  decisions, unblocked yourself and others, and improved how your team works.
-- **Staff engineer**: your scope crossed teams. You set technical direction, found problems nobody had
-  assigned, aligned groups with different goals, and made other engineers more effective (standards,
-  tools, mentoring, design reviews).
+## Worked example and rubric
 
-If your story is senior-level and you're interviewing for staff, add the wider picture: who else was
-affected, how you aligned them, and what changed beyond your team.
+A model answer, to adapt with your own facts:
 
-## Conflict and failure questions
+> **"Tell me about a time you influenced a decision you didn't own."**
+> *Situation:* "Our flight-control computer was moving to a multicore processor, and the platform team,
+> which owned the board support package, planned to run all partitions freely on all cores to meet a
+> performance target."
+> *Task:* "I owned the timing evidence for the DAL A control partition, and I believed uncontrolled
+> interference would make it impossible to certify on schedule."
+> *Action:* "Rather than argue in the abstract, I built a stressor test in two days: memory-streaming
+> load on the other cores while measuring our control frame. It showed a 1.8× worst-case slowdown,
+> which would have consumed all our margin. I took the data to the platform lead privately first, so
+> they didn't feel ambushed, and proposed an alternative: cache partitioning plus a memory-bandwidth
+> budget for the non-critical cores, which kept 90 % of their performance gain. I wrote the decision up
+> with both options and costs for the chief engineer."
+> *Result:* "We adopted the partitioned design. The timing analysis closed with 25 % margin, the
+> certification authority accepted the interference analysis at the first review, and the stressor
+> suite became the standard multicore test for two other programmes."
+> *Learning:* "Bringing data and a workable alternative, privately first, moved a decision I had no
+> authority over far faster than escalation would have."
 
-These are where candidates most often go wrong.
+Score your own rehearsals (0–2 on each line; aim for 10 or more out of 12):
 
-**Conflict**: pick a real disagreement about something that mattered, and show how you resolved it on its
-merits.
+| Criterion | 0 | 1 | 2 |
+|---|---|---|---|
+| Specificity | generic or hypothetical | some details | concrete numbers, names of systems, dates |
+| Own contribution | "we" throughout | mixed | clear "I" for decisions and actions |
+| Scope for the level | below target level | at level for parts | clearly at or above target level |
+| Difficulty and judgement | no obstacles | obstacles named | trade-offs, alternatives rejected, risks |
+| Quantified result | none | qualitative | measured outcome and wider adoption |
+| Reflection and length | none, or over 4 minutes | brief | genuine learning, 2–3 minutes |
 
-- Describe the other person's position fairly. Interviewers listen for whether you understood it.
-- Show how you moved from opinion to evidence: a prototype, a measurement, a written comparison of
-  options, an agreed decision-maker.
-- End with the working relationship intact, and with what you learned.
+## Failure, conflict and the hard questions
 
-Avoid stories where you were simply right and the other person was foolish, or where the conflict was
-trivial.
+- **Failure:** choose a real failure with real consequences, own your part without blaming others, and
+  spend most of the time on what you changed afterwards. "I worked too hard" is a non-answer and is
+  treated as evasion.
+- **Conflict:** show that you sought to understand the other view, used data, escalated only after
+  direct conversation, and committed fully once a decision was made, even when it went against you.
+  Never disparage a former colleague or employer.
+- **"Why are you leaving?" / "Why this domain?":** forward-looking and specific. Name the technical work
+  you want to do there (GPU firmware, autonomy compute, SoC bring-up) and why your background transfers.
+- **Questions for them:** ask about the team's hardest current technical problem, how decisions are
+  made across hardware and software, and what distinguishes the staff engineers they promoted
+  recently. Good questions are themselves a signal of seniority.
 
-**Failure**: choose a real failure with real consequences, owned by you.
+## Debug this
 
-- Say plainly what went wrong and what your part was. Don't blame others or pick a disguised strength
-  ("I work too hard").
-- Spend most of the answer on what you did about it and what you changed afterwards, in yourself and in
-  the process.
+*A candidate's answer to "tell me about a difficult project": "We had a really tight schedule on the
+new ECU. There were lots of problems with the hardware and requirements kept changing. We all worked
+very hard, and in the end we delivered on time and the customer was happy."*
 
-## Common mistakes
+What's wrong: no specific situation or stakes; "we" throughout, so there is no evidence of the
+candidate's own actions; no decisions, trade-offs or obstacles overcome; and an unquantified result.
+An interviewer can't score it above the lowest level. The rewrite starts from one concrete moment: "Eight
+weeks before start of production, the bootloader failed on 3 % of units at cold temperature, and I was
+asked to own the fix…". Then the candidate's own diagnostic and coordination actions, the trade-off
+made (a hardware rework versus a firmware timing change), and the measured outcome: zero failures in a
+2,000-unit cold-soak test, production started on time. Finally, the learning.
 
-- **"We" all the way through.** Credit the team, but say what *you* did. If asked, you must be able to
-  explain your own decisions in detail.
-- **No result, or no numbers.** "It went well" is weaker than "boot time fell from 4 s to 900 ms".
-- **Hypothetical answers.** "I would…" instead of "I did…".
-- **Rambling situations.** Two minutes of context leave no time for the actions that show your level.
-- **The same story for everything.** Prepare enough variety to show breadth.
-- **Being negative** about past employers or colleagues.
+## Interview answer
 
-## Your questions for them
+> **"Why should we hire you at staff level?"** *(a template: fill it with your own evidence)*
+> "Three things. First, depth: I've spent nine years on safety-critical embedded systems where I owned
+> problems end to end, from root-causing intermittent hardware/software failures to closing timing and
+> safety evidence that certification authorities accepted. Second, cross-team scope: my biggest impact
+> came from aligning systems, hardware and software teams on architecture decisions, like multicore
+> partitioning, and from building tools and standards that other programmes adopted. Third, I raise the
+> bar around me: I've mentored engineers into lead roles and introduced review and verification practices
+> that cut late defects. I want to bring that rigour to GPU and SoC firmware at your scale, and the
+> preparation I've done on GPU architecture and Linux kernel internals is aimed at contributing quickly."
 
-Finish with questions that show you think like a senior engineer and help you decide: how technical
-decisions are made and recorded; how firmware and hardware teams work together; what the release and
-field-update process looks like; how on-call or field issues are handled; what a successful first six
-months in the role would look like.
+## References
+
+- T. Reilly, *The Staff Engineer's Path*, O'Reilly, 2022.
+- W. Larson, *Staff Engineer: Leadership Beyond the Management Track*, 2021 (staff archetypes).
+- Amazon, *Leadership Principles* (published at amazon.jobs).
+- G. McDowell, *Cracking the Coding Interview*, 6th ed., CareerCup, 2015 (behavioural preparation
+  chapter).
+- Company career sites (NVIDIA, Qualcomm, AMD, Intel, Arm): published interview guidance and the
+  values each lists; read them for the specific company before each loop.

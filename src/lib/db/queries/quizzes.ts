@@ -65,11 +65,12 @@ export type AttemptOutcome = QuizResult & { lessonCompleted: boolean; missedCoun
  * Record an attempt, award XP, and complete the lesson when the attempt passes (XP for completion is
  * awarded once, by markLessonCompleted).
  */
-export async function submitAttempt(quizId: number, answers: number[], now = new Date()): Promise<AttemptOutcome | null> {
+export async function submitAttempt(quizId: number, answers: number[], now = new Date(), confidence?: number[]): Promise<AttemptOutcome | null> {
   const quiz = await getQuiz(quizId);
   if (!quiz) return null;
   const result = scoreQuiz(quiz.questions, answers);
-  await db().insert(quizAttempts).values({ quizId, answers, score: result.score, total: result.total, createdAt: now });
+  const conf = confidence ? quiz.questions.map((_, i) => (confidence[i] === 0 || confidence[i] === 1 || confidence[i] === 2 ? confidence[i] : -1)) : null;
+  await db().insert(quizAttempts).values({ quizId, answers, confidence: conf, score: result.score, total: result.total, createdAt: now });
   const perfect = result.total > 0 && result.score === result.total;
   await recordActivity({ xp: XP.quizTaken + (perfect ? XP.quizPerfectBonus : 0), quizzesTaken: 1 }, now);
   const lessonCompleted = result.passed ? await markLessonCompleted(quiz.lessonId, now) : false;

@@ -832,4 +832,511 @@ size_t uds_handle(const uint8_t *req, size_t len, uint8_t *resp) {
       "Mask the suppress bit (0x80) off the sub-function before comparing it.",
     ],
   },
+  {
+    slug: "spsc-ring-indices",
+    lessonSlug: "lock-free-programming",
+    title: "Free-running ring buffer indices",
+    difficulty: "core",
+    promptMd: `Implement the index logic of a single-producer, single-consumer ring buffer with **free-running** 32-bit
+indices: \`head\` and \`tail\` only ever increment, and the slot is \`index & (RING_CAP - 1)\`.
+
+- \`ring_count(r)\` returns the number of stored items.
+- \`ring_push(r, v)\` stores \`v\` and returns \`true\`, or returns \`false\` if the ring is full.
+- \`ring_pop(r, &v)\` removes the oldest item into \`v\` and returns \`true\`, or returns \`false\` if empty.
+
+All \`RING_CAP\` slots must be usable (no "one empty slot" trick, no separate full flag), and everything must
+keep working when the indices wrap past \`UINT32_MAX\`. This is the single-threaded core of the lesson's
+lock-free SPSC queue; the atomics come on top of exactly this arithmetic.`,
+    starter: `#include <stdint.h>
+#include <stdbool.h>
+
+#define RING_CAP 8u                              /* power of two */
+
+struct ring {
+    uint32_t head;                               /* free-running: next slot to write */
+    uint32_t tail;                               /* free-running: next slot to read */
+    uint32_t buf[RING_CAP];
+};
+
+uint32_t ring_count(const struct ring *r) {
+    (void)r;
+    return 0; /* TODO */
+}
+
+bool ring_push(struct ring *r, uint32_t v) {
+    (void)r; (void)v;
+    return false; /* TODO */
+}
+
+bool ring_pop(struct ring *r, uint32_t *out) {
+    (void)r; (void)out;
+    return false; /* TODO */
+}
+`,
+    tests:
+      HARNESS +
+      `#define RING_CAP 8u
+struct ring { uint32_t head; uint32_t tail; uint32_t buf[RING_CAP]; };
+uint32_t ring_count(const struct ring *r);
+bool ring_push(struct ring *r, uint32_t v);
+bool ring_pop(struct ring *r, uint32_t *out);
+int main(void) {
+    struct ring r = {0};
+    uint32_t v = 0;
+    CHECK("empty ring pops nothing", !ring_pop(&r, &v));
+    for (uint32_t i = 0; i < RING_CAP; i++) ring_push(&r, 100 + i);
+    CHECK_EQ("count when full", ring_count(&r), RING_CAP);
+    CHECK("push to full ring fails", !ring_push(&r, 999));
+    bool fifo = true;
+    for (uint32_t i = 0; i < RING_CAP; i++) fifo = fifo && ring_pop(&r, &v) && v == 100 + i;
+    CHECK("FIFO order", fifo);
+    CHECK_EQ("count after draining", ring_count(&r), 0);
+
+    struct ring w = { .head = 0xFFFFFFFDu, .tail = 0xFFFFFFFDu };   /* indices about to wrap */
+    bool ok = true;
+    for (uint32_t i = 0; i < 6; i++) ok = ok && ring_push(&w, i);
+    CHECK("push across 32-bit wrap", ok);
+    CHECK_EQ("count across wrap", ring_count(&w), 6);
+    CHECK_EQ("head wrapped", w.head, 3);
+    ok = true;
+    for (uint32_t i = 0; i < 6; i++) ok = ok && ring_pop(&w, &v) && v == i;
+    CHECK("pop across wrap in order", ok);
+    CHECK("empty after wrap", !ring_pop(&w, &v));
+
+    struct ring f = { .head = 2, .tail = 0xFFFFFFFAu };              /* 8 items straddling the wrap */
+    CHECK_EQ("full count straddling wrap", ring_count(&f), 8);
+    CHECK("full straddling wrap rejects push", !ring_push(&f, 1));
+    return 0;
+}
+`,
+    solution: `#include <stdint.h>
+#include <stdbool.h>
+
+#define RING_CAP 8u                              /* power of two */
+
+struct ring {
+    uint32_t head;                               /* free-running: next slot to write */
+    uint32_t tail;                               /* free-running: next slot to read */
+    uint32_t buf[RING_CAP];
+};
+
+uint32_t ring_count(const struct ring *r) {
+    return r->head - r->tail;                    /* unsigned subtraction is correct across wrap */
+}
+
+bool ring_push(struct ring *r, uint32_t v) {
+    if (ring_count(r) == RING_CAP) return false; /* full */
+    r->buf[r->head & (RING_CAP - 1)] = v;
+    r->head++;
+    return true;
+}
+
+bool ring_pop(struct ring *r, uint32_t *out) {
+    if (r->head == r->tail) return false;        /* empty */
+    *out = r->buf[r->tail & (RING_CAP - 1)];
+    r->tail++;
+    return true;
+}
+`,
+    hints: [
+      "head - tail in unsigned arithmetic is the count, even after either index wraps.",
+      "Full means count == RING_CAP; empty means head == tail.",
+      "Never compare head > tail: after a wrap, head can be numerically smaller than tail.",
+    ],
+  },
+  {
+    slug: "response-time-analysis",
+    lessonSlug: "rt-schedulability-analysis",
+    title: "Response-time analysis with priority-ceiling blocking",
+    difficulty: "stretch",
+    promptMd: `Tasks are indexed by priority (0 = highest). Implement two parts of a schedulability analyser:
+
+1. \`blocking_time(n, cs, nres, i)\`: \`cs[j][r]\` is the longest critical section task \`j\` holds on resource \`r\`
+   (0 = never uses it). Under the **immediate priority ceiling protocol**, a resource's ceiling is the
+   highest priority (lowest index) of any task that uses it. Task \`i\` can be blocked by at most **one**
+   critical section of a lower-priority task (\`j > i\`) on a resource whose ceiling is \`i\` or higher
+   priority (ceiling index \`<= i\`). Return the longest such critical section.
+2. \`response_time(C, T, D, B, i)\`: iterate *w = C[i] + B + Σ ⌈w / T[j]⌉ · C[j]*, summed over the higher-priority
+   tasks \`j < i\` until it stops changing, and return it. Return \`-1\` as soon as *w* exceeds \`D[i]\`.
+
+No jitter. Use integer ceiling division.`,
+    starter: `/* Tasks are indexed by priority: 0 is the highest. Times in ticks. */
+#define MAX_TASKS 8
+#define MAX_RES 4
+
+long blocking_time(int n, const long cs[][MAX_RES], int nres, int i) {
+    (void)n; (void)cs; (void)nres; (void)i;
+    return 0; /* TODO */
+}
+
+long response_time(const long *C, const long *T, const long *D, long B, int i) {
+    (void)T; (void)D;
+    return C[i] + B; /* TODO: add interference from higher-priority tasks */
+}
+`,
+    tests:
+      HARNESS +
+      `#define MAX_RES 4
+long blocking_time(int n, const long cs[][MAX_RES], int nres, int i);
+long response_time(const long *C, const long *T, const long *D, long B, int i);
+int main(void) {
+    long C[] = {1, 2, 3}, T[] = {4, 6, 12}, D[] = {4, 6, 12};
+    CHECK_EQ("highest priority R = C", response_time(C, T, D, 0, 0), 1);
+    CHECK_EQ("middle task R", response_time(C, T, D, 0, 1), 3);
+    CHECK_EQ("lowest task R iterates to 10", response_time(C, T, D, 0, 2), 10);
+
+    long C2[] = {2, 4}, T2[] = {5, 7}, D2[] = {5, 7};
+    CHECK_EQ("unschedulable returns -1", (long long)response_time(C2, T2, D2, 0, 1), (long long)-1);
+
+    /* Resource 0 used by tasks 0 and 2 (ceiling 0); resource 1 used by tasks 1 and 3 (ceiling 1). */
+    long cs[4][MAX_RES] = { {1, 0}, {0, 2}, {3, 0}, {0, 5} };
+    CHECK_EQ("task 0 blocked by task 2 on r0", blocking_time(4, cs, 2, 0), 3);
+    CHECK_EQ("task 1 blocked by max(3 on r0, 5 on r1)", blocking_time(4, cs, 2, 1), 5);
+    CHECK_EQ("task 2 blocked by task 3 on r1", blocking_time(4, cs, 2, 2), 5);
+    CHECK_EQ("lowest task is never blocked", blocking_time(4, cs, 2, 3), 0);
+
+    long cs2[3][MAX_RES] = { {0, 0}, {1, 0}, {4, 0} };    /* r0 ceiling is task 1 */
+    CHECK_EQ("ceiling below task 0: no blocking", blocking_time(3, cs2, 1, 0), 0);
+    CHECK_EQ("blocking feeds response time", response_time(C, T, D, 1, 1), 4);
+    return 0;
+}
+`,
+    solution: `/* Tasks are indexed by priority: 0 is the highest. Times in ticks. */
+#define MAX_TASKS 8
+#define MAX_RES 4
+
+/* Immediate priority ceiling: the ceiling of resource r is the highest priority (lowest index)
+ * of any task that uses it (cs[j][r] > 0). Task i can be blocked by one critical section of a
+ * lower-priority task j > i on a resource whose ceiling is i or higher-priority (ceiling <= i). */
+long blocking_time(int n, const long cs[][MAX_RES], int nres, int i) {
+    long b = 0;
+    for (int r = 0; r < nres; r++) {
+        int ceiling = n;
+        for (int j = 0; j < n; j++)
+            if (cs[j][r] > 0) { ceiling = j; break; }
+        if (ceiling > i) continue;               /* no task at or above i uses it */
+        for (int j = i + 1; j < n; j++)
+            if (cs[j][r] > b) b = cs[j][r];
+    }
+    return b;
+}
+
+/* Worst-case response time of task i: iterate w = C_i + B_i + sum_{j<i} ceil(w / T_j) * C_j.
+ * Return -1 if w exceeds the deadline D_i. */
+long response_time(const long *C, const long *T, const long *D, long B, int i) {
+    long w = C[i] + B, prev = -1;
+    while (w != prev) {
+        prev = w;
+        w = C[i] + B;
+        for (int j = 0; j < i; j++)
+            w += ((prev + T[j] - 1) / T[j]) * C[j];
+        if (w > D[i]) return -1;
+    }
+    return w;
+}
+`,
+    hints: [
+      "Find each resource's ceiling as the first task index (from 0) with cs[j][r] > 0.",
+      "Skip resources whose ceiling is a lower priority than i (index > i): they can't block i.",
+      "Ceiling division for positive integers: (a + b - 1) / b.",
+      "Start the iteration at w = C[i] + B and stop when w repeats.",
+    ],
+  },
+  {
+    slug: "q15-math",
+    lessonSlug: "fixed-and-floating-point",
+    title: "Q15 multiply and dot product",
+    difficulty: "core",
+    promptMd: `Implement Q1.15 arithmetic as used in DSP firmware:
+
+- \`q15_mul(a, b)\`: multiply with **round-to-nearest** (add half an LSB before shifting) and
+  **saturation** (−1 × −1 must give \`0x7FFF\`, not wrap).
+- \`q15_dot(a, b, n)\`: the dot product of two Q15 vectors, returned as saturated Q15. Accumulate the
+  exact Q30 products and **round once** at the end. The accumulator must not overflow even when
+  intermediate sums exceed what 32 bits can hold.`,
+    starter: `#include <stdint.h>
+
+int16_t q15_mul(int16_t a, int16_t b) {
+    return (int16_t)((a * b) >> 15); /* TODO: rounding and saturation */
+}
+
+int16_t q15_dot(const int16_t *a, const int16_t *b, int n) {
+    int32_t acc = 0;
+    for (int i = 0; i < n; i++)
+        acc += q15_mul(a[i], b[i]); /* TODO: this loses precision and can overflow */
+    return (int16_t)acc;
+}
+`,
+    tests:
+      HARNESS +
+      `int16_t q15_mul(int16_t a, int16_t b);
+int16_t q15_dot(const int16_t *a, const int16_t *b, int n);
+int main(void) {
+    CHECK_EQ("0.5 * 0.5 = 0.25", (uint16_t)q15_mul(16384, 16384), 8192);
+    CHECK_EQ("-1 * -1 saturates to 0x7FFF", (uint16_t)q15_mul(INT16_MIN, INT16_MIN), 0x7FFF);
+    CHECK_EQ("-0.5 * 0.5 = -0.25", (uint16_t)q15_mul(-16384, 16384), (uint16_t)-8192);
+    CHECK_EQ("rounds to nearest (1 * 16384 -> 1)", (uint16_t)q15_mul(1, 16384), 1);
+    CHECK_EQ("0.999969 * smallest", (uint16_t)q15_mul(32767, 1), 1);
+
+    int16_t a[4] = {16384, 16384, 16384, 16384}, b[4] = {16384, 16384, 16384, 16384};
+    CHECK_EQ("dot of four 0.25s = 1.0 saturates", (uint16_t)q15_dot(a, b, 4), 0x7FFF);
+    CHECK_EQ("dot of two 0.25s = 0.5", (uint16_t)q15_dot(a, b, 2), 16384);
+
+    int16_t c[4] = {INT16_MIN, INT16_MIN, INT16_MIN, INT16_MIN};
+    int16_t d[4] = {INT16_MIN, INT16_MIN, -32767, 32767};
+    /* products: +1, +1, ~+1, ~-1: the exact sum is ~2.0 -> saturate, but a 32-bit Q30 accumulator overflows */
+    CHECK_EQ("no intermediate overflow", (uint16_t)q15_dot(c, d, 4), 0x7FFF);
+
+    int16_t e[3] = {1, 1, 1}, f[3] = {16384, 16384, 16384};
+    /* each product is 0.5 LSB: rounding per step gives 3, exact accumulation gives 1.5 -> 2 */
+    CHECK_EQ("round once, not per product", (uint16_t)q15_dot(e, f, 3), 2);
+
+    int16_t g[2] = {16384, -16384}, h[2] = {16384, 16384};
+    CHECK_EQ("cancellation to zero", (uint16_t)q15_dot(g, h, 2), 0);
+    return 0;
+}
+`,
+    solution: `#include <stdint.h>
+
+static int16_t sat16(int64_t x) {
+    if (x > INT16_MAX) return INT16_MAX;
+    if (x < INT16_MIN) return INT16_MIN;
+    return (int16_t)x;
+}
+
+/* Q15 x Q15 -> Q15 with round-to-nearest and saturation. */
+int16_t q15_mul(int16_t a, int16_t b) {
+    int32_t p = (int32_t)a * b;                  /* Q30 */
+    return sat16(((int64_t)p + (1 << 14)) >> 15);
+}
+
+/* Dot product of two Q15 vectors. Accumulate the exact Q30 products in 64 bits (no intermediate
+ * overflow, no per-step rounding), then round once and saturate to Q15. */
+int16_t q15_dot(const int16_t *a, const int16_t *b, int n) {
+    int64_t acc = 0;
+    for (int i = 0; i < n; i++)
+        acc += (int32_t)a[i] * b[i];
+    return sat16((acc + (1 << 14)) >> 15);
+}
+`,
+    hints: [
+      "Q15 × Q15 is Q30: widen to 32 bits before multiplying.",
+      "Use a 64-bit accumulator for the dot product; four products of +1.0 already reach 2^32.",
+      "Round once: (acc + (1 << 14)) >> 15, then clamp to [INT16_MIN, INT16_MAX].",
+    ],
+  },
+  {
+    slug: "gpu-occupancy",
+    lessonSlug: "gpu-simt-and-occupancy",
+    title: "Occupancy calculator for any SM configuration",
+    difficulty: "core",
+    promptMd: `Generalise the lesson's occupancy model. Given an SM's limits (\`struct sm_limits\`) and a kernel's
+threads per block, registers per thread and shared memory per block, return the number of resident
+blocks per SM, and set \`*lim\` to the binding limit (on ties, prefer warps, then blocks, then registers,
+then shared memory).
+
+- Warps per block = ⌈threads / 32⌉.
+- Registers are allocated per warp, rounded up to \`reg_unit\`; whole warps must fit first, then whole blocks.
+- Shared memory per block is \`smem_per_block + smem_reserved\`, rounded up to \`smem_unit\`.
+- A kernel using 0 registers is never register-limited.
+
+The tests use the lesson's compute capability 8.0 model and a second, smaller SM configuration.`,
+    starter: `struct sm_limits {
+    unsigned max_warps, max_blocks;
+    unsigned regs, reg_unit;
+    unsigned smem, smem_reserved, smem_unit;
+};
+
+enum limiter { LIM_WARPS, LIM_BLOCKS, LIM_REGS, LIM_SMEM };
+
+unsigned occupancy_blocks(const struct sm_limits *s, unsigned threads, unsigned regs_per_thread,
+                          unsigned smem_per_block, enum limiter *lim) {
+    (void)regs_per_thread; (void)smem_per_block;
+    *lim = LIM_WARPS;
+    return s->max_warps / ((threads + 31) / 32); /* TODO: registers, shared memory, block limit */
+}
+`,
+    tests:
+      HARNESS +
+      `struct sm_limits { unsigned max_warps, max_blocks; unsigned regs, reg_unit; unsigned smem, smem_reserved, smem_unit; };
+enum limiter { LIM_WARPS, LIM_BLOCKS, LIM_REGS, LIM_SMEM };
+unsigned occupancy_blocks(const struct sm_limits *s, unsigned threads, unsigned regs_per_thread,
+                          unsigned smem_per_block, enum limiter *lim);
+int main(void) {
+    const struct sm_limits a = { 64, 32, 65536, 256, 164 * 1024, 1024, 128 };   /* lesson's CC 8.0 model */
+    const struct sm_limits b = { 48, 16, 65536, 256, 100 * 1024, 1024, 128 };   /* a smaller SM */
+    enum limiter lim;
+    CHECK_EQ("8.0: small kernel fills warps", occupancy_blocks(&a, 256, 11, 1024, &lim), 8);
+    CHECK_EQ("8.0: limiter is warps", lim, LIM_WARPS);
+    CHECK_EQ("8.0: 34 regs -> 6 blocks", occupancy_blocks(&a, 256, 34, 0, &lim), 6);
+    CHECK_EQ("8.0: limiter is registers", lim, LIM_REGS);
+    CHECK_EQ("8.0: 48 KB smem -> 3 blocks", occupancy_blocks(&a, 256, 32, 48 * 1024, &lim), 3);
+    CHECK_EQ("8.0: limiter is shared memory", lim, LIM_SMEM);
+    CHECK_EQ("8.0: 32-thread blocks hit block limit", occupancy_blocks(&a, 32, 16, 0, &lim), 32);
+    CHECK_EQ("8.0: limiter is blocks", lim, LIM_BLOCKS);
+    CHECK_EQ("small SM: 32-thread blocks", occupancy_blocks(&b, 32, 16, 0, &lim), 16);
+    CHECK_EQ("small SM: 256 threads, 64 regs", occupancy_blocks(&b, 256, 64, 0, &lim), 4);
+    CHECK_EQ("small SM: 40 KB smem", occupancy_blocks(&b, 128, 32, 40 * 1024, &lim), 2);
+    CHECK_EQ("non-multiple of 32 threads rounds up warps", occupancy_blocks(&a, 100, 16, 0, &lim), 16);
+    return 0;
+}
+`,
+    solution: `struct sm_limits {
+    unsigned max_warps, max_blocks;
+    unsigned regs, reg_unit;                     /* registers per SM; per-warp allocation unit */
+    unsigned smem, smem_reserved, smem_unit;     /* bytes per SM; reserved per block; allocation unit */
+};
+
+enum limiter { LIM_WARPS, LIM_BLOCKS, LIM_REGS, LIM_SMEM };
+
+static unsigned round_up(unsigned x, unsigned unit) { return (x + unit - 1) / unit * unit; }
+
+/* Resident blocks per SM for a kernel; *lim receives the binding limit
+ * (on ties, the first of warps, blocks, registers, shared memory). */
+unsigned occupancy_blocks(const struct sm_limits *s, unsigned threads, unsigned regs_per_thread,
+                          unsigned smem_per_block, enum limiter *lim) {
+    unsigned wpb = (threads + 31) / 32;
+    unsigned by_warps = s->max_warps / wpb;
+    unsigned by_blocks = s->max_blocks;
+    unsigned by_regs = by_blocks;
+    if (regs_per_thread) {
+        unsigned per_warp = round_up(regs_per_thread * 32, s->reg_unit);
+        by_regs = (s->regs / per_warp) / wpb;    /* whole warps first, then whole blocks */
+    }
+    unsigned by_smem = s->smem / round_up(smem_per_block + s->smem_reserved, s->smem_unit);
+
+    unsigned best = by_warps; *lim = LIM_WARPS;
+    if (by_blocks < best) { best = by_blocks; *lim = LIM_BLOCKS; }
+    if (by_regs < best) { best = by_regs; *lim = LIM_REGS; }
+    if (by_smem < best) { best = by_smem; *lim = LIM_SMEM; }
+    return best;
+}
+`,
+    hints: [
+      "Compute four candidate block counts: by warps, by the block limit, by registers, by shared memory.",
+      "Registers: per_warp = round_up(regs * 32, reg_unit); warps_fit = regs / per_warp; blocks = warps_fit / warps_per_block.",
+      "Pick the minimum, updating *lim only when a candidate is strictly smaller.",
+    ],
+  },
+  {
+    slug: "ring-desc-reclaim",
+    lessonSlug: "coherence-and-barriers",
+    title: "Reclaim completed DMA descriptors",
+    difficulty: "core",
+    promptMd: `A network driver's transmit ring hands descriptors to the device by setting \`DESC_OWN\`; the device
+clears \`DESC_OWN\` when it has sent the buffer. Indices are free-running (\`index & (RING_SIZE - 1)\` is the slot).
+
+Implement \`tx_reclaim(r)\`: starting at \`next_to_clean\`, reclaim completed descriptors **in order**, adding
+each one's \`len\` to \`bytes_done\`, until you reach a descriptor the device still owns, or \`next_to_use\`.
+Return the number reclaimed.
+
+Never touch descriptors at or beyond \`next_to_use\`, even if their \`OWN\` bit is clear, and keep working when
+the indices wrap past \`UINT32_MAX\`. In a real driver, a \`dma_rmb()\` sits between seeing \`OWN\` clear and
+reading the rest of the descriptor (see the lesson); mark where it would go.`,
+    starter: `#include <stdint.h>
+
+#define RING_SIZE 8u
+#define DESC_OWN 0x80000000u
+
+struct desc { volatile uint32_t status; uint32_t len; };
+
+struct tx_ring {
+    struct desc d[RING_SIZE];
+    uint32_t next_to_use;
+    uint32_t next_to_clean;
+    uint32_t bytes_done;
+};
+
+unsigned tx_reclaim(struct tx_ring *r) {
+    unsigned n = 0;
+    for (unsigned i = 0; i < RING_SIZE; i++) {   /* TODO: wrong bounds and no OWN check */
+        r->bytes_done += r->d[i].len;
+        n++;
+    }
+    return n;
+}
+`,
+    tests:
+      HARNESS +
+      `#define RING_SIZE 8u
+#define DESC_OWN 0x80000000u
+struct desc { volatile uint32_t status; uint32_t len; };
+struct tx_ring { struct desc d[RING_SIZE]; uint32_t next_to_use; uint32_t next_to_clean; uint32_t bytes_done; };
+unsigned tx_reclaim(struct tx_ring *r);
+
+/* Driver side of the test: queue n descriptors, each handed to the device with OWN set. */
+static void queue(struct tx_ring *r, unsigned n, uint32_t len) {
+    for (unsigned i = 0; i < n; i++) {
+        struct desc *d = &r->d[r->next_to_use & (RING_SIZE - 1)];
+        d->len = len;
+        d->status = DESC_OWN;
+        r->next_to_use++;
+    }
+}
+/* Device side: complete the descriptor at free-running index idx. */
+static void complete(struct tx_ring *r, uint32_t idx) { r->d[idx & (RING_SIZE - 1)].status = 0; }
+
+int main(void) {
+    struct tx_ring r = {0};
+    CHECK_EQ("empty ring reclaims nothing", tx_reclaim(&r), 0);
+
+    queue(&r, 4, 100);
+    CHECK_EQ("nothing completed yet", tx_reclaim(&r), 0);
+    complete(&r, 0); complete(&r, 1); complete(&r, 3);   /* 2 is still in flight */
+    CHECK_EQ("stops at first device-owned descriptor", tx_reclaim(&r), 2);
+    CHECK_EQ("bytes counted for reclaimed only", r.bytes_done, 200);
+    CHECK_EQ("next_to_clean advanced to 2", r.next_to_clean, 2);
+    complete(&r, 2);
+    CHECK_EQ("resumes in order", tx_reclaim(&r), 2);
+    CHECK_EQ("caught up with next_to_use", r.next_to_clean, r.next_to_use);
+
+    /* Stale descriptors beyond next_to_use have OWN clear but must not be touched. */
+    CHECK_EQ("never passes next_to_use", tx_reclaim(&r), 0);
+    CHECK_EQ("bytes unchanged", r.bytes_done, 400);
+
+    struct tx_ring w = { .next_to_use = 0xFFFFFFFEu, .next_to_clean = 0xFFFFFFFEu };
+    queue(&w, 4, 10);                                    /* indices wrap past 2^32 */
+    for (uint32_t i = 0xFFFFFFFEu, k = 0; k < 4; i++, k++) complete(&w, i);
+    CHECK_EQ("reclaims across index wrap", tx_reclaim(&w), 4);
+    CHECK_EQ("wrapped next_to_clean", w.next_to_clean, 2);
+    return 0;
+}
+`,
+    solution: `#include <stdint.h>
+
+#define RING_SIZE 8u                             /* power of two */
+#define DESC_OWN 0x80000000u                     /* set: owned by the device */
+
+struct desc { volatile uint32_t status; uint32_t len; };   /* status: OWN | other flags */
+
+struct tx_ring {
+    struct desc d[RING_SIZE];
+    uint32_t next_to_use;                        /* free-running: next descriptor the driver fills */
+    uint32_t next_to_clean;                      /* free-running: oldest descriptor not reclaimed */
+    uint32_t bytes_done;                         /* statistics: bytes reclaimed */
+};
+
+/* Reclaim descriptors the device has completed: walk from next_to_clean towards next_to_use and
+ * stop at the first descriptor still owned by the device. Returns the number reclaimed. */
+unsigned tx_reclaim(struct tx_ring *r) {
+    unsigned n = 0;
+    while (r->next_to_clean != r->next_to_use) {
+        struct desc *d = &r->d[r->next_to_clean & (RING_SIZE - 1)];
+        if (d->status & DESC_OWN)
+            break;                               /* device still working on it: stop */
+        /* In a kernel driver: dma_rmb() here, so len is read only after OWN was seen clear. */
+        r->bytes_done += d->len;
+        d->len = 0;
+        r->next_to_clean++;
+        n++;
+    }
+    return n;
+}
+`,
+    hints: [
+      "Loop while next_to_clean != next_to_use; never use < on free-running indices.",
+      "Check DESC_OWN first and break if set: completion is in order, so a later descriptor can't be reclaimed before an earlier one.",
+      "Read len only after the OWN check; that is where dma_rmb() goes in kernel code.",
+    ],
+  },
 ];

@@ -73,6 +73,17 @@ export const armSoc: SeedTrack = {
           ],
           estMinutes: 18,
         },
+        {
+          slug: "gic-interrupt-controller",
+          title: "The Arm GIC: Interrupts on Application Processors",
+          summary: "Distributor, redistributors and CPU interfaces; SPIs, PPIs, SGIs and LPIs; affinity routing and priority.",
+          objectives: [
+            "Explain the GICv3 components and interrupt types",
+            "Trace an interrupt from assertion to acknowledge and end-of-interrupt",
+            "Explain affinity routing, ITS and MSIs on Arm servers",
+          ],
+          estMinutes: 22,
+        },
       ],
     },
     {
@@ -282,6 +293,49 @@ export const armSoc: SeedTrack = {
             "Debug a block that is unclocked or held in reset",
           ],
           estMinutes: 20,
+        },
+      ],
+    },
+    {
+      slug: "microarchitecture-memory-system",
+      title: "Microarchitecture and the Memory System",
+      summary: "Pipelines, speculation, coherence, barriers and writing cache-friendly code.",
+      lessons: [
+        {
+          slug: "cpu-microarchitecture",
+          title: "Pipelines, Branch Prediction and Out-of-Order Execution",
+          summary: "How a modern core really executes your code, and why it matters for performance and security.",
+          objectives: [
+            "Explain pipeline hazards and how forwarding and stalls resolve them",
+            "Explain branch prediction and measure the cost of a misprediction",
+            "Describe out-of-order execution, the reorder buffer and why stores are buffered",
+            "Explain how speculative execution leads to Spectre-class leaks",
+          ],
+          estMinutes: 24,
+        },
+        {
+          slug: "coherence-and-barriers",
+          title: "Cache Coherence, MESI and Memory Barriers",
+          summary: "How multicore caches agree, why the Arm memory model is weak, and what DMB, DSB and ISB really do.",
+          objectives: [
+            "Walk a cache line through MESI/MOESI states for a given access sequence",
+            "Contrast snooping and directory-based coherence",
+            "Explain the Arm weakly-ordered memory model with litmus tests",
+            "Choose DMB, DSB or ISB (or acquire/release instructions) for a given ordering problem",
+          ],
+          estMinutes: 26,
+        },
+        {
+          slug: "cache-aware-programming",
+          title: "Cache-Aware Programming and False Sharing",
+          summary: "Locality, data layout, prefetching and measuring what the cache does to your code.",
+          objectives: [
+            "Estimate the cost of a cache miss and of a TLB miss",
+            "Choose array-of-structs or struct-of-arrays for an access pattern",
+            "Detect and fix false sharing, with measurements",
+            "Apply blocking and prefetching where they help",
+          ],
+          estMinutes: 22,
         },
       ],
     },

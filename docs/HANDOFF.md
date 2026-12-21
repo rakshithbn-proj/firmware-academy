@@ -1,6 +1,6 @@
 # Handoff — state of the work and how to continue
 
-Last updated: 2026-12-20 (curriculum complete: all 104 lessons). Read this first in a new session, together with `CLAUDE.md`,
+Last updated: 2026-12-21 (audit and interview-readiness round merged with the completed tracks). Read this first in a new session, together with `CLAUDE.md`,
 `docs/PROGRESS.md` (history) and `docs/CURRICULUM.md` (generated coverage matrix).
 
 ## 1. Where things stand
@@ -18,39 +18,60 @@ backup and redeploys with automatic rollback. Claude must not touch the VPS, Doc
 without the owner's explicit approval for that specific action (CLAUDE.md hard rule 2). The owner has
 also declined SSH access and probing of the VPS or their computer: do not ask for or attempt either.
 
-**Curriculum: 104 / 104 lessons complete** ("complete" = hand-written lesson + hand-written check).
+**Curriculum: 129 / 136 lessons complete** ("complete" = hand-written lesson + hand-written check).
 
 | # | Track (slug) | Complete | State |
 |---|---|---|---|
-| 1 | Advanced Embedded C/C++ (`embedded-c`) | 20 / 20 | Done (PR #6, merged) |
-| 2 | ARM and SoC Architecture (`arm-soc`) | 21 / 21 | Done (PR #7, merged) |
-| 3 | Embedded Linux and Device Drivers (`embedded-linux`) | 22 / 22 | Done (PR #8) |
-| 4 | GPU and Semiconductor Firmware (`gpu-semiconductor`) | 9 / 9 | Done (PR #9) |
-| 5 | Automotive System Design (`automotive`) | 14 / 14 | Done (PR #10) |
-| 6 | Avionics System Design (`avionics`) | 11 / 11 | Done (PR #11) |
-| 7 | Senior Interview Preparation (`interview-prep`) | 7 / 7 | Done (PR #12) |
+| 1 | Advanced Embedded C/C++ (`embedded-c`) | 24 / 24 | Complete |
+| 2 | ARM and SoC Architecture (`arm-soc`) | 24 / 25 | Partial |
+| 3 | Embedded Linux and Device Drivers (`embedded-linux`) | 26 / 28 | Partial |
+| 4 | GPU and Semiconductor Firmware (`gpu-semiconductor`) | 13 / 13 | Complete |
+| 5 | Debugging and Performance Engineering (`debug-perf`) | 4 / 6 | Partial |
+| 6 | Real-Time, Safety and System Architecture (`realtime-safety-architecture`) | 5 / 6 | Partial |
+| 7 | Engineering Mathematics and Systems Coding (`eng-math`) | 2 / 3 | Partial |
+| 8 | Automotive System Design (`automotive`) | 14 / 14 | Complete (PR #10) |
+| 9 | Avionics System Design (`avionics`) | 10 / 10 | Complete (PR #11; WCET moved to track 6) |
+| 10 | Senior Engineering Interview Preparation (`interview-prep`) | 7 / 7 | Complete (PR #12) |
 
-Never describe a partial track as complete (owner's curriculum rule).
+Never describe a partial track as complete (owner's curriculum rule). Tracks 2 and 3 were complete
+before the audit and became partial because the audit added outlines to them (GIC, UEFI/ACPI, RCU).
+
+**Interview readiness and planning.** `/interview` (37 drills, mock loops, readiness per role) and `/plan`
+(90-day plan). Read `docs/interview-readiness-framework.md` and `docs/90-day-learning-roadmap.md`
+before changing either, and ADR-022 to ADR-028 for the reasons behind them. The concept coverage
+matrix (`docs/curriculum-coverage-matrix.md`) is generated from `src/lib/learning/concept-map.ts`.
+When you write a lesson that closes a concept, add its slug to that concept's `lessons`, remove the
+`todo`, and run `npm run coverage`.
 
 ## 2. Work in flight
 
-Embedded Linux is complete: batch 1 (commit `a3379f0`, previous session) and batch 2 (this session) went
-into `main` together as PR #8 from branch `claude/stoic-sagan-brgz8m`. The GPU and Semiconductor track followed as PR #9 and
-Automotive as PR #10, Avionics as PR #11 and Interview prep as PR #12, from the same branch. Every
-track is complete. Check the PR list for anything still open before starting new work; each batch of
-work gets its own PR (see §4 for the process and the PR routine below).
+Tracks 1–4 were completed in PRs #6–#9 and tracks 8–10 in PRs #10–#12 (branch
+`claude/stoic-sagan-brgz8m`). The audit and interview-readiness round (branch
+`claude/keen-goodall-ln3tin`) ran in parallel. It was merged with `main` on 2026-12-21 and opened as
+PR #13. Four lessons had been written on both sides; the audit versions were kept (ADR-029). Check the PR
+list first: if #13 is still open, finish it before starting new work. Each batch of work gets its
+own PR (see §4 for the process and the PR routine below). Audit §8 (`docs/curriculum-audit.md`) and
+the PROGRESS backlog list what to do next, in priority order.
 
 **PR routine:** open the PR into `main`, subscribe to its activity, set a safety-net check-in, merge
 with squash once CI (`verify` + `docker`) is green (the owner's standing directive authorises merging
 Claude's own PRs on green CI), then unsubscribe, delete the check-in and reset the working branch to
 `origin/main` (`git fetch origin main && git checkout -B <branch> origin/main && git push --force-with-lease`).
 
-## 3. Lessons still to write (0)
+## 3. Lessons still to write (7)
 
-Every lesson in the curriculum is hand-written with a check. Good next steps are in the PROGRESS.md
-backlog (more exercises per track, diagrams in lessons). A new lesson needs an outline entry in
-`src/lib/db/seed/curriculum/<track>.ts`, the markdown file and a check, as before. List lessons without
-a markdown file at any time with:
+- **ARM (1):** `gic-interrupt-controller`
+- **Embedded Linux (2):** `uefi-acpi-platform-firmware`, `rcu-in-depth`
+- **Debugging and Performance (2):** `hw-sw-co-debugging` (includes ITM/ETM trace), `boot-failure-debugging`
+- **Real-Time, Safety and Architecture (1):** `gpu-subsystem-architecture`
+- **Engineering Maths (1):** `systems-data-structures`
+
+Priority for the target roles: the GIC, RCU, UEFI/ACPI and co-debugging/trace first (see audit §8).
+The 14 shallow lessons listed in audit §5 also need revising, and MISRA, DO-254 and SOTIF need applied
+drills. Planned-lesson tests still use the fixture from ADR-021, which keeps working as these get written.
+
+Each lesson's title, summary and objectives are in `src/lib/db/seed/curriculum/<track>.ts`. Cover
+every objective. List what is left at any time with:
 
 ```bash
 npx tsx -e 'import { curriculumOutline } from "./src/lib/db/seed/curriculum"; import fs from "node:fs";
@@ -86,7 +107,7 @@ generally rather than guess. Reviewing every number in a lesson (arithmetic in e
 values, timing figures) caught real errors during tracks 1–3.
 
 **Tests that need a planned lesson** take one from `plannedLessonSlugs()` in
-`tests/support/planned.ts`. Since the curriculum is complete, the E2E global setup and the seed
+`tests/support/planned.ts`. The E2E global setup and the seed
 integration test seed two hand-written lessons (`PLANNED_FIXTURE_SLUGS`) as outlines, without their
 check, in the test database only (ADR-021). Don't pick those two slugs for tests that read lesson
 content.
@@ -139,6 +160,9 @@ APIs that changed recently, so check them against the headers: `timer_container_
 (was `from_timer`), `timer_delete[_sync]()` (was `del_timer[_sync]`), `hrtimer_setup()`,
 single-argument I²C `probe()`, `void` platform `remove()`, `devm_clk_get_enabled()`.
 
+**CUDA code** (ADR-025): compile device code with clang for `sm_80` and assemble with NVIDIA `ptxas`
+(`-v` gives register and shared-memory use). Nothing can run without a GPU, so say so in the lesson.
+
 **Conceptual tracks (GPU, Automotive, Avionics):** most code is host-testable C. Write each lesson's code
 between `/* ---- lesson code ---- */` and `/* ---- end lesson code ---- */` markers in a scratch file
 with a `main()` of assertions and simulated hardware (fault injection where it matters), then paste the
@@ -181,7 +205,7 @@ generator scripts to a file first, then run them.
 
 ## 8. Reminders for the owner
 
-- Run the install command (§1) on the VPS to publish tracks 2–3 content to the live site. Nothing
+- Run the install command (§1) on the VPS to publish merged content to the live site. Nothing
   else is required; the app keeps working without an Anthropic API key (AI features show an
   "AI off" mode).
 - Recommended but optional, as listed in `docs/PROGRESS.md`: a nightly backup cron and off-server

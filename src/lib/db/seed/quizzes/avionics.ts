@@ -142,6 +142,137 @@ export const avionicsQuizzes: Record<string, QuizQuestion[]> = {
       explanation: "Bit 32 makes the total number of ones in the word odd.",
     },
   ],
+  "redundancy-and-voting": [
+    {
+      question: "Why is mid-value select preferred to averaging for three redundant sensors?",
+      choices: [
+        "It is cheaper to compute",
+        "A single failed sensor, however extreme its value, cannot pull the middle value outside the range of the two good sensors; an average can be dragged arbitrarily far",
+        "Averaging is not allowed in avionics",
+        "It removes the need for monitoring",
+      ],
+      answerIndex: 1,
+      explanation: "In the lesson's test, a 1000-unit spike left the output at the good value. Monitoring is still needed to isolate the faulty channel.",
+    },
+    {
+      question: "Why does the voter require a disagreement to persist for several samples before failing a channel?",
+      choices: [
+        "To save CPU time",
+        "So transient spikes and noise don't cause nuisance failures; the persistence time is chosen shorter than the time a bad value takes to become hazardous",
+        "Because sensors start slowly",
+        "To allow automatic reintegration",
+      ],
+      answerIndex: 1,
+      explanation: "Mid-value select masks a bad value from the first sample, so persistence only delays isolation, not protection.",
+    },
+    {
+      question: "One channel of a triplex has failed. The remaining two now disagree persistently. What should the voter do?",
+      choices: [
+        "Pick the channel closest to the last output",
+        "Declare the function lost (or use independent analytical redundancy), because two disagreeing channels can't show which one is wrong",
+        "Average them and continue",
+        "Reintegrate the failed channel",
+      ],
+      answerIndex: 1,
+      explanation: "Duplex detects but cannot isolate. Guessing risks following the faulty channel.",
+    },
+    {
+      question: "How should the voter's disagreement tolerance be chosen?",
+      choices: [
+        "As small as possible",
+        "Larger than the worst-case disagreement between healthy channels (accuracy, inter-channel sampling skew × maximum rate of change, noise), yet small enough that an undetected error within it is harmless",
+        "Equal to the sensor's full range",
+        "By trial and error in flight test",
+      ],
+      answerIndex: 1,
+      explanation: "Too tight causes nuisance trips during fast manoeuvres; too loose lets dangerous errors through. Both limits come from analysis.",
+    },
+    {
+      question: "What is a Byzantine fault, and what does tolerating f of them require?",
+      choices: [
+        "A fault in old hardware; it requires replacement",
+        "A faulty node that sends different values to different receivers; tolerating f such faults needs 3f + 1 participants and agreement rounds, or hardware that prevents inconsistent broadcast",
+        "A power failure; it requires a battery",
+        "A software crash; it requires a watchdog",
+      ],
+      answerIndex: 1,
+      explanation: "Lamport, Shostak and Pease (1982). Self-checking pairs and guarded time-triggered buses are hardware answers.",
+    },
+    {
+      question: "In Qantas Flight 72 (2008), what allowed erroneous angle-of-attack data through the flight-control computers?",
+      choices: [
+        "All three sensors failed",
+        "A spike-rejection algorithm with a 1.2 s memorisation period could be defeated by a specific pattern of spikes 1.2 s apart from one faulty unit",
+        "The pilots disabled the monitors",
+        "A software update installed the wrong version",
+      ],
+      answerIndex: 1,
+      explanation: "The lesson's model shows isolated spikes rejected but a spike timed at the hold's expiry accepted. Test fault patterns, and re-validate before accepting values.",
+    },
+  ],
+  "arp4754a-arp4761": [
+    {
+      question: "Where does a software item's DAL come from?",
+      choices: [
+        "DO-178C assigns it based on code size",
+        "The system safety process: the FHA classifies failure conditions, and ARP4754B assigns FDALs and IDALs through the architecture, considering independence",
+        "The customer chooses it",
+        "It is always DAL A for flight software",
+      ],
+      answerIndex: 1,
+      explanation: "DO-178C says how to develop to a level. ARP4754B and ARP4761A determine which level and why.",
+    },
+    {
+      question: "What is the difference between the PSSA and the SSA?",
+      choices: [
+        "They are the same analysis",
+        "The PSSA evaluates the proposed architecture and derives safety requirements for items; the SSA verifies that the implemented system meets the targets",
+        "The PSSA is for software and the SSA for hardware",
+        "The SSA happens before the FHA",
+      ],
+      answerIndex: 1,
+      explanation: "Preliminary assessment during design, final assessment after implementation and verification. The FHA precedes both.",
+    },
+    {
+      question: "Under AMC 25.1309, what is the average probability objective for a catastrophic failure condition?",
+      choices: ["< 10⁻⁵ per flight hour", "< 10⁻⁷ per flight hour", "< 10⁻⁹ per flight hour, and no single failure may cause it", "No quantitative objective"],
+      answerIndex: 2,
+      explanation: "Hazardous is < 10⁻⁷ and major is < 10⁻⁵. Catastrophic failure conditions lead to FDAL A.",
+    },
+    {
+      question: "A top event needs an evident failure A and a latent failure B (both 10⁻⁵ per hour). B is checked every τ hours. Why does τ matter so much?",
+      choices: [
+        "It doesn't; only the failure rates matter",
+        "B stays failed until checked, so the average probability is about λA·λB·τ/2: τ = 10 h gives 5 × 10⁻¹⁰, but τ = 1000 h gives 5 × 10⁻⁸",
+        "Checks increase the failure rate",
+        "τ only affects maintenance cost",
+      ],
+      answerIndex: 1,
+      explanation: "Latent-failure exposure time is a safety parameter. It drives power-up BIT design and Certification Maintenance Requirements.",
+    },
+    {
+      question: "ARP4754B allows a lower development assurance level for some members of an architecture. What makes this acceptable?",
+      choices: [
+        "A shorter schedule",
+        "Demonstrated independence between members (for example, dissimilar designs or separate teams and tools), so one development error is unlikely to defeat both",
+        "Using more processors",
+        "Testing more hours",
+      ],
+      answerIndex: 1,
+      explanation: "Without a solid independence argument, the full level applies. Weak independence claims are a common certification finding.",
+    },
+    {
+      question: "Verification shows a monitor needs 80 ms to detect a runaway, but the PSSA assumed 50 ms. What is the correct action?",
+      choices: [
+        "Change the requirement to 80 ms and continue",
+        "Feed it back to the safety assessment: re-run the PSSA with the real latency, and redesign if the targets are no longer met",
+        "Ignore it if testing passes",
+        "Increase the processor clock and don't report it",
+      ],
+      answerIndex: 1,
+      explanation: "Safety assumptions are requirements. Changes flow back up to the PSSA, the system-level counterpart of DO-178C's feedback of derived requirements.",
+    },
+  ],
   "federated-vs-ima": [
     {
       question: "What is the defining feature of integrated modular avionics compared with a federated architecture?",
@@ -199,63 +330,6 @@ export const avionicsQuizzes: Record<string, QuizQuestion[]> = {
       explanation: "Configuration defines the isolation between applications; a wrong entry can break it for several functions together.",
     },
   ],
-  "redundancy-and-voting": [
-    {
-      question: "Two duplex channels disagree beyond the tolerance. What should the system do?",
-      choices: [
-        "Pick the channel with the larger value",
-        "Treat the output as invalid and go to the fail-passive state or a backup, because two channels can't show which one is wrong",
-        "Average them anyway",
-        "Ignore the disagreement",
-      ],
-      answerIndex: 1,
-      explanation: "Duplex detects failures but can't isolate them; a third channel or an independent check is needed to tell which is wrong.",
-    },
-    {
-      question: "Why is mid-value select (median) popular for triplex analogue signals?",
-      choices: [
-        "It is the cheapest to compute",
-        "A single failed channel, whether it fails high or low, is never selected",
-        "It always equals the average",
-        "It works with only one channel",
-      ],
-      answerIndex: 1,
-      explanation: "The median masks one wild value immediately; a monitor then removes the failed channel permanently.",
-    },
-    {
-      question: "Channels sample a fast-changing signal at slightly different times. What must the voter's tolerance include?",
-      choices: [
-        "Nothing extra; sampling time doesn't matter",
-        "The signal's rate of change multiplied by the sampling skew, on top of sensor accuracy and noise",
-        "The aircraft's weight",
-        "Only the ADC resolution",
-      ],
-      answerIndex: 1,
-      explanation: "Otherwise healthy channels miscompare during fast manoeuvres, and good channels get failed.",
-    },
-    {
-      question: "What does the persistence count in a voter monitor achieve?",
-      choices: [
-        "It speeds up failure detection",
-        "It filters transients such as a single noisy sample before a channel is failed, at the cost of detection delay",
-        "It counts flight hours",
-        "It re-enables failed channels automatically",
-      ],
-      answerIndex: 1,
-      explanation: "The delay must stay shorter than the time a wrong value could take to cause harm.",
-    },
-    {
-      question: "All three airspeed sensors ice up and report the same wrong value. Why doesn't voting help?",
-      choices: [
-        "Because the voter only works on discrete signals",
-        "It is a common-cause failure: the channels agree, so the voter passes the wrong value through. Independent monitoring or dissimilar sources are needed",
-        "Because the tolerance is too small",
-        "Because triplex can't handle any failures",
-      ],
-      answerIndex: 1,
-      explanation: "Redundancy protects only against independent failures; common causes need dissimilarity, separation and cross-checks against other data.",
-    },
-  ],
   "do-254-hardware": [
     {
       question: "To which components is DO-254 typically applied in current certification practice?",
@@ -311,63 +385,6 @@ export const avionicsQuizzes: Record<string, QuizQuestion[]> = {
       ],
       answerIndex: 1,
       explanation: "Single event upsets are frequent enough at altitude to include in the safety analysis; flash or antifuse FPGAs are less susceptible.",
-    },
-  ],
-  "arp4754a-arp4761": [
-    {
-      question: "Where does a software item's DAL come from?",
-      choices: [
-        "The programmer's judgement of how important the code is",
-        "The system safety process: the most severe failure condition the item can contribute to, adjusted for proven independence, as assigned under ARP4754A",
-        "The size of the code base",
-        "The processor's clock speed",
-      ],
-      answerIndex: 1,
-      explanation: "DO-178C uses the DAL; ARP4754A and the PSSA assign it from failure condition classifications.",
-    },
-    {
-      question: "What is the PSSA's main purpose?",
-      choices: [
-        "To certify the finished aircraft",
-        "To examine the proposed architecture while it can still change, show it can meet the FHA's objectives, and derive item requirements such as DALs, independence and failure-rate budgets",
-        "To list all software defects",
-        "To replace the FHA",
-      ],
-      answerIndex: 1,
-      explanation: "The FHA classifies failure conditions, the PSSA derives requirements from the architecture, and the SSA shows at the end that they were met.",
-    },
-    {
-      question: "Two independent events with probabilities 1e-4 and 1e-3 feed an AND gate. What is the top event's probability?",
-      choices: [
-        "1.1e-3",
-        "1e-7",
-        "1e-4",
-        "5.5e-4",
-      ],
-      answerIndex: 1,
-      explanation: "An AND gate of independent events multiplies their probabilities: 1e-4 × 1e-3 = 1e-7. An OR gate would give about 1.1e-3.",
-    },
-    {
-      question: "A backup component's failure is latent and only found at a check every 500 hours. Why does this matter in the fault tree?",
-      choices: [
-        "It doesn't; only active failures count",
-        "On average the failure is present for half the interval, so its probability is about λ × 250 h, which can dominate the result; shorter intervals or monitoring reduce it",
-        "Latent failures have zero probability",
-        "It doubles the failure rate",
-      ],
-      answerIndex: 1,
-      explanation: "Exposure time drives latent failure probability, which is why safety analyses set maintenance intervals and built-in test requirements.",
-    },
-    {
-      question: "What does common cause analysis check?",
-      choices: [
-        "That all components have the same supplier",
-        "That the independence assumed in the fault trees is real, through zonal safety analysis, particular risks analysis and common mode analysis",
-        "That the software compiles on all platforms",
-        "That failure rates are identical",
-      ],
-      answerIndex: 1,
-      explanation: "If a single cause can defeat redundant branches, the AND gate's product doesn't hold.",
     },
   ],
   "mil-std-1553": [
@@ -482,63 +499,6 @@ export const avionicsQuizzes: Record<string, QuizQuestion[]> = {
       ],
       answerIndex: 1,
       explanation: "The bound is 40 µs plus one maximum frame from each VL; configurations must stay within 500 µs.",
-    },
-  ],
-  "deterministic-scheduling-wcet": [
-    {
-      question: "Tasks run every 25, 50 and 100 ms in a cyclic executive. What minor and major frame lengths are natural choices?",
-      choices: [
-        "10 ms minor, 50 ms major",
-        "25 ms minor frame, 100 ms major frame (four minor frames)",
-        "100 ms minor, 25 ms major",
-        "50 ms minor, 200 ms major",
-      ],
-      answerIndex: 1,
-      explanation: "The minor frame divides every period (here their GCD), and the major frame is their LCM.",
-    },
-    {
-      question: "What should a cyclic executive do when a minor frame's tasks run past the frame boundary?",
-      choices: [
-        "Silently continue in the next frame",
-        "Treat it as a fault and report it through health monitoring, because a WCET assumption behind the schedule was wrong",
-        "Skip the next major frame",
-        "Increase the clock speed",
-      ],
-      answerIndex: 1,
-      explanation: "The schedule's validity rests on WCET bounds; an overrun shows one is wrong, which is a design error to report.",
-    },
-    {
-      question: "Three tasks have utilisation 0.833, above the rate-monotonic bound of 0.780 for three tasks. What can you conclude?",
-      choices: [
-        "The set is definitely unschedulable",
-        "Nothing yet: the utilisation test is only sufficient, so exact response-time analysis is needed",
-        "The set is definitely schedulable",
-        "Priorities must be assigned randomly",
-      ],
-      answerIndex: 1,
-      explanation: "Passing the bound proves schedulability; failing it is inconclusive. Response-time analysis gives the exact answer.",
-    },
-    {
-      question: "Why is a WCET measured with warm caches on an idle system unsafe?",
-      choices: [
-        "Measurements are always too pessimistic",
-        "In operation, cold or polluted caches, interrupts, DMA and other cores can make the code slower than anything observed",
-        "Caches make code run slower",
-        "WCET must not be measured at all",
-      ],
-      answerIndex: 1,
-      explanation: "Measurement-based WCET must cover worst-case hardware states, and still needs a margin because it can't prove the worst case was seen.",
-    },
-    {
-      question: "What do AC 20-193 and AMC 20-193 require for multicore processors?",
-      choices: [
-        "That only one core is ever powered",
-        "Identifying interference channels between cores, mitigating them, and verifying execution times with the interference present",
-        "That all cores run identical software",
-        "Nothing beyond single-core guidance",
-      ],
-      answerIndex: 1,
-      explanation: "Shared caches, interconnects and memory controllers let one core slow another, so single-core timing evidence isn't enough.",
     },
   ],
   "coding-standards-static-analysis": [

@@ -1199,4 +1199,304 @@ export const embeddedCQuizzes: Record<string, QuizQuestion[]> = {
         "Host tests cover logic. HIL rigs exercise the real hardware behaviour, including power cuts and bus traffic.",
     },
   ],
+
+  "memory-model-and-atomics": [
+    {
+      question: "Four threads each run `vcount++` one million times on a `volatile unsigned vcount`. The final value is about 2,000,000. Why?",
+      choices: [
+        "`volatile` makes each increment atomic, so the cache must be flushing values",
+        "`volatile` keeps every load and store, but `++` is still a separate load, add and store, so concurrent increments overwrite each other",
+        "The compiler removed half the increments because the loop has no side effects",
+        "Unsigned overflow wrapped the counter",
+      ],
+      answerIndex: 1,
+      explanation:
+        "`volatile` constrains the compiler only. Two threads can load the same value, both add one and both store it, losing an increment. The program also has a data race, which is undefined behaviour. `atomic_fetch_add` makes the read-modify-write indivisible.",
+    },
+    {
+      question: "A producer writes `payload` then sets `ready` with `memory_order_relaxed`; the consumer spins on `ready` (acquire) and reads `payload`. On a Cortex-A53 it occasionally reads stale data. What is the minimal fix?",
+      choices: [
+        "Make `payload` volatile",
+        "Make the store to `ready` a release store, so the payload write happens-before the consumer's acquire",
+        "Make both accesses `seq_cst` and add a `DSB` after each",
+        "Insert a short delay before setting `ready`",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Acquire on the consumer only helps if it pairs with a release on the producer. Release on `ready` forbids the payload store from becoming visible after the flag. On AArch64 that is a single `STLR`. seq_cst also works but is stronger than needed.",
+    },
+    {
+      question: "Two threads run `x = 1; r1 = y;` and `y = 1; r2 = x;` using acquire loads and release stores. Which outcome is allowed by the C11 model and observed on real x86 and Arm hardware?",
+      choices: [
+        "Only r1 == 1 && r2 == 1",
+        "r1 == 0 && r2 == 0, because a later load may be satisfied before an earlier store to a different location is visible; only seq_cst forbids it",
+        "None: release stores are always globally visible before the next instruction",
+        "r1 == 0 && r2 == 0 is possible on Arm but never on x86",
+      ],
+      answerIndex: 1,
+      explanation:
+        "This is the store-buffering litmus test. Acquire/release does not order a store before a later load to a different address. Even x86 allows it through its store buffer. seq_cst puts all four operations in one total order, which rules out both reading 0.",
+    },
+    {
+      question: "Compiled for `-march=armv8-a`, `atomic_fetch_add(&c, 1)` becomes an `LDXR/ADD/STXR/CBNZ` loop. With `-march=armv8.1-a` it becomes one instruction. Which, and why does it matter?",
+      choices: [
+        "`LDAR`, because acquire loads are faster",
+        "`LDADD` (Large System Extensions): the add is performed atomically in one instruction, with no retry loop, which scales better under contention",
+        "`DMB ISH`, because a barrier makes the add atomic",
+        "`SWP`, because swap is the only atomic in Armv8.1",
+      ],
+      answerIndex: 1,
+      explanation:
+        "LSE added LDADD, CAS, SWP and others. An exclusive-monitor loop can retry many times when many cores contend for a line. A single LSE instruction can be executed near the cache or interconnect.",
+    },
+    {
+      question: "Which use of `volatile` is correct?",
+      choices: [
+        "Sharing a work queue between two POSIX threads",
+        "Declaring a memory-mapped peripheral status register so every read reaches the device",
+        "Making a 64-bit counter safe to increment from an ISR on a 32-bit MCU",
+        "Ordering a descriptor write before a DMA doorbell write on a multicore SoC",
+      ],
+      answerIndex: 1,
+      explanation:
+        "`volatile` guarantees each access is performed, which is what MMIO needs. It provides no atomicity (the 64-bit counter can tear) and no CPU-level ordering. A descriptor-then-doorbell sequence also needs a barrier, such as `wmb()` or the one built into `writel()`.",
+    },
+    {
+      question: "In the Linux kernel, a lockless reader checks a flag written by another CPU. Why use `READ_ONCE(flag)` rather than a plain read?",
+      choices: [
+        "It makes the read atomic with respect to interrupts on all architectures",
+        "It stops the compiler from tearing, fusing, re-reading or hoisting the load out of a loop; any ordering against other data still needs acquire/release or barriers",
+        "It inserts a full memory barrier",
+        "It disables preemption around the read",
+      ],
+      answerIndex: 1,
+      explanation:
+        "`READ_ONCE`/`WRITE_ONCE` are the kernel's compiler-level tool. For ordering against other memory, use `smp_load_acquire`/`smp_store_release` or explicit `smp_*` barriers. See `Documentation/memory-barriers.txt`.",
+    },
+  ],
+
+  "lock-free-programming": [
+    {
+      question: "In an SPSC ring, why does the producer store `head` with `memory_order_release` after writing the slot?",
+      choices: [
+        "To make the store to `head` atomic",
+        "So the slot contents are visible to the consumer before it can observe the new `head`",
+        "To stop the consumer from being preempted",
+        "Release is not needed: one writer per index makes the code race-free",
+      ],
+      answerIndex: 1,
+      explanation:
+        "One writer per index removes the need for CAS, not the need for ordering. The release (paired with the consumer's acquire load of `head`) publishes the slot write. With relaxed, ThreadSanitizer reports a race on the slot, and weakly ordered CPUs can expose an unwritten slot.",
+    },
+    {
+      question: "Why must the consumer store `tail` with release after reading a slot?",
+      choices: [
+        "So the producer cannot reuse the slot until the consumer's read of it has completed",
+        "Because `tail` is shared by both threads, so the store must be seq_cst",
+        "To flush the slot from the consumer's cache",
+        "It need not: the consumer only reads",
+      ],
+      answerIndex: 0,
+      explanation:
+        "Without release, the `tail` update could become visible before the slot load completes, and the producer could overwrite data still being read. Reads need ordering too.",
+    },
+    {
+      question: "A lock-free stack pop reads `top = A` and `next = A->next = B`. Meanwhile another thread pops A and B, frees B, and pushes A back. The CAS from A to B succeeds. What is this, and which defence works?",
+      choices: [
+        "A torn read; use volatile",
+        "The ABA problem; use a version counter with the pointer (double-width CAS) or safe reclamation such as hazard pointers, epochs or RCU",
+        "Priority inversion; use priority inheritance",
+        "A spurious CAS failure; switch to `compare_exchange_strong`",
+      ],
+      answerIndex: 1,
+      explanation:
+        "CAS compares values, not history. A tag or counter makes 'A again' distinguishable from 'A originally'. Safe reclamation ensures A's memory isn't reused while someone holds a reference.",
+    },
+    {
+      question: "When is `atomic_compare_exchange_weak` preferable to `_strong`?",
+      choices: [
+        "Never; weak may give the wrong answer",
+        "Inside a retry loop, because weak may fail spuriously (lost LL/SC reservation) and so avoids an inner loop on LL/SC machines",
+        "Only on x86",
+        "When the expected value is a pointer",
+      ],
+      answerIndex: 1,
+      explanation:
+        "On LL/SC architectures, strong CAS needs its own loop to hide spurious failures. In an algorithm that already loops, weak is cheaper. On LSE or x86, both compile to one instruction.",
+    },
+    {
+      question: "Which progress guarantee does an SPSC ring with one writer per index provide?",
+      choices: [
+        "Blocking",
+        "Obstruction-free only",
+        "Wait-free: each push or pop completes in a bounded number of steps regardless of the other thread",
+        "None: it can livelock",
+      ],
+      answerIndex: 2,
+      explanation:
+        "There is no retry loop. Each operation does a fixed number of loads and stores and returns full/empty if it cannot proceed. That is why it suits ISRs.",
+    },
+    {
+      question: "Profiling shows an SPSC ring between two cores is slow. `head` and `tail` sit next to each other in the struct. What is the likely cause and fix?",
+      choices: [
+        "The ring is too small; double it",
+        "False sharing: both indices share a cache line that bounces between cores on every push and pop; align each to its own cache line",
+        "Acquire loads are slow on Arm; use relaxed",
+        "The modulo operation; use a lookup table",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Each core writes its own index, but coherence works on whole lines, so the line ping-pongs. `_Alignas(64)` (or the platform's line size) on each index removes the contention.",
+    },
+  ],
+
+  "ub-aliasing-lifetime": [
+    {
+      question: "`int will_overflow(int x) { return x + 1 < x; }` compiles to `return 0` at -O2. Why is this a legal translation?",
+      choices: [
+        "GCC has a bug in its overflow handling",
+        "Signed overflow is undefined, so in any valid execution `x + 1` does not overflow and the comparison is always false",
+        "On x86 the add instruction saturates",
+        "`int` is promoted to `long`, so it cannot overflow",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The optimiser may assume UB never happens. Test before the operation (`x == INT_MAX`), use `__builtin_add_overflow`, or use unsigned arithmetic, which is defined to wrap.",
+    },
+    {
+      question: "A function reads `d->irq` and only then checks `if (d == NULL) return -1;`. At -O2 the check disappears. What should you change?",
+      choices: [
+        "Mark `d` volatile",
+        "Move the NULL check before the dereference; the earlier dereference lets the compiler infer `d != NULL`",
+        "Compile with -O0",
+        "Cast `d` to `uintptr_t` before checking",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Dereferencing NULL is UB, so after `d->irq` the compiler concludes `d` is non-null and deletes the check. The kernel adds `-fno-delete-null-pointer-checks` as a safety net, but correct code checks first.",
+    },
+    {
+      question: "Which is the well-defined way in C to get the bit pattern of a `float` as a `uint32_t`?",
+      choices: [
+        "`*(uint32_t *)&f`",
+        "`memcpy(&u, &f, sizeof u)`, which compilers lower to a single register move",
+        "`(uint32_t)f`",
+        "`reinterpret_cast` is the only way, so it needs C++",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Accessing a float object through a `uint32_t` lvalue violates the effective-type (strict-aliasing) rule. `memcpy` copies the representation and costs nothing after optimisation. In C++20 use `std::bit_cast`. `(uint32_t)f` converts the value, not the bits.",
+    },
+    {
+      question: "`alias(int *i, float *f)` stores 1 through `i`, 0.0f through `f`, then returns `*i`. Called with both pointing at the same storage, it returns 0 at -O0 and 1 at -O2. Which rule explains the difference?",
+      choices: [
+        "Unspecified evaluation order",
+        "Strict aliasing: the compiler assumes an `int *` and a `float *` never refer to the same object, so it returns the constant it just stored",
+        "Implementation-defined float layout",
+        "Integer promotion",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Under C11 §6.5¶7 an object may not be accessed through an incompatible lvalue type. The optimiser uses this to avoid reloading `*i`. Character types are the exception.",
+    },
+    {
+      question: "Which of these is implementation-defined rather than undefined?",
+      choices: [
+        "Shifting a 32-bit value left by 32",
+        "Whether plain `char` is signed",
+        "Reading an uninitialised automatic variable used as an index",
+        "Accessing an array one past its end",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Implementation-defined behaviour is documented and stable for a compiler and target, for example `char` signedness (signed on x86, unsigned by default on Arm Linux ABIs). The others are undefined.",
+    },
+    {
+      question: "An ISR writes received bytes through a pointer set by `start_rx(buf)`, where `buf` was a local array in a function that has since returned. Which tool will flag this on a host build of the logic?",
+      choices: [
+        "UBSan's signed-overflow check",
+        "AddressSanitizer (stack-use-after-return or stack-use-after-scope)",
+        "`-Wconversion`",
+        "Valgrind's cachegrind",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The array's lifetime ended when the function returned, so later writes are use-after-lifetime UB that corrupt whatever reuses the stack. ASan poisons out-of-scope stack memory. On target, keep DMA and ISR buffers static.",
+    },
+  ],
+
+  "cpp-object-model": [
+    {
+      question: "On a 64-bit target, `struct Sensor { virtual int32_t read() = 0; virtual ~Sensor(); uint8_t id; };` has what size, and why?",
+      choices: [
+        "1 byte: only `id` is data",
+        "16 bytes: an 8-byte vptr at offset 0, `id` at 8, padded to 8-byte alignment",
+        "24 bytes: a vptr per virtual function",
+        "It depends on how many derived classes exist",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Each polymorphic object holds one vptr, regardless of how many virtual functions it has. The vtable itself is per class, in read-only memory. Alignment pads the object to 16 bytes.",
+    },
+    {
+      question: "AArch64 code for `s.read()` on a `Sensor &` is `ldr x8,[x0]; ldr x1,[x8,#16]; br x1`. What does each instruction do?",
+      choices: [
+        "Load the object, load `id`, branch to `read`",
+        "Load the vptr from the object, load the function pointer from the vtable slot, branch indirectly to it",
+        "Load the RTTI record, compare type names, branch",
+        "Load the stack pointer, save the link register, call",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A virtual call is two dependent loads and an indirect branch. The slot offset is fixed at compile time: here slot 2, after the two destructor entries the Itanium ABI places first.",
+    },
+    {
+      question: "What is the main performance cost of a virtual call on a modern core, beyond the two loads?",
+      choices: [
+        "It always flushes the pipeline",
+        "It prevents inlining and the optimisations that follow from it, unless the compiler can devirtualise (for example with `final` or LTO)",
+        "It disables the branch predictor",
+        "It requires a system call",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Indirect branches are usually predicted well. The larger loss is that constant propagation and inlining stop at the call. `final` lets the compiler resolve the target, as the inlined `poll_final` shows.",
+    },
+    {
+      question: "Why should a move constructor be marked `noexcept`?",
+      choices: [
+        "It is required for the code to compile",
+        "Standard containers such as `std::vector` use the move only if it cannot throw; otherwise they copy during reallocation to keep the strong exception guarantee",
+        "It makes the move atomic",
+        "It disables RTTI for the class",
+      ],
+      answerIndex: 1,
+      explanation:
+        "`std::move_if_noexcept` falls back to copying when a move might throw. For move-only types without noexcept, some operations fail to compile or become slower.",
+    },
+    {
+      question: "A `Frame` class holds `std::unique_ptr<uint8_t[]>` and writes no destructor, copy or move operations. Which statement is true?",
+      choices: [
+        "It leaks memory because there is no destructor",
+        "It follows the rule of zero: it is automatically move-only and frees its buffer, because unique_ptr provides exactly those semantics",
+        "Copying it performs a deep copy",
+        "It must also declare a virtual destructor",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Members' special functions compose. unique_ptr is non-copyable and movable, so `Frame` is too, and the implicit destructor destroys the unique_ptr. Code you didn't write can't be wrong.",
+    },
+    {
+      question: "Adding a virtual `dump()` to an on-flash image header struct makes the boot ROM reject every image. What is the cause and the guard?",
+      choices: [
+        "The vtable is placed in flash; add `__attribute__((section))`",
+        "A vptr is inserted at offset 0, shifting every field; keep shared structs standard-layout and `static_assert(std::is_standard_layout_v<T>)` plus their size",
+        "RTTI adds a type name to the header; compile with -fno-rtti",
+        "Virtual functions are not allowed in structs",
+      ],
+      answerIndex: 1,
+      explanation:
+        "Polymorphic classes are not layout-compatible with C structs. Wire formats and hardware-shared structs must stay trivially copyable and standard-layout, and static assertions catch accidental changes at compile time.",
+    },
+  ],
 };

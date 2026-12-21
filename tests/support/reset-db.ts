@@ -7,7 +7,7 @@ export async function resetDatabase(db: PostgresJsDatabase<any>) {
     TRUNCATE track, module, lesson, lesson_progress, activity_day, quiz, quiz_attempt,
              flashcard, chat_thread, chat_message, ai_usage, login_attempt,
              note, bookmark, lesson_view, exercise, exercise_submission, exercise_draft,
-             design_session, source_file, source_lesson
+             design_session, source_file, source_lesson, drill_attempt, interview_simulation, study_plan
     RESTART IDENTITY CASCADE
   `);
 }

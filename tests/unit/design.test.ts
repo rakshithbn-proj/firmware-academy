@@ -18,10 +18,12 @@ import { mockDesignReview } from "@/lib/ai/mock";
 import { designReviewPrompt } from "@/lib/ai/prompts";
 
 describe("scenario content", () => {
-  it("has unique slugs, one per track, and complete sections", () => {
-    const tracks = loadCurriculum().map((t) => t.slug);
+  it("has unique slugs, real tracks, and complete sections", () => {
+    const tracks = new Set(loadCurriculum().map((t) => t.slug));
     expect(new Set(scenarios.map((s) => s.slug)).size).toBe(scenarios.length);
-    expect(new Set(scenarios.map((s) => s.track))).toEqual(new Set(tracks));
+    for (const s of scenarios) expect(tracks.has(s.track), s.slug).toBe(true);
+    // Design scenarios span most tracks; debugging and maths are practised elsewhere.
+    expect(new Set(scenarios.map((s) => s.track)).size).toBeGreaterThanOrEqual(7);
     for (const s of scenarios) {
       expect(s.brief.length).toBeGreaterThan(100);
       expect(s.givens.length).toBeGreaterThanOrEqual(3);
