@@ -397,9 +397,23 @@ check now waits up to 2 minutes.
   entries, as the last section. Checked that it fails for a lesson with one entry.
 - Curriculum score 80 % → 91 %. Not done: re-reading each citation against every claim in its lesson.
 
+### 2026-12-21 — Phase 3 (audit follow-up): PW-09, the 14 shallow lessons
+- Expanded `volatile-and-mmio`, `nvic-and-isrs`, `uart-basics`, `pointers-and-memory-layout`,
+  `cpp-zero-cost-abstractions`, `tasks-and-scheduling`, `kernel-locking`, `caches-and-coherency`,
+  `exception-levels-and-trustzone`, `gpu-architecture-overview`, `power-thermal-management`,
+  `iso-26262-fundamentals`, `do-178c` and `arinc-653-partitioning`: each has worked examples, a
+  "Debug this" failure analysis and an interview answer (now 1 300–1 700 words each, from 400–900).
+- The examples were checked, not just written. Cortex-M code was compiled with clang against the CMSIS
+  and STM32F4 headers, with the generated assembly quoted; a kernel module was built against the 6.17
+  headers; host programs were run under ASan/UBSan: strict aliasing at -O0 vs -O2, a thermal PI loop
+  with and without anti-windup, an MC/DC pair checker, an ARINC 653 frame checker and an overflow-safe
+  range check. The lockdep report format and the SMCCC encoding were checked against kernel source.
+- Material repeated from other lessons was replaced by links (UART ring buffer, boot chain, RCU, DMA
+  cache maintenance, stack painting, register templates). `tests/unit/lesson-depth.test.ts` guards the
+  new sections. Curriculum score 91 % → 93 %. Not done: new check questions for the added material.
+
 ## Next up (backlog)
 
-- Revise the 14 shallow lessons listed in `docs/curriculum-audit.md` §5.
 - Applied drills for MISRA/static analysis, DO-254 and SOTIF, so those concepts reach "covered".
 - A QEMU-based kernel-module lab in the runner (the biggest practical-experience gap).
 - More staff-level drills, and C++ drills.

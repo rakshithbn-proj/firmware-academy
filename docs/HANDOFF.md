@@ -9,10 +9,11 @@ Last updated: 2026-12-21 (Phase 1 code batch and Phase 3 PW-08 of the audit road
 The live site was found to run a build from PR #5 or earlier (25 lessons); the owner must re-run the
 installer (PW-01). The owner asked to review the audit before the next major phase starts.
 
-**Next task: PW-09** (revise the 14 shallow lessons listed in `docs/curriculum-audit.md` §5), then
-PW-13 (offline sync, ADR first) and PW-12 (search). Done: Phase 1 code tasks (PR #15), PW-08 (the seven
-missing lessons) and PW-10 (references in every lesson, enforced by
-`tests/unit/lesson-references.test.ts`). The owner must re-run the installer for these to reach the live
+**Next task: PW-13** (offline sync of progress, ADR first), then PW-12 (search), then the rest of
+Phases 2, 4, 5 and 6 in roadmap order. Done: Phase 1 code tasks (PR #15), PW-08 (the seven missing
+lessons, PR #20), PW-10 (references in every lesson, PR #21, enforced by
+`tests/unit/lesson-references.test.ts`) and PW-09 (the 14 shallow lessons expanded, guarded by
+`tests/unit/lesson-depth.test.ts`). The owner must re-run the installer for these to reach the live
 site (§9, PW-01).
 
 **Production.** The app is live at https://learning.srv922449.hstgr.cloud. The owner installed it on
@@ -46,7 +47,8 @@ also declined SSH access and probing of the VPS or their computer: do not ask fo
 Never describe a partial track as complete (owner's curriculum rule). The seven outlines the audit
 added (GIC, UEFI/ACPI, RCU, co-debugging/trace, boot failures, GPU subsystem architecture, systems
 data structures) were written in Phase 3 (PW-08), so every track is complete again. A complete lesson
-can still be shallow: see PW-09.
+was flagged shallow by the audit until PW-09; new lessons should match that depth (worked example,
+"Debug this", interview answer).
 
 **Interview readiness and planning.** `/interview` (37 drills, mock loops, readiness per role) and `/plan`
 (90-day plan). Read `docs/interview-readiness-framework.md` and `docs/90-day-learning-roadmap.md`
