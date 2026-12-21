@@ -29,17 +29,32 @@ int uart_getc(void)
 }
 `;
 
+export const GPIO_C = `// SPDX-License-Identifier: GPL-2.0-only OR MIT
+/* GPIO toggle (fixture with a per-file licence tag). */
+void gpio_toggle(volatile unsigned *odr, unsigned pin) { *odr ^= 1u << pin; }
+`;
+
+const LICENSE = "MIT License\n\nCopyright (c) Acme (fixture)\n";
+
 const tree = {
   "": [
+    { name: "LICENSE", path: "LICENSE", type: "file", size: LICENSE.length },
     { name: "README.md", path: "README.md", type: "file", size: 40 },
     { name: "src", path: "src", type: "dir", size: 0 },
   ],
   src: [
     { name: "blob.bin", path: "src/blob.bin", type: "file", size: 6 },
+    { name: "gpio.c", path: "src/gpio.c", type: "file", size: GPIO_C.length },
     { name: "uart.c", path: "src/uart.c", type: "file", size: UART_C.length },
   ],
 };
-const files = { "README.md": "# acme/firmware\n\nFixture repository.\n", "src/uart.c": UART_C, "src/blob.bin": "\0\x01\x02\x03\x04\x05" };
+const files = {
+  LICENSE,
+  "README.md": "# acme/firmware\n\nFixture repository.\n",
+  "src/uart.c": UART_C,
+  "src/gpio.c": GPIO_C,
+  "src/blob.bin": "\0\x01\x02\x03\x04\x05",
+};
 
 function json(res, status, body, headers = {}) {
   res.writeHead(status, { "content-type": "application/json", ...headers });
@@ -51,9 +66,15 @@ export function createFakeGitHub() {
     const url = new URL(req.url, "http://localhost");
     const p = decodeURIComponent(url.pathname);
     if (p === "/health") return json(res, 200, { ok: true });
-    if (p === "/repos/acme/limited") return json(res, 403, { message: "rate limited" }, { "x-ratelimit-reset": "1893456000" });
+    if (p === "/repos/acme/limited" || p.startsWith("/repos/acme/limited/")) return json(res, 403, { message: "rate limited" }, { "x-ratelimit-reset": "1893456000" });
     if (p === "/repos/acme/firmware") return json(res, 200, { description: "Fixture firmware", default_branch: "main", private: false });
-    if (p === "/repos/acme/firmware/commits/main" || p === `/repos/acme/firmware/commits/${FAKE_SHA}`) return json(res, 200, { sha: FAKE_SHA });
+    if (p === "/repos/acme/firmware/commits/main" || p === `/repos/acme/firmware/commits/${FAKE_SHA}`)
+      return json(res, 200, { sha: FAKE_SHA });
+    // Licence detection at a ref (PW-19): MIT at the fixture commit, nothing at any other ref.
+    if (p === "/repos/acme/firmware/license") {
+      if (url.searchParams.get("ref") !== FAKE_SHA) return json(res, 404, { message: "Not Found" });
+      return json(res, 200, { name: "LICENSE", path: "LICENSE", license: { key: "mit", name: "MIT License", spdx_id: "MIT" } });
+    }
     const contents = p.match(/^\/repos\/acme\/firmware\/contents\/?(.*)$/);
     if (contents) {
       if (url.searchParams.get("ref") !== FAKE_SHA) return json(res, 404, { message: "Not Found" });

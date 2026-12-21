@@ -483,6 +483,16 @@ check now waits up to 2 minutes.
 - Tests: 3 unit (`drill-coverage.test.ts`), existing drill-bank structure tests cover the new drills,
   1 E2E (start the UDS drill from its lesson in study mode).
 
+### 2026-12-21 — Phase 4 (audit follow-up): PW-19, licence attribution
+- The source explorer and source lessons show the repository's licence at the pinned commit
+  (`repoLicense()`, GitHub's licence detection with `?ref=<sha>`, cached per SHA) and the file's own
+  `SPDX-License-Identifier` tag when present (`spdxFromHeader()`), in a shared `LicenceNote` (ADR-037).
+  Unidentified licences link to the file instead of guessing; a failed lookup degrades to a notice.
+- Fake GitHub gained a `LICENSE`, the licence endpoint and an SPDX-tagged `src/gpio.c`.
+- Tests: 3 unit (response parsing incl. NOASSERTION and bad paths; SPDX tags in C, shell and markup
+  comments; rejection of non-SPDX text), 1 integration (MIT at the SHA, none at another SHA, null when
+  rate limited), 1 E2E (repository licence link and the file tag).
+
 ## Next up (backlog)
 
 - Applied drills for MISRA/static analysis, DO-254 and SOTIF, so those concepts reach "covered".

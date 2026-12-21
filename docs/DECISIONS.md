@@ -350,3 +350,18 @@ The roadmap asked for the E2E suite at 360 px, Pixel 7 and 1280 px plus an axe s
   is valid. The flashcard button lost an `aria-label` ("Tap to reveal answer") that hid the card's
   question from screen readers; its visible text now names it. The manifest `theme_color` (browser chrome only) is unchanged.
 - **Not covered:** moderate/minor axe findings, a tablet width, and a manual screen-reader pass.
+
+## ADR-037 — Licence attribution from GitHub's detection plus per-file SPDX tags (PW-19)
+Code shown in the source explorer and quoted in source lessons now carries attribution.
+- **Repository licence at the pinned commit:** `GET /repos/{owner}/{repo}/license?ref=<sha>` returns the
+  licence file GitHub detects at that ref with its SPDX id. It is cached in process per SHA (immutable,
+  like listings). `NOASSERTION` (GitHub could not classify it, as with the Linux kernel's `COPYING`) is
+  shown as "licence file: COPYING, not identified automatically" with a link, never guessed. A 404 means
+  no licence file at that commit, shown as "default copyright applies".
+- **Per-file tags:** many firmware and kernel files carry `SPDX-License-Identifier:` in their first
+  lines, which is more precise than the repository licence (the kernel mixes GPL-2.0 with dual-licensed
+  files). `spdxFromHeader()` reads the first 10 lines and keeps only SPDX expression characters, so
+  nothing from the file is rendered beyond the expression.
+- **Fail open, visibly:** if GitHub can't be asked (network, rate limit), the page still renders and says
+  the licence couldn't be checked. Attribution is information for the learner, not an access control.
+- Wording states facts as GitHub reports them; the app gives no legal advice.

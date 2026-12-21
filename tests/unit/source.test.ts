@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { mockSourceLesson } from "@/lib/ai/mock";
 import { sourceLessonPrompt } from "@/lib/ai/prompts";
 import {
+  parseLicenseResponse,
+  spdxFromHeader,
   clampRange,
   curatedRepos,
   githubBlobUrl,
@@ -110,5 +112,37 @@ describe("misc helpers", () => {
       expect(OwnerRepo.safeParse(r.owner).success && OwnerRepo.safeParse(r.repo).success).toBe(true);
       for (const s of r.start) expect(RepoPath.safeParse(s.path).success).toBe(true);
     }
+  });
+});
+
+describe("licence attribution (PW-19)", () => {
+  it("reads GitHub's licence response, treating unrecognised licences as unidentified", () => {
+    expect(parseLicenseResponse({ path: "LICENSE", license: { spdx_id: "Apache-2.0", name: "Apache License 2.0" } })).toEqual({
+      kind: "spdx",
+      spdx: "Apache-2.0",
+      name: "Apache License 2.0",
+      path: "LICENSE",
+    });
+    expect(parseLicenseResponse({ path: "COPYING", license: { spdx_id: "NOASSERTION", name: "Other" } })).toEqual({
+      kind: "unidentified",
+      path: "COPYING",
+    });
+    expect(parseLicenseResponse({ path: "LICENSE", license: null })).toEqual({ kind: "unidentified", path: "LICENSE" });
+    expect(parseLicenseResponse({ path: "../etc/passwd", license: { spdx_id: "MIT" } })).toEqual({ kind: "none" });
+    expect(parseLicenseResponse("nonsense")).toEqual({ kind: "none" });
+  });
+
+  it("finds an SPDX tag in a file's first lines, in C, shell and markup comments", () => {
+    expect(spdxFromHeader("// SPDX-License-Identifier: GPL-2.0\n#include <x.h>\n")).toBe("GPL-2.0");
+    expect(spdxFromHeader("/* SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause) */\n")).toBe("(GPL-2.0-only OR BSD-2-Clause)");
+    expect(spdxFromHeader("#!/bin/sh\n# SPDX-License-Identifier: MIT\n")).toBe("MIT");
+    expect(spdxFromHeader("<!-- SPDX-License-Identifier: CC-BY-4.0 -->\n")).toBe("CC-BY-4.0");
+  });
+
+  it("ignores tags deep in a file and anything that isn't an SPDX expression", () => {
+    expect(spdxFromHeader("a\n".repeat(20) + "// SPDX-License-Identifier: MIT\n")).toBeNull();
+    expect(spdxFromHeader("// SPDX-License-Identifier: <script>alert(1)</script>\n")).toBeNull();
+    expect(spdxFromHeader("// SPDX-License-Identifier:   \n")).toBeNull();
+    expect(spdxFromHeader("int main(void) { return 0; }\n")).toBeNull();
   });
 });

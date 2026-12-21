@@ -3,8 +3,9 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { PageHeader } from "@/components/ui";
-import { GitHubError, getSourceFile, listPath, resolveRepo } from "@/lib/github/client";
-import { githubBlobUrl, OwnerRepo, parentPaths, RepoPath, Sha, splitLines } from "@/lib/github/source";
+import { LicenceNote } from "@/components/licence-note";
+import { GitHubError, getSourceFile, listPath, repoLicense, resolveRepo } from "@/lib/github/client";
+import { githubBlobUrl, OwnerRepo, parentPaths, RepoPath, Sha, spdxFromHeader, splitLines } from "@/lib/github/source";
 import { CodeView } from "./code-view";
 
 type Params = Promise<{ owner: string; repo: string }>;
@@ -88,6 +89,7 @@ export default async function RepoPage({ params, searchParams }: { params: Param
   );
 
   let listing;
+  const licence = await repoLicense(owner, repo, sha);
   try {
     listing = await listPath(owner, repo, sha, path);
   } catch (err) {
@@ -106,6 +108,7 @@ export default async function RepoPage({ params, searchParams }: { params: Param
       <>
         {header}
         {crumbs}
+        <LicenceNote owner={owner} repo={repo} sha={sha} licence={licence} />
         <ul className="card divide-y divide-border p-0" data-testid="dir-listing">
           {listing.entries.map((e) => (
             <li key={e.path}>
@@ -143,6 +146,7 @@ export default async function RepoPage({ params, searchParams }: { params: Param
     <>
       {header}
       {crumbs}
+      <LicenceNote owner={owner} repo={repo} sha={sha} licence={licence} fileSpdx={spdxFromHeader(content)} />
       <CodeView lines={splitLines(content)} newLessonBase={newLessonBase} githubUrl={githubBlobUrl(owner, repo, sha, path)} />
     </>
   );

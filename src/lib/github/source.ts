@@ -175,7 +175,11 @@ export function parentPaths(path: string): { name: string; path: string }[] {
  */
 export function parseRepoInput(input: string): { owner: string; repo: string; ref?: string; path?: string } | null {
   let s = input.trim();
-  s = s.replace(/^https?:\/\/(www\.)?github\.com\//i, "").replace(/\.git$/, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+  s = s
+    .replace(/^https?:\/\/(www\.)?github\.com\//i, "")
+    .replace(/\.git$/, "")
+    .replace(/[?#].*$/, "")
+    .replace(/\/+$/, "");
   const parts = s.split("/").filter(Boolean);
   if (parts.length < 2) return null;
   const [owner, repo, kind, ref, ...rest] = parts;
@@ -192,4 +196,45 @@ export function parseRepoInput(input: string): { owner: string; repo: string; re
 export function numberLines(lines: string[], firstLine: number): string {
   const width = String(firstLine + lines.length - 1).length;
   return lines.map((l, i) => `${String(firstLine + i).padStart(width, " ")}| ${l}`).join("\n");
+}
+
+// ─── Licences (PW-19) ────────────────────────────────────────────────────────
+
+/** The repository's licence at a pinned commit, as GitHub's licence detection reports it. */
+export type RepoLicense =
+  | { kind: "spdx"; spdx: string; name: string; path: string }
+  | { kind: "unidentified"; path: string }
+  | { kind: "none" };
+
+const SpdxId = z.string().regex(/^[A-Za-z0-9.+-]{1,64}$/);
+const LicenseResponse = z.object({
+  path: RepoPath,
+  license: z
+    .object({ spdx_id: z.string().nullable().optional(), name: z.string().max(200).optional() })
+    .nullable()
+    .optional(),
+});
+
+/** Parse `GET /repos/{o}/{r}/license?ref={sha}`. GitHub reports unrecognised licences as NOASSERTION. */
+export function parseLicenseResponse(raw: unknown): RepoLicense {
+  const r = LicenseResponse.safeParse(raw);
+  if (!r.success) return { kind: "none" };
+  const id = r.data.license?.spdx_id ?? "";
+  if (!SpdxId.safeParse(id).success || id === "NOASSERTION" || id === "NONE") return { kind: "unidentified", path: r.data.path };
+  return { kind: "spdx", spdx: id, name: r.data.license?.name?.trim() || id, path: r.data.path };
+}
+
+/**
+ * The `SPDX-License-Identifier:` tag in a file's first lines (the Linux kernel and many firmware
+ * projects tag every file), or null. Only SPDX expression characters are kept.
+ */
+export function spdxFromHeader(content: string): string | null {
+  const head = content.split(/\r?\n/, 10).join("\n");
+  const m = /SPDX-License-Identifier:\s*([^\n]*)/.exec(head);
+  if (!m) return null;
+  const expr = m[1]
+    .replace(/\*\/.*$|-->.*$/, "")
+    .trim()
+    .slice(0, 120);
+  return /^[A-Za-z0-9.+\-() ]+$/.test(expr) && /[A-Za-z0-9]/.test(expr) ? expr.replace(/\s+/g, " ") : null;
 }

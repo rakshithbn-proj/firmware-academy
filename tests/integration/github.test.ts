@@ -2,7 +2,7 @@ import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createSourceLesson, getSourceLesson, listSourceLessons } from "@/lib/db/queries/sources";
 import { resetEnvCache } from "@/lib/env";
-import { clearListingCache, getSourceFile, GitHubError, listPath, resolveRepo } from "@/lib/github/client";
+import { clearListingCache, getSourceFile, GitHubError, listPath, repoLicense, resolveRepo } from "@/lib/github/client";
 import { createFakeGitHub, FAKE_SHA, UART_C } from "../support/fake-github.mjs";
 import { closeDb, freshDb } from "../support/db";
 
@@ -40,7 +40,7 @@ describe("GitHub client", () => {
 
   it("lists directories (dirs first) and recognises files", async () => {
     const root = await listPath("acme", "firmware", FAKE_SHA, "");
-    expect(root.kind === "dir" && root.entries.map((e) => e.name)).toEqual(["src", "README.md"]);
+    expect(root.kind === "dir" && root.entries.map((e) => e.name)).toEqual(["src", "LICENSE", "README.md"]);
     expect((await listPath("acme", "firmware", FAKE_SHA, "src/uart.c")).kind).toBe("file");
   });
 
@@ -51,6 +51,12 @@ describe("GitHub client", () => {
     const again = await getSourceFile("acme", "firmware", FAKE_SHA, "src/uart.c");
     expect(again.content).toBe(UART_C);
     await new Promise<void>((r) => server.listen(Number(new URL(process.env.GITHUB_API_URL!).port), "127.0.0.1", r));
+  });
+
+  it("reads the licence at the pinned commit, and degrades instead of failing (PW-19)", async () => {
+    expect(await repoLicense("acme", "firmware", FAKE_SHA)).toEqual({ kind: "spdx", spdx: "MIT", name: "MIT License", path: "LICENSE" });
+    expect(await repoLicense("acme", "firmware", "f".repeat(40))).toEqual({ kind: "none" });
+    expect(await repoLicense("acme", "limited", FAKE_SHA)).toBeNull();
   });
 
   it("refuses binary files", async () => {

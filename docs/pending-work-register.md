@@ -34,7 +34,7 @@ be done by the owner (VPS, GitHub settings, API key).
 | PW-16 | Auth defence-in-depth + session revocation | COMPLETE (2026-12-21) | Done: `auth_session` rows, revocation, sign out other devices; `requireSession()` in all 85 query functions (ADR-031) | P2 | 1–1.5 d | — |
 | PW-17 | Record usage on aborted streams | COMPLETE (2026-12-21) | Bug confirmed by a failing test, fixed: partial usage recorded from the last stream snapshot | P2 | 2–4 h | — |
 | PW-18 | Repository-grounded tutor | PARTIAL | Attach pinned source excerpts / saved source lessons to a tutor thread with citations | P2 | 2–3 d | PW-07 |
-| PW-19 | License attribution | NOT STARTED | Fetch repo licence (SPDX) at the pinned SHA; show on views and source lessons | P2 | 0.5–1 d | — |
+| PW-19 | License attribution | COMPLETE (2026-12-21) | `repoLicense()` (GitHub licence detection at `?ref=<sha>`, cached per SHA; network or rate-limit errors degrade to "couldn't check") and `spdxFromHeader()` (first 10 lines); `LicenceNote` on directory, file and source-lesson views (ADR-037). Tests: `tests/unit/source.test.ts`, `tests/integration/github.test.ts`, `tests/e2e/explore.spec.ts`. Not covered: licences of files under a different licence than the repository without an SPDX tag; licence text in AI prompts | P2 | 0.5–1 d | — |
 | PW-20 | Debugging assistant | NOT STARTED | Paste a HardFault dump / kernel oops / log; structured guided analysis linked to lessons | P2 | 3 d † | PW-07 |
 | PW-21 | AI feedback on drills and exercises | PARTIAL | Rubric-based AI scoring of drill answers; review of submitted code | P2 | 3 d | PW-07 |
 | PW-22 | Repository registry + ingestion | NOT STARTED | Persisted repo list, file index, README summary, multi-file source lessons | P3 | 4–5 d † | PW-19 |

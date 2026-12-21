@@ -49,3 +49,16 @@ test("GitHub errors are explained", async ({ page }) => {
   await page.goto(`/explore/acme/firmware?sha=${SHA}&path=src/blob.bin`);
   await expect(page.getByTestId("explore-error")).toContainText("binary");
 });
+
+test("attributes code to the repository's licence at the pinned commit, and a file's own SPDX tag (PW-19)", async ({ page }) => {
+  await page.goto(`/explore/acme/firmware?sha=${SHA}&ref=main`);
+  await expect(page.getByTestId("repo-licence")).toContainText("MIT License (MIT)");
+  await expect(page.getByTestId("repo-licence").getByRole("link")).toHaveAttribute("href", `https://github.com/acme/firmware/blob/${SHA}/LICENSE`);
+
+  await page.goto(`/explore/acme/firmware?sha=${SHA}&ref=main&path=src/gpio.c`);
+  await expect(page.getByTestId("file-spdx")).toContainText("SPDX-License-Identifier: GPL-2.0-only OR MIT");
+
+  await page.goto(`/explore/acme/firmware?sha=${SHA}&ref=main&path=src/uart.c`);
+  await expect(page.getByTestId("repo-licence")).toContainText("MIT License (MIT)");
+  await expect(page.getByTestId("file-spdx")).toHaveCount(0);
+});
