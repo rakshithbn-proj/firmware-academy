@@ -39,14 +39,14 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | Daily learning plan | COMPLETE | "Today" list on the dashboard and `/plan` (PW-14, ADR-034): due cards, then items left from earlier weeks, then this week's share over the days left, within a daily budget (15 min–2 h, stored on the plan). Unit `daily-plan.test.ts`, integration `daily-plan.test.ts`, E2E `plan.spec.ts`. Estimates per item kind are fixed, not learned from your pace. |
 | Offline learning and synchronization | COMPLETE | Read downloaded tracks offline (E2E). Lesson-check attempts, completion and new notes made offline are queued on the device and replayed exactly once to `/api/sync` (ADR-033; unit, integration and E2E). Deleting notes, flashcard reviews, drills and Studio still need a connection. |
 
-## AI capabilities — 3.5 / 7 = 50 %
+## AI capabilities — 4 / 7 = 57 % (50 % at audit; +PW-20 debugging assistant)
 
 | Feature | Status | Evidence / gap |
 |---|---|---|
 | AI tutor | PARTIAL | Streamed, persisted threads, lesson context, offline BM25 fallback (E2E). Live API path never exercised. |
 | Contextual explanations | PARTIAL | Tutor receives the lesson; AI lesson/quiz/flashcard generation for outlines. Mock-verified only. |
 | Repository-grounded responses | PARTIAL | Source lessons and tutor threads (PW-18, ADR-038) are grounded in one pinned excerpt (≤ 200 lines) at a commit SHA; line citations are linked only when inside it. Built and tested in mock mode only: stays PARTIAL until the live smoke test (PW-07). One excerpt per thread, no multi-file context (PW-22). |
-| Debugging assistance | NOT STARTED | No log/oops/trace analysis feature; only the generic tutor. |
+| Debugging assistance | PARTIAL | `/debug` (PW-20, ADR-039): a deterministic decoder for Cortex-M fault registers (CFSR/HFSR bits, valid MMFAR/BFAR, EXC_RETURN, Thumb bit), Linux oops/BUG/WARNING reports (fault address, faulting function, taint, call trace) and plain logs, linked to lesson sections; works with AI off. Optional AI causes and next steps, lesson slugs filtered to real lessons. Unit `crash-decode.test.ts`, E2E `debug.spec.ts` and `ai-off.spec.ts`. The AI part is mock-verified only (PW-07); no symbol resolution (no ELF upload), nothing stored. |
 | Interview simulations | PARTIAL | Timed drills, follow-ups, mock loops — but self-scored; no AI interviewer. |
 | AI assessment and feedback | PARTIAL | AI review exists only for Design Studio (mock-verified). Drills and exercises have no AI feedback. |
 | API failure handling | COMPLETE | Error mapping, refusal handling, budget gate, AI-off mode, offline fallback mid-stream. Integration + AI-off E2E. |

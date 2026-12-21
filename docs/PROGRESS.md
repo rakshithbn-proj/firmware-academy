@@ -505,6 +505,20 @@ check now waits up to 2 minutes.
   2 integration (excerpt and prompt block from the fake GitHub; source stored on the thread), 1 E2E
   (select lines → ask → linked citation at the SHA, flagged out-of-range citation, survives reload).
 
+### 2026-12-21 — Phase 4 (audit follow-up): PW-20, debugging assistant
+- New `/debug` page (linked from More). `decodeDump()` in `src/lib/learning/crash-decode.ts` is pure
+  and needs no AI: Cortex-M CFSR/HFSR bits, MMFAR/BFAR only when their VALID bit is set, near-zero
+  addresses as NULL dereferences, EXC_RETURN (stack and frame type) and the Thumb bit; Linux NULL and
+  paging faults (poison patterns as use-after-free), faulting function, taint flags, scheduling while
+  atomic, lockups, BUG_ON/WARN, KASAN and the call trace; first error and watchdog/brown-out resets in
+  logs. Each finding links to a hand-written lesson section.
+- "Decode and analyse with AI" adds causes with quoted evidence, next steps and up to three lessons,
+  filtered to an allowed list (`analyzeDump`, feature `debug_analysis`; the dump is fenced as untrusted).
+  Nothing pasted is stored (ADR-039). Four samples are built in.
+- Tests: 12 unit (`crash-decode.test.ts`, including a check that every lesson section exists), 3 E2E
+  (`debug.spec.ts`), 1 AI-off E2E, and `/debug` added to the viewport and axe sweep.
+- Mock-verified only for the AI part (PW-07).
+
 ## Next up (backlog)
 
 - Applied drills for MISRA/static analysis, DO-254 and SOTIF, so those concepts reach "covered".

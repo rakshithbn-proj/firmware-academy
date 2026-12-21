@@ -379,3 +379,16 @@ Code shown in the source explorer and quoted in source lessons now carries attri
   rewritten text) keeps the stored reply exactly as the model wrote it.
 - **Not chosen:** multi-file or whole-repository context (needs the registry and index of PW-22), and
   attaching saved source lessons (they already carry their own validated citations).
+
+## ADR-039 — Debugging assistant: deterministic decode first, AI second, nothing stored (PW-20)
+- **Decode without AI.** Fault-register bits, EXC_RETURN and oops anatomy are fixed facts, so a pure
+  decoder (`crash-decode.ts`) states them exactly and works when AI is off. The AI gets the decoded facts
+  and is told not to contradict them; it adds candidate causes (each with quoted evidence) and steps.
+- **Lessons, not free links.** Decoder findings point at named lesson sections (a unit test checks each
+  heading exists); the AI may only return slugs from an allowed list, and others are dropped.
+- **Untrusted input.** The dump is wrapped in `<dump>` tags and the system prompt says to ignore
+  instructions inside it. Input is capped at 20 000 characters, which also caps the cost per call.
+- **Nothing stored.** Crash dumps can reveal proprietary function names and addresses, and the app has
+  no use for them later, so they live only in the request. Usage and cost are still recorded.
+- **Not chosen:** symbolising addresses (needs an ELF/vmlinux upload and a toolchain on the server), and
+  a chat-style flow (the tutor already exists; a structured result is easier to check).

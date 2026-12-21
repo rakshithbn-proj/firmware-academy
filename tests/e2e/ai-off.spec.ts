@@ -63,3 +63,11 @@ test("source lessons can be written by hand when AI is off", async ({ page }) =>
   await expect(page.getByTestId("citations")).toContainText("src/uart.c L17–23");
   await expect(page.getByTestId("citations")).toContainText("return (int)(UART_DR & 0xFFu);");
 });
+
+test("the debugging assistant decodes without AI and offers no AI button (PW-20)", async ({ page }) => {
+  await page.goto("/debug");
+  await expect(page.getByTestId("decode-ai")).toHaveCount(0);
+  await page.getByTestId("sample-atomic").click();
+  await page.getByTestId("decode").click();
+  await expect(page.getByTestId("decoded")).toContainText("Scheduling while atomic");
+});

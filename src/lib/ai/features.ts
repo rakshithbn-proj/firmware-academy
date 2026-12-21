@@ -1,8 +1,10 @@
 import "server-only";
 import type { BetaMessageParam } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { generateStructured, streamText } from "./client";
-import { mockDesignReview, mockSourceLesson, mockFlashcards, mockLesson, mockQuiz, mockTutorReply } from "./mock";
+import { mockDebugAnalysis, mockDesignReview, mockSourceLesson, mockFlashcards, mockLesson, mockQuiz, mockTutorReply } from "./mock";
 import {
+  DEBUG_SYSTEM,
+  debugPrompt,
   DESIGN_REVIEW_SYSTEM,
   SOURCE_LESSON_SYSTEM,
   sourceLessonPrompt,
@@ -18,6 +20,7 @@ import {
   tutorLessonContext,
 } from "./prompts";
 import {
+  DebugAnalysisSchema,
   DesignReviewSchema,
   SourceLessonSchema,
   FlashcardsSchema,
@@ -136,4 +139,29 @@ export async function explainSource(d: {
     maxTokens: 16000,
     mock: () => mockSourceLesson(d),
   });
+}
+
+/**
+ * Analyse a crash dump or log (PW-20), building on the deterministic decode. Lesson slugs are
+ * filtered to the allowed list, so the model can only point at lessons that exist.
+ */
+export async function analyzeDump(d: {
+  kind: string;
+  facts: { label: string; value: string }[];
+  findings: string[];
+  trace: string[];
+  dump: string;
+  lessons: { slug: string; title: string }[];
+}) {
+  const allowed = new Set(d.lessons.map((l) => l.slug));
+  const out = await generateStructured({
+    feature: "debug_analysis",
+    system: [DEBUG_SYSTEM],
+    prompt: debugPrompt(d),
+    schema: DebugAnalysisSchema,
+    effort: "high",
+    maxTokens: 8000,
+    mock: () => mockDebugAnalysis({ kind: d.kind, findings: d.findings, lessonSlugs: d.lessons.map((l) => l.slug) }),
+  });
+  return { ...out, lessons: [...new Set(out.lessons.filter((s) => allowed.has(s)))].slice(0, 3) };
 }

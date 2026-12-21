@@ -1,6 +1,6 @@
 // Deterministic stand-ins for Claude, used when AI_MOCK=1 or no API key is configured.
 // They let tests, CI and keyless dev sessions exercise every AI flow with zero cost.
-import type { DesignReviewOutput, SourceLessonOutput, FlashcardsOutput, LessonOutput, QuizOutput } from "./schemas";
+import type { DebugAnalysisOutput, DesignReviewOutput, SourceLessonOutput, FlashcardsOutput, LessonOutput, QuizOutput } from "./schemas";
 import type { LessonContext } from "./prompts";
 
 export function mockLesson(l: LessonContext): LessonOutput {
@@ -156,5 +156,22 @@ export function mockSourceLesson(d: { path: string; start: number; end: number }
       { startLine: d.start, endLine: mid, note: "Start of the excerpt." },
       { startLine: d.end + 50, endLine: d.end + 60, note: "Out of range: must be dropped by validation." },
     ],
+  };
+}
+
+export function mockDebugAnalysis(d: { kind: string; findings: string[]; lessonSlugs: string[] }): DebugAnalysisOutput {
+  return {
+    summary: `_(AI mock mode — no API call was made.)_ A ${d.kind} with ${d.findings.length} decoded finding(s).`,
+    causes: [
+      { cause: d.findings[0] ?? "Not enough information", evidence: "Decoded by the app before the AI was asked.", likelihood: "high" },
+      { cause: "Memory corruption earlier in the run", evidence: "Mock evidence.", likelihood: "low" },
+    ],
+    steps: [
+      "Reproduce with the debugger attached.",
+      "Map the faulting address to a source line.",
+      "Add a watchpoint on the corrupted variable.",
+    ],
+    // The second slug is not allowed: the caller must drop it.
+    lessons: [...d.lessonSlugs.slice(0, 1), "not-a-real-lesson"],
   };
 }

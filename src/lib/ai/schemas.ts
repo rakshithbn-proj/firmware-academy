@@ -51,6 +51,22 @@ export const SourceLessonSchema = z.object({
     .describe("3-8 line ranges inside the excerpt that the explanation relies on"),
 });
 
+export const DebugAnalysisSchema = z.object({
+  summary: z.string().describe("2-3 sentences: what most likely happened"),
+  causes: z
+    .array(
+      z.object({
+        cause: z.string().describe("A specific candidate root cause"),
+        evidence: z.string().describe("The exact text or decoded fact from the dump that supports it"),
+        likelihood: z.enum(["high", "medium", "low"]),
+      }),
+    )
+    .describe("2-4 candidate causes, most likely first"),
+  steps: z.array(z.string()).describe("3-6 concrete next debugging steps, in order"),
+  lessons: z.array(z.string()).describe("Up to 3 lesson slugs from the allowed list, most relevant first"),
+});
+export type DebugAnalysisOutput = z.infer<typeof DebugAnalysisSchema>;
+
 export type SourceLessonOutput = z.infer<typeof SourceLessonSchema>;
 
 export type DesignReviewOutput = z.infer<typeof DesignReviewSchema>;
