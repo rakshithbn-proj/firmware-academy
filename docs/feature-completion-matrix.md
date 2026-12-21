@@ -9,13 +9,13 @@ implemented but incomplete or only partly tested. BROKEN = implemented but faili
 implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 **Scoring.** COMPLETE 1 · PARTIAL 0.5 · others 0. "Mock-verified" means tested with `AI_MOCK=1` only.
 
-## Core platform — 7 / 8 = 88 % (75 % at audit; +search page, PW-12; +study profile, PW-37)
+## Core platform — 7.5 / 8 = 94 % (75 % at audit; +search page, PW-12; +study profile, PW-37; +responsive/a11y, PW-15)
 
 | Feature | Status | Evidence / gap |
 |---|---|---|
 | Dashboard | COMPLETE | `src/app/(app)/page.tsx`: next lesson, streak, due cards, weak topics, 7-day chart, AI spend. E2E `learning.spec.ts`. |
 | Navigation | COMPLETE | `bottom-nav.tsx` (5 tabs + More), desktop sidebar. Exercised by every E2E spec. |
-| Mobile responsiveness | PARTIAL | Mobile-first layout, safe-area insets, 44 px targets. Tested only at Pixel 7; no small-phone/tablet/desktop runs, no accessibility scan. |
+| Mobile responsiveness | COMPLETE | Mobile-first layout, safe-area insets, 44 px targets. `responsive.spec.ts` (PW-15, ADR-036) checks 20 pages at 360 px (dark), Pixel 7 and 1280 px: no sideways scroll, bottom tabs vs sidebar, no serious/critical axe violations. The rest of the suite runs at Pixel 7 only; no tablet width; no screen-reader walkthrough. |
 | Authentication | COMPLETE | scrypt + HS256 JWT cookie naming a server-side session row (revocable; sign out other devices), proxy + `requireSession()` in every query, IP rate limit. Unit, integration (`sessions.test.ts`) and E2E tests. TD-04/05 fixed (PW-16). |
 | User profile | PARTIAL | Study profile in Settings (PW-37): target role and daily study time (shown as weekly hours), editing the active plan in place or starting one. No display name, avatar or other preferences: a single-user app does not need them. Integration `daily-plan.test.ts`, E2E `plan.spec.ts`. |
 | Course catalogue | COMPLETE | `/tracks`, `/tracks/[track]`, `/coverage` (complete vs planned). E2E. |
@@ -118,7 +118,7 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | CI | COMPLETE | `verify` (secrets, coverage, lint, types, migrations-in-sync, tests, build, E2E) + `docker` (images, runner smoke, deploy + installer rehearsal). Green. |
 | CD | PARTIAL | Manual deploy workflow exists but has never run (secrets presumably unset); deploys are manual via `install.sh`. |
 
-## Testing and security — 10.5 / 12 = 88 %
+## Testing and security — 11 / 12 = 92 % (88 % at audit; +viewport and axe tests, PW-15)
 
 | Check | Status | Evidence |
 |---|---|---|
@@ -131,6 +131,6 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | Database tests | COMPLETE | seed, migrations, queries |
 | API tests | PARTIAL | Route handlers covered via E2E/integration; no direct error-path tests for `/api/chat`, `/api/reading` |
 | Authentication tests | COMPLETE | unit + integration + E2E |
-| Mobile responsiveness tests | PARTIAL | one device profile |
+| Mobile responsiveness tests | COMPLETE | 3 Playwright projects for the page sweep (360 px dark, Pixel 7, 1280 px) with axe WCAG 2.1 A/AA; full suite at Pixel 7 |
 | PWA functionality | COMPLETE | manifest, SW, offline download E2E |
 | Security checks | PARTIAL | Secret scan + header tests; CodeQL workflow and Dependabot config added; repository settings (branch protection, alerts, secret scanning) are owner actions (PW-05) |

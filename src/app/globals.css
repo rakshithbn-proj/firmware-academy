@@ -8,10 +8,10 @@
   --border: #dde2e8;
   --text: #0f172a;
   --muted: #5b6676;
-  --accent: #0f9d7a;
-  --accent-strong: #0b7d61;
+  --accent: #047857; /* ≥ 4.5:1 on white, bg, surface-2 and accent-soft (WCAG AA, PW-15) */
+  --accent-strong: #065f46;
   --accent-soft: #d8f3ea;
-  --warn: #b45309;
+  --warn: #92400e;
   --danger: #c0262d;
   --code-bg: #0f172a;
   --code-text: #e2e8f0;

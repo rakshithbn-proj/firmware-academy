@@ -297,7 +297,7 @@ function QuizRow({
       <span className="flex items-center gap-2">
         <Icon name="quiz" className="size-4" />
         {best ? `Retake ${title.toLowerCase()}` : `Start ${title.toLowerCase()}`}
-        <span className="text-xs opacity-75">· {count} Qs</span>
+        <span className="text-xs">· {count} Qs</span>
       </span>
       {best && (
         <span className="text-xs font-semibold" data-testid={`${testId}-best`}>

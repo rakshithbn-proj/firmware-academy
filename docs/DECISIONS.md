@@ -334,3 +334,19 @@ edits that row instead of adding a `profile` table that would need keeping in st
 - Time is chosen per day (the unit the "Today" list uses) and shown with its weekly total in hours.
 - With no plan, saving the profile starts one today with the chosen role and time.
 - Not added: display name, avatar, theme. One user, and the theme follows the system (`prefers-color-scheme`).
+
+## ADR-036 — Viewport and accessibility checks: a read-only page sweep in three projects (PW-15)
+The roadmap asked for the E2E suite at 360 px, Pixel 7 and 1280 px plus an axe scan.
+- **A sweep, not the whole suite three times.** Specs share one test database that global setup resets
+  once, and several are stateful (`plan.spec.ts` starts a plan; a second run would find one). So the
+  `small-phone` (360 × 640, **dark** scheme) and `desktop` (1280 × 800) projects run only
+  `tests/e2e/responsive.spec.ts`, which is read-only; `mobile-chromium` runs it too, plus everything
+  else. Per page: no sideways scrolling, bottom tabs below 1024 px and the sidebar above, and no
+  `serious`/`critical` axe violations for WCAG 2.0/2.1 A and AA rules (`@axe-core/playwright`, dev only).
+- **Fixes it forced:** the light accent `#0f9d7a` gave 3.4:1 for white button text and 2.9:1 on
+  `accent-soft`; it is now `#047857` (≥ 4.68:1 on every light surface; dark theme already ≥ 7.6:1).
+  Light `--warn` darkened to `#92400e` (5.3:1 on its 15 % tint). Lesson code blocks get `tabIndex=0`
+  so keyboard users can scroll them. The loading skeleton gained `role="status"` so its `aria-label`
+  is valid. The flashcard button lost an `aria-label` ("Tap to reveal answer") that hid the card's
+  question from screen readers; its visible text now names it. The manifest `theme_color` (browser chrome only) is unchanged.
+- **Not covered:** moderate/minor axe findings, a tablet width, and a manual screen-reader pass.
