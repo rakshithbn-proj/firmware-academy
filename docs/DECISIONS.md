@@ -273,3 +273,34 @@ could not be revoked. Decisions:
   GitHub's schedule delays make it unsuitable as the only monitor.
 - CodeQL (`security-extended`) runs on PRs, `main` and weekly; Dependabot opens grouped monthly
   update PRs. Branch protection and secret scanning are repository settings only the owner can turn on.
+
+## ADR-033 — Offline changes: a device outbox replayed idempotently to /api/sync (PW-13)
+Reading already worked offline (ADR-017); writing did not, so a quiz taken on a plane was lost. Now
+three kinds of change work without a connection: lesson-check attempts, marking a lesson complete or
+not, and new notes.
+- **Outbox on the device, in `localStorage`** (`src/lib/outbox.ts`), not IndexedDB. Entries are small
+  (≤ 20 answers, notes ≤ 10 KB) and capped at 200, so the 5 MB quota is not a concern, and a
+  synchronous API keeps the code and its tests short. It is page-side only: no Background Sync, which
+  iOS Safari lacks. Replay happens when the app loads, when the `online` event fires, when the app
+  returns to the foreground, and from a "Sync now" button. A banner shows how many changes wait.
+- **Detecting offline:** a Server Action or fetch that throws a `TypeError`, or `navigator.onLine`
+  false. Other errors still show "couldn't save". The quiz is scored on the device with the same pure
+  `scoreQuiz` the server uses (the answer key is already in the page), so the result appears at once.
+- **A route handler, not a Server Action, for replay.** Server Action ids change with every build, and
+  an outbox written before a deploy may be replayed after it. `/api/sync` takes a stable, zod-validated
+  JSON contract (`src/lib/sync.ts`) and returns one result per entry, in order: `applied`,
+  `duplicate` or `rejected`. It needs the session cookie (SameSite=Lax) and `application/json`, which
+  a cross-site form cannot send.
+- **Exactly once.** Each entry has a client-generated id. The server inserts the id into
+  `client_mutation` and applies the change in **one transaction**: a replay after a lost response
+  finds the id and does nothing; a change that fails leaves no record and can be retried. To avoid
+  threading a transaction through every query function, `db()` returns the transaction while inside
+  `inTransaction()` (AsyncLocalStorage), so existing queries join it unchanged.
+- **Time is the device's time**, so offline study counts for the day it happened (streaks, XP). It is
+  clamped if up to 5 minutes in the future; entries more than 5 minutes ahead or older than 30 days are
+  rejected rather than back-dated.
+- **Not covered:** deleting notes, bookmarks, flashcard reviews, drills and Design Studio offline; they
+  still need a connection. Conflicts are not an issue for the covered kinds: attempts and notes only
+  append, and the last completion toggle wins.
+- **Sign-out** clears the outbox with the other offline data (ADR-017), after asking for confirmation if
+  unsynced changes would be lost.

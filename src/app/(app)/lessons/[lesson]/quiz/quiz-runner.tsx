@@ -5,7 +5,8 @@ import { useEffect, useState, useTransition } from "react";
 import { Icon } from "@/components/icons";
 import { Markdown } from "@/components/markdown";
 import type { QuizQuestion } from "@/lib/db/schema";
-import { displayOrder, isDisplayOrder, PASS_PERCENT, type DisplayOrder } from "@/lib/learning/quiz";
+import { displayOrder, isDisplayOrder, PASS_PERCENT, scoreQuiz, type DisplayOrder } from "@/lib/learning/quiz";
+import { enqueue, looksOffline } from "@/lib/outbox";
 import type { AttemptOutcome } from "@/lib/db/queries/quizzes";
 import { addMissedToDeckAction, submitQuizAction } from "../actions";
 
@@ -63,6 +64,7 @@ export function QuizRunner({
   const [submitted, setSubmitted] = useState<number[] | null>(null);
   const [deckMessage, setDeckMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [savedOffline, setSavedOffline] = useState(false);
   const [pending, startTransition] = useTransition();
 
   // Restore after hydration (localStorage is client-only), or start a freshly shuffled attempt.
@@ -88,6 +90,7 @@ export function QuizRunner({
     setResult(null);
     setSubmitted(null);
     setDeckMessage(null);
+    setSavedOffline(false);
   };
 
   const submit = () =>
@@ -100,7 +103,18 @@ export function QuizRunner({
         setSubmitted(state.answers);
         setResult(outcome);
         window.scrollTo({ top: 0 });
-      } catch {
+      } catch (err) {
+        // Offline: score on the device (the answer key is already on this page), queue the attempt
+        // for /api/sync, and show the result now (ADR-033).
+        if (looksOffline(err) && enqueue({ kind: "quiz", quizId, answers: state.answers, confidence: state.confidence })) {
+          const local = scoreQuiz(questions, state.answers);
+          localStorage.removeItem(storageKey(quizId));
+          setSubmitted(state.answers);
+          setResult({ ...local, lessonCompleted: local.passed && !lessonCompleted, missedCount: local.total - local.score });
+          setSavedOffline(true);
+          window.scrollTo({ top: 0 });
+          return;
+        }
         setError("Couldn't save your answers. Check your connection and try again.");
       }
     });
@@ -115,6 +129,7 @@ export function QuizRunner({
         completedBefore={lessonCompleted}
         next={next}
         deckMessage={deckMessage}
+        savedOffline={savedOffline}
         pending={pending}
         onRetry={restart}
         onAddMissed={() =>
@@ -249,6 +264,7 @@ function QuizResults({
   completedBefore,
   next,
   deckMessage,
+  savedOffline,
   pending,
   onRetry,
   onAddMissed,
@@ -260,6 +276,7 @@ function QuizResults({
   completedBefore: boolean;
   next: { slug: string; title: string } | null;
   deckMessage: string | null;
+  savedOffline: boolean;
   pending: boolean;
   onRetry: () => void;
   onAddMissed: () => void;
@@ -279,9 +296,14 @@ function QuizResults({
           </p>
         )}
         {result.passed && !result.lessonCompleted && completedBefore && <p className="text-xs text-muted">Lesson already completed.</p>}
+        {savedOffline && (
+          <p className="mt-1 text-xs text-muted" data-testid="quiz-saved-offline">
+            You are offline. This attempt is saved on this device and will sync when you reconnect.
+          </p>
+        )}
       </div>
 
-      {result.missedCount > 0 && (
+      {result.missedCount > 0 && !savedOffline && (
         <div className="flex flex-col gap-2">
           <button type="button" className="btn-secondary" disabled={pending || deckMessage !== null} onClick={onAddMissed} data-testid="add-missed">
             <Icon name="cards" className="size-4" />

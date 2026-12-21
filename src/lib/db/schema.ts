@@ -250,6 +250,21 @@ export const authSessions = pgTable(
   (t) => [index("auth_session_expires_idx").on(t.expiresAt)],
 );
 
+/**
+ * Changes made offline are replayed from the device's outbox with a client-generated id. Recording the
+ * id in the same transaction as the change makes a replay after a lost response a no-op (ADR-033).
+ */
+export const clientMutations = pgTable(
+  "client_mutation",
+  {
+    id: text("id").primaryKey(),
+    kind: text("kind").notNull(),
+    occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull(),
+    appliedAt: timestamp("applied_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("client_mutation_applied_idx").on(t.appliedAt)],
+);
+
 
 // ─── Library: notes, bookmarks, history ─────────────────────────────────────
 

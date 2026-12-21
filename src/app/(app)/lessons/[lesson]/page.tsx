@@ -18,7 +18,8 @@ import { NotesPanel } from "./notes-panel";
 import { ReadingTracker } from "./reading-tracker";
 import { aiMode } from "@/lib/env";
 import { searchSections } from "@/lib/learning/search";
-import { generateFlashcardsAction, generateLessonContent, generateQuizAction, setCompleted } from "./actions";
+import { generateFlashcardsAction, generateLessonContent, generateQuizAction } from "./actions";
+import { CompleteToggle } from "./complete-toggle";
 
 type Props = { params: Promise<{ lesson: string }> };
 
@@ -227,14 +228,7 @@ export default async function LessonPage({ params }: Props) {
             </div>
           )}
 
-          <form action={setCompleted}>
-            <input type="hidden" name="slug" value={lesson.slug} />
-            <input type="hidden" name="completed" value={completed ? "0" : "1"} />
-            <button type="submit" className="btn-secondary w-full" data-testid="toggle-complete">
-              <Icon name="check" className="size-4" />
-              {completed ? "Mark as not done" : "Mark complete without a quiz"}
-            </button>
-          </form>
+          <CompleteToggle slug={lesson.slug} completed={completed} />
 
           <Link href={`/tutor/new?lesson=${lesson.slug}`} className="btn-secondary" data-testid="ask-tutor">
             <Icon name="chat" className="size-4" /> {aiOn ? "Ask the tutor about this lesson" : "Search your lessons (tutor offline)"}

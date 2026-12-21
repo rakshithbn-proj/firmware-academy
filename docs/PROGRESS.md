@@ -412,6 +412,19 @@ check now waits up to 2 minutes.
   cache maintenance, stack painting, register templates). `tests/unit/lesson-depth.test.ts` guards the
   new sections. Curriculum score 91 % → 93 %. Not done: new check questions for the added material.
 
+### 2026-12-21 — Phase 2 (audit follow-up): PW-13, offline changes sync
+- Lesson-check attempts, completion toggles and new notes now work offline: they are queued in a
+  device outbox (`src/lib/outbox.ts`, localStorage) and replayed to the new `POST /api/sync` on load,
+  reconnect, foreground and "Sync now". A banner shows what is waiting. The quiz is scored on the
+  device, so the result shows immediately.
+- Exactly-once replay: each entry's client id is recorded in `client_mutation` (migration `0007`) in
+  the same transaction as the change; `db()` joins a transaction opened by `inTransaction()`. Offline
+  work is back-dated to when it happened (clamped; >30 days rejected). Sign-out clears the outbox after
+  a confirmation if anything is unsynced. ADR-033.
+- Tests: 9 unit (schema, timestamps, outbox batching, failure handling), 3 integration (idempotent
+  replay, back-dated XP, rejection, transaction rollback), 2 E2E (offline quiz synced on reconnect;
+  offline note and completion surviving a reload). Not covered: note deletion, reviews, drills, Studio.
+
 ## Next up (backlog)
 
 - Applied drills for MISRA/static analysis, DO-254 and SOTIF, so those concepts reach "covered".

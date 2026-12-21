@@ -9,11 +9,12 @@ Last updated: 2026-12-21 (Phase 1 code batch and Phase 3 PW-08 of the audit road
 The live site was found to run a build from PR #5 or earlier (25 lessons); the owner must re-run the
 installer (PW-01). The owner asked to review the audit before the next major phase starts.
 
-**Next task: PW-13** (offline sync of progress, ADR first), then PW-12 (search), then the rest of
-Phases 2, 4, 5 and 6 in roadmap order. Done: Phase 1 code tasks (PR #15), PW-08 (the seven missing
+**Next task: PW-12** (search page over the existing BM25 search), then the rest of Phases 2, 4, 5
+and 6 in roadmap order (PW-14 daily plan, PW-37 profile, PW-15 desktop/a11y, PW-11 practice …). Done: Phase 1 code tasks (PR #15), PW-08 (the seven missing
 lessons, PR #20), PW-10 (references in every lesson, PR #21, enforced by
 `tests/unit/lesson-references.test.ts`) and PW-09 (the 14 shallow lessons expanded, guarded by
-`tests/unit/lesson-depth.test.ts`). The owner must re-run the installer for these to reach the live
+`tests/unit/lesson-depth.test.ts`) and PW-13 (offline quiz attempts, completion and notes, replayed
+exactly once to `/api/sync`; ADR-033). The owner must re-run the installer for these to reach the live
 site (§9, PW-01).
 
 **Production.** The app is live at https://learning.srv922449.hstgr.cloud. The owner installed it on

@@ -22,12 +22,12 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | Lesson viewer | COMPLETE | Markdown + highlighting, objectives, notes, bookmarks, reading tracker, check. E2E. |
 | Search and discovery | PARTIAL | Recommendations, revision queue, coverage page. **No search box**: BM25 search exists (`learning/search.ts`) but is only used by the offline tutor. |
 
-## Learning engine — 10.5 / 12 = 88 %
+## Learning engine — 11 / 12 = 92 % (88 % at audit; +offline sync, PW-13)
 
 | Feature | Status | Evidence / gap |
 |---|---|---|
 | Lessons and learning objectives | COMPLETE | 136 hand-written lessons (all of them, since PW-08); objectives per lesson in `seed/curriculum/*.ts`. `tests/unit/curriculum.test.ts`. |
-| MCQs | COMPLETE | 129 checks, 680 questions; shuffled per attempt; pass ≥ 80 % completes. E2E `quiz.spec.ts`. |
+| MCQs | COMPLETE | 136 checks, 722 questions; shuffled per attempt; pass ≥ 80 % completes. E2E `quiz.spec.ts`. |
 | Answer explanations | COMPLETE | Every question has an explanation (enforced by unit test); shown in review. |
 | Coding exercises | PARTIAL | 16 C exercises, linked to 12 lessons; none for Embedded Linux or Interview tracks; C only. |
 | Progress persistence | COMPLETE | `lesson_progress`, `quiz_attempt`, XP, activity days. Integration + E2E. |
@@ -37,7 +37,7 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | Weak-topic identification | COMPLETE | `recommend.ts` `weakTopics` (quiz scores weighted by confidence). Unit tests. |
 | Spaced repetition | COMPLETE | SM-2 flashcards, due badge, missed questions → deck. Unit + E2E. |
 | Daily learning plan | PARTIAL | 90-day plan with weekly items (`/plan`), recommendations on the dashboard. No per-day schedule or time budget. |
-| Offline learning and synchronization | PARTIAL | Read downloaded tracks offline (E2E). **No sync**: quiz answers, completion and notes need a connection; nothing is queued offline. |
+| Offline learning and synchronization | COMPLETE | Read downloaded tracks offline (E2E). Lesson-check attempts, completion and new notes made offline are queued on the device and replayed exactly once to `/api/sync` (ADR-033; unit, integration and E2E). Deleting notes, flashcard reviews, drills and Studio still need a connection. |
 
 ## AI capabilities — 3.5 / 7 = 50 %
 

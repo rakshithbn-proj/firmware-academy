@@ -7,9 +7,12 @@ import { bookmarks, lessonProgress, lessons, lessonViews, modules, notes, tracks
 
 // ─── Notes ───────────────────────────────────────────────────────────────────
 
-export async function addNote(lessonId: number | null, body: string) {
+export async function addNote(lessonId: number | null, body: string, now?: Date) {
   await requireSession();
-  const [row] = await db().insert(notes).values({ lessonId, body }).returning();
+  const [row] = await db()
+    .insert(notes)
+    .values({ lessonId, body, ...(now ? { createdAt: now, updatedAt: now } : {}) })
+    .returning();
   return row;
 }
 
