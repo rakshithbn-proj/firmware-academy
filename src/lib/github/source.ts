@@ -331,12 +331,19 @@ export function readmeExcerpt(md: string, max = 600): string {
       flush();
       continue;
     }
-    const text = line
+    let text = line
       .replace(/\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)/g, "") // linked badges
       .replace(/!\[[^\]]*\]\([^)]*\)/g, "") // images
-      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1") // links → text
-      .replace(/<[^>]*>/g, "")
-      .replace(/[<>]/g, "") // no partial tags survive (the excerpt is shown as text, but keep it plain)
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1"); // links → text
+    // Strip inline tags until nothing changes, then drop any stray angle brackets.
+    // The excerpt is rendered as plain text, but keep it free of markup anyway.
+    let prev: string;
+    do {
+      prev = text;
+      text = text.replace(/<[^<>]*>/g, "");
+    } while (text !== prev);
+    text = text
+      .replace(/[<>]/g, "")
       .replace(/[`*_]{1,3}/g, "")
       .trim();
     if (text) para.push(text);
