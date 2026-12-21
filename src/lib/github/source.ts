@@ -232,10 +232,13 @@ export function spdxFromHeader(content: string): string | null {
   const head = content.split(/\r?\n/, 10).join("\n");
   const m = /SPDX-License-Identifier:\s*([^\n]*)/.exec(head);
   if (!m) return null;
-  const expr = m[1]
-    .replace(/\*\/.*$|-->.*$/, "")
-    .trim()
-    .slice(0, 120);
+  // Drop a trailing comment terminator (C "*/", markup "--" + ">"); the whitelist below does the rest.
+  let raw = m[1];
+  for (const end of ["*/", "--"]) {
+    const i = raw.indexOf(end);
+    if (i >= 0) raw = raw.slice(0, i);
+  }
+  const expr = raw.trim().slice(0, 120);
   return /^[A-Za-z0-9.+\-() ]+$/.test(expr) && /[A-Za-z0-9]/.test(expr) ? expr.replace(/\s+/g, " ") : null;
 }
 
