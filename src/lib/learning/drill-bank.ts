@@ -1,9 +1,10 @@
-// The interview drill bank (content in drill-bank-1.ts and drill-bank-2.ts).
+// The interview drill bank (content in drill-bank-1.ts, drill-bank-2.ts and drill-bank-3.ts).
 import { drillsPart1 } from "./drill-bank-1";
 import { drillsPart2 } from "./drill-bank-2";
+import { drillsPart3 } from "./drill-bank-3";
 import type { Category, Drill } from "./drills";
 
-export const drills: Drill[] = [...drillsPart1, ...drillsPart2];
+export const drills: Drill[] = [...drillsPart1, ...drillsPart2, ...drillsPart3];
 
 const bySlug = new Map(drills.map((d) => [d.slug, d]));
 
@@ -13,4 +14,9 @@ export function getDrill(slug: string): Drill | undefined {
 
 export function drillsIn(category: Category): Drill[] {
   return drills.filter((d) => d.category === category);
+}
+
+/** Drills that list this lesson as teaching their material, in bank order. */
+export function drillsForLesson(lessonSlug: string): Drill[] {
+  return drills.filter((d) => d.lessons.includes(lessonSlug));
 }

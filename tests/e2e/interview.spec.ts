@@ -71,3 +71,13 @@ test("a mock loop picks four timed rounds ending with behavioural", async ({ pag
   await expect(page.getByText("Timed", { exact: false }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Mock loop" })).toBeVisible();
 });
+
+test("a lesson links the drills that practise it, and one starts from the lesson (PW-11)", async ({ page }) => {
+  await page.goto("/lessons/uds-diagnostics");
+  const card = page.getByTestId("lesson-drill-uds-flash-nrc");
+  await expect(card).toContainText("Why does reprogramming fail? (UDS trace)");
+  await card.getByRole("button", { name: "Study" }).click();
+  await expect(page).toHaveURL(/\/interview\/attempt\/\d+$/);
+  await expect(page.getByTestId("study-note")).toBeVisible();
+  await expect(page.getByTestId("model-answer")).toContainText("maxNumberOfBlockLength");
+});

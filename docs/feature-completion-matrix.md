@@ -90,7 +90,7 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 
 ## Interview preparation — 6 / 8 = 75 %
 
-37 drills (111 follow-ups) across 12 categories; mock loops; readiness per role.
+43 drills (132 follow-ups) across 12 categories (37 at audit; +6 automotive/avionics drills, PW-11); mock loops; readiness per role.
 
 | Feature | Status | Evidence / gap |
 |---|---|---|
