@@ -6,7 +6,7 @@ interview conditions.
 
 Implementation: drill bank `src/lib/learning/drill-bank-*.ts`, attempt scoring `src/lib/learning/drills.ts`,
 readiness `src/lib/learning/readiness.ts` (pure and unit-tested in `tests/unit/readiness.test.ts`), UI at
-**/interview**. Decision records: ADR-022 and ADR-023 in [DECISIONS.md](DECISIONS.md).
+**/interview**. Decision records: ADR-023 and ADR-024 in [DECISIONS.md](DECISIONS.md).
 
 ## 1. What is assessed
 

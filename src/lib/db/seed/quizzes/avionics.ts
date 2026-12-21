@@ -142,7 +142,6 @@ export const avionicsQuizzes: Record<string, QuizQuestion[]> = {
       explanation: "Bit 32 makes the total number of ones in the word odd.",
     },
   ],
-
   "redundancy-and-voting": [
     {
       question: "Why is mid-value select preferred to averaging for three redundant sensors?",
@@ -211,7 +210,6 @@ export const avionicsQuizzes: Record<string, QuizQuestion[]> = {
       explanation: "The lesson's model shows isolated spikes rejected but a spike timed at the hold's expiry accepted. Test fault patterns, and re-validate before accepting values.",
     },
   ],
-
   "arp4754a-arp4761": [
     {
       question: "Where does a software item's DAL come from?",
@@ -273,6 +271,291 @@ export const avionicsQuizzes: Record<string, QuizQuestion[]> = {
       ],
       answerIndex: 1,
       explanation: "Safety assumptions are requirements. Changes flow back up to the PSSA, the system-level counterpart of DO-178C's feedback of derived requirements.",
+    },
+  ],
+  "federated-vs-ima": [
+    {
+      question: "What is the defining feature of integrated modular avionics compared with a federated architecture?",
+      choices: [
+        "Every function has its own sealed box",
+        "Many functions share standard computing modules and a network, separated by a partitioning operating system",
+        "All software is written at DAL E",
+        "It uses only ARINC 429 buses",
+      ],
+      answerIndex: 1,
+      explanation: "Federated systems give each function its own LRU; IMA shares hardware between functions and relies on robust partitioning.",
+    },
+    {
+      question: "Which is a main benefit of a federated architecture?",
+      choices: [
+        "Lowest weight and wiring",
+        "Natural fault containment: a failure stays inside one box, and each unit is certified largely on its own",
+        "New functions can be added purely in software",
+        "Fewest spare part types",
+      ],
+      answerIndex: 1,
+      explanation: "Separate boxes isolate faults and simplify ownership, at the cost of duplicated hardware.",
+    },
+    {
+      question: "What does DO-297's incremental acceptance allow?",
+      choices: [
+        "Skipping DO-178C for applications",
+        "Accepting certification credit step by step: the platform, then each application on it, then the integrated system, so a changed application need not repeat the platform's credit",
+        "Certifying the aircraft before the software is written",
+        "Running DAL A software without partitioning",
+      ],
+      answerIndex: 1,
+      explanation: "Splitting credit between platform, applications and integration supports reuse, provided change impact analysis shows partitioning still holds.",
+    },
+    {
+      question: "Two redundant flight management functions are hosted on IMA modules. Which arrangement best reduces common-mode failure?",
+      choices: [
+        "Both on the same module, to share data easily",
+        "On modules in different cabinets, on different power buses, in different parts of the aircraft",
+        "Both on the same power bus but different partitions",
+        "On one module with two cores",
+      ],
+      answerIndex: 1,
+      explanation: "Shared hardware, power and location are common causes; redundancy must be distributed to avoid them.",
+    },
+    {
+      question: "Why are IMA configuration tables (partition schedules, memory maps, network tables) treated as safety-critical?",
+      choices: [
+        "They contain passwords",
+        "An error in them can affect many functions at once, so they need verification like software, often from qualified tools",
+        "They are only used in the simulator",
+        "Regulators require them to be encrypted",
+      ],
+      answerIndex: 1,
+      explanation: "Configuration defines the isolation between applications; a wrong entry can break it for several functions together.",
+    },
+  ],
+  "do-254-hardware": [
+    {
+      question: "To which components is DO-254 typically applied in current certification practice?",
+      choices: [
+        "Every resistor and capacitor on a board",
+        "Custom micro-coded components such as FPGAs, PLDs and ASICs whose design the applicant develops",
+        "Only software running on microprocessors",
+        "Only commercial off-the-shelf processors",
+      ],
+      answerIndex: 1,
+      explanation: "AC 20-152A and AMC 20-152A recognise DO-254 for custom micro-coded components; COTS devices are handled through selection, usage-domain analysis and service experience.",
+    },
+    {
+      question: "Why isn't RTL simulation alone enough for DO-254 requirements-based verification?",
+      choices: [
+        "Simulators are too slow",
+        "Synthesis, timing and the physical device can change behaviour, so requirements must also be verified on the programmed device",
+        "Simulation is forbidden by DO-254",
+        "Simulation can't model clocks",
+      ],
+      answerIndex: 1,
+      explanation: "Device-level testing catches errors introduced after the HDL, such as synthesis problems or timing violations.",
+    },
+    {
+      question: "What is elemental analysis, one of the Appendix B methods for DAL A and B hardware?",
+      choices: [
+        "Counting the logic elements used in the FPGA",
+        "Showing that requirements-based tests exercise every element of the design, often via HDL coverage in simulation plus analysis of gaps",
+        "Analysing the chemical composition of the device",
+        "Testing each pin with a multimeter",
+      ],
+      answerIndex: 1,
+      explanation: "It plays a role similar to structural coverage in DO-178C, revealing untested or unintended design elements.",
+    },
+    {
+      question: "A soft-core processor runs in an FPGA. Which standards apply?",
+      choices: [
+        "Only DO-178C",
+        "DO-254 for the processor's HDL (including licensed IP) and DO-178C for the software running on it",
+        "Only DO-254",
+        "Neither, because it is in an FPGA",
+      ],
+      answerIndex: 1,
+      explanation: "The boundary follows what is hardware design and what is software; both need assurance at the function's DAL.",
+    },
+    {
+      question: "Why do SRAM-based FPGAs in avionics often need configuration scrubbing?",
+      choices: [
+        "To erase old firmware",
+        "Cosmic-ray neutrons can flip configuration bits, changing the circuit itself; scrubbing reads back the configuration, detects errors and rewrites corrupted frames",
+        "To reduce power consumption",
+        "To improve timing closure",
+      ],
+      answerIndex: 1,
+      explanation: "Single event upsets are frequent enough at altitude to include in the safety analysis; flash or antifuse FPGAs are less susceptible.",
+    },
+  ],
+  "mil-std-1553": [
+    {
+      question: "Why are there no collisions on a MIL-STD-1553 bus?",
+      choices: [
+        "Terminals use CSMA/CD",
+        "Only the bus controller starts transfers; remote terminals transmit only in response to a command addressed to them",
+        "Each terminal has its own wire",
+        "Collisions are corrected by parity",
+      ],
+      answerIndex: 1,
+      explanation: "Command/response access makes the bus fully scheduled by the BC, which also makes timing easy to analyse.",
+    },
+    {
+      question: "What does the command word 0x2C64 ask for?",
+      choices: [
+        "RT 3 to receive 5 words",
+        "RT 5 to transmit 4 words from subaddress 3",
+        "RT 4 to transmit 3 words",
+        "A mode code to RT 5",
+      ],
+      answerIndex: 1,
+      explanation: "Bits 15–11 hold the RT address (5), bit 10 is T/R (1 = transmit), bits 9–5 the subaddress (3), bits 4–0 the word count (4).",
+    },
+    {
+      question: "How does a receiver find the start of each 1553 word?",
+      choices: [
+        "By counting bits from power-up",
+        "By the 3-bit-time sync pattern, which isn't valid Manchester data; its polarity also distinguishes command/status words from data words",
+        "By a gap of exactly 1 ms",
+        "By the parity bit",
+      ],
+      answerIndex: 1,
+      explanation: "The sync is 1.5 bit times at one level and 1.5 at the other, impossible in Manchester-coded data.",
+    },
+    {
+      question: "An RT's status word comes back with the message error bit set. What should the bus controller do?",
+      choices: [
+        "Use the data anyway",
+        "Treat the transfer as failed and not rely on the data, typically retrying (possibly on the other bus) and recording a fault if it persists",
+        "Shut down the RT permanently",
+        "Ignore it; it is informational",
+      ],
+      answerIndex: 1,
+      explanation: "Message error means the RT received a word that failed validation; the data did not arrive correctly.",
+    },
+    {
+      question: "Why do RT firmware designs double-buffer transmit data?",
+      choices: [
+        "To double the data rate",
+        "So the BC always reads a consistent set of words, instead of a mix of old and new samples written while it was reading",
+        "Because 1553 requires two copies of every word",
+        "To save memory",
+      ],
+      answerIndex: 1,
+      explanation: "Without buffering, a multi-word value can be torn between two updates.",
+    },
+  ],
+  "afdx-arinc-664": [
+    {
+      question: "What is an AFDX virtual link?",
+      choices: [
+        "A VPN tunnel between aircraft and ground",
+        "A one-way logical connection from one sending end system to one or more receivers, with a traffic contract (BAG and Lmax) and a configured route through the switches",
+        "A wireless link between LRUs",
+        "A backup cable",
+      ],
+      answerIndex: 1,
+      explanation: "VLs replace dedicated wires with guaranteed-bandwidth flows on shared Ethernet hardware.",
+    },
+    {
+      question: "A VL has Lmax = 1518 bytes and BAG = 1 ms. How much bandwidth does it reserve, counting 20 bytes of per-frame overhead?",
+      choices: [
+        "1.5 Mbit/s",
+        "About 12.3 Mbit/s",
+        "100 Mbit/s",
+        "1518 kbit/s",
+      ],
+      answerIndex: 1,
+      explanation: "(1518 + 20) bytes × 8 bits every 1 ms = 12.304 Mbit/s.",
+    },
+    {
+      question: "How does AFDX stop a faulty end system that floods the network from disturbing other traffic?",
+      choices: [
+        "The receiving application filters the frames",
+        "Switches police every VL against its contract and drop excess frames at the first switch",
+        "Collisions slow the faulty sender down",
+        "The faulty system is detected only during maintenance",
+      ],
+      answerIndex: 1,
+      explanation: "Per-VL policing contains a babbling idiot, protecting the bandwidth reserved for other VLs.",
+    },
+    {
+      question: "Network A loses frame SN 2 of a VL; network B delivers it. What happens when A's frame SN 3 arrives?",
+      choices: [
+        "A's integrity check rejects it because SN 2 is missing",
+        "A's integrity check accepts it (within PSN + 2), and redundancy management delivers whichever copy of SN 3 arrives first",
+        "Both networks are reset",
+        "The VL is closed",
+      ],
+      answerIndex: 1,
+      explanation: "Integrity checking tolerates one lost frame per network, and redundancy management ensures each frame is delivered once.",
+    },
+    {
+      question: "Four VLs with 1518-byte frames share a 100 Mbit/s end-system port. The jitter bound comes to about 532 µs. What does that mean?",
+      choices: [
+        "It's fine; there is no limit",
+        "It exceeds ARINC 664's 500 µs limit, so the configuration must change: smaller frames, fewer VLs on the port or a faster link",
+        "The BAG must be shortened",
+        "The switch must be removed",
+      ],
+      answerIndex: 1,
+      explanation: "The bound is 40 µs plus one maximum frame from each VL; configurations must stay within 500 µs.",
+    },
+  ],
+  "coding-standards-static-analysis": [
+    {
+      question: "What is the difference between a MISRA C directive and a rule?",
+      choices: [
+        "Directives are optional and rules are mandatory",
+        "Rules are requirements on the source code itself; directives concern process or properties a tool can't fully check from the source alone",
+        "Directives apply only to C++",
+        "There is no difference",
+      ],
+      answerIndex: 1,
+      explanation: "Rules are further classified as mandatory, required or advisory, and as decidable or undecidable.",
+    },
+    {
+      question: "A project must break a required MISRA rule to access a memory-mapped register. What makes this acceptable?",
+      choices: [
+        "Nothing; required rules can never be broken",
+        "A documented deviation: the rule, the location, why it is necessary and safe, and who approved it",
+        "A comment saying \"MISRA off\"",
+        "Turning off the checker for that file",
+      ],
+      answerIndex: 1,
+      explanation: "Required and advisory rules may be deviated with justification; mandatory rules may not. Undocumented violations are non-compliance.",
+    },
+    {
+      question: "GCC with -Wall -Wextra -Wconversion and a bug-finding tool report nothing for a function. What can you conclude?",
+      choices: [
+        "The function has no run-time errors",
+        "Little: these tools are unsound, so silence doesn't prove the absence of errors such as out-of-bounds accesses or division by zero",
+        "The function is MISRA compliant",
+        "The function is formally verified",
+      ],
+      answerIndex: 1,
+      explanation: "In the lesson's example, both were silent while a sound analyser found an out-of-bounds read and a division by zero.",
+    },
+    {
+      question: "A sound analyser reports a possible overflow that can't actually happen. What is the right response?",
+      choices: [
+        "Disable the analyser",
+        "Treat it as a false alarm to resolve: increase analysis precision, restructure the code so the bound is evident, or document a justification",
+        "Ignore all alarms of that type",
+        "Add a cast to hide it",
+      ],
+      answerIndex: 1,
+      explanation: "Sound analysers trade false alarms for never missing errors of the classes they cover; each alarm needs resolution.",
+    },
+    {
+      question: "When does a static analysis tool need qualification under DO-330?",
+      choices: [
+        "Always, even if its output is ignored",
+        "When its output is used to eliminate, reduce or automate DO-178C verification without the output itself being verified",
+        "Only if it is open source",
+        "Never; analysis tools are exempt",
+      ],
+      answerIndex: 1,
+      explanation: "Verification tools that could only fail to detect errors usually need TQL-5, which still has to be planned and documented.",
     },
   ],
 };

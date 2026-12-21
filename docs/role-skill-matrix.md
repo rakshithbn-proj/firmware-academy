@@ -107,7 +107,7 @@ Coverage: **●** strong (lessons + practice + drills) · **◐** partial · **�
 | S13 Debugging | ◐ | ● | new Debugging and Performance track; debugging scenario drills |
 | S14 Performance engineering | ○ | ● | `performance-profiling`, `cache-aware-programming`, `performance-math` |
 | S15 Real-time analysis | ○ | ● | `rt-schedulability-analysis`, `deterministic-scheduling-wcet`, RTA exercise |
-| S16 Safety/certification | ◐ | ◐ | `safety-analysis`, `redundancy-and-voting`, ARP4754B/4761A, FMEA/DAL/ASIL drills. DO-254 and SOTIF are still *planned*, ASPICE has only process context, and the baseline DO-178C and ISO 26262 lessons are still shallow |
+| S16 Safety/certification | ◐ | ◐ | `safety-analysis`, `redundancy-and-voting`, ARP4754B/4761A, FMEA/DAL/ASIL drills. DO-254 and SOTIF now have lessons but no drills, ASPICE has only process context, and the baseline DO-178C and ISO 26262 lessons are still shallow |
 | S17 System design | ◐ | ● | `system-architecture-method`, `autoland-architecture`, 13 Studio scenarios |
 | S18 Behavioural/leadership | ○ | ◐ | `senior-behavioural-interviews`, behavioural drills. Only live practice closes this fully. |
 | S19 Bring-up | ● | ● | existing GPU/semiconductor track |

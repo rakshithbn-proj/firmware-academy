@@ -319,21 +319,21 @@ a 10 means a strong candidate needs nothing else.
 **What was built.**
 
 - **Lessons and tracks.** 29 new hand-written lessons with checks (80 → 109). Three new tracks:
-  Debugging and Performance; Real-Time, Safety and Architecture; Engineering Maths (ADR-021).
+  Debugging and Performance; Real-Time, Safety and Architecture; Engineering Maths (ADR-022).
 - **Exercises.** 5 new coding exercises (11 → 16).
 - **Interview readiness engine.** 37 timed interview drills in 12 categories with rubrics, critical
   items, randomised follow-ups and model answers. Mock interview loops. Readiness scoring per role
-  that is designed to resist memorisation (ADR-022).
-- **Quiz checks.** Per-attempt shuffling and confidence ratings in the lesson checks (ADR-023).
+  that is designed to resist memorisation (ADR-023).
+- **Quiz checks.** Per-attempt shuffling and confidence ratings in the lesson checks (ADR-024).
 - **Design Studio.** 6 new scenarios (7 → 13), including autoland, FMS, BMS, ADAS, GPU scheduler and
   robot compute.
 - **Planning and tracking.** A 90-day plan with a diagnostic. A generated concept coverage matrix:
-  83 concepts, 60 covered, 15 partial, 8 gaps (ADR-026).
+  83 concepts. After merging `main` (below): 60 covered, 18 partial, 5 gaps (ADR-027).
 
 | # | Dimension | Baseline | Now | Why not higher |
 |---|---|---|---|---|
 | 1 | Technical depth | 5 | **7** | The new lessons reach senior depth on the memory model, lock-free code, microarchitecture, coherence, kernel processes and VM, GPU SIMT/memory/performance, schedulability and safety analysis. **None of the 14 shallow lessons listed in §5 were revised.** RCU, the GIC and x86 platform firmware are still missing. |
-| 2 | Topic coverage | 4 | **7** | 60 / 83 concepts covered by a strict bar. The 8 gaps are MISRA/static analysis, the GIC, ACPI/UEFI, kernel module labs, running GPU code, trace, DO-254 and SOTIF. |
+| 2 | Topic coverage | 4 | **7** | 60 / 83 concepts covered by a strict bar. The 5 gaps are the GIC, ACPI/UEFI, kernel module labs, running GPU code and trace. MISRA, DO-254 and SOTIF now have lessons (from `main`) but no practice. |
 | 3 | Relevance to target jobs | 5 | **7** | Strong for NVIDIA systems, Qualcomm, AMD, Arm and embedded Linux roles. Intel platform roles remain poorly served (no x86, UEFI or ACPI). |
 | 4 | Practical engineering experience | 3 | **4** | 16 exercises, still mostly single functions. No driver labs on QEMU, no GPU execution, no measured performance labs. Drills train explanation and design, not building. This is now the weakest dimension. |
 | 5 | Interview preparation | 3 | **7** | 37 drills, timed mode, follow-ups and mock loops exist. Staff-level material is thin (3 staff drills). Scores are self-assessed. |
@@ -342,6 +342,13 @@ a 10 means a strong candidate needs nothing else.
 | 8 | Assessment quality | 3 | **6** | Shuffling, confidence calibration, follow-ups, critical caps and down-weighted repeats close the memorisation loopholes. Self-scoring is the remaining validity limit. A learner who scores generously will see an inflated readiness score. |
 | 9 | Learning progression | 4 | **6** | Diagnostic, a role-weighted 90-day plan and the concept map exist. There is still no enforced prerequisite graph, and the lesson revision queue is still calendar-based. |
 | 10 | Overall senior-level readiness | 3 | **6** | Someone who completes the plan with honest scores should hold their own in senior loops for the roles in row 3. The likely remaining failures are live coding speed, hands-on kernel or GPU questions, and staff-level design depth. |
+
+**Merged with `main`.** While this round was in progress, a parallel session completed the Automotive,
+Avionics and Interview Preparation tracks on `main` (PRs #10–#12, 20 lessons). After the merge, 129 of
+136 lessons are complete. Four lessons were written on both sides (WCET, redundancy and voting,
+ARP4754B/ARP4761A, senior behavioural interviews). This branch's versions were kept (ADR-029). The
+scores above were **not** raised for the merged lessons, because this audit has not reviewed them
+in depth.
 
 **Mean: 3.8 → 6.2 / 10.** This is a material improvement, not a finished programme. In priority
 order, these would move the score next:

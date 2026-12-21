@@ -1,6 +1,6 @@
 # Handoff — state of the work and how to continue
 
-Last updated: 2026-12-20 (after the curriculum audit and interview readiness round). Read this first in a new session, together with `CLAUDE.md`,
+Last updated: 2026-12-21 (audit and interview-readiness round merged with the completed tracks). Read this first in a new session, together with `CLAUDE.md`,
 `docs/PROGRESS.md` (history) and `docs/CURRICULUM.md` (generated coverage matrix).
 
 ## 1. Where things stand
@@ -18,7 +18,7 @@ backup and redeploys with automatic rollback. Claude must not touch the VPS, Doc
 without the owner's explicit approval for that specific action (CLAUDE.md hard rule 2). The owner has
 also declined SSH access and probing of the VPS or their computer: do not ask for or attempt either.
 
-**Curriculum: 109 / 136 lessons complete** ("complete" = hand-written lesson + hand-written check).
+**Curriculum: 129 / 136 lessons complete** ("complete" = hand-written lesson + hand-written check).
 
 | # | Track (slug) | Complete | State |
 |---|---|---|---|
@@ -29,49 +29,46 @@ also declined SSH access and probing of the VPS or their computer: do not ask fo
 | 5 | Debugging and Performance Engineering (`debug-perf`) | 4 / 6 | Partial |
 | 6 | Real-Time, Safety and System Architecture (`realtime-safety-architecture`) | 5 / 6 | Partial |
 | 7 | Engineering Mathematics and Systems Coding (`eng-math`) | 2 / 3 | Partial |
-| 8 | Automotive System Design (`automotive`) | 3 / 14 | Partial |
-| 9 | Avionics System Design (`avionics`) | 5 / 10 | Partial |
-| 10 | Senior Engineering Interview Preparation (`interview-prep`) | 3 / 7 | Partial |
+| 8 | Automotive System Design (`automotive`) | 14 / 14 | Complete (PR #10) |
+| 9 | Avionics System Design (`avionics`) | 10 / 10 | Complete (PR #11; WCET moved to track 6) |
+| 10 | Senior Engineering Interview Preparation (`interview-prep`) | 7 / 7 | Complete (PR #12) |
 
 Never describe a partial track as complete (owner's curriculum rule). Tracks 2 and 3 were complete
 before the audit and became partial because the audit added outlines to them (GIC, UEFI/ACPI, RCU).
 
 **Interview readiness and planning.** `/interview` (37 drills, mock loops, readiness per role) and `/plan`
 (90-day plan). Read `docs/interview-readiness-framework.md` and `docs/90-day-learning-roadmap.md`
-before changing either, and ADR-021 to ADR-027 for the reasons behind them. The concept coverage
+before changing either, and ADR-022 to ADR-028 for the reasons behind them. The concept coverage
 matrix (`docs/curriculum-coverage-matrix.md`) is generated from `src/lib/learning/concept-map.ts`.
 When you write a lesson that closes a concept, add its slug to that concept's `lessons`, remove the
 `todo`, and run `npm run coverage`.
 
 ## 2. Work in flight
 
-The audit and readiness round is on branch `claude/keen-goodall-ln3tin` (commits from `c171e77`
-on), **not yet merged**: the owner has not asked for a PR in that session. Check the PR list and
-the branch before starting. Audit §8 (`docs/curriculum-audit.md`) and the PROGRESS backlog list
-what to do next, in priority order.
+Tracks 1–4 were completed in PRs #6–#9 and tracks 8–10 in PRs #10–#12 (branch
+`claude/stoic-sagan-brgz8m`). The audit and interview-readiness round (branch
+`claude/keen-goodall-ln3tin`) ran in parallel, and was merged with `main` on 2026-12-21 and opened as a
+PR. Four lessons had been written on both sides; the audit versions were kept (ADR-029). Check the PR
+list first: if that PR is still open, finish it before starting new work. Each batch of work gets its
+own PR (see §4 for the process and the PR routine below). Audit §8 (`docs/curriculum-audit.md`) and
+the PROGRESS backlog list what to do next, in priority order.
 
 **PR routine:** open the PR into `main`, subscribe to its activity, set a safety-net check-in, merge
 with squash once CI (`verify` + `docker`) is green (the owner's standing directive authorises merging
 Claude's own PRs on green CI), then unsubscribe, delete the check-in and reset the working branch to
 `origin/main` (`git fetch origin main && git checkout -B <branch> origin/main && git push --force-with-lease`).
 
-## 3. Lessons still to write (27)
+## 3. Lessons still to write (7)
 
 - **ARM (1):** `gic-interrupt-controller`
 - **Embedded Linux (2):** `uefi-acpi-platform-firmware`, `rcu-in-depth`
-- **Debugging and Performance (2):** `hw-sw-co-debugging`, `boot-failure-debugging`
+- **Debugging and Performance (2):** `hw-sw-co-debugging` (includes ITM/ETM trace), `boot-failure-debugging`
 - **Real-Time, Safety and Architecture (1):** `gpu-subsystem-architecture`
 - **Engineering Maths (1):** `systems-data-structures`
-- **Automotive (11):** `vehicle-ee-architecture`, `autosar-classic`, `autosar-adaptive`,
-  `automotive-ethernet`, `lin-and-flexray`, `firmware-safety-mechanisms`, `sotif-iso-21448`,
-  `iso-21434-cybersecurity`, `ecu-secure-boot-hsm`, `vehicle-ota-updates`, `can-bootloader-flashing`
-- **Avionics (5):** `federated-vs-ima`, `do-254-hardware`, `mil-std-1553`, `afdx-arinc-664`,
-  `coding-standards-static-analysis`
-- **Interview prep (4):** `interview-concurrency-questions`, `interview-debugging-scenarios`,
-  `design-practice-data-logger`, `technical-leadership-design-reviews`
 
-Priority for the target roles: the GIC, RCU, UEFI/ACPI, co-debugging/trace, MISRA, DO-254 and SOTIF
-first (see audit §8). The 14 shallow lessons listed in audit §5 also need revising.
+Priority for the target roles: the GIC, RCU, UEFI/ACPI and co-debugging/trace first (see audit §8).
+The 14 shallow lessons listed in audit §5 also need revising, and MISRA, DO-254 and SOTIF need applied
+drills. Planned-lesson tests still use the fixture from ADR-021, which keeps working as these get written.
 
 Each lesson's title, summary and objectives are in `src/lib/db/seed/curriculum/<track>.ts`. Cover
 every objective. List what is left at any time with:
@@ -110,9 +107,10 @@ generally rather than guess. Reviewing every number in a lesson (arithmetic in e
 values, timing figures) caught real errors during tracks 1–3.
 
 **Tests that need a planned lesson** take one from `plannedLessonSlugs()` in
-`tests/support/planned.ts`, so writing lessons no longer breaks them. When the last planned lessons
-are written, `learning.spec.ts` (AI lesson generation) and `ai-off.spec.ts` will need a different
-fixture (they need at least two planned lessons); the helper throws a clear error when that happens.
+`tests/support/planned.ts`. The E2E global setup and the seed
+integration test seed two hand-written lessons (`PLANNED_FIXTURE_SLUGS`) as outlines, without their
+check, in the test database only (ADR-021). Don't pick those two slugs for tests that read lesson
+content.
 
 ## 5. Local preview and rendering check
 
@@ -120,6 +118,7 @@ fixture (they need at least two planned lessons); the helper throws a clear erro
 bash scripts/dev-setup.sh                 # starts Postgres, migrates, seeds, writes .env.local
 npm run build && npm run db:seed
 set -a && . ./.env.local && set +a && npx next start -p 3400
+# stop it with: pkill -f next-server   ("next start" spawns a process named next-server; `ss` isn't installed)
 ```
 
 Log in with `E2E_PASSWORD` from `.env.local`. With Playwright (pre-installed), use the `Pixel 7`
@@ -161,13 +160,18 @@ APIs that changed recently, so check them against the headers: `timer_container_
 (was `from_timer`), `timer_delete[_sync]()` (was `del_timer[_sync]`), `hrtimer_setup()`,
 single-argument I²C `probe()`, `void` platform `remove()`, `devm_clk_get_enabled()`.
 
-**CUDA code** (ADR-024): compile device code with clang for `sm_80` and assemble with NVIDIA `ptxas`
+**CUDA code** (ADR-025): compile device code with clang for `sm_80` and assemble with NVIDIA `ptxas`
 (`-v` gives register and shared-memory use). Nothing can run without a GPU, so say so in the lesson.
 
 **Conceptual tracks (GPU, Automotive, Avionics):** most code is host-testable C. Write each lesson's code
 between `/* ---- lesson code ---- */` and `/* ---- end lesson code ---- */` markers in a scratch file
 with a `main()` of assertions and simulated hardware (fault injection where it matters), then paste the
 marked regions into the lesson with a small Python script, so lesson and tested code cannot diverge.
+Cross-check protocol output with independent tools where one exists (tshark for SOME/IP, cantools for
+CAN signal layouts, RFC test vectors for crypto). Tools installed with apt during the session, not in
+the setup script: `rt-tests`, `tshark`, `cppcheck` (MISRA add-on runs via `cppcheck --dump` then
+`python3 /usr/lib/x86_64-linux-gnu/cppcheck/addons/misra.py file.c.dump`), `frama-c-base` (Eva);
+`pip install cantools`.
 
 **Host-testable C** (algorithms, helpers): write a small program with `assert`s, then
 `gcc -Wall -Wextra`. The I²C bus-recovery lesson was fixed this way: a simulation showed the

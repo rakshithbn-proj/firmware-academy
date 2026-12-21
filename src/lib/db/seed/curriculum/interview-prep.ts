@@ -42,6 +42,7 @@ export const interviewPrep: SeedTrack = {
             "Choose tools and evidence for each failure class",
             "Communicate findings and next steps clearly",
           ],
+          estMinutes: 20,
         },
       ],
     },
@@ -88,6 +89,7 @@ export const interviewPrep: SeedTrack = {
             "Answer conflict and failure questions honestly and constructively",
             "Calibrate answers to the level you are interviewing for",
           ],
+          estMinutes: 20,
         },
         {
           slug: "technical-leadership-design-reviews",
@@ -98,6 +100,7 @@ export const interviewPrep: SeedTrack = {
             "Give and receive technical feedback well",
             "Explain how you raise the bar for a team",
           ],
+          estMinutes: 20,
         },
       ],
     },

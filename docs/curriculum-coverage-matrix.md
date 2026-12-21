@@ -6,17 +6,17 @@ This matrix tracks the concepts of the curriculum brief (areas A–H) rather tha
 
 **Status is computed, with a demanding bar.** ✅ **Covered**: a hand-written, verified lesson *and* applied practice (a coding exercise run against real gcc, or a timed interview drill with rubric and follow-ups). 🟡 **Partial**: lessons without applied practice, or a known shallowness noted in the row. ❌ **Gap**: no hand-written lesson yet.
 
-**Totals:** 83 concepts — 60 covered, 15 partial, 8 gaps.
+**Totals:** 83 concepts — 60 covered, 18 partial, 5 gaps.
 **Practice:** 16 coding exercises · 37 interview drills · 13 Design Studio scenarios.
 
 | Area | Concepts | ✅ | 🟡 | ❌ |
 |---|---|---|---|---|
-| A. Advanced Embedded C and C++ | 14 | 12 | 1 | 1 |
+| A. Advanced Embedded C and C++ | 14 | 12 | 2 | 0 |
 | B. ARM and Computer Architecture | 10 | 8 | 1 | 1 |
 | C. Embedded Linux and Kernel Development | 14 | 8 | 4 | 2 |
 | D. GPU and Semiconductor Systems | 10 | 7 | 2 | 1 |
 | E. Advanced Debugging and Performance Engineering | 9 | 7 | 1 | 1 |
-| F. Real-Time and Safety-Critical Systems | 12 | 8 | 2 | 2 |
+| F. Real-Time and Safety-Critical Systems | 12 | 8 | 4 | 0 |
 | G. System Design and Architecture | 7 | 5 | 2 | 0 |
 | H. Engineering Mathematics and Fundamentals | 7 | 5 | 2 | 0 |
 
@@ -37,7 +37,7 @@ This matrix tracks the concepts of the curriculum brief (areas A–H) rather tha
 | Lock-free programming (SPSC, CAS, ABA, reclamation) | ✅ | `lock-free-programming` | `spsc-ring-indices`, `lock-free-queue-review` |  |
 | Cache-aware programming, false sharing | ✅ | `cache-aware-programming` | `spsc-ring-buffer` |  |
 | Fixed-point arithmetic in C | ✅ | `fixed-and-floating-point` | `q15-math`, `fixed-point-pi` |  |
-| MISRA C, static analysis, coding standards | ❌ | — | — | coding-standards-static-analysis (planned) |
+| MISRA C, static analysis, coding standards | 🟡 | `coding-standards-static-analysis` | — | no applied drill or exercise yet |
 
 ## B. ARM and Computer Architecture
 
@@ -113,10 +113,10 @@ This matrix tracks the concepts of the curriculum brief (areas A–H) rather tha
 | FMEA, FTA, FMEDA, diagnostic coverage, common cause | ✅ | `safety-analysis` | `fmea-review` |  |
 | DO-178C | ✅ | `do-178c` | `dal-assignment` |  |
 | ARP4754B / ARP4761A, FDAL/IDAL | ✅ | `arp4754a-arp4761` | `dal-assignment` |  |
-| ISO 26262, ASIL decomposition | ✅ | `iso-26262-fundamentals`, `safety-analysis` | `asil-decomposition` |  |
+| ISO 26262, ASIL decomposition | ✅ | `iso-26262-fundamentals`, `safety-analysis`, `firmware-safety-mechanisms` | `asil-decomposition` |  |
 | PREEMPT_RT latency | 🟡 | `preempt-rt-latency` | — | no applied drill |
-| DO-254 | ❌ | — | — | planned outline only |
-| ISO 21448 (SOTIF) | ❌ | — | — | planned; touched in the ASIL-decomposition follow-up and the ADAS Studio scenario |
+| DO-254 | 🟡 | `do-254-hardware` | — | no applied drill yet |
+| ISO 21448 (SOTIF) | 🟡 | `sotif-iso-21448` | — | no dedicated drill; touched in the ASIL-decomposition follow-up and the ADAS Studio scenario |
 | Automotive SPICE | 🟡 | `system-architecture-method` | — | process context only |
 
 ## G. System Design and Architecture
@@ -124,9 +124,9 @@ This matrix tracks the concepts of the curriculum brief (areas A–H) rather tha
 | Concept | Status | Lessons | Practice | Notes |
 |---|---|---|---|---|
 | Requirements decomposition, partitioning, interfaces, traceability | ✅ | `system-architecture-method` | `fbw-computer-architecture` |  |
-| Design interview method and budgets | ✅ | `embedded-system-design-interviews` | `battery-logger`, `ota-update-design` |  |
+| Design interview method and budgets | ✅ | `embedded-system-design-interviews`, `design-practice-data-logger` | `battery-logger`, `ota-update-design` |  |
 | Safety architecture (FBW, autoland) | ✅ | `autoland-architecture`, `redundancy-and-voting` | `fbw-computer-architecture` |  |
-| Update and security architecture | ✅ | `bootloaders-and-ota`, `firmware-signing-and-security` | `ota-update-design` |  |
+| Update and security architecture | ✅ | `bootloaders-and-ota`, `firmware-signing-and-security`, `ecu-secure-boot-hsm`, `vehicle-ota-updates` | `ota-update-design` |  |
 | Power architecture | ✅ | `low-power-design` | `battery-logger` |  |
 | Event-driven and state-machine architecture | 🟡 | `event-driven-architecture`, `state-machines` | — | no applied drill |
 | Scenario practice (FMS, autoland, FBW, ADAS, BMS, gateway, autonomy, GPU) | 🟡 | `embedded-system-design-interviews` | `fbw-computer-architecture` | Studio scenarios are self-scored (AI review optional) |

@@ -105,7 +105,8 @@ Revision is driven by evidence rather than a fixed calendar:
 - It does not run GPU code or load kernel modules: there is no GPU or QEMU lab in the runner.
   Exercises cover the logic, and the lessons show compiled output and real tool traces.
 - It covers the eight areas of the brief, with gaps listed in the
-  [coverage matrix](curriculum-coverage-matrix.md): GIC, ACPI/UEFI, RCU internals, DO-254, SOTIF,
-  trace-based debugging and hardware co-debugging are not yet taught.
+  [coverage matrix](curriculum-coverage-matrix.md): GIC, ACPI/UEFI, RCU internals,
+  trace-based debugging and hardware co-debugging are not yet taught. DO-254, SOTIF and MISRA have
+  lessons but no drills yet.
 - For Intel or AMD platform-firmware roles specifically, the missing x86/UEFI/ACPI material is a real
   gap that this plan does not close.

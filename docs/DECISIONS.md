@@ -128,7 +128,16 @@ secrets on the server, so they never travel anywhere. The body runs inside `main
 download cannot run half a script. Re-running it is the update path. CI runs it fresh and again as an
 update on every push. The SSH workflow stays as the hands-off alternative.
 
-## ADR-021 — Ten tracks, and an audit before more content
+## ADR-021 — Planned-lesson tests use a fixture once the curriculum is complete
+Every lesson in the curriculum is now hand-written, but the app still supports outline-only
+("planned") lessons: AI generation in mock mode and the AI-off planned-lesson page are tested
+end to end. Rather than keep fake outlines in the real curriculum, the tests seed two hand-written
+lessons (`PLANNED_FIXTURE_SLUGS` in `tests/support/planned.ts`) without their content or lesson
+check, in the test database only. `plannedLessonSlugs()` reads that test curriculum, so the specs and
+the seed integration test keep working, and any future lesson added without content is picked up
+too. The dev and production databases are seeded from the real curriculum and are unaffected.
+
+## ADR-022 — Ten tracks, and an audit before more content
 An independent audit (`docs/curriculum-audit.md`) scored the seven-track curriculum 3.8 / 10 for
 senior and staff interviews. The main gaps were fundamentals underneath everything else: the memory
 model, microarchitecture, OS internals, scheduling analysis, safety analysis and debugging method.
@@ -141,7 +150,7 @@ progress keeps working, but it was written against the current ARP4754B and ARP4
 duplicated explanations (the chain of trust four times, DMA cache maintenance three times). They were
 left in place, neither merged nor cross-linked yet. This is recorded as remaining work.
 
-## ADR-022 — Interview readiness is scored from timed, follow-up-tested attempts
+## ADR-023 — Interview readiness is scored from timed, follow-up-tested attempts
 A score that memorisation can push to 100 % says nothing about interview performance. The readiness
 engine (`src/lib/learning/readiness.ts`, `docs/interview-readiness-framework.md`) therefore uses five
 rules:
@@ -157,7 +166,7 @@ validity weakness. AI review was deliberately not made a gate, because the app m
 AI off. A "ready" verdict also needs a timed senior-level pass in every category the role weights
 highest.
 
-## ADR-023 — Quiz confidence and per-attempt shuffling
+## ADR-024 — Quiz confidence and per-attempt shuffling
 Lesson checks shuffled choices deterministically (ADR-010), so the correct letter never moved and a
 retake measured memory of positions. The quiz runner now shuffles question order and choice order on
 every attempt (`displayOrder` in `src/lib/learning/quiz.ts`). Answers are still stored by original
@@ -167,7 +176,7 @@ Confident wrong answers feed a calibration penalty in readiness (only once there
 "sure" answers) and are flagged in the answer review. The deterministic seed shuffle stays, so stored
 answer indices remain valid across reseeds.
 
-## ADR-024 — GPU code is verified by compiling, not running
+## ADR-025 — GPU code is verified by compiling, not running
 The build environment has no GPU, and GPU lessons must not contain unverified code. Every CUDA
 example is compiled. Device code goes through clang for `sm_80` and NVIDIA `ptxas` (register and
 shared-memory counts come from `ptxas -v`), and host code through clang. Each lesson says plainly
@@ -175,13 +184,13 @@ that the code was compiled but not run. Performance figures that need hardware a
 typical profiler readings, never presented as measurements from this project. Coalescing and
 bank-conflict arithmetic is checked by host programs instead.
 
-## ADR-025 — Studio scenarios are no longer one per track
+## ADR-026 — Studio scenarios are no longer one per track
 The Studio was designed with one scenario per track, and a unit test enforced it. The learner's
 targets need several aerospace, automotive, GPU and robotics designs, while debugging and maths are
 better practised by drills and exercises. Scenarios are therefore chosen by interview value (13 now).
 The test checks that they span at least seven tracks rather than every track.
 
-## ADR-026 — A concept coverage matrix with a strict "covered" bar
+## ADR-027 — A concept coverage matrix with a strict "covered" bar
 Lesson counts hid gaps: a track could be "complete" and still miss what interviews test.
 `src/lib/learning/concept-map.ts` lists 83 interview concepts in eight areas (A–H). Each concept
 names the lessons and practice that teach it. `docs/curriculum-coverage-matrix.md` is generated
@@ -191,10 +200,23 @@ drill or scenario) exists. A concept with a written lesson but no practice, or e
 shallow, is **partial**. A concept naming a planned lesson is a **gap**. The bar is deliberately
 harsh so the matrix cannot overstate readiness.
 
-## ADR-027 — The 90-day plan's depth order is frozen at week 5
+## ADR-028 — The 90-day plan's depth order is frozen at week 5
 The plan (`src/lib/learning/plan.ts`) has three phases: four foundation weeks, six depth blocks and
 three simulation weeks. The depth blocks are ordered by role-weighted weakness. Before week 5, the
 order is recomputed from current evidence, so the week-1 diagnostic can reshape it. When week 5
 starts, the order is stored in `study_plan.depth_order` and stops changing. Without the freeze, every
 new score would reshuffle the weeks ahead, and the learner could never prepare for the next block.
 Changing role starts a new plan rather than silently rewriting the old one.
+
+## ADR-029 — Overlapping lessons from parallel sessions: keep the audit versions
+The audit branch and `main` (PRs #10–#12) each wrote four of the same lessons:
+`deterministic-scheduling-wcet`, `redundancy-and-voting`, `arp4754a-arp4761` and
+`senior-behavioural-interviews`. The merge keeps the audit branch's text and lesson checks for those
+four. They follow the same structure as the other audit lessons (why it matters, debug this,
+interview answer, references), the drills and the concept map were written against them, and the
+ARP lesson is written to the current ARP4754B / ARP4761A. `main`'s versions stay in git history
+(`origin/main` before the merge), and anything better in them can be folded in later. The WCET
+check `main` added to the Avionics bank was dropped, because the lesson now lives in the safety track
+with its own check. Seven lessons are still genuinely planned after the merge, so ADR-021's
+planned-lesson fixture is no longer the only source of planned lessons. It is kept, because it stays
+correct as those seven get written.

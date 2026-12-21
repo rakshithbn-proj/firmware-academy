@@ -29,7 +29,7 @@ Legend: ✅ covered at senior depth · 🟡 partial (named or shallow) · ❌ mi
 | Lock-free programming | ❌ | "lock-free ring buffer" named only | `lock-free-programming`, exercise `spsc-ring-indices` |
 | Cache-aware programming | ❌ | — | `cache-aware-programming` |
 | Compiler optimisations, assembly inspection | 🟡 | `cpp-type-safe-registers` checks generated code once | `memory-model-and-atomics` (real AArch64 output), `cpu-microarchitecture` |
-| MISRA, safety-oriented coding | 🟡 | DO-178C lesson mentions standards | `coding-standards-static-analysis` *(planned)* |
+| MISRA, safety-oriented coding | 🟡 | DO-178C lesson mentions standards | `coding-standards-static-analysis` (lesson; no drill yet) |
 | Performance and code-size optimisation | 🟡 | `-Os`, map files | `cache-aware-programming`, `performance-profiling` |
 
 ## B. ARM and Computer Architecture
@@ -158,10 +158,10 @@ The learner's strongest background, and so the area where interviews will push h
 | FMEA, FTA, FMEDA, diagnostic coverage | ❌ | `safety-analysis` |
 | Fault containment, independence, common cause | 🟡 | `safety-analysis`, `redundancy-and-voting` |
 | DO-178C | 🟡 | — |
-| DO-254 | ❌ (planned outline) | *planned* |
+| DO-254 | ❌ (planned outline) | `do-254-hardware` (lesson; no drill yet) |
 | ARP4754B / ARP4761A | ❌ (planned outline, wrong revisions) | `arp4754a-arp4761` re-titled for ARP4754B/ARP4761A and written |
 | ISO 26262 | 🟡 | `safety-analysis` (FMEDA metrics SPFM/LFM/PMHF) |
-| ISO 21448 SOTIF | ❌ (planned outline) | *planned* |
+| ISO 21448 SOTIF | ❌ (planned outline) | `sotif-iso-21448` (lesson; no drill yet) |
 | Automotive SPICE | ❌ | `system-architecture-method` (process context) — *partial* |
 
 ## G. System Design and Architecture
@@ -230,8 +230,8 @@ goal is interview performance from a known starting point).
 | 20 | Performance maths: bandwidth, Little's law, queueing, roofline | 4 | 4 | 5 | 4 | 4 | **30** | `performance-math`, `gpu-performance-analysis` |
 
 Close runners-up, still open (see the coverage matrix): GIC interrupt controller, Linux power management
-depth, ACPI and UEFI (decisive for Intel platform roles), RCU internals, DO-254, SOTIF, trace-based
-debugging, and a QEMU-based kernel-module lab environment.
+depth, ACPI and UEFI (decisive for Intel platform roles), RCU internals, trace-based
+debugging, drills for DO-254 and SOTIF (their lessons now exist), and a QEMU-based kernel-module lab environment.
 
 **The cross-cutting gap is not a topic: it is assessment.** Even with every topic written, MCQs alone
 cannot show that a candidate can write a lock-free queue, defend an architecture or run a debugging
