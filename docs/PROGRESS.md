@@ -265,6 +265,14 @@ check now waits up to 2 minutes.
   planned-lesson page stay covered.
 - Coverage: 104 / 104 complete.
 
+## Review: lesson overlap in PR #13
+
+- `docs/pr13-lesson-overlap.md` compares PR #13's 25 new lesson files with every other lesson on its
+  branch. No lesson duplicates another. Four pairs teach the same material twice (GPU fences and
+  recovery, the SPSC ring, priority inversion and ceiling, autoland FHA), eleven pairs overlap
+  partially, four check questions are near-duplicates, and eight in-prose lesson references don't match
+  a title. Findings only: no content changed.
+
 ## Next up (backlog)
 
 - More exercises per track (Linux driver and protocol parsing exercises).
