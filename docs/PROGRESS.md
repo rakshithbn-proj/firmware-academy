@@ -2,6 +2,11 @@
 
 Status legend: ✅ done · 🚧 in progress · ⏳ pending · ⛔ blocked (needs owner)
 
+> **Read with the 2026-12-21 audit.** The ✅ marks below record what each phase delivered at the time. The
+> audit (`docs/feature-completion-matrix.md`) rates several of those features PARTIAL against the full
+> requirements (e.g. 9B tutor and 9G explorer were only mock-verified, 9E has no C++, 9F has no offline
+> sync). The audit reports and `docs/pending-work-register.md` are the reference for what remains.
+
 | Phase | Status | Notes |
 |---|---|---|
 | 0 — Foundation | ✅ | CLAUDE.md, architecture, plan, ADRs, tooling, CI workflow, `dev-setup.sh`. |
@@ -14,7 +19,7 @@ Status legend: ✅ done · 🚧 in progress · ⏳ pending · ⛔ blocked (needs
 | 7 — Production packaging | ✅ | Dockerfile (verified build + run), compose with Traefik labels, runbook, backups. **Not deployed.** |
 | Publish to GitHub | ✅ | PR #1 merged to `main` with green CI. |
 | 8 — Learning engine | ✅ | Hand-written lesson checks (MCQ + explanations) for every written lesson; pass ≥ 80 % completes the lesson; per-question answer review; missed questions → flashcards; quiz resumes after reload; best scores on lesson + track pages; 2 new hand-written lessons. PR #2 merged. |
-| 9A — Seven tracks + coverage | ✅ | 7 tracks / 37 modules / 104 lessons; content in `content/lessons/*.md`; generated coverage matrix checked in CI; `/coverage` page. |
+| 9A — Seven tracks + coverage | ✅ | 7 tracks / 37 modules / 104 lessons at the time (now 10 tracks / 51 modules / 136 lessons after Phase 10 and the audit); content in `content/lessons/*.md`; generated coverage matrix checked in CI; `/coverage` page. |
 | 9B — AI off mode | ✅ | `live / mock / off`; offline tutor (BM25 over lesson sections); every non-AI feature works without a key; separate AI-off E2E server. |
 | 9C — Library + resume | ✅ | Notes, bookmarks, history, exact resume (scroll position), revision queue, weak topics. |
 | 9D — System Design Studio | ✅ | 5/15/45/60-minute sessions, 7 hand-written scenarios, timer + autosave, key points, self-assessment rubric, AI review. |
@@ -22,8 +27,9 @@ Status legend: ✅ done · 🚧 in progress · ⏳ pending · ⛔ blocked (needs
 | 9F — Offline downloads | ✅ | Download a track (pages + assets) to the Cache API; offline page lists downloads; cleared on sign-out. |
 | 9G — GitHub explorer | ✅ | Repos pinned to a commit, line selection, manual or AI source-grounded lessons with verified citations and permalinks. |
 | 9H — Content | ✅ | 25 complete lessons (19 new), 5-question checks for each new lesson, 3 new exercises. |
-| 9I — Deploy tooling | ✅ | `deploy.sh` (preflight, backup, health gate, rollback), deploy rehearsal in CI, manual deploy workflow, runbook. **Not deployed: VPS not reachable from the build environment.** |
+| 9I — Deploy tooling | ✅ | `deploy.sh` (preflight, backup, health gate, rollback), deploy rehearsal in CI, manual deploy workflow, runbook. The owner later deployed with `deploy/install.sh`; the audit found the live build behind `main` (PW-01). |
 | 10 — Curriculum audit and interview readiness | ✅ | Independent audit (3.8 → 6.2 / 10), gap analysis, role matrix; 3 new tracks; 29 lessons; 5 exercises; 37 interview drills with follow-ups and mock loops; readiness scoring per role; quiz shuffling and confidence; 6 Studio scenarios; 90-day plan; concept coverage matrix. Merged with `main` on 2026-12-21; PR #13 from branch `claude/keen-goodall-ln3tin`. |
+| 11 — Audit follow-up, Phase 1 (code) | ✅ | PW-02 `/api/version` + deploy SHA check, PW-04 error logging/webhook/backup uptime check, PW-05 CodeQL + Dependabot config, PW-16 server-side revocable sessions + `requireSession()` in every query, PW-17 partial AI usage recorded, PW-33 docs drift, PW-07 smoke script. Owner actions in HANDOFF §9. |
 
 ## Test status (local, 2026-12-20)
 
@@ -357,6 +363,20 @@ check now waits up to 2 minutes.
 - Other findings: AI features verified only in mock mode; `main` not branch-protected and Dependabot off;
   no monitoring; backups/off-site unconfirmed; 100 of 129 lessons lack references; 14 shallow lessons remain.
 - No production system was touched; no critical security issue required an immediate fix.
+
+### 2026-12-21 — Phase 1 (audit follow-up): production verifiability, sessions, usage fix
+- **PW-02** `/api/version` serves the commit baked into the image (`GIT_SHA`); `deploy.sh` rolls back a
+  release whose version differs and checks the public URL; CI builds the image with the SHA.
+- **PW-16** server-side sessions (`auth_session`, migration `0006`): sign-out revokes, Settings lists
+  devices and signs out the others; `requireSession()` now runs in all 85 query functions; proxy no
+  longer bounces `/login` (avoids a loop for revoked cookies). Owner must sign in once after deploying.
+- **PW-17** confirmed the audit's suspected bug with a test that failed on the old code; failed or
+  aborted streams now record usage from the last snapshot.
+- **PW-04** structured error log lines + optional `ERROR_WEBHOOK_URL`; backup `Uptime` workflow.
+  **PW-05** CodeQL workflow, `dependabot.yml`. **PW-07** `npm run ai:smoke` (not run: needs the owner's
+  key). **PW-33** docs drift. Owner copy-paste steps: HANDOFF §9.
+- Ran: `npm run verify` (secrets, coverage, lint, types, 222 Vitest tests in 30 files, build) and
+  Playwright 36/36, all green. Docker image build and deploy rehearsal run in CI.
 
 ## Next up (backlog)
 

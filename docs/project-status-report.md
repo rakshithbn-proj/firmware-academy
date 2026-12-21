@@ -134,7 +134,7 @@ No critical vulnerability was found, so no emergency fix was applied.
 | Pages rely on the layout + `proxy.ts` for auth; most pages and data queries do not call `requireSession()` themselves | Low | `proxy.ts` verifies the JWT signature on every request, so this is defence-in-depth only. Next 16's own guide warns against layout-only checks. |
 | No session revocation (stateless 30-day JWT; logout only deletes the cookie) | Low | Rotating `SESSION_SECRET` is the only kill switch |
 | Runner relies on Docker default seccomp and a shared kernel | Low (single user) | Acceptable for one trusted learner; not for multi-user |
-| Usage likely not recorded if a tutor stream is aborted mid-way | Low | Code reading only (abort → `mapError` before `record`); budget can under-count |
+| ~~Usage likely not recorded if a tutor stream is aborted mid-way~~ | Fixed | Confirmed by a test that failed before the fix; partial usage is now recorded (PW-17) |
 | CSP allows `'unsafe-inline'` scripts | Low | Required by Next without nonces; documented trade-off |
 
 ## 8. Completion scorecard (summary)
@@ -154,7 +154,7 @@ weighted content formula. Full per-criterion breakdown in
 | Coding labs | **64 %** | 4.5 / 7 |
 | System Design Studio | **75 %** | 6 / 8 |
 | Interview preparation | **75 %** | 6 / 8 |
-| Infrastructure and deployment | **50 %** | 5 / 10 |
+| Infrastructure and deployment | **55 %** | 5.5 / 10 (was 50 % at audit; +error logging, PW-04) |
 | Testing and security | **88 %** | 10.5 / 12 |
 
 These measure breadth against your feature list, not polish. A 75 % area still has the gaps listed in

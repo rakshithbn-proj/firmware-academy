@@ -1,4 +1,5 @@
 import "server-only";
+import { requireSession } from "@/lib/auth/session";
 import { and, desc, eq, gte } from "drizzle-orm";
 import { drills, getDrill } from "@/lib/learning/drill-bank";
 import { getScenario } from "@/lib/learning/design-scenarios";
@@ -10,11 +11,13 @@ import { designSessions, drillAttempts, exerciseSubmissions, exercises, intervie
 import { answerEvidence, attemptEvidence } from "./interview";
 
 export async function activePlan() {
+  await requireSession();
   const [row] = await db().select().from(studyPlans).orderBy(desc(studyPlans.id)).limit(1);
   return row ?? null;
 }
 
 export async function startPlan(roleSlug: string, now = new Date()) {
+  await requireSession();
   const role = getRole(roleSlug);
   const [row] = await db().insert(studyPlans).values({ role: role.slug, startedOn: isoDay(now) }).returning({ id: studyPlans.id });
   return row.id;
@@ -24,6 +27,7 @@ export type ItemView = PlanItem & { title: string; href: string; done: boolean; 
 
 /** The active plan with today's position, weeks and completion state of every item. */
 export async function planView(now = new Date()) {
+  await requireSession();
   const plan = await activePlan();
   if (!plan) return null;
   const role = getRole(plan.role);

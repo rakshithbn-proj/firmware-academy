@@ -1,4 +1,5 @@
 import "server-only";
+import { requireSession } from "@/lib/auth/session";
 import { and, desc, eq, gte, inArray, isNotNull } from "drizzle-orm";
 import { drills, getDrill } from "@/lib/learning/drill-bank";
 import {
@@ -21,6 +22,7 @@ export type DrillAttemptRow = typeof drillAttempts.$inferSelect;
 
 /** Start an attempt. Study mode opens straight on the review (model answer visible, never scored). */
 export async function startDrillAttempt(slug: string, mode: Mode, simulationId: number | null = null, now = new Date(), rand: () => number = Math.random) {
+  await requireSession();
   const drill = getDrill(slug);
   if (!drill) return null;
   const study = mode === "study";
@@ -33,6 +35,7 @@ export async function startDrillAttempt(slug: string, mode: Mode, simulationId: 
 }
 
 export async function getDrillAttempt(id: number) {
+  await requireSession();
   const [row] = await db().select().from(drillAttempts).where(eq(drillAttempts.id, id)).limit(1);
   if (!row) return null;
   const drill = getDrill(row.drillSlug);
@@ -44,6 +47,7 @@ export async function getDrillAttempt(id: number) {
 
 /** Main answer in; reveals the follow-ups. Idempotent once past this step. */
 export async function submitMainAnswer(id: number, answer: string, now = new Date()) {
+  await requireSession();
   const a = await getDrillAttempt(id);
   if (!a) return false;
   if (a.status !== "answering") return true;
@@ -57,6 +61,7 @@ export async function submitMainAnswer(id: number, answer: string, now = new Dat
 
 /** Follow-up answers plus the confidence rating; opens the review and awards XP once. */
 export async function submitFollowUps(id: number, answers: Record<string, unknown>, confidence: number, now = new Date()) {
+  await requireSession();
   const a = await getDrillAttempt(id);
   if (!a) return false;
   if (a.status === "review") return true;
@@ -72,6 +77,7 @@ export async function submitFollowUps(id: number, answers: Record<string, unknow
 
 /** Self-assessment; freezes the combined score once every item is rated. Study attempts are never scored. */
 export async function saveDrillScores(id: number, selfScores: Record<string, unknown>, followUpScores: Record<string, unknown>) {
+  await requireSession();
   const a = await getDrillAttempt(id);
   if (!a || a.status !== "review" || a.mode === "study") return null;
   const self = cleanScores(
@@ -85,6 +91,7 @@ export async function saveDrillScores(id: number, selfScores: Record<string, unk
 }
 
 export async function drillHistory(limit = 20) {
+  await requireSession();
   const rows = await db().select().from(drillAttempts).orderBy(desc(drillAttempts.startedAt), desc(drillAttempts.id)).limit(limit);
   return rows.flatMap((r) => {
     const d = getDrill(r.drillSlug);
@@ -96,6 +103,7 @@ const EVIDENCE_DAYS = 180;
 
 /** Scored drill attempts as readiness evidence. */
 export async function attemptEvidence(now = new Date()): Promise<AttemptEvidence[]> {
+  await requireSession();
   const since = new Date(now.getTime() - EVIDENCE_DAYS * 86_400_000);
   const rows = await db()
     .select()
@@ -121,6 +129,7 @@ export async function attemptEvidence(now = new Date()): Promise<AttemptEvidence
 
 /** Quiz answers given with a confidence rating, plus rated drill attempts, for calibration. */
 export async function answerEvidence(now = new Date()): Promise<AnswerEvidence[]> {
+  await requireSession();
   const since = new Date(now.getTime() - EVIDENCE_DAYS * 86_400_000);
   const rows = await db()
     .select({ answers: quizAttempts.answers, confidence: quizAttempts.confidence, at: quizAttempts.createdAt, questions: quizzes.questions })
@@ -142,6 +151,7 @@ export async function answerEvidence(now = new Date()): Promise<AnswerEvidence[]
 }
 
 export async function startSimulation(roleSlug: string, now = new Date(), rand: () => number = Math.random) {
+  await requireSession();
   const role = getRole(roleSlug);
   const stats = drillStats(await attemptEvidence(now), now);
   const slugs = pickSimulation(role, drills, stats, now, rand);
@@ -150,6 +160,7 @@ export async function startSimulation(roleSlug: string, now = new Date(), rand: 
 }
 
 export async function getSimulation(id: number) {
+  await requireSession();
   const [sim] = await db().select().from(interviewSimulations).where(eq(interviewSimulations.id, id)).limit(1);
   if (!sim) return null;
   const attempts = await db().select().from(drillAttempts).where(eq(drillAttempts.simulationId, id)).orderBy(drillAttempts.id);
@@ -166,6 +177,7 @@ export async function getSimulation(id: number) {
 
 /** Start the simulation's round for `slug` (timed), or return the attempt already started. */
 export async function startSimulationRound(simulationId: number, slug: string, now = new Date()) {
+  await requireSession();
   const sim = await getSimulation(simulationId);
   if (!sim) return null;
   const round = sim.rounds.find((r) => r.drill.slug === slug);
@@ -175,6 +187,7 @@ export async function startSimulationRound(simulationId: number, slug: string, n
 }
 
 export async function recentSimulations(limit = 5) {
+  await requireSession();
   const sims = await db().select().from(interviewSimulations).orderBy(desc(interviewSimulations.startedAt), desc(interviewSimulations.id)).limit(limit);
   if (!sims.length) return [];
   const attempts = await db()

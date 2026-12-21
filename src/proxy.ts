@@ -9,9 +9,9 @@ export async function proxy(request: NextRequest) {
   const ok = secret.length >= 32 && (await verifySessionToken(token, secret));
   const { pathname } = request.nextUrl;
 
-  if (pathname === "/login") {
-    return ok ? NextResponse.redirect(new URL("/", request.url)) : NextResponse.next();
-  }
+  // /login is always reachable: a correctly signed cookie may belong to a revoked session, which only
+  // the DAL can see. The login page itself sends a live session on to "/".
+  if (pathname === "/login") return NextResponse.next();
   if (ok) return NextResponse.next();
   if (pathname.startsWith("/api/")) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
@@ -24,6 +24,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Everything except: health check, Next internals, PWA files, static assets, offline page.
-    "/((?!api/health|_next/static|_next/image|favicon\\.ico|icon\\.png|manifest\\.webmanifest|sw\\.js|icons/|robots\\.txt|offline).*)",
+    "/((?!api/health|api/version|_next/static|_next/image|favicon\\.ico|icon\\.png|manifest\\.webmanifest|sw\\.js|icons/|robots\\.txt|offline).*)",
   ],
 };

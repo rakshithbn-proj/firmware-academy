@@ -1,0 +1,44 @@
+name: Uptime
+
+# Backup monitor for the live site (PW-04): plain public HTTPS GETs, no credentials, nothing changed on
+# the server. GitHub runs schedules late (often 5-20 min), so this is a safety net, not the primary
+# alert: the owner's external monitor (UptimeRobot or similar, see docs/HANDOFF.md) is.
+# A failed run emails the repository owner (GitHub's default Actions notifications).
+
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      HOST: learning.srv922449.hstgr.cloud
+    steps:
+      - name: Health
+        run: |
+          for i in 1 2 3; do
+            body=$(curl -fsS --max-time 15 "https://$HOST/api/health") && echo "$body" | grep -q '"status":"ok"' && { echo "healthy: $body"; exit 0; }
+            echo "attempt $i failed: ${body:-no response}"; sleep 20
+          done
+          echo "::error::https://$HOST/api/health is failing"
+          exit 1
+      - name: Deployed commit vs main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          main=$(gh api "repos/${{ github.repository }}/commits/main" --jq .sha)
+          live=$(curl -fsS --max-time 15 "https://$HOST/api/version" | sed -n 's/.*"sha":"\([0-9a-z]*\)".*/\1/p' || true)
+          {
+            echo "### Deployment drift"
+            echo "- main: \`${main:0:12}\`"
+            echo "- live: \`${live:-no /api/version (build older than PW-02)}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$live" != "$main" ]; then
+            echo "::warning::Live site runs '${live:-unknown}', main is ${main:0:12}. Re-run the installer on the VPS (docs/HANDOFF.md)."
+          fi

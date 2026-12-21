@@ -236,3 +236,40 @@ are now:
   tests. The interview-format lessons give way to the topic lessons. This was checked with a TF-IDF
   comparison of all questions. It is not a CI test, because a similarity threshold would be brittle;
   rerun the comparison when adding many questions (the method is in the review document).
+
+## ADR-031 — Server-side sessions and a session check in every query (PW-16)
+The audit found two gaps: pages relied on the `(app)` layout for auth (Next 16 advises against
+layout-only checks, because layouts do not re-run on every navigation), and a stolen 30-day cookie
+could not be revoked. Decisions:
+- **Sessions are rows** (`auth_session`), named by the JWT's `jti`. The JWT still proves the cookie
+  was issued here; the row decides whether it is live. Sign-out revokes the row; Settings can revoke
+  every other device. A per-request DB lookup (memoised with React `cache`, `last_seen_at` written at
+  most every 10 minutes) is negligible for one user. Rejected: a global "session epoch" (cannot sign
+  out a single device) and a JWT denylist (needs the same table with worse semantics).
+- **Every exported query function calls `requireSession()` first.** This puts the check in the data
+  layer, so a new page that forgets to check cannot read data. It was inserted mechanically into all
+  85 query functions; the integration tests run the real check through a mocked `next/headers`
+  cookie jar and assert that queries without, with a forged, a revoked or an expired session throw
+  the `/login` redirect. Lower-level modules used by scripts (seed, migrations, `ai/budget`) take a
+  `db` handle and are not guarded; they are not reachable from a request without a guarded caller.
+- **proxy.ts no longer bounces `/login` to `/`** when the cookie is signed: a revoked session has a
+  valid signature, and the old rule caused a redirect loop. The login page checks the session
+  itself.
+- Tokens issued before this change carry no `jti` and are rejected: the owner signs in once again
+  after the deploy.
+
+## ADR-032 — Build identity, error reporting and uptime checks (PW-02, PW-04)
+- The image is built with `GIT_SHA` (Dockerfile `ARG` → `ENV`, OCI revision label); `/api/version`
+  serves it publicly (the repository is public, so the SHA is no secret). `deploy.sh` exports the
+  checked-out commit as the build argument and refuses a release whose `/api/version` differs (it
+  rolls back, exit 2). This catches the drift the audit found.
+- Server errors go through `src/instrumentation.ts` `onRequestError` as one JSON line each (no
+  headers, cookies or query strings). An optional `ERROR_WEBHOOK_URL` in `app.env` receives the first
+  error of every 5-minute window. No hosted error tracker: one user does not justify another service
+  or account; the webhook can point at a free ntfy.sh topic for phone notifications.
+- Uptime: the primary alert is an external monitor the owner creates (UptimeRobot free tier, 5-min
+  checks on `/api/health`; steps in HANDOFF). `.github/workflows/uptime.yml` is a backup: public GETs
+  twice an hour that fail on an unhealthy site and warn when the live commit differs from `main`.
+  GitHub's schedule delays make it unsuitable as the only monitor.
+- CodeQL (`security-extended`) runs on PRs, `main` and weekly; Dependabot opens grouped monthly
+  update PRs. Branch protection and secret scanning are repository settings only the owner can turn on.

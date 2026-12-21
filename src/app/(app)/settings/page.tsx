@@ -4,13 +4,23 @@ import { PageHeader, ProgressBar } from "@/components/ui";
 import { usageSummary } from "@/lib/ai/budget";
 import { AiStatusBanner } from "@/components/ai-status";
 import { aiMode, env } from "@/lib/env";
+import { activeSessions } from "@/lib/auth/session";
 import { LogoutButton } from "./logout-button";
+import { OtherDevicesButton } from "./other-devices-button";
+
+function deviceLabel(ua: string | null): string {
+  if (!ua) return "Unknown device";
+  const os = /Android/.test(ua) ? "Android" : /iPhone|iPad/.test(ua) ? "iOS" : /Mac OS X/.test(ua) ? "macOS" : /Windows/.test(ua) ? "Windows" : /Linux/.test(ua) ? "Linux" : "Other";
+  const browser = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "Browser";
+  return `${browser} on ${os}`;
+}
 
 export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   const usage = await usageSummary();
   const mode = aiMode();
+  const { current, sessions } = await activeSessions();
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Settings" />
@@ -57,6 +67,22 @@ export default async function SettingsPage() {
             </tbody>
           </table>
         )}
+      </section>
+
+      <section className="card" data-testid="sessions">
+        <h2 className="mb-2 font-semibold">Signed-in devices</h2>
+        <ul className="divide-y divide-border text-sm">
+          {sessions.map((s) => (
+            <li key={s.id} className="flex items-center justify-between gap-2 py-2">
+              <span>
+                {deviceLabel(s.userAgent)}
+                {s.id === current && <span className="ml-2 rounded bg-accent-soft px-1.5 py-0.5 text-xs text-accent">this device</span>}
+              </span>
+              <span className="text-xs text-muted">last seen {s.lastSeenAt.toISOString().slice(0, 10)}</span>
+            </li>
+          ))}
+        </ul>
+        <OtherDevicesButton others={sessions.length - 1} />
       </section>
 
       <section className="card text-sm text-muted">

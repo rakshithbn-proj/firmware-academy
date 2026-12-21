@@ -1,4 +1,5 @@
 import "server-only";
+import { requireSession } from "@/lib/auth/session";
 import { trackOfflinePages } from "@/lib/offline";
 import { asc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "../client";
@@ -54,6 +55,7 @@ export type TrackSummary = {
 };
 
 export async function listTracks(): Promise<TrackSummary[]> {
+  await requireSession();
   const [trackRows, lessonRows] = await Promise.all([
     db().select().from(tracks).orderBy(asc(tracks.position)),
     allLessonsOrdered(),
@@ -73,6 +75,7 @@ export async function listTracks(): Promise<TrackSummary[]> {
 }
 
 export async function getTrack(slug: string) {
+  await requireSession();
   const [track] = await db().select().from(tracks).where(eq(tracks.slug, slug)).limit(1);
   if (!track) return null;
   const lessonRows = (await allLessonsOrdered()).filter((l) => l.trackId === track.id);
@@ -99,6 +102,7 @@ export async function getTrack(slug: string) {
 }
 
 export async function getLesson(slug: string) {
+  await requireSession();
   const rows = await db()
     .select({ lesson: lessons, module: modules, track: tracks, progress: lessonProgress })
     .from(lessons)
@@ -123,12 +127,14 @@ export async function getLesson(slug: string) {
 }
 
 export async function getLessonById(id: number) {
+  await requireSession();
   const [row] = await db().select().from(lessons).where(eq(lessons.id, id)).limit(1);
   return row ?? null;
 }
 
 /** The lesson to resume: most recently viewed in-progress, else first not completed. */
 export async function continueLesson() {
+  await requireSession();
   const ordered = await allLessonsOrdered();
   const inProgress = ordered
     .filter((l) => l.status === "in_progress" && l.lastViewedAt)
@@ -146,6 +152,7 @@ export async function continueLesson() {
 }
 
 export async function overallProgress() {
+  await requireSession();
   const ordered = await allLessonsOrdered();
   return {
     total: ordered.length,
@@ -156,6 +163,7 @@ export async function overallProgress() {
 
 /** Per-lesson authoring state for the in-app coverage matrix. */
 export async function coverageRows() {
+  await requireSession();
   const rows = await db()
     .select({
       trackSlug: tracks.slug,
@@ -180,6 +188,7 @@ export async function coverageRows() {
 
 /** Per track: the URLs worth saving for offline reading (the track page and every written lesson). */
 export async function offlinePages() {
+  await requireSession();
   const [trackRows, lessonRows] = await Promise.all([db().select().from(tracks).orderBy(asc(tracks.position)), allLessonsOrdered()]);
   return trackRows.map((t) => {
     const ls = lessonRows.filter((l) => l.trackId === t.id);
@@ -195,6 +204,7 @@ export async function offlinePages() {
 
 /** Titles for a set of lesson slugs (unknown slugs are omitted). */
 export async function lessonTitles(slugs: string[]): Promise<Map<string, string>> {
+  await requireSession();
   if (!slugs.length) return new Map();
   const rows = await db().select({ slug: lessons.slug, title: lessons.title }).from(lessons).where(inArray(lessons.slug, slugs));
   return new Map(rows.map((r) => [r.slug, r.title]));

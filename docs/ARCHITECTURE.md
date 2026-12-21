@@ -50,10 +50,11 @@ source_file       (cached GitHub file at a pinned commit)  1─* source_lesson (
 ai_usage          (every Anthropic call: feature, model, tokens, cost)
 activity_day      (per-day XP / counts → streaks & chart)
 login_attempt     (rate limiting)
+auth_session      (server-side sessions: sign-out and "sign out other devices" revoke them, ADR-031)
 ```
 
 - **Curriculum** (`track`, `module`, `lesson`) is seeded from `src/lib/db/seed/curriculum.ts`
-  (7 tracks, 37 modules, 104 lessons) with stable slugs. Seeding is an idempotent upsert keyed by
+  (10 tracks, 51 modules, 136 lessons as of 2026-12-21; `docs/CURRICULUM.md` has the live count) with stable slugs. Seeding is an idempotent upsert keyed by
   slug so it re-runs on every deploy. Hand-written lesson text lives in `content/lessons/<slug>.md`;
   lessons without a file are outlines (summary + objectives) and, with AI live, can be
   **generated on demand** and stored (`content_source = 'ai'`, labelled *AI-written*).
@@ -71,11 +72,16 @@ login_attempt     (rate limiting)
 
 - `APP_PASSWORD_HASH` env var: `scrypt:N:r:p:saltB64:hashB64` produced by
   `npm run hash-password`. Verification uses `crypto.scrypt` + `timingSafeEqual`.
-- On success: HS256 JWT (`jose`) `{ sub: "owner" }`, 30-day expiry, stored in cookie
-  `fa_session` — `HttpOnly`, `Secure` (production), `SameSite=Lax`, `Path=/`.
-- `src/proxy.ts` redirects requests without a valid token to `/login` (optimistic).
-- `requireSession()` (Data Access Layer) re-verifies in every page, Server Action and Route
-  Handler — the authoritative check.
+- On success: a row in `auth_session` (random 256-bit id, user agent, expiry) and an HS256 JWT
+  (`jose`) `{ sub: "owner", jti: <session id> }`, 30-day expiry, stored in cookie `fa_session` —
+  `HttpOnly`, `Secure` (production), `SameSite=Lax`, `Path=/`.
+- `src/proxy.ts` redirects requests without a correctly signed token to `/login` (optimistic; it
+  cannot see revocations). `/login` itself is always reachable and forwards live sessions to `/`.
+- `requireSession()` (Data Access Layer) checks the signature **and** that the session row is live
+  (not revoked, not expired). Every exported query in `src/lib/db/queries/**` calls it first, as do
+  the `(app)` layout, Server Actions and Route Handlers (PW-16, ADR-031). Memoised per request.
+- Sign-out revokes the row (a copied cookie stops working); Settings lists signed-in devices and can
+  sign out all others.
 - Brute-force protection: >5 failed attempts per IP in 15 min → login refused for that window
   (`login_attempt` table). Constant-time compare; generic error message.
 - Rotating `SESSION_SECRET` invalidates all sessions.

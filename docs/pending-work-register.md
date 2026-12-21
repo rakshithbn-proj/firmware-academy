@@ -1,6 +1,7 @@
 # Pending Work Register
 
-Audit date 2026-12-21, commit `ff5bda8`. Evidence for each status is in
+Audit date 2026-12-21, commit `ff5bda8`. Statuses are updated as work lands (last: Phase 1 code batch,
+2026-12-21). Owner commands for PW-01/03/04/05/06/07/35/36 are in `docs/HANDOFF.md` §9. Evidence for each status is in
 [feature-completion-matrix.md](feature-completion-matrix.md) and
 [technical-debt-register.md](technical-debt-register.md).
 
@@ -16,12 +17,12 @@ be done by the owner (VPS, GitHub settings, API key).
 | ID | Feature / Task | Current Status | What's Missing | Priority | Estimated Effort | Dependencies |
 |---|---|---|---|---|---|---|
 | PW-01 | Production on current `main` | BROKEN | Live build ≤ PR #5 (≈25 of 129 lessons, no `/interview`, `/plan`, tracks 5–7). Owner re-runs the installer, then verify | **P0** | 15 min owner + 30 min verification | Owner (VPS) |
-| PW-02 | Version endpoint (`GIT_SHA` in image, `/api/version`) | NOT STARTED | Cannot verify the live commit; deploy should assert it | P1 | 2–3 h | — (makes PW-01 verifiable next time) |
+| PW-02 | Version endpoint (`GIT_SHA` in image, `/api/version`) | COMPLETE (2026-12-21) | Done: `GIT_SHA` build arg → `/api/version`; `deploy.sh` rolls back on mismatch and checks the public URL; CI builds with the SHA | P1 | 2–3 h | — (makes PW-01 verifiable next time) |
 | PW-03 | Backups: nightly cron, off-server copy, restore drill | PARTIAL | Cron/off-site unconfirmed; restore never tested in production | P1 | 0.5 d (mostly owner) | Owner (VPS, storage choice) |
-| PW-04 | Uptime monitoring + error reporting | NOT STARTED | No alerting at all | P1 | 0.5–1 d | Owner picks a monitor service (free tier fine) |
-| PW-05 | Repo security settings | NOT STARTED | Branch protection on `main`, Dependabot, secret scanning; CodeQL workflow | P1 | 1–2 h | Owner (GitHub settings) |
+| PW-04 | Uptime monitoring + error reporting | PARTIAL | Done: structured error logs, optional error webhook, backup `Uptime` workflow. Left: owner creates the 5-minute monitor (HANDOFF §9) | P1 | 0.5–1 d | Owner picks a monitor service (free tier fine) |
+| PW-05 | Repo security settings | PARTIAL | Done: CodeQL workflow, `dependabot.yml`. Left: owner turns on branch protection, alerts, secret scanning (HANDOFF §9) | P1 | 1–2 h | Owner (GitHub settings) |
 | PW-06 | Server RAM / disk / container health check | BLOCKED | Owner runs `free -h; df -h; docker compose ps; docker stats --no-stream` and shares output | P1 | 15 min owner | Owner (SSH declined to Claude) |
-| PW-07 | Live AI smoke test | NOT STARTED | Exercise tutor, lesson, quiz, flashcards, design review, source lesson once against the real API | P1 | 2 h + < $2 | Owner API key, budget cap |
+| PW-07 | Live AI smoke test | BLOCKED (owner key) | `npm run ai:smoke -- --yes-spend-money` written; needs the owner's key (HANDOFF §9) | P1 | 2 h + < $2 | Owner API key, budget cap |
 | PW-08 | Write the 7 outline lessons + checks | NOT STARTED | GIC, RCU, UEFI/ACPI, HW–SW co-debugging/trace, boot-failure debugging, GPU subsystem architecture, systems data structures | P1 | 7 d | — |
 | PW-09 | Expand the 14 shallow lessons | PARTIAL | Worked examples, failure analysis, interview depth | P1 | 7 d | — |
 | PW-10 | References for 100 lessons | PARTIAL | Primary sources (standards clauses, Arm ARM, kernel docs) per lesson; Automotive first | P1 | 3–4 d | — |
@@ -30,8 +31,8 @@ be done by the owner (VPS, GitHub settings, API key).
 | PW-13 | Offline progress sync | PARTIAL | IndexedDB outbox for quiz answers, completion, notes; replay on reconnect | P2 | 2–3 d | — |
 | PW-14 | Daily plan (per-day schedule, time budget) | PARTIAL | 90-day plan is weekly only | P2 | 2 d | — |
 | PW-15 | Wider responsive + accessibility testing | PARTIAL | Desktop and small-phone Playwright projects; axe scan | P2 | 1 d | — |
-| PW-16 | Auth defence-in-depth + session revocation | PARTIAL | `requireSession()` in the DAL; revocable sessions | P2 | 1–1.5 d | — |
-| PW-17 | Record usage on aborted streams | PARTIAL (likely bug) | Budget under-count when a tutor stream is cancelled | P2 | 2–4 h | — |
+| PW-16 | Auth defence-in-depth + session revocation | COMPLETE (2026-12-21) | Done: `auth_session` rows, revocation, sign out other devices; `requireSession()` in all 85 query functions (ADR-031) | P2 | 1–1.5 d | — |
+| PW-17 | Record usage on aborted streams | COMPLETE (2026-12-21) | Bug confirmed by a failing test, fixed: partial usage recorded from the last stream snapshot | P2 | 2–4 h | — |
 | PW-18 | Repository-grounded tutor | PARTIAL | Attach pinned source excerpts / saved source lessons to a tutor thread with citations | P2 | 2–3 d | PW-07 |
 | PW-19 | License attribution | NOT STARTED | Fetch repo licence (SPDX) at the pinned SHA; show on views and source lessons | P2 | 0.5–1 d | — |
 | PW-20 | Debugging assistant | NOT STARTED | Paste a HardFault dump / kernel oops / log; structured guided analysis linked to lessons | P2 | 3 d † | PW-07 |
@@ -47,7 +48,7 @@ be done by the owner (VPS, GitHub settings, API key).
 | PW-30 | Executable coding interview drills | PARTIAL | Run coding/DSA drills through the runner with tests | P2 | 2 d | PW-25 |
 | PW-31 | Behavioural story bank (STAR) | PARTIAL | Store own stories, map to competencies, practise against prompts | P2 | 2 d | — |
 | PW-32 | More Linux and GPU drills | PARTIAL | 3 each today; target 8 each | P2 | 3–4 d | — |
-| PW-33 | Docs drift fix | PARTIAL | "Seven tracks" → ten; production status wording; Phase 9 ✅ claims | P2 | 1 h | — |
+| PW-33 | Docs drift fix | COMPLETE (2026-12-21) | Track counts, Phase 9 caveat and production wording corrected | P2 | 1 h | — |
 | PW-34 | Dev dependency upgrade (drizzle-kit/esbuild) | PARTIAL | 4 moderate dev-only advisories | P3 | 1 h | Upstream release |
 | PW-35 | Stale branch cleanup | — | 4 merged/superseded remote branches | P3 | 10 min | Owner approval to delete |
 | PW-36 | Configure or retire the CD workflow | PARTIAL | Never run | P3 | 0.5 h | Owner (SSH key — previously declined) |

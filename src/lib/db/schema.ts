@@ -233,6 +233,23 @@ export const loginAttempts = pgTable(
   (t) => [index("login_attempt_ip_created_idx").on(t.ip, t.createdAt)],
 );
 
+/**
+ * Server-side sessions (PW-16). The cookie's JWT carries the row id (`jti`); a session is valid only
+ * while its row exists, is not revoked and has not expired, so sign-out really ends it.
+ */
+export const authSessions = pgTable(
+  "auth_session",
+  {
+    id: text("id").primaryKey(),
+    userAgent: text("user_agent"),
+    createdAt: createdAt(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (t) => [index("auth_session_expires_idx").on(t.expiresAt)],
+);
+
 
 // ─── Library: notes, bookmarks, history ─────────────────────────────────────
 

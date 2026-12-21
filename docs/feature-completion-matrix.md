@@ -1,6 +1,7 @@
 # Feature Completion Matrix
 
-Audit date 2026-12-21, commit `ff5bda8`. See [project-status-report.md](project-status-report.md) for
+Audit date 2026-12-21, commit `ff5bda8`; statuses updated after each later batch (Phase 1 code batch,
+same day). See [project-status-report.md](project-status-report.md) for
 method and test evidence.
 
 **Statuses.** COMPLETE = implemented and covered by a test that passed in this audit. PARTIAL =
@@ -15,7 +16,7 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | Dashboard | COMPLETE | `src/app/(app)/page.tsx`: next lesson, streak, due cards, weak topics, 7-day chart, AI spend. E2E `learning.spec.ts`. |
 | Navigation | COMPLETE | `bottom-nav.tsx` (5 tabs + More), desktop sidebar. Exercised by every E2E spec. |
 | Mobile responsiveness | PARTIAL | Mobile-first layout, safe-area insets, 44 px targets. Tested only at Pixel 7; no small-phone/tablet/desktop runs, no accessibility scan. |
-| Authentication | COMPLETE | scrypt + HS256 JWT cookie, proxy + DAL, IP rate limit. Unit, integration and E2E tests. Caveats in tech-debt TD-04/05. |
+| Authentication | COMPLETE | scrypt + HS256 JWT cookie naming a server-side session row (revocable; sign out other devices), proxy + `requireSession()` in every query, IP rate limit. Unit, integration (`sessions.test.ts`) and E2E tests. TD-04/05 fixed (PW-16). |
 | User profile | NOT STARTED | Settings page shows AI status, usage and logout only. Low value for a single-user app. |
 | Course catalogue | COMPLETE | `/tracks`, `/tracks/[track]`, `/coverage` (complete vs planned). E2E. |
 | Lesson viewer | COMPLETE | Markdown + highlighting, objectives, notes, bookmarks, reading tracker, check. E2E. |
@@ -102,7 +103,7 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | Behavioural and leadership | PARTIAL | 3 drills + 2 lessons; no personal STAR story bank. |
 | Readiness scoring | COMPLETE | `readiness.ts` per role, evidence-weighted. Unit (244 lines), integration, E2E. Inputs are self-scores. |
 
-## Infrastructure and deployment — 5 / 10 = 50 %
+## Infrastructure and deployment — 5.5 / 10 = 55 %
 
 | Feature | Status | Evidence / gap |
 |---|---|---|
@@ -110,10 +111,10 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | HTTPS | COMPLETE | Live TLS + HSTS. Certificate issuer/expiry not independently verifiable from this sandbox. |
 | Container health | PARTIAL | `/api/health` 200 proves app + DB. Runner and container states: BLOCKED (no VPS access). |
 | Server RAM and disk | BLOCKED | Owner has declined SSH; needs owner to run `free -h`, `df -h`, `docker stats`. |
-| Deployed = latest `main` | BROKEN | Live build ≤ PR #5; `main` is at PR #14. |
+| Deployed = latest `main` | BROKEN | Live build ≤ PR #5; `main` is at PR #14. Now verifiable: `/api/version` + `deploy.sh` refuses a mismatched release (PW-02); the redeploy itself is the owner's (PW-01). |
 | Database backup strategy | PARTIAL | Pre-deploy `pg_dump` (0600) in `deploy.sh`; nightly cron and off-server copy are unconfirmed owner actions. |
 | Recovery procedure | PARTIAL | Runbook + restore rehearsed in CI; never rehearsed on production. |
-| Logging and error monitoring | NOT STARTED | Docker json-file logs only; no uptime check, alerting or error reporting. |
+| Logging and error monitoring | PARTIAL | Structured JSON error lines via `instrumentation.ts` + optional rate-limited webhook (unit tests); `/api/version`; backup `Uptime` workflow (health + drift). The 5-minute external monitor is an owner action (PW-04, HANDOFF §9). |
 | CI | COMPLETE | `verify` (secrets, coverage, lint, types, migrations-in-sync, tests, build, E2E) + `docker` (images, runner smoke, deploy + installer rehearsal). Green. |
 | CD | PARTIAL | Manual deploy workflow exists but has never run (secrets presumably unset); deploys are manual via `install.sh`. |
 
@@ -123,13 +124,13 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 |---|---|---|
 | TypeScript | COMPLETE | `tsc --noEmit` clean |
 | Linting | COMPLETE | ESLint clean |
-| Unit tests | COMPLETE | part of 198 passing |
-| Integration tests | COMPLETE | part of 198 passing, real Postgres 16 |
-| End-to-end | COMPLETE | 35/35 |
+| Unit tests | COMPLETE | part of 222 passing |
+| Integration tests | COMPLETE | part of 222 passing, real Postgres 16 |
+| End-to-end | COMPLETE | 36/36 |
 | Production build | COMPLETE | `next build` OK |
 | Database tests | COMPLETE | seed, migrations, queries |
 | API tests | PARTIAL | Route handlers covered via E2E/integration; no direct error-path tests for `/api/chat`, `/api/reading` |
 | Authentication tests | COMPLETE | unit + integration + E2E |
 | Mobile responsiveness tests | PARTIAL | one device profile |
 | PWA functionality | COMPLETE | manifest, SW, offline download E2E |
-| Security checks | PARTIAL | Secret scan + header tests; no SAST/dependency scan in CI; Dependabot off; `main` unprotected |
+| Security checks | PARTIAL | Secret scan + header tests; CodeQL workflow and Dependabot config added; repository settings (branch protection, alerts, secret scanning) are owner actions (PW-05) |

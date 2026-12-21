@@ -76,6 +76,20 @@ async function recordMock(feature: Feature) {
   await recordUsage({ feature, model: "mock", mocked: true, usage: { inputTokens: 0, outputTokens: 0 } });
 }
 
+/**
+ * A stream that fails or is aborted part-way still consumed tokens (PW-17): the input was processed
+ * and some output produced. Record what the last stream snapshot reports so the monthly budget does
+ * not under-count. Never masks the original error.
+ */
+async function recordPartial(feature: Feature, snapshot: BetaMessage | undefined, aborted: boolean) {
+  if (!snapshot) return; // failed before message_start: nothing was reported, nothing to record
+  try {
+    await record(feature, { ...snapshot, stop_reason: (aborted ? "aborted" : "error") as BetaMessage["stop_reason"] });
+  } catch (e) {
+    console.error("[ai] failed to record partial usage:", e instanceof Error ? e.message : e);
+  }
+}
+
 function mapError(err: unknown): never {
   if (err instanceof Anthropic.AuthenticationError) throw new AiUnavailableError("The Anthropic API key was rejected.");
   if (err instanceof Anthropic.RateLimitError) throw new AiUnavailableError("Rate limited by the Anthropic API. Try again shortly.");
@@ -105,6 +119,7 @@ export async function generateStructured<S extends z.ZodType>(opts: {
   }
 
   let message;
+  let snapshot: BetaMessage | undefined;
   try {
     // Streaming keeps long generations clear of HTTP timeouts; finalMessage() assembles the result.
     const stream = anthropic().beta.messages.stream({
@@ -116,8 +131,12 @@ export async function generateStructured<S extends z.ZodType>(opts: {
       messages: [{ role: "user", content: opts.prompt }],
       output_config: { effort: opts.effort, format: betaZodOutputFormat(opts.schema) },
     });
+    stream.on("streamEvent", (_event, snap) => {
+      snapshot = snap;
+    });
     message = await stream.finalMessage();
   } catch (err) {
+    await recordPartial(opts.feature, snapshot, false);
     mapError(err);
   }
 
@@ -132,7 +151,8 @@ export type StreamResult = { text: string; refused: boolean };
 
 /**
  * Streamed free-text reply (tutor). Calls `onText` for each delta and resolves with the full
- * text once done. Usage is recorded when the stream finishes.
+ * text once done. Usage is recorded when the stream finishes, and also when it fails or is aborted
+ * part-way (from the last snapshot), so cancelled replies still count against the budget.
  */
 export async function streamText(opts: {
   feature: Feature;
@@ -159,6 +179,7 @@ export async function streamText(opts: {
 
   let text = "";
   let message: BetaMessage;
+  let snapshot: BetaMessage | undefined;
   try {
     const stream = anthropic().beta.messages.stream(
       {
@@ -174,6 +195,9 @@ export async function streamText(opts: {
       },
       { signal: opts.signal },
     );
+    stream.on("streamEvent", (_event, snap) => {
+      snapshot = snap;
+    });
     for await (const event of stream) {
       if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
         text += event.delta.text;
@@ -182,6 +206,7 @@ export async function streamText(opts: {
     }
     message = await stream.finalMessage();
   } catch (err) {
+    await recordPartial(opts.feature, snapshot, opts.signal?.aborted ?? false);
     mapError(err);
   }
 
