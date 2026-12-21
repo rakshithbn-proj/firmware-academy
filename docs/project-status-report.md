@@ -148,7 +148,7 @@ weighted content formula. Full per-criterion breakdown in
 |---|---|---|
 | Core application | **75 %** | 6 / 8 |
 | Learning engine | **88 %** | 10.5 / 12 |
-| Curriculum | **77 %** | weighted (see curriculum report) |
+| Curriculum | **80 %** | weighted (see curriculum report; 77 % at audit, +PW-08) |
 | AI capabilities | **50 %** | 3.5 / 7 |
 | GitHub integration | **57 %** | 4 / 7 |
 | Coding labs | **64 %** | 4.5 / 7 |
@@ -165,9 +165,9 @@ the matrix.
 - **Production readiness: conditionally ready for one user.** The stack is sound and well tested, but
   the live site is several releases behind, has no monitoring, and its backups are unverified. Ready
   once P0/P1 items PW-01 to PW-05 are done.
-- **Curriculum readiness: usable for serious study now; not yet senior-complete.** 129 real lessons
-  with checks; seven planned lessons (GIC, RCU, UEFI/ACPI, co-debugging/trace, boot failures, GPU
-  subsystem architecture, systems data structures) are on the critical path for the target roles.
+- **Curriculum readiness: usable for serious study now; not yet senior-complete.** All 136 lessons
+  are hand-written with checks since PW-08 (2026-12-21). What remains is depth: 14 shallow lessons
+  (PW-09), 100 lessons without references (PW-10) and practice for the new lessons.
 - **Estimated remaining work:** about **70 engineer-days** (±30 %) for everything in Phases 1–6, plus an
   optional 10–15 days for QEMU-based Linux driver labs. Breakdown in the roadmap.
 

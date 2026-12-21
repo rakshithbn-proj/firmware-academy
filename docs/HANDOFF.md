@@ -1,6 +1,6 @@
 # Handoff — state of the work and how to continue
 
-Last updated: 2026-12-21 (Phase 1 code batch of the audit roadmap; owner actions in §9). Read this first in a new session, together with `CLAUDE.md`,
+Last updated: 2026-12-21 (Phase 1 code batch and Phase 3 PW-08 of the audit roadmap; owner actions in §9). Read this first in a new session, together with `CLAUDE.md`,
 `docs/PROGRESS.md` (history) and `docs/CURRICULUM.md` (generated coverage matrix).
 
 ## 1. Where things stand
@@ -8,6 +8,11 @@ Last updated: 2026-12-21 (Phase 1 code batch of the audit roadmap; owner actions
 **Audit (2026-12-21).** Read `docs/project-status-report.md` and `docs/pending-work-register.md` first.
 The live site was found to run a build from PR #5 or earlier (25 lessons); the owner must re-run the
 installer (PW-01). The owner asked to review the audit before the next major phase starts.
+
+**Next task: PW-10** (references, Automotive track first, plus a unit test that every lesson has a
+`## References` section with at least two entries), then PW-09 (shallow lessons), PW-13 (offline sync,
+ADR first) and PW-12 (search). Done: Phase 1 code tasks (PR #15) and PW-08 (the seven missing lessons).
+The owner must re-run the installer for either to reach the live site (§9, PW-01).
 
 **Production.** The app is live at https://learning.srv922449.hstgr.cloud. The owner installed it on
 the VPS with the one-command installer (`deploy/install.sh`). Content changes reach the live site
@@ -22,23 +27,25 @@ backup and redeploys with automatic rollback. Claude must not touch the VPS, Doc
 without the owner's explicit approval for that specific action (CLAUDE.md hard rule 2). The owner has
 also declined SSH access and probing of the VPS or their computer: do not ask for or attempt either.
 
-**Curriculum: 129 / 136 lessons complete** ("complete" = hand-written lesson + hand-written check).
+**Curriculum: 136 / 136 lessons complete** ("complete" = hand-written lesson + hand-written check).
 
 | # | Track (slug) | Complete | State |
 |---|---|---|---|
 | 1 | Advanced Embedded C/C++ (`embedded-c`) | 24 / 24 | Complete |
-| 2 | ARM and SoC Architecture (`arm-soc`) | 24 / 25 | Partial |
-| 3 | Embedded Linux and Device Drivers (`embedded-linux`) | 26 / 28 | Partial |
+| 2 | ARM and SoC Architecture (`arm-soc`) | 25 / 25 | Complete |
+| 3 | Embedded Linux and Device Drivers (`embedded-linux`) | 28 / 28 | Complete |
 | 4 | GPU and Semiconductor Firmware (`gpu-semiconductor`) | 13 / 13 | Complete |
-| 5 | Debugging and Performance Engineering (`debug-perf`) | 4 / 6 | Partial |
-| 6 | Real-Time, Safety and System Architecture (`realtime-safety-architecture`) | 5 / 6 | Partial |
-| 7 | Engineering Mathematics and Systems Coding (`eng-math`) | 2 / 3 | Partial |
+| 5 | Debugging and Performance Engineering (`debug-perf`) | 6 / 6 | Complete |
+| 6 | Real-Time, Safety and System Architecture (`realtime-safety-architecture`) | 6 / 6 | Complete |
+| 7 | Engineering Mathematics and Systems Coding (`eng-math`) | 3 / 3 | Complete |
 | 8 | Automotive System Design (`automotive`) | 14 / 14 | Complete (PR #10) |
 | 9 | Avionics System Design (`avionics`) | 10 / 10 | Complete (PR #11; WCET moved to track 6) |
 | 10 | Senior Engineering Interview Preparation (`interview-prep`) | 7 / 7 | Complete (PR #12) |
 
-Never describe a partial track as complete (owner's curriculum rule). Tracks 2 and 3 were complete
-before the audit and became partial because the audit added outlines to them (GIC, UEFI/ACPI, RCU).
+Never describe a partial track as complete (owner's curriculum rule). The seven outlines the audit
+added (GIC, UEFI/ACPI, RCU, co-debugging/trace, boot failures, GPU subsystem architecture, systems
+data structures) were written in Phase 3 (PW-08), so every track is complete again. A complete lesson
+can still be shallow or lack references: see PW-09 and PW-10.
 
 **Interview readiness and planning.** `/interview` (37 drills, mock loops, readiness per role) and `/plan`
 (90-day plan). Read `docs/interview-readiness-framework.md` and `docs/90-day-learning-roadmap.md`

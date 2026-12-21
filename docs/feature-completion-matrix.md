@@ -26,7 +26,7 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 
 | Feature | Status | Evidence / gap |
 |---|---|---|
-| Lessons and learning objectives | COMPLETE | 129 hand-written lessons; objectives per lesson in `seed/curriculum/*.ts`. `tests/unit/curriculum.test.ts`. |
+| Lessons and learning objectives | COMPLETE | 136 hand-written lessons (all of them, since PW-08); objectives per lesson in `seed/curriculum/*.ts`. `tests/unit/curriculum.test.ts`. |
 | MCQs | COMPLETE | 129 checks, 680 questions; shuffled per attempt; pass ≥ 80 % completes. E2E `quiz.spec.ts`. |
 | Answer explanations | COMPLETE | Every question has an explanation (enforced by unit test); shown in review. |
 | Coding exercises | PARTIAL | 16 C exercises, linked to 12 lessons; none for Embedded Linux or Interview tracks; C only. |

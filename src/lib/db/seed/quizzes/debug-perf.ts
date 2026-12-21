@@ -262,4 +262,152 @@ export const debugPerfQuizzes: Record<string, QuizQuestion[]> = {
       explanation: "CYCCNT counts core cycles. Cortex-M0/M0+ lack it, so use a timer there. GPIO toggles on a logic analyser show jitter across many runs.",
     },
   ],
+  "hw-sw-co-debugging": [
+    {
+      question: "An I²C sensor NACKs only when a nearby motor starts. Which instrument should you reach for first, and why?",
+      choices: [
+        "A logic analyser, because it decodes I²C",
+        "An oscilloscope on the supply and the bus lines, because the symptom points to an electrical cause such as droop or noise",
+        "ETM trace, to see the instruction flow",
+        "ITM over SWO, to print the NACKs",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A failure that follows an electrical event needs the analog view: supply dips, ground bounce and slow or noisy edges. A logic analyser reduces each signal to 0 and 1 at its own threshold and can hide exactly that.",
+    },
+    {
+      question: "You want to measure interrupt latency from a timer event to the first line of the ISR on target, across thousands of occurrences. What is the cheapest accurate method?",
+      choices: [
+        "printf the DWT cycle count from the ISR over a UART",
+        "Raise a spare GPIO with one BSRR store at ISR entry and capture it, together with the timer's output signal, on a logic analyser",
+        "Single-step the ISR in the debugger",
+        "Enable ETM and count instructions",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A single atomic store costs a few cycles and puts the software event on the same time axis as the hardware event. The analyser's pulse statistics give minimum, maximum and jitter over many samples. printf and single-stepping change the timing they measure.",
+    },
+    {
+      question: "A logic analyser sampling at 200 MS/s decodes perfect SPI data at 40 MHz, but the MCU's checksum fails. What is the most likely explanation?",
+      choices: [
+        "The analyser is too fast to see errors",
+        "The MCU samples MISO at its own edge and threshold. Timing at the MCU's pin is marginal even though the analyser, probing elsewhere with its own threshold, sees valid bits",
+        "SPI cannot run at 40 MHz",
+        "The checksum algorithm is wrong only at high speed",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The analyser decides bits with its own threshold and sampling instant, possibly at a different point on the trace. Measure with a scope at the receiving pin: clock-to-output delay plus trace delay plus setup time may no longer fit in half a clock period.",
+    },
+    {
+      question: "What does ITM over SWO give you that a UART printf does not?",
+      choices: [
+        "Unlimited bandwidth",
+        "Writes of a few cycles to stimulus ports with formatting done on the host, plus hardware packets such as exception trace and PC samples from the DWT",
+        "Full instruction trace of every branch",
+        "Debugging without any debug probe",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A stimulus-port write is a single store into a FIFO, and the TPIU sends it over one pin. The DWT adds exception and PC-sampling packets. Bandwidth is limited (typically a few Mbit/s), and an overflow packet tells you when data was lost.",
+    },
+    {
+      question: "A Cortex-M7 HardFaults with a corrupted stack, so the debugger's backtrace is useless. Which tool shows how the code got there?",
+      choices: [
+        "A logic analyser on the SWD pins",
+        "ETM instruction trace captured into the on-chip trace buffer or a trace probe, stopped on fault entry",
+        "ITM_SendChar() from the fault handler",
+        "An oscilloscope on the reset line",
+      ],
+      answerIndex: 1,
+      explanation:
+        "ETM records the branch history independently of the stack, so the decoder can rebuild the last instructions executed before the fault. On Cortex-M0+ the MTB plays the same role with a small ring in SRAM.",
+    },
+    {
+      question: "A 3.3 V signal with 1 ns edges shows heavy ringing on the scope. The probe uses its 15 cm ground clip. What should you do before blaming the board?",
+      choices: [
+        "Increase the scope's sample rate",
+        "Re-measure with the short ground spring at the probe tip, because a long ground lead adds inductive ringing of its own",
+        "Switch to a ×1 probe",
+        "Enable the scope's 20 MHz bandwidth limit and conclude the signal is clean",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The ground clip forms a loop whose inductance, together with the probe's capacitance, rings at fast edges. A short ground connection removes that artefact. A bandwidth limit hides real problems as well as fake ones.",
+    },
+  ],
+  "boot-failure-debugging": [
+    {
+      question: "A Linux SoC board prints the U-Boot SPL banner and then nothing more, on every power-up. Where should you look first?",
+      choices: [
+        "The kernel's device tree",
+        "DRAM initialisation and the load of the next stage: DRAM parameters, training log, the DRAM supply",
+        "The root filesystem",
+        "The init system",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The first stage runs from on-chip SRAM to bring up DRAM and load the next stage into it. Silence right after its banner almost always means DRAM configuration, training or power. The kernel and device tree come much later.",
+    },
+    {
+      question: "U-Boot prints `Starting kernel ...` and the console goes silent. Which change gives you more information fastest?",
+      choices: [
+        "Rebuild U-Boot with more debug output",
+        "Add `earlycon` to the kernel command line (with stdout-path in the device tree), so the kernel prints before its real console driver is up",
+        "Increase the watchdog timeout",
+        "Reflash the root filesystem",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The kernel may well be running but unable to print until its console driver probes. earlycon gives output from the first C code. That shows a wrong device tree, load address or console setting, or a crash in early init.",
+    },
+    {
+      question: "Breadcrumbs in a .noinit section show garbage after power-on, but survive watchdog resets. Why must the boot code treat a power-on or brown-out reset as a cold start?",
+      choices: [
+        "Because the reset flags cannot be read after power-on",
+        "Because SRAM loses its contents without power, so after power-on the record is random data, which the magic number and checksum must reject",
+        "Because .noinit is in flash",
+        "Because the watchdog is disabled after power-on",
+      ],
+      answerIndex: 1,
+      explanation:
+        "A warm reset keeps SRAM contents, which is what makes breadcrumbs work. A power cycle does not. Validate the record with a magic number and a checksum, and reinitialise it on power-on and brown-out flags.",
+    },
+    {
+      question: "A device resets every 9 s in the field, reset cause independent watchdog, but boots fine on the bench with a debugger attached. What is a likely explanation for the difference?",
+      choices: [
+        "The debugger supplies more current",
+        "The debug tools set the freeze bit that stops the watchdog while the core is halted, so a slow boot step only completes on the bench",
+        "SWD disables the reset pin",
+        "The watchdog only works at low temperature",
+      ],
+      answerIndex: 1,
+      explanation:
+        "MCUs can freeze their watchdogs while the core is halted in debug, and OpenOCD's STM32 configurations set that bit. A long first-boot step, such as a filesystem check, can then pass on the bench and be cut off in the field. Feed the watchdog by progress, and test without the debugger.",
+    },
+    {
+      question: "A new image is flashed to a Cortex-M at 0x08000000. The debugger can only connect under reset, and the core faults immediately when released. Reading flash at 0x08000000 shows 0x08001234 and 0x20000101 in the first two words. What is wrong?",
+      choices: [
+        "Nothing: these are valid values",
+        "The image is linked or placed wrongly: the first word must be the initial stack pointer (an address in RAM) and the second the reset handler address (in flash, odd for Thumb)",
+        "The watchdog is enabled",
+        "The flash is read-protected",
+      ],
+      answerIndex: 1,
+      explanation:
+        "On reset the core loads SP from word 0 and PC from word 1 of the vector table. Here they are swapped or shifted: SP points into flash and the reset vector into RAM, so the first instruction fetch faults. Check the linker script, the image offset and the vector table placement.",
+    },
+    {
+      question: "How does U-Boot's boot-count limit stop a bad update from causing an endless reboot loop?",
+      choices: [
+        "It disables the watchdog after three boots",
+        "It increments a counter that survives resets on every boot; above `bootlimit` it runs `altbootcmd` (e.g. the previous slot), and user space clears the counter once the system is healthy",
+        "It reflashes the device from the network",
+        "It halts the CPU until a technician arrives",
+      ],
+      answerIndex: 1,
+      explanation:
+        "The counter only resets when the new image proves itself healthy. A crash, hang or watchdog reset before that point raises it, and after the limit U-Boot boots the fallback. It is the same idea as counting watchdog resets in a row on an MCU.",
+    },
+  ],
 };

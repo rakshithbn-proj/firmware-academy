@@ -120,18 +120,21 @@ have any linked exercise or drill.
   power/thermal, co-debugging, PREEMPT_RT, DO-254, SOTIF, Automotive SPICE, event-driven/state-machine
   architecture, Studio self-scoring, CRC theory, signal processing.
 
-## 7. Curriculum completion score — 77 %
+## 7. Curriculum completion score — 80 % (77 % at audit)
 
 Weighted so that volume alone cannot dominate:
 
 | Component | Weight | Measure | Value | Points |
 |---|---|---|---|---|
-| Lessons written | 50 % | 129 / 136 | 94.9 % | 47.4 |
-| Depth (not flagged shallow) | 20 % | 115 / 129 | 89.1 % | 17.8 |
-| Source references | 15 % | 29 / 129 | 22.5 % | 3.4 |
-| Applied practice linked | 15 % | 71 / 129 | 55.0 % | 8.3 |
-| **Total** | | | | **76.9 %** |
+| Lessons written | 50 % | 136 / 136 | 100 % | 50.0 |
+| Depth (not flagged shallow) | 20 % | 122 / 136 | 89.7 % | 17.9 |
+| Source references | 15 % | 36 / 136 | 26.5 % | 4.0 |
+| Applied practice linked | 15 % | 71 / 136 | 52.2 % | 7.8 |
+| **Total** | | | | **79.7 %** |
+
+Updated 2026-12-21 after PW-08: the seven outlines are now hand-written lessons with checks (722
+questions in total) and references. None of the seven has linked practice yet, so the practice ratio fell.
 
 **Readiness verdict:** usable now for serious study of embedded C, ARM, Linux drivers, GPU firmware,
-automotive and avionics. Not yet senior-complete: the seven outlines, the shallow foundation lessons and the
-missing references must be closed before calling the curriculum finished.
+automotive and avionics. Not yet senior-complete: the seven outlines are written (PW-08), but the shallow foundation lessons and
+the missing references must be closed before calling the curriculum finished.

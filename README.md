@@ -25,13 +25,12 @@ GitHub source explorer and an AI tutor (Anthropic API) that is optional.
   - Avionics System Design
   - Senior Engineering Interview Preparation
 
-  **129 lessons are complete** (hand-written text plus a hand-written lesson check), including the
-  whole Advanced Embedded C/C++, GPU and Semiconductor Firmware, Automotive, Avionics and Interview
-  Preparation tracks. The other 7 are outlines (summary and objectives). With an API key, Claude can
-  write a planned lesson on demand; that text is labelled *AI-written* and is not counted as
+  **All 136 lessons are complete** (hand-written text plus a hand-written lesson check). The
+  outline-only "planned" state and on-demand *AI-written* lessons still exist for new material, but
+  AI text is labelled as such and never counted as
   complete. See the [lesson coverage matrix](docs/CURRICULUM.md) and the
   [concept coverage matrix](docs/curriculum-coverage-matrix.md) (83 interview concepts: 60 covered,
-  18 partial, 5 gaps). Both are generated from the content and checked in CI.
+  21 partial, 2 gaps). Both are generated from the content and checked in CI.
 - **Check yourself**: every complete lesson has a multiple-choice lesson check with an explanation
   for every answer. Question and choice order are shuffled on every attempt, and each answer needs a
   confidence rating (guess / unsure / sure), so confident mistakes stand out. Scoring 80 % or more
