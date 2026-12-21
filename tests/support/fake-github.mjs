@@ -75,6 +75,11 @@ export function createFakeGitHub() {
       if (url.searchParams.get("ref") !== FAKE_SHA) return json(res, 404, { message: "Not Found" });
       return json(res, 200, { name: "LICENSE", path: "LICENSE", license: { key: "mit", name: "MIT License", spdx_id: "MIT" } });
     }
+    // Recursive tree at the fixture commit (PW-22).
+    if (p === `/repos/acme/firmware/git/trees/${FAKE_SHA}` && url.searchParams.get("recursive") === "1") {
+      const blobs = Object.keys(files).map((path) => ({ path, type: "blob", size: files[path].length }));
+      return json(res, 200, { sha: FAKE_SHA, truncated: false, tree: [{ path: "src", type: "tree" }, ...blobs] });
+    }
     const contents = p.match(/^\/repos\/acme\/firmware\/contents\/?(.*)$/);
     if (contents) {
       if (url.searchParams.get("ref") !== FAKE_SHA) return json(res, 404, { message: "Not Found" });

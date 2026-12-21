@@ -11,7 +11,15 @@ export function OpenRepoForm() {
         Any public repository
       </label>
       <div className="flex gap-2">
-        <input id="repo" name="repo" className="input flex-1" placeholder="owner/repo or github.com URL" autoCapitalize="off" autoCorrect="off" required />
+        <input
+          id="repo"
+          name="repo"
+          className="input flex-1"
+          placeholder="owner/repo or github.com URL"
+          autoCapitalize="off"
+          autoCorrect="off"
+          required
+        />
         <button type="submit" className="btn-primary" disabled={pending} data-testid="open-repo">
           Open
         </button>

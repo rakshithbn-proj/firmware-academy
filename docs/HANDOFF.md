@@ -9,8 +9,9 @@ Last updated: 2026-12-21 (Phase 1 code batch and Phase 3 PW-08 of the audit road
 The live site was found to run a build from PR #5 or earlier (25 lessons); the owner must re-run the
 installer (PW-01). The owner asked to review the audit before the next major phase starts.
 
-**Next task: PW-22** (repository registry and ingestion: a persisted repo list, file index, README
-summary, multi-file source lessons). Phase 4's AI features (PW-18, PW-20, PW-21) are built and tested
+**Next task: PW-23** (Phase 5: choose and integrate a code editor for exercises, Monaco or CodeMirror 6,
+with an ADR on mobile weight). PW-22 is PARTIAL: multi-file source lessons and content search remain
+(register). Phase 4's AI features (PW-18, PW-20, PW-21) are built and tested
 with `AI_MOCK=1` only; they are verified against the real API once the owner runs the live smoke test
 (PW-07). Phases 2 and 3 are complete. Done: Phase 1 code tasks (PR #15), PW-08 (the seven missing
 lessons, PR #20), PW-10 (references in every lesson, PR #21, enforced by
@@ -22,7 +23,8 @@ ADR-036) PW-11 (six automotive/avionics drills, linked from their lessons) and P
 the pinned SHA; ADR-037) and PW-18 (tutor threads grounded in a pinned excerpt, citations linked only
 inside it; ADR-038, mock-verified) and PW-20 (the `/debug` assistant: deterministic crash decode plus
 optional AI analysis; ADR-039) and PW-21 (AI feedback on drill attempts as suggested scores, AI review
-of exercise runs; ADR-040). The owner must re-run the installer for these to reach the live
+of exercise runs; ADR-040) and PW-22 in part (saved repositories with a file index and README excerpt;
+ADR-041). The owner must re-run the installer for these to reach the live
 site (§9, PW-01).
 
 **Production.** The app is live at https://learning.srv922449.hstgr.cloud. The owner installed it on

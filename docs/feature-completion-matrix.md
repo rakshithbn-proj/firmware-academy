@@ -51,12 +51,12 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | AI assessment and feedback | PARTIAL | AI rubric review for Design Studio, AI rubric feedback for drill attempts (suggested scores the learner can apply; their own saved scores count) and AI review of the latest exercise run (line references outside the code dropped) (PW-21, ADR-040). Unit `ai-feedback-prompts.test.ts`, integration `ai-feedback.test.ts`, E2E `interview.spec.ts`, `platform.spec.ts`, `ai-off.spec.ts`. All mock-verified only: stays PARTIAL until the live smoke test (PW-07). |
 | API failure handling | COMPLETE | Error mapping, refusal handling, budget gate, AI-off mode, offline fallback mid-stream. Integration + AI-off E2E. |
 
-## GitHub integration — 5 / 7 = 71 % (57 % at audit; +licence attribution, PW-19)
+## GitHub integration — 5.5 / 7 = 79 % (57 % at audit; +licence attribution, PW-19; +repository registry, PW-22)
 
 | Feature | Status | Evidence / gap |
 |---|---|---|
 | Repository registration | PARTIAL | Open any public repo by URL; 5 curated repos (FreeRTOS, Zephyr, Linux, MCUboot, CMSIS 6) in `github/source.ts`. No persisted list of registered repos. |
-| Repository ingestion | NOT STARTED | Browsing is on demand through the GitHub API; nothing is indexed or summarised. |
+| Repository ingestion | PARTIAL | Saved repositories (PW-22, ADR-041): every file path at a pinned commit is indexed from one recursive-tree call (capped at 20 000, truncation shown), searchable by name; the README's opening prose is extracted without AI. Unit `source.test.ts`, integration `github.test.ts`, E2E `explore.spec.ts`. Not done: multi-file source lessons, full-text search inside files, an AI summary. |
 | README and source exploration | COMPLETE | Directory tree, file view, line selection. Integration test against a fake GitHub; E2E `explore.spec.ts`. |
 | Commit pinning | COMPLETE | Every view resolves to a 40-char SHA; permalinks use it. Unit + integration. |
 | Source citations | COMPLETE | `validateCitations` rejects out-of-range citations. Unit tests. |

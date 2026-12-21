@@ -93,3 +93,23 @@ test("ask the tutor about selected lines: grounded, cited at the commit, unverif
   await expect(page.getByTestId("tutor-source")).toContainText("acme/firmware src/uart.c L9–15");
   await expect(page.getByTestId("assistant-message").last().getByRole("link", { name: "L9–L15" })).toBeVisible();
 });
+
+test("save a repository, find a file in its index, and see it listed (PW-22)", async ({ page }) => {
+  await page.goto(`/explore/acme/firmware?sha=${SHA}&ref=main`);
+  await page.getByTestId("save-repo").click();
+  await expect(page.getByTestId("repo-index-status")).toContainText("5 files indexed");
+  await expect(page.getByTestId("readme-excerpt")).toHaveText("Fixture repository.");
+
+  await page.getByTestId("find-file").fill("uart");
+  await page.getByTestId("find-submit").click();
+  await expect(page).toHaveURL(/find=uart/);
+  await expect(page.getByTestId("find-hit")).toHaveText(["src/uart.c"]);
+  await page.getByTestId("find-hit").click();
+  await expect(page.getByText("#define SR_TXE    (1u << 7)")).toBeVisible();
+
+  await page.goto("/explore");
+  await expect(page.getByTestId("saved-repo")).toContainText("acme/firmware");
+  await expect(page.getByTestId("saved-repo")).toContainText("5 files");
+  await page.getByTestId("remove-repo").click();
+  await expect(page.getByTestId("saved-repo")).toHaveCount(0);
+});

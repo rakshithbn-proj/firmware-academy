@@ -7,9 +7,11 @@ import { LicenceNote } from "@/components/licence-note";
 import { GitHubError, getSourceFile, listPath, repoLicense, resolveRepo } from "@/lib/github/client";
 import { githubBlobUrl, OwnerRepo, parentPaths, RepoPath, Sha, spdxFromHeader, splitLines } from "@/lib/github/source";
 import { CodeView } from "./code-view";
+import { RepoIndex } from "./repo-index";
+import { findRepoFiles, getSavedRepo } from "@/lib/db/queries/repos";
 
 type Params = Promise<{ owner: string; repo: string }>;
-type Search = Promise<{ sha?: string; path?: string; ref?: string }>;
+type Search = Promise<{ sha?: string; path?: string; ref?: string; find?: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { owner, repo } = await params;
@@ -104,11 +106,15 @@ export default async function RepoPage({ params, searchParams }: { params: Param
   }
 
   if (listing.kind === "dir") {
+    const saved = path ? null : await getSavedRepo(owner, repo);
+    const find = typeof sp.find === "string" ? sp.find.trim().slice(0, 100) : "";
+    const matches = saved && saved.sha === sha && find ? await findRepoFiles(saved.id, find) : null;
     return (
       <>
         {header}
         {crumbs}
         <LicenceNote owner={owner} repo={repo} sha={sha} licence={licence} />
+        {!path && <RepoIndex owner={owner} repo={repo} sha={sha} gitRef={ref} saved={saved} find={find} matches={matches} link={link} />}
         <ul className="card divide-y divide-border p-0" data-testid="dir-listing">
           {listing.entries.map((e) => (
             <li key={e.path}>

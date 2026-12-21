@@ -533,6 +533,16 @@ check now waits up to 2 minutes.
   debug-analysis slug filter), E2E in `interview.spec.ts`, `platform.spec.ts` and `ai-off.spec.ts`.
 - Mock-verified only (PW-07).
 
+### 2026-12-21 — Phase 4 (audit follow-up): PW-22, repository registry (partial)
+- "Save and index" on a repository's root stores it (`saved_repo`) and every file path at the pinned
+  commit (`repo_file`, from one `git/trees/<sha>?recursive=1` call, capped at 20 000 with truncation
+  shown) plus the README's opening prose, extracted without AI. Re-index moves the pin to the latest
+  commit of the branch. Saved repositories are listed (and removable) on /explore; the repository page
+  finds files by name in the index (ADR-041).
+- Not done (register): multi-file source lessons and search inside file contents.
+- Tests: 4 unit (tree parsing and caps, README choice, excerpt, ranking), 2 integration (index,
+  re-index, removal cascade; nothing saved on a GitHub error), 1 E2E (save → find → open → list → remove).
+
 ## Next up (backlog)
 
 - Applied drills for MISRA/static analysis, DO-254 and SOTIF, so those concepts reach "covered".

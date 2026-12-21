@@ -2,6 +2,7 @@ import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createSourceLesson, getSourceLesson, listSourceLessons } from "@/lib/db/queries/sources";
 import { createThread, getThread } from "@/lib/db/queries/chat";
+import { findRepoFiles, getSavedRepo, listSavedRepos, removeSavedRepo, saveRepo } from "@/lib/db/queries/repos";
 import { resetEnvCache } from "@/lib/env";
 import { loadThreadExcerpt } from "@/lib/github/excerpt";
 import { clearListingCache, getSourceFile, GitHubError, listPath, repoLicense, resolveRepo } from "@/lib/github/client";
@@ -101,5 +102,37 @@ describe("repository-grounded tutor threads (PW-18)", () => {
     const t = await createThread("About uart.c", null, src);
     expect((await getThread(t.id))?.source).toEqual(src);
     expect((await getThread((await createThread("plain")).id))?.source).toBeNull();
+  });
+});
+
+describe("repository registry (PW-22)", () => {
+  const v = { owner: "acme", repo: "firmware", sha: FAKE_SHA, ref: "main", description: "Fixture firmware" };
+
+  it("indexes every file at the commit with the README excerpt, and re-saving replaces the index", async () => {
+    const id = await saveRepo(v);
+    const saved = await getSavedRepo("acme", "firmware");
+    expect(saved).toMatchObject({
+      id,
+      sha: FAKE_SHA,
+      fileCount: 5,
+      truncated: false,
+      readmePath: "README.md",
+      readmeExcerpt: "Fixture repository.",
+    });
+    expect(await findRepoFiles(id, "uart")).toEqual(["src/uart.c"]);
+    expect(await findRepoFiles(id, ".c")).toEqual(["src/gpio.c", "src/uart.c"]);
+
+    expect(await saveRepo(v)).toBe(id);
+    expect(await listSavedRepos()).toHaveLength(1);
+    expect(await findRepoFiles(id, "README")).toEqual(["README.md"]);
+
+    await removeSavedRepo(id);
+    expect(await getSavedRepo("acme", "firmware")).toBeNull();
+    expect(await findRepoFiles(id, "uart")).toEqual([]);
+  });
+
+  it("fails cleanly when GitHub refuses, saving nothing", async () => {
+    await expect(saveRepo({ ...v, repo: "limited" })).rejects.toBeInstanceOf(GitHubError);
+    expect(await listSavedRepos()).toEqual([]);
   });
 });

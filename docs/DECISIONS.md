@@ -407,3 +407,16 @@ Code shown in the source explorer and quoted in source lessons now carries attri
   outside the submitted code are dropped.
 - **Not chosen:** an AI interviewer that asks its own follow-ups (the curated follow-ups with key points
   are checkable; free follow-ups are not), and automatic review on every run (cost).
+
+## ADR-041 — Repository registry: one pinned index per repository, paths only (PW-22)
+- **One row per owner/repo, one SHA.** A saved repository is indexed at exactly one commit, like every
+  other view in the explorer, so search results always open at the indexed SHA. "Re-index" moves the
+  pin; it never mixes commits.
+- **Paths, not contents.** One `git/trees/<sha>?recursive=1` call returns every path and size, which is
+  enough for find-by-name and costs one API request even for the Linux kernel (where GitHub truncates
+  the tree; the app says so). Fetching every file for content search would take thousands of requests
+  and a lot of storage on a 4 GB VPS; files are still fetched and cached one at a time when opened.
+- **README without AI.** The opening paragraphs, with markup removed, describe a project well enough and
+  cannot invent anything. An AI summary can be added later behind the same budget gate.
+- **Not chosen yet:** multi-file source lessons (need a citation model across files and a selection UI
+  spanning files) and content search; both are recorded as the rest of PW-22.
