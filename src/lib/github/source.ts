@@ -336,6 +336,7 @@ export function readmeExcerpt(md: string, max = 600): string {
       .replace(/!\[[^\]]*\]\([^)]*\)/g, "") // images
       .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1") // links → text
       .replace(/<[^>]*>/g, "")
+      .replace(/[<>]/g, "") // no partial tags survive (the excerpt is shown as text, but keep it plain)
       .replace(/[`*_]{1,3}/g, "")
       .trim();
     if (text) para.push(text);

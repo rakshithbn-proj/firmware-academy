@@ -231,6 +231,7 @@ describe("repository index (PW-22)", () => {
     expect(readmeExcerpt(md)).toBe("A tiny RTOS for Cortex-M parts. Runs in 2 KB of RAM.\n\nSecond paragraph.");
     expect(readmeExcerpt("word ".repeat(400), 50)).toHaveLength(50);
     expect(readmeExcerpt("# Only a heading")).toBe("");
+    expect(readmeExcerpt("Text <scr<script>ipt>alert(1)")).toBe("Text ipt>alert(1)".replace(">", ""));
   });
 
   it("finds files by name, best matches first, with every term required", () => {
