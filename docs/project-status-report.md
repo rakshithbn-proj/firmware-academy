@@ -147,7 +147,7 @@ weighted content formula. Full per-criterion breakdown in
 | Area | Score | Points |
 |---|---|---|
 | Core application | **75 %** | 6 / 8 |
-| Learning engine | **88 %** | 10.5 / 12 |
+| Learning engine | **92 %** | 11 / 12 (88 % at audit; +PW-13 offline sync) |
 | Curriculum | **93 %** | weighted (see curriculum report; 77 % at audit, +PW-08, +PW-10, +PW-09) |
 | AI capabilities | **50 %** | 3.5 / 7 |
 | GitHub integration | **57 %** | 4 / 7 |

@@ -2,18 +2,27 @@
 
 import { Icon } from "@/components/icons";
 import { clearOfflineData } from "@/lib/offline";
+import { OUTBOX_KEY, readOutbox } from "@/lib/outbox";
 import { logout } from "../../login/actions";
 
-/** Signs out and clears offline-cached and downloaded pages and saved quiz progress so they don't outlive the session. */
+/**
+ * Signs out and clears offline-cached and downloaded pages, saved quiz progress and the offline outbox, so
+ * they don't outlive the session (ADR-017, ADR-033). Unsynced changes would be lost, so ask first.
+ */
 export function LogoutButton() {
   return (
     <form
       action={logout}
-      onSubmit={() => {
+      onSubmit={(e) => {
+        const unsynced = readOutbox().length;
+        if (unsynced > 0 && !window.confirm(`${unsynced} change${unsynced === 1 ? "" : "s"} made offline ${unsynced === 1 ? "has" : "have"} not synced yet and will be lost. Sign out anyway?`)) {
+          e.preventDefault();
+          return;
+        }
         void clearOfflineData();
         try {
           Object.keys(localStorage)
-            .filter((k) => k.startsWith("fa-quiz-") || k.startsWith("fa-drill-"))
+            .filter((k) => k.startsWith("fa-quiz-") || k.startsWith("fa-drill-") || k === OUTBOX_KEY)
             .forEach((k) => localStorage.removeItem(k));
         } catch {
           /* storage unavailable */

@@ -3,9 +3,10 @@
 import { useState, useTransition } from "react";
 import { Icon } from "@/components/icons";
 import { Markdown } from "@/components/markdown";
+import { enqueue, looksOffline } from "@/lib/outbox";
 import { addNoteAction, deleteNoteAction } from "./actions";
 
-type Note = { id: number; body: string; updatedAt: string };
+type Note = { id: number; body: string; updatedAt: string; offline?: boolean };
 
 export function NotesPanel({ slug, initial }: { slug: string; initial: Note[] }) {
   const [notes, setNotes] = useState(initial);
@@ -24,7 +25,11 @@ export function NotesPanel({ slug, initial }: { slug: string; initial: Note[] })
             <li key={n.id} className="rounded-xl bg-surface-2 p-3 text-sm" data-testid="note">
               <Markdown className="text-sm">{n.body}</Markdown>
               <div className="mt-1 flex items-center justify-between text-xs text-muted">
-                <span>{new Date(n.updatedAt).toLocaleDateString("en", { month: "short", day: "numeric" })}</span>
+                <span>
+                  {new Date(n.updatedAt).toLocaleDateString("en", { month: "short", day: "numeric" })}
+                  {n.offline && <span data-testid="note-offline"> · saved offline, not synced yet</span>}
+                </span>
+                {!n.offline && (
                 <button
                   type="button"
                   className="min-h-8 px-2 text-danger"
@@ -38,6 +43,7 @@ export function NotesPanel({ slug, initial }: { slug: string; initial: Note[] })
                 >
                   Delete
                 </button>
+                )}
               </div>
             </li>
           ))}
@@ -54,7 +60,14 @@ export function NotesPanel({ slug, initial }: { slug: string; initial: Note[] })
               setNotes((xs) => [...xs, n]);
               setDraft("");
               setError(null);
-            } catch {
+            } catch (err) {
+              // Offline: queue it for /api/sync and show it now, marked as not yet synced (ADR-033).
+              if (looksOffline(err) && enqueue({ kind: "note", slug, body })) {
+                setNotes((xs) => [...xs, { id: -Date.now(), body, updatedAt: new Date().toISOString(), offline: true }]);
+                setDraft("");
+                setError(null);
+                return;
+              }
               setError("Couldn't save the note. Check your connection.");
             }
           });

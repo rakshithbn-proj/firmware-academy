@@ -164,6 +164,11 @@ Model & request conventions:
   the session cookie and stores the HTML plus its `/_next/static` assets in the `fa-downloads-v1`
   Cache API cache; an index in `localStorage` drives the Downloads page and the offline page.
   Sign-out clears all offline data (ADR-017).
+- **Offline changes** (ADR-033): lesson-check attempts, completion toggles and new notes made
+  without a connection go into an outbox in `localStorage` (`src/lib/outbox.ts`) and are replayed to
+  `POST /api/sync` (`src/app/api/sync/route.ts`) on load, on reconnect and on returning to the
+  foreground. Each entry carries a client id that `client_mutation` records in the same transaction
+  as the change (`applySyncEntry`, `inTransaction` in `src/lib/db/client.ts`), so replays are no-ops.
 - Registered from a small client component in production only.
 
 ## 8. Security

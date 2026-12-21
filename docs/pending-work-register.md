@@ -28,7 +28,7 @@ be done by the owner (VPS, GitHub settings, API key).
 | PW-10 | References for 100 lessons | COMPLETE (2026-12-21) | All 136 lessons have a References section with ≥2 primary sources (standards, Arm/vendor manuals, kernel docs, books), enforced by `tests/unit/lesson-references.test.ts`. Kernel doc paths checked to exist upstream; citations were not re-read clause by clause against each lesson | P1 | 3–4 d | — |
 | PW-11 | Practice for Automotive / Avionics / Interview tracks | PARTIAL | Drills or exercises for MISRA, DO-254, SOTIF, UDS, CAN, AUTOSAR | P1 | 3 d | — |
 | PW-12 | Search page | PARTIAL | UI over existing BM25 search | P2 | 0.5–1 d | — |
-| PW-13 | Offline progress sync | PARTIAL | IndexedDB outbox for quiz answers, completion, notes; replay on reconnect | P2 | 2–3 d | — |
+| PW-13 | Offline progress sync | COMPLETE (2026-12-21) | Outbox (localStorage, ADR-033) for quiz attempts, completion and new notes; replayed on load/reconnect/foreground to `/api/sync`, applied exactly once (client id recorded in the same transaction). Tests: `tests/unit/offline-sync.test.ts`, `tests/integration/offline-sync.test.ts`, `tests/e2e/offline-sync.spec.ts`. Not covered: note deletion, reviews, drills, Studio | P2 | 2–3 d | — |
 | PW-14 | Daily plan (per-day schedule, time budget) | PARTIAL | 90-day plan is weekly only | P2 | 2 d | — |
 | PW-15 | Wider responsive + accessibility testing | PARTIAL | Desktop and small-phone Playwright projects; axe scan | P2 | 1 d | — |
 | PW-16 | Auth defence-in-depth + session revocation | COMPLETE (2026-12-21) | Done: `auth_session` rows, revocation, sign out other devices; `requireSession()` in all 85 query functions (ADR-031) | P2 | 1–1.5 d | — |
