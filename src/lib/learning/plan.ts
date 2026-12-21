@@ -5,6 +5,7 @@
 //   2. Depth (weeks 5–10): six focus blocks, ordered by the learner's role-weighted gaps. The order is
 //      provisional until week 5 starts, then frozen so the plan does not shuffle under the learner.
 //   3. Simulation (weeks 11–13, fixed): behavioural and staff-level design, mock loops, weakest drills.
+import { z } from "zod";
 import { drills } from "./drill-bank";
 import { LEVELS, type Category } from "./drills";
 import type { CategoryReadiness, Role } from "./readiness";
@@ -436,3 +437,11 @@ export function todayPlan<T extends PlanItem & { done: boolean }>(input: {
     next,
   };
 }
+
+/** Hours a week a daily budget adds up to, to one decimal (the profile shows both). */
+export function weeklyHours(dailyMinutes: number): number {
+  return Math.round((dailyMinutes * 7) / 6) / 10;
+}
+
+/** A form value (string) parsed to one of the allowed daily budgets. */
+export const dailyBudgetSchema = z.coerce.number().pipe(z.literal([...DAILY_BUDGET_OPTIONS]));

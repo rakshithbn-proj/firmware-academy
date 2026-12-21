@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DAILY_BUDGET_OPTIONS, itemMinutes, type PlanItem, schedule, todayPlan } from "@/lib/learning/plan";
+import { DAILY_BUDGET_OPTIONS, dailyBudgetSchema, itemMinutes, type PlanItem, schedule, todayPlan, weeklyHours } from "@/lib/learning/plan";
 
 // PW-14: "Today" fits the daily budget and adapts after missed days.
 
@@ -94,5 +94,20 @@ describe("todayPlan", () => {
   it("clamps days outside the plan", () => {
     expect(todayPlan({ weeks: onTrack, day: -3, dueCards: 0, budgetMinutes: 45 }).daysLeftInWeek).toBe(7);
     expect(todayPlan({ weeks: onTrack, day: 400, dueCards: 0, budgetMinutes: 45 }).daysLeftInWeek).toBe(1);
+  });
+});
+
+describe("study profile helpers (PW-37)", () => {
+  it("converts the daily budget to weekly hours", () => {
+    expect(weeklyHours(45)).toBe(5.3);
+    expect(weeklyHours(60)).toBe(7);
+    expect(weeklyHours(15)).toBe(1.8);
+  });
+
+  it("accepts only the offered budgets from a form value", () => {
+    expect(dailyBudgetSchema.parse("90")).toBe(90);
+    expect(dailyBudgetSchema.safeParse("50").success).toBe(false);
+    expect(dailyBudgetSchema.safeParse("").success).toBe(false);
+    expect(dailyBudgetSchema.safeParse(null).success).toBe(false);
   });
 });

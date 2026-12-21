@@ -26,12 +26,12 @@ export async function activePlan() {
   return row ?? null;
 }
 
-export async function startPlan(roleSlug: string, now = new Date()) {
+export async function startPlan(roleSlug: string, now = new Date(), dailyMinutes?: DailyBudget) {
   await requireSession();
   const role = getRole(roleSlug);
   const [row] = await db()
     .insert(studyPlans)
-    .values({ role: role.slug, startedOn: isoDay(now) })
+    .values({ role: role.slug, startedOn: isoDay(now), ...(dailyMinutes ? { dailyMinutes } : {}) })
     .returning({ id: studyPlans.id });
   return row.id;
 }
@@ -186,4 +186,21 @@ export async function todayView(now = new Date()) {
   if (!v) return null;
   const today = todayPlan({ weeks: v.weeks, day: v.day, dueCards: due, budgetMinutes: v.plan.dailyMinutes });
   return { ...today, day: v.day, week: v.week, role: v.role };
+}
+
+/**
+ * The study profile (PW-37): target role and daily budget of the active plan. Changing the role keeps
+ * the start date and progress; a depth order already frozen at week 5 stays frozen (ADR-028).
+ * Without a plan, saving the profile starts one.
+ */
+export async function saveStudyProfile(roleSlug: string, dailyMinutes: DailyBudget, now = new Date()) {
+  await requireSession();
+  const role = getRole(roleSlug);
+  const plan = await activePlan();
+  if (!plan) {
+    await startPlan(role.slug, now, dailyMinutes);
+    return "started" as const;
+  }
+  await db().update(studyPlans).set({ role: role.slug, dailyMinutes }).where(eq(studyPlans.id, plan.id));
+  return "updated" as const;
 }

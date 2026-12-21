@@ -9,7 +9,7 @@ implemented but incomplete or only partly tested. BROKEN = implemented but faili
 implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 **Scoring.** COMPLETE 1 · PARTIAL 0.5 · others 0. "Mock-verified" means tested with `AI_MOCK=1` only.
 
-## Core platform — 6.5 / 8 = 81 % (75 % at audit; +search page, PW-12)
+## Core platform — 7 / 8 = 88 % (75 % at audit; +search page, PW-12; +study profile, PW-37)
 
 | Feature | Status | Evidence / gap |
 |---|---|---|
@@ -17,7 +17,7 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | Navigation | COMPLETE | `bottom-nav.tsx` (5 tabs + More), desktop sidebar. Exercised by every E2E spec. |
 | Mobile responsiveness | PARTIAL | Mobile-first layout, safe-area insets, 44 px targets. Tested only at Pixel 7; no small-phone/tablet/desktop runs, no accessibility scan. |
 | Authentication | COMPLETE | scrypt + HS256 JWT cookie naming a server-side session row (revocable; sign out other devices), proxy + `requireSession()` in every query, IP rate limit. Unit, integration (`sessions.test.ts`) and E2E tests. TD-04/05 fixed (PW-16). |
-| User profile | NOT STARTED | Settings page shows AI status, usage and logout only. Low value for a single-user app. |
+| User profile | PARTIAL | Study profile in Settings (PW-37): target role and daily study time (shown as weekly hours), editing the active plan in place or starting one. No display name, avatar or other preferences: a single-user app does not need them. Integration `daily-plan.test.ts`, E2E `plan.spec.ts`. |
 | Course catalogue | COMPLETE | `/tracks`, `/tracks/[track]`, `/coverage` (complete vs planned). E2E. |
 | Lesson viewer | COMPLETE | Markdown + highlighting, objectives, notes, bookmarks, reading tracker, check. E2E. |
 | Search and discovery | COMPLETE | `/search` (PW-12): local BM25 over every lesson section (`learning/search.ts`), no AI call; hits link to the section anchor, AI-written lessons are labelled. Reached from the Learn header, More and the desktop sidebar. Plus recommendations, revision queue, coverage page. Unit `search.test.ts`, E2E `search.spec.ts`. Not covered: notes, cards and source files are not indexed. |

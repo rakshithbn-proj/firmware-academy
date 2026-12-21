@@ -449,6 +449,15 @@ check now waits up to 2 minutes.
   items drop out, catch-up after a missed week), 1 E2E (budget changes on `/plan`, 15 min shows what
   is next, the dashboard follows).
 
+### 2026-12-21 — Phase 2 (audit follow-up): PW-37, study profile
+- Settings has a "Study profile" form: target role and daily study time (with the weekly total in
+  hours). It edits the active plan in place (`saveStudyProfile()`; the role change keeps progress and
+  a frozen depth order), or starts the plan when there is none (ADR-035).
+- `dailyBudgetSchema` (zod) now validates budgets for both the `/plan` buttons and the profile form.
+- Tests: 2 unit (weekly hours, budget parsing), 1 integration (start from the profile, then edit in
+  week 6 keeping progress and the frozen order), 1 E2E (change role and time in Settings, `/plan`
+  follows).
+
 ## Next up (backlog)
 
 - Applied drills for MISRA/static analysis, DO-254 and SOTIF, so those concepts reach "covered".

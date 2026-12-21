@@ -47,3 +47,22 @@ test("the daily plan fits the time budget on /plan and the dashboard (PW-14)", a
   await page.getByTestId("today-plan-link").click();
   await expect(page).toHaveURL(/\/plan$/);
 });
+
+test("the study profile in Settings changes the plan's role and daily time (PW-37)", async ({ page }) => {
+  await page.goto("/settings");
+  const profile = page.getByTestId("study-profile");
+  await expect(page.getByTestId("study-profile-summary")).toContainText(
+    "GPU firmware / kernel driver engineer, 60 min a day (about 7 h a week)",
+  );
+  await page.getByTestId("profile-role").selectOption("safety-critical");
+  await page.getByTestId("profile-minutes").selectOption("90");
+  await profile.getByTestId("profile-save").click();
+  await expect(page.getByTestId("study-profile-summary")).toContainText(
+    "Safety-critical / real-time embedded engineer, 90 min a day (about 10.5 h a week)",
+  );
+
+  await page.goto("/plan");
+  await expect(page.getByTestId("plan-status")).toContainText("Day 1 of 91");
+  await expect(page.getByTestId("budget-90")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("Safety-critical / real-time embedded engineer").first()).toBeVisible();
+});

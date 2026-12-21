@@ -324,3 +324,13 @@ the due-card count.
   same column rather than add a second source of truth.
 - **Rejected:** learning per-item estimates from past durations (too little data for one learner);
   a calendar with per-weekday budgets (more settings than a single-user phone app needs).
+
+## ADR-035 — The study profile edits the active plan; no separate profile table (PW-37)
+The profile asked for was "target role, weekly hours (feeds the daily plan)". Both already live on the
+active `study_plan` row (role, and `daily_minutes` from ADR-034), so the Settings "Study profile" form
+edits that row instead of adding a `profile` table that would need keeping in step with it.
+- Changing the role keeps the start date and all progress. A depth order already frozen at week 5
+  stays frozen (ADR-028); before week 5 the provisional order follows the new role.
+- Time is chosen per day (the unit the "Today" list uses) and shown with its weekly total in hours.
+- With no plan, saving the profile starts one today with the chosen role and time.
+- Not added: display name, avatar, theme. One user, and the theme follows the system (`prefers-color-scheme`).
