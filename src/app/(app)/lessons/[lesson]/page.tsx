@@ -20,6 +20,9 @@ import { aiMode } from "@/lib/env";
 import { searchSections } from "@/lib/learning/search";
 import { generateFlashcardsAction, generateLessonContent, generateQuizAction } from "./actions";
 import { CompleteToggle } from "./complete-toggle";
+import { startDrillAction } from "../../interview/actions";
+import { drillsForLesson } from "@/lib/learning/drill-bank";
+import { LEVEL_TITLES } from "@/lib/learning/drills";
 
 type Props = { params: Promise<{ lesson: string }> };
 
@@ -35,6 +38,7 @@ export default async function LessonPage({ params }: Props) {
   // Read the saved position before this visit updates progress.
   const saved = await readingPosition(lesson.id);
   await markLessonViewed(lesson.id);
+  const lessonDrills = drillsForLesson(lesson.slug);
   const [quizzes, cards, marks, lessonNotes, codeExercises] = await Promise.all([
     lessonQuizzes(lesson.id),
     cardsForLesson(lesson.id),
@@ -222,6 +226,33 @@ export default async function LessonPage({ params }: Props) {
                       <span>{e.title}</span>
                       <span className="text-xs text-muted">{e.difficulty === "stretch" ? "Stretch" : "Core"}</span>
                     </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {lessonDrills.length > 0 && (
+            <div className="card" data-testid="lesson-drills">
+              <h2 className="mb-2 flex items-center gap-2 font-semibold">
+                <Icon name="target" className="size-5 text-accent" /> Practise in an interview drill
+              </h2>
+              <ul className="flex flex-col gap-3">
+                {lessonDrills.map((d) => (
+                  <li key={d.slug} data-testid={`lesson-drill-${d.slug}`}>
+                    <p className="text-sm font-medium">{d.title}</p>
+                    <p className="text-xs text-muted">
+                      {LEVEL_TITLES[d.level]} · {d.minutes} min + follow-ups
+                    </p>
+                    <form action={startDrillAction} className="mt-2 flex gap-2">
+                      <input type="hidden" name="drill" value={d.slug} />
+                      <button type="submit" name="mode" value="timed" className="btn-secondary text-sm">
+                        Timed
+                      </button>
+                      <button type="submit" name="mode" value="study" className="btn-ghost text-sm">
+                        Study
+                      </button>
+                    </form>
                   </li>
                 ))}
               </ul>

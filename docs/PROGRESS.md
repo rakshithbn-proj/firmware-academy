@@ -468,6 +468,21 @@ check now waits up to 2 minutes.
   question behind an `aria-label`; a 75 %-opacity label made solid.
 - Phase 2 of the audit roadmap is complete (PW-12, PW-13, PW-14, PW-15, PW-37).
 
+### 2026-12-21 — Phase 3 (audit follow-up): PW-11, automotive and avionics practice
+- Six interview drills in `src/lib/learning/drill-bank-3.ts`, each with a rubric (critical items
+  marked), a model answer, pitfalls and 3–4 follow-ups, every claim taken from the linked lessons:
+  MISRA C review of a defective function (with a compliant rewrite), a CAN node going bus-off, a UDS
+  reflash trace (single response-pending; TransferData over maxNumberOfBlockLength), AUTOSAR RTE/COM
+  integration bugs (never-received signal, Intel/Motorola byte order, RTE bypass), a DAL A FPGA
+  verification plan review (DO-254), and SOTIF phantom braking with a validation-target estimate.
+- Lesson pages show "Practise in an interview drill" for drills that list the lesson; Timed and
+  Study start the drill from there.
+- Concept map: MISRA, DO-254 and SOTIF are now covered; new covered concepts for in-vehicle networks
+  (CAN, ISO-TP, UDS) and AUTOSAR Classic. Matrix 65 covered / 18 partial / 2 gaps (was 60 / 21 / 2).
+  Curriculum score 93.5 % (practice linked for 77 / 136 lessons).
+- Tests: 3 unit (`drill-coverage.test.ts`), existing drill-bank structure tests cover the new drills,
+  1 E2E (start the UDS drill from its lesson in study mode).
+
 ## Next up (backlog)
 
 - Applied drills for MISRA/static analysis, DO-254 and SOTIF, so those concepts reach "covered".

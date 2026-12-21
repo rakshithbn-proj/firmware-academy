@@ -23,10 +23,10 @@ System Architecture; Engineering Mathematics). All ten are reported; the origina
 | Outlines only (no content) | **7** |
 | Lesson checks (hand-written MCQ quizzes) | 129 (one per hand-written lesson), 680 questions, all with explanations |
 | Coding labs (C exercises, real gcc) | 16 |
-| Interview drills | 37 (111 follow-up questions), 12 categories |
+| Interview drills | 37 (111 follow-up questions), 12 categories, at audit; 43 after PW-11 |
 | Design Studio scenarios | 13 |
 | Lessons with a `## References` section | **29 / 129** (22 %) at audit; **136 / 136** after PW-10 |
-| Lessons with linked practice (exercise or drill) | 71 / 129 (55 %) |
+| Lessons with linked practice (exercise or drill) | 71 / 129 (55 %) at audit; 77 / 136 after PW-11 |
 | Lessons flagged "shallow" by the previous audit and still not expanded | 14 |
 | Placeholder text (TODO/TBD/lorem) in lesson files | **None found** (the only `TODO`s are in exercise starter code, by design) |
 
@@ -120,7 +120,7 @@ have any linked exercise or drill.
   power/thermal, co-debugging, PREEMPT_RT, DO-254, SOTIF, Automotive SPICE, event-driven/state-machine
   architecture, Studio self-scoring, CRC theory, signal processing.
 
-## 7. Curriculum completion score — 93 % (77 % at audit)
+## 7. Curriculum completion score — 94 % (77 % at audit)
 
 Weighted so that volume alone cannot dominate:
 
@@ -129,8 +129,8 @@ Weighted so that volume alone cannot dominate:
 | Lessons written | 50 % | 136 / 136 | 100 % | 50.0 |
 | Depth (not flagged shallow) | 20 % | 136 / 136 | 100 % | 20.0 |
 | Source references | 15 % | 136 / 136 | 100 % | 15.0 |
-| Applied practice linked | 15 % | 71 / 136 | 52.2 % | 7.8 |
-| **Total** | | | | **92.8 %** |
+| Applied practice linked | 15 % | 77 / 136 | 56.6 % | 8.5 |
+| **Total** | | | | **93.5 %** |
 
 Updated 2026-12-21 after PW-08: the seven outlines are now hand-written lessons with checks (722
 questions in total) and references. None of the seven has linked practice yet, so the practice ratio fell.
@@ -140,8 +140,10 @@ vendor manuals, kernel documentation, books); every kernel documentation path wa
 upstream, but each citation was not re-read against every claim in its lesson.
 Updated again after PW-09: the 14 lessons flagged as shallow in `curriculum-audit.md` §5 were
 expanded (now 1 300–1 700 words each) with measured or compiled worked examples, a "Debug this" failure
-analysis and an interview answer, guarded by `tests/unit/lesson-depth.test.ts`. The remaining gap is
-applied practice (exercises and drills) for 65 lessons.
+analysis and an interview answer, guarded by `tests/unit/lesson-depth.test.ts`.
+Updated again after PW-11: six applied drills for MISRA C, CAN, UDS, AUTOSAR Classic, DO-254 and SOTIF
+(43 drills and 132 follow-ups in all), linked from their lessons, so 77 / 136 lessons now have linked practice; the concept
+matrix moved from 60 to 65 covered concepts. The remaining gap is applied practice for 59 lessons.
 
 **Readiness verdict:** usable now for serious study of embedded C, ARM, Linux drivers, GPU firmware,
 automotive and avionics. Not yet senior-complete: the seven outlines are written (PW-08), every lesson cites sources (PW-10) and the shallow lessons are expanded
