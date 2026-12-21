@@ -29,6 +29,8 @@ ISO 26262 part 5 quantifies how well a mechanism works as **diagnostic coverage*
 it detects, typically rated low (60 %), medium (90 %) or high (99 %). Higher ASILs need higher coverage,
 which is why ASIL D designs combine several mechanisms.
 
+**Going deeper:** how diagnostic coverage is quantified in an FMEDA and feeds the SPFM and LFM metrics is in [Safety Analysis: FMEA, FTA, FMEDA and Diagnostic Coverage](/lessons/safety-analysis#fmeda-and-the-iso-26262-hardware-metrics).
+
 ## Watchdogs and program flow monitoring
 
 A simple watchdog only proves that something kicks it. A task stuck in a loop that happens to contain

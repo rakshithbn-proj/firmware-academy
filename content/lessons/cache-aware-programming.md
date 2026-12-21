@@ -83,10 +83,12 @@ false sharing: same line 2.92 s, padded 0.24 s
 
 The padded version is **12× faster** with identical logic. With both counters in one line, every increment
 needs the line in Modified state on its core, so the line bounces between the two cores' caches (see
-*Cache Coherence, MESI and Memory Barriers*). Common real cases: per-CPU statistics in one array, a
+[Cache Coherence, MESI and Memory Barriers](/lessons/coherence-and-barriers)). Common real cases: per-CPU statistics in one array, a
 ring buffer's head and tail indices side by side, and a lock next to the data it protects when other
 cores read that data. Linux provides `____cacheline_aligned_in_smp` and per-CPU variables
 (`include/linux/percpu-defs.h`) for this. `perf c2c` finds false sharing in existing code.
+
+**Background:** [Caches and Coherency](/lessons/caches-and-coherency) introduces cache lines; [Cache Coherence, MESI and Memory Barriers](/lessons/coherence-and-barriers) explains the coherence traffic that makes false sharing expensive.
 
 ## The TLB is a cache too
 
@@ -116,7 +118,7 @@ pages in the GPU page tables.
   ITCM/DTCM for single-cycle, deterministic access, and keep DMA buffers cache-line aligned. Tightly
   coupled memory trades capacity for determinism.
 - **Code layout matters too**: a hot loop that straddles two flash lines, or an ISR evicted by a large
-  logging routine, can add unpredictable wait states. Linker-script placement (the *Linker Scripts* lesson)
+  logging routine, can add unpredictable wait states. Linker-script placement ([Linker Scripts and the Memory Map](/lessons/linker-scripts))
   is a cache optimisation.
 - **Real-time**: caches improve the average case and make the worst case harder to bound. Cache locking,
   partitioning (for example Arm DynamIQ cache partitioning, Intel CAT) and TCM are the tools safety

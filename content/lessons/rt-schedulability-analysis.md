@@ -34,7 +34,7 @@ systems.
   (Leung and Whitehead, 1982).
 - Neither is "importance". A long-period critical task gets a low priority under RM, and that is correct
   as long as the analysis says it meets its deadline. When criticality must override timing, use
-  partitioning (see *ARINC 653 Partitioning*) or mixed-criticality designs, not ad-hoc priorities.
+  partitioning (see [ARINC 653 Partitioning](/lessons/arinc-653-partitioning)) or mixed-criticality designs, not ad-hoc priorities.
 
 ## Utilisation bounds: quick but only sufficient
 
@@ -91,18 +91,17 @@ set is schedulable with 2 ticks of margin on τ3.
 
 ## Blocking and priority inversion
 
-When tasks share a resource under a mutex, a high-priority task can wait for a low-priority one. The
-danger is **unbounded** inversion: a medium-priority task pre-empts the low-priority holder, so the
-high-priority task waits for the medium one too, and for as long as it runs. Protocols bound the
-blocking:
+When tasks share a resource under a mutex, a lower-priority task can delay a higher-priority one. That
+delay is the blocking term *Bᵢ* in the equation above. How unbounded inversion happens, and how
+inheritance and the ceiling protocol stop it, is covered in
+[Priority Inversion and Deadlock](/lessons/priority-inversion). For the analysis, what matters is how
+large each protocol lets *Bᵢ* become:
 
-| Protocol | How | Worst-case blocking *Bᵢ* |
-|---|---|---|
-| Priority inheritance (PIP) | the holder inherits the priority of the highest waiter | can chain: up to one critical section per lower-priority task or per resource |
-| Priority ceiling (PCP), immediate ceiling | locking raises the holder to the resource's ceiling (the highest priority of any user) at once | **one** critical section, the longest of any lower-priority task on a resource with ceiling ≥ *i*'s priority; no deadlock |
-
-OSEK/AUTOSAR OS uses the immediate ceiling protocol; POSIX offers both (`PTHREAD_PRIO_INHERIT`,
-`PTHREAD_PRIO_PROTECT`); FreeRTOS mutexes use inheritance.
+| Protocol | Worst-case blocking *Bᵢ* |
+|---|---|
+| None (plain mutex) | unbounded: medium-priority tasks can run in between, so no *Bᵢ* can be written down |
+| Priority inheritance (PIP) | can chain: up to one critical section per lower-priority task or per resource |
+| Priority ceiling (PCP), immediate ceiling | **one** critical section: the longest of any lower-priority task on a resource with ceiling ≥ *i*'s priority |
 
 **Set C:** set A, where τ3 holds a lock that τ1 also uses (a 1-tick critical section, immediate ceiling).
 That gives *B*1 = 1, and also *B*2 = 1, since τ2 can be delayed while τ3 runs at the ceiling. Add a release
@@ -146,23 +145,33 @@ throttles overruns, restoring isolation.
 **Multicore** changes everything: global scheduling loses the simple bounds (Dhall's effect), and
 shared caches, buses and memory controllers make *C* depend on what other cores do. Most certified
 systems partition tasks statically to cores and analyse each core separately, plus interference (see
-*Deterministic Scheduling and WCET*).
+[Deterministic Scheduling and WCET](/lessons/deterministic-scheduling-wcet)).
 
 ## Debug this
 
-*The case: Mars Pathfinder, 1997. After landing, the spacecraft suffered repeated total system resets
-triggered by a watchdog. A high-priority bus-management task did not complete in time. It was waiting on
-a mutex protecting the information bus, held by a low-priority meteorological task. Medium-priority
-communications tasks, which needed neither, ran in between.*
+*The case: a controller runs set A (τ1 = (1, 4), τ2 = (2, 6), τ3 = (3, 12)), and the design review accepted
+the analysis above: R3 = 10, two ticks of margin. On the bench, τ3 occasionally misses its deadline, and
+only when CAN traffic is heavy. Total utilisation, including the CAN receive ISR, is 93 %, so the team
+assumes the misses are a measurement artefact.*
 
-Diagnosis: textbook unbounded priority inversion. The low-priority holder couldn't run to release the
-mutex while medium-priority tasks were busy, so the high-priority task waited for all of them, and the
-watchdog fired. The VxWorks mutex had been created without priority inheritance. JPL reproduced the
-problem on a ground replica with tracing enabled, then uploaded a change enabling the inheritance option
-on that mutex, and the resets stopped. In analysis terms, *B* was unbounded because the protocol didn't
-bound it. With inheritance, *B* is bounded by the meteorological task's critical section, and the RTA
-includes it. The general lessons: use mutexes with inheritance or ceiling for shared resources, include
-blocking in the analysis, and keep tracing in the flight build.
+Diagnosis: the model left out two inputs that the list above says to include. The CAN receive ISR runs for
+up to 1 tick, at most once every 10 ticks, at a priority above every task. τ1 and τ2 are released by the
+RTOS tick, which adds up to 1 tick of release jitter. Utilisation is unchanged by jitter and is still
+below 1, which is why it reassured nobody correctly: it is only a necessary condition. Rerun the
+response-time analysis with the ISR as the highest-priority task and *J* = 1 on τ1 and τ2:
+
+| Task | *R* | *D* |
+|---|---|---|
+| CAN ISR (1, 10) | 1 | 10 |
+| τ1 (1, 4), *J* = 1 | 3 | 4 |
+| τ2 (2, 6), *J* = 1 | 6 | 6 (no margin) |
+| τ3 (3, 12) | iteration 3 → 7 → 10 → 11 → 12 → 15: **misses** | 12 |
+
+The misses are real, and the analysis predicts them once it has the right inputs. The fix starts with the
+model, then buys margin. Releasing τ1 and τ2 from a hardware timer removes the jitter, but only brings
+R3 to exactly 12, with no margin. Moving half of τ2's work elsewhere (*C*2 = 1) brings R3 to 9. The general
+lesson: ISRs, release jitter, context-switch time and interrupts-disabled sections are part of the task
+set. A schedulability argument that leaves them out proves nothing about the real system.
 
 ## Interview answer
 

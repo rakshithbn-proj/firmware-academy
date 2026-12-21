@@ -20,6 +20,8 @@ Then the follow-ups that separate seniors:
 - *"Can a variable be both const and volatile?"* Yes: a read-only status register,
   `const volatile uint32_t *const STATUS`. Your code can't write it, but it changes.
 
+**Going deeper:** [volatile and Memory-Mapped I/O](/lessons/volatile-and-mmio) for registers, and [The C/C++ Memory Model and Atomics](/lessons/memory-model-and-atomics) for why `volatile` is not a synchronisation tool.
+
 ## Reading declarations
 
 ```c

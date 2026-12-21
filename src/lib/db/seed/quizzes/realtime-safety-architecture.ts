@@ -37,15 +37,15 @@ export const realtimeSafetyArchitectureQuizzes: Record<string, QuizQuestion[]> =
       explanation: "Under RM, τ2 gets 3 units before τ1's second release and is still 1 unit short at t = 7. EDF is optimal on one core: with D = T, U ≤ 1 suffices.",
     },
     {
-      question: "Under the immediate priority ceiling protocol, what is the worst-case blocking of a task?",
+      question: "Immediate ceiling protocol. τ1 (highest priority) shares resource R1 with τ2, whose critical section on R1 lasts 2 ticks. τ2 and τ3 share R2, which τ1 never uses; τ3 holds R2 for up to 4 ticks. What is B1?",
       choices: [
-        "Unbounded",
-        "The sum of all lower-priority critical sections",
-        "At most one critical section: the longest of any lower-priority task on a resource whose ceiling is at least the task's priority",
-        "Zero, because ceilings remove blocking",
+        "4 ticks: the longest critical section of any lower-priority task",
+        "6 ticks: one critical section per lower-priority task",
+        "2 ticks: only resources whose ceiling is at least τ1's priority can block τ1, and R2's ceiling is τ2's priority",
+        "0 ticks, because ceilings remove blocking",
       ],
       answerIndex: 2,
-      explanation: "Raising the holder to the ceiling at lock time prevents chained blocking and deadlock. Priority inheritance can chain blocking across several resources.",
+      explanation: "τ3 holding R2 runs at R2's ceiling (τ2's priority), so τ1 still pre-empts it. Only τ2's 2-tick section on R1, whose ceiling is τ1's priority, can delay τ1, and at most once per release.",
     },
     {
       question: "Why do many safety-critical systems prefer fixed-priority (or cyclic) scheduling to EDF despite EDF's higher utilisation bound?",
@@ -59,15 +59,15 @@ export const realtimeSafetyArchitectureQuizzes: Record<string, QuizQuestion[]> =
       explanation: "Predictable degradation matters more than the last 30 % of utilisation. Linux SCHED_DEADLINE adds a constant bandwidth server to give EDF isolation.",
     },
     {
-      question: "What went wrong on Mars Pathfinder in 1997?",
+      question: "Response-time analysis said R3 = 10 for a 12-tick deadline, and utilisation is 93 %, yet τ3 misses its deadline on the bench under heavy CAN traffic. What is the most likely explanation?",
       choices: [
-        "A stack overflow in the lander software",
-        "Unbounded priority inversion: a low-priority task held a mutex the high-priority bus task needed while medium-priority tasks ran; the mutex had priority inheritance disabled, and the watchdog reset the system",
-        "A floating-point conversion overflow",
-        "A radiation-induced bit flip",
+        "Utilisation below 100 % guarantees schedulability, so the trace must be wrong",
+        "The task model is missing inputs, such as the CAN ISR as the highest-priority load and tick-driven release jitter; with them included, the analysis shows the miss",
+        "Response-time analysis is only approximate for three tasks",
+        "τ3's priority should be raised because it is the most important task",
       ],
       answerIndex: 1,
-      explanation: "JPL reproduced it on a ground replica with tracing and uploaded a fix enabling priority inheritance on that mutex.",
+      explanation: "Utilisation ≤ 1 is only necessary. With a 1-tick ISR every 10 ticks and 1 tick of jitter on τ1 and τ2, τ3's iteration goes 3 → 7 → 10 → 11 → 12 → 15, past its deadline.",
     },
   ],
 

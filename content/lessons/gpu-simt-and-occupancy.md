@@ -23,6 +23,8 @@ juggling, and what "GPU utilisation" really measures. Firmware engineers need th
 power and telemetry: an SM that is "busy" but stalled on memory draws different power from one issuing
 tensor instructions.
 
+**Background:** the blocks of a GPU and where firmware runs are introduced in [GPU Architecture for Firmware Engineers](/lessons/gpu-architecture-overview). This lesson assumes that picture and goes into the execution model.
+
 ## The hardware hierarchy
 
 ```text

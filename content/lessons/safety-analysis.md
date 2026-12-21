@@ -22,6 +22,8 @@ methods. Interview questions range from "what is the difference between FMEA and
 the SPFM for this design" and "why doesn't dual redundancy give you 10⁻¹² per hour?" Firmware engineers
 own large parts of these analyses, because most diagnostics are implemented in software.
 
+**Background:** the processes these analyses serve are in [ARP4754B and ARP4761A: The System Safety Process](/lessons/arp4754a-arp4761) for aircraft and [ISO 26262 Fundamentals](/lessons/iso-26262-fundamentals) for cars. The mechanisms that provide diagnostic coverage are in [Safety Mechanisms in Firmware](/lessons/firmware-safety-mechanisms).
+
 ## FMEA, including for firmware
 
 For each element (component, function or software unit), list its failure modes, their effects locally

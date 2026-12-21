@@ -40,9 +40,10 @@ and turbulence.
 ## Step 2: functional hazard assessment
 
 Classify each failure condition by its worst credible effect, then derive quantitative targets and
-development assurance levels (ARP4761A, ARP4754B). For large aircraft (CS-25/Part 25), AMC 25.1309 sets
-average probability targets per flight hour of < 10⁻⁹ for catastrophic, < 10⁻⁷ for hazardous and < 10⁻⁵ for
-major failure conditions. Part 23 aircraft use AC 23.1309-1E, whose targets depend on the aircraft class.
+development assurance levels. The classification scheme, the per-flight-hour targets (< 10⁻⁹ for
+catastrophic on large aircraft) and how DALs are assigned are explained in
+[ARP4754B and ARP4761A: The System Safety Process](/lessons/arp4754a-arp4761#classification-targets-and-dals).
+Here they are applied to one function.
 
 | Failure condition | Phase | Classification (typical reasoning) |
 |---|---|---|
@@ -60,9 +61,9 @@ Two consequences follow immediately:
    **fail-operational** redundancy: the function must survive at least one failure, which a single
    command/monitor pair can't do.
 
-Catastrophic failure conditions lead to Function Development Assurance Level A. ARP4754B allows the
-level of individual items to be reduced when an architecture provides independent members, for example
-two independent DAL B channels, but only with a justified independence argument.
+Catastrophic failure conditions lead to Function Development Assurance Level A. As in the ARP lesson,
+the level of individual items may be reduced only with a justified independence argument, for example two
+independent DAL B channels.
 
 ## Step 3: redundancy, quantified
 
@@ -110,13 +111,13 @@ What the numbers say:
 
 A plausible logical architecture, then: **two flight computers, each a command/monitor pair (dual-dual)**,
 with dissimilar monitor lanes; dual or triple sensors of each type with cross-comparison and voting
-(see *Redundancy and Voting Architectures*); servos with independent monitors and clutches, so a
+(see [Redundancy and Voting Architectures](/lessons/redundancy-and-voting)); servos with independent monitors and clutches, so a
 failed servo can be disengaged and a capable pilot can overpower or disconnect; and two power buses.
 
 ## Step 4: partitioning and timing budgets
 
 Each flight computer hosts partitions under an ARINC 653-style operating system, so lower-assurance
-functions cannot interfere with the flight-critical ones (see *ARINC 653 Partitioning*):
+functions cannot interfere with the flight-critical ones (see [ARINC 653 Partitioning](/lessons/arinc-653-partitioning)):
 
 | Partition | Rate | Assurance | Contents |
 |---|---|---|---|
@@ -128,9 +129,8 @@ functions cannot interfere with the flight-critical ones (see *ARINC 653 Partiti
 An illustrative 20 ms inner-loop frame budget: 3 ms sensor acquisition and validation; 2 ms cross-lane
 exchange and voting; 4 ms control laws; 2 ms monitor comparison; 1 ms output and servo commands;
 8 ms (40 %) margin for growth and interference. Sensor-to-servo latency must be analysed end to end
-(see *System Architecture: From Requirements to a Defensible Design*): the flare is a tight closed loop, and extra latency costs phase margin.
-With a multicore processor, the timing evidence must cover interference (see *Deterministic Scheduling
-and WCET*).
+(see [System Architecture: From Requirements to a Defensible Design](/lessons/system-architecture-method)): the flare is a tight closed loop, and extra latency costs phase margin.
+With a multicore processor, the timing evidence must cover interference (see [Deterministic Scheduling and WCET](/lessons/deterministic-scheduling-wcet)).
 
 The planner is the interesting assurance problem. Route planning is complex and hard to assure at DAL A.
 The common pattern is a **complex planner checked by a simple monitor**: a DAL A partition verifies the

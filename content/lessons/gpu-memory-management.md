@@ -134,6 +134,8 @@ What happens next depends on the hardware:
 Servicing faults costs tens of microseconds or more each, so a workload that faults on every page runs
 far slower than one whose memory is placed in advance.
 
+**Going deeper:** how unified memory looks from the CUDA programmer's side, and what migration costs a kernel, is in [The GPU Memory Hierarchy and CUDA Fundamentals](/lessons/gpu-memory-hierarchy#unified-memory).
+
 ## Residency, eviction and migration
 
 VRAM is limited, and applications can allocate more than fits. The kernel driver's memory manager (TTM,

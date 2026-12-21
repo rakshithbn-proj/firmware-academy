@@ -64,6 +64,8 @@ A classic firmware example: the main control path is developed to ASIL B(D), and
 (for example a separate core or a "safety MCU" checking plausibility and able to cut torque) is developed
 to ASIL B(D).
 
+**Going deeper:** the analyses that support an ASIL argument, FMEA, FTA and FMEDA with its hardware metrics, are in [Safety Analysis: FMEA, FTA, FMEDA and Diagnostic Coverage](/lessons/safety-analysis).
+
 ## Freedom from interference
 
 When software of different ASILs (or QM software) shares one ECU, you must show that lower-ASIL parts

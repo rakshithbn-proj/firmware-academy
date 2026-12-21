@@ -125,8 +125,8 @@ When the PMU is available, the counters that answer most questions:
 | Metric | What it suggests |
 |---|---|
 | **IPC** (instructions ÷ cycles) | modern cores retire up to 4–8 instructions per cycle; well below 1 usually means stalls (memory, branch mispredicts) |
-| **Cache misses per 1,000 instructions** (MPKI), L1D, LLC | memory-bound behaviour; compare with the data structure size (see *Cache-Aware Programming*) |
-| **Branch mispredicts per 1,000 instructions** | data-dependent branches; each costs about 15 cycles on big cores (see *CPU Microarchitecture*) |
+| **Cache misses per 1,000 instructions** (MPKI), L1D, LLC | memory-bound behaviour; compare with the data structure size (see [Cache-Aware Programming and False Sharing](/lessons/cache-aware-programming)) |
+| **Branch mispredicts per 1,000 instructions** | data-dependent branches; each costs about 15 cycles on big cores (see [Pipelines, Branch Prediction and Out-of-Order Execution](/lessons/cpu-microarchitecture)) |
 | **dTLB misses** | large, scattered working sets; consider huge pages |
 | `page-faults`, `context-switches`, `cpu-migrations` | OS effects: first-touch faults, blocking, scheduler interference |
 
@@ -174,7 +174,7 @@ SysTick or timer peripheral instead. Other embedded techniques:
 - **ETM instruction trace** (with a trace probe) gives complete execution history and exact
   coverage, at the cost of hardware.
 - Measure **worst case**, not just average: run with caches cold and interrupts at their maximum
-  rate. Real-time budgets are about the tail (see *Deterministic Scheduling and WCET*).
+  rate. Real-time budgets are about the tail (see [Deterministic Scheduling and WCET](/lessons/deterministic-scheduling-wcet)).
 
 ## Common mistakes
 

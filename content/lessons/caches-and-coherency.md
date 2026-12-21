@@ -78,6 +78,8 @@ Coherency is not free: snoop traffic costs bandwidth and power. And **false shar
 writing different variables in the same line, makes the line bounce between caches. Pad per-CPU
 data to a line.
 
+**Going deeper:** the protocol behind hardware coherency (MESI states, snooping versus directories) and the Arm barriers are in [Cache Coherence, MESI and Memory Barriers](/lessons/coherence-and-barriers). How to lay out data so caches work for you, including false sharing, is in [Cache-Aware Programming and False Sharing](/lessons/cache-aware-programming).
+
 ## Checklist
 
 - Is this memory cacheable? Is the other master coherent?

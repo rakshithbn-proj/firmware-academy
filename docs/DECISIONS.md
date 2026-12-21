@@ -220,3 +220,19 @@ check `main` added to the Avionics bank was dropped, because the lesson now live
 with its own check. Seven lessons are still genuinely planned after the merge, so ADR-021's
 planned-lesson fixture is no longer the only source of planned lessons. It is kept, because it stays
 correct as those seven get written.
+
+## ADR-030 — Lessons link to each other, and teach each topic once
+A review (`docs/pr13-lesson-overlap.md`) found sections taught twice, check questions that tested
+the same fact in two lessons, and references to other lessons by titles that had drifted. The rules
+are now:
+- **Links, not prose titles.** Lessons refer to each other as `[Exact Title](/lessons/<slug>#<section>)`.
+  `tests/unit/lesson-links.test.ts` checks that each link reaches a hand-written lesson, uses its
+  current title and names an existing section. A planned lesson is named in italics and called
+  planned, never linked.
+- **One home per topic.** When a lesson needs a topic that another lesson owns, it gives a short
+  summary and links to the owner rather than repeating the explanation. Overlapping lessons carry
+  "Background" and "Going deeper" pointers at the overlapping sections.
+- **One question per fact.** A lesson check does not test a fact that another lesson's check already
+  tests. The interview-format lessons give way to the topic lessons. This was checked with a TF-IDF
+  comparison of all questions. It is not a CI test, because a similarity threshold would be brittle;
+  rerun the comparison when adding many questions (the method is in the review document).

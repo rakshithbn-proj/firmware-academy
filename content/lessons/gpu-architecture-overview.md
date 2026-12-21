@@ -51,6 +51,8 @@ data.
 You won't write shaders as a GPU firmware engineer, but scheduling, power and performance telemetry
 are all expressed in these terms.
 
+**Going deeper:** [SIMT Execution, Warps and Occupancy](/lessons/gpu-simt-and-occupancy) works through divergence, latency hiding with Little's law, and how to calculate occupancy from registers and shared memory.
+
 ## The control processors: where firmware lives
 
 Several small CPUs (often RISC-V or proprietary cores, sometimes Arm Cortex-M/R) run firmware inside

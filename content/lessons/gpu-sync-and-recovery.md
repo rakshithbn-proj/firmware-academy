@@ -77,8 +77,7 @@ void amdgpu_ring_commit(struct amdgpu_ring *ring)
 
 The `mb()` orders every command write before the write-pointer update and doorbell inside
 `amdgpu_ring_set_wptr()`. On x86 that is an `mfence`. On arm64 it is `dsb sy`, which also covers the
-case where the write pointer goes out through a different path from the commands (see *Cache Coherency,
-Barriers and DMA Ordering*). The padding to the fetch size is a reminder that the front end reads the
+case where the write pointer goes out through a different path from the commands (see [Cache Coherence, MESI and Memory Barriers](/lessons/coherence-and-barriers)). The padding to the fetch size is a reminder that the front end reads the
 ring in fixed-size chunks.
 
 ## Completion: sequence numbers and fences

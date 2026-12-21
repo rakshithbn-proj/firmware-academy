@@ -116,9 +116,11 @@ Follow-ups to be ready for:
 > need the mutex, preempts the low-priority one, so the high-priority task waits for the medium one:
 > effectively running at the lowest priority. The bound on the wait disappears.
 
-The well-known example is the Mars Pathfinder lander in 1997, which kept resetting because a high-priority
-bus management task was blocked this way and a watchdog detected the missed deadline. The fix was enabling
-priority inheritance on the mutex. Remedies:
+Mention the Mars Pathfinder resets of 1997 as the classic example. The mechanisms, the deadlock that a
+ceiling also prevents, and how the blocking time enters a deadline proof are in
+[Priority Inversion and Deadlock](/lessons/priority-inversion) and
+[Schedulability Analysis: RMS, Response-Time Analysis and EDF](/lessons/rt-schedulability-analysis). The
+remedies to name:
 
 - **Priority inheritance**: the mutex holder temporarily runs at the priority of the highest waiter. Most
   RTOS mutexes support it (FreeRTOS mutexes do; binary semaphores don't).
@@ -130,65 +132,29 @@ priority inheritance on the mutex. Remedies:
 ## Design a lock-free queue
 
 *"Pass bytes from a UART ISR to a task without disabling interrupts."* The expected answer is a
-**single-producer, single-consumer (SPSC) ring buffer**. Its key property: each index is written by only one
-side, so no read-modify-write is shared.
+**single-producer, single-consumer (SPSC) ring buffer**: two indices, `head` written only by the producer
+and `tail` written only by the consumer, so no read-modify-write is shared and no lock is needed. Write
+it from memory. The full implementation, its stress test and the data race that ThreadSanitizer reports
+when one ordering is wrong are in
+[Lock-Free Data Structures](/lessons/lock-free-programming#spsc-ring-buffer-wait-free-with-two-indices);
+the orderings themselves are explained in
+[The C/C++ Memory Model and Atomics](/lessons/memory-model-and-atomics).
 
-```c
-#define QSIZE 16u                     /* power of two */
+What earns credit in the interview is what you say while you write it:
 
-struct spsc {
-    _Atomic uint32_t head;            /* written only by the producer */
-    _Atomic uint32_t tail;            /* written only by the consumer */
-    uint8_t buf[QSIZE];
-};
-
-/* Producer side (for example an ISR). Indices run freely and wrap; head - tail
- * is the fill level, which works because QSIZE divides 2^32. */
-bool spsc_push(struct spsc *q, uint8_t v)
-{
-    uint32_t head = atomic_load_explicit(&q->head, memory_order_relaxed);
-    uint32_t tail = atomic_load_explicit(&q->tail, memory_order_acquire);
-
-    if (head - tail == QSIZE)
-        return false;                 /* full: caller counts the overflow */
-    q->buf[head % QSIZE] = v;
-    /* release: the data write above becomes visible before the new head */
-    atomic_store_explicit(&q->head, head + 1u, memory_order_release);
-    return true;
-}
-
-/* Consumer side (for example a task). */
-bool spsc_pop(struct spsc *q, uint8_t *v)
-{
-    uint32_t tail = atomic_load_explicit(&q->tail, memory_order_relaxed);
-    uint32_t head = atomic_load_explicit(&q->head, memory_order_acquire);
-
-    if (head == tail)
-        return false;                 /* empty */
-    *v = q->buf[tail % QSIZE];
-    /* release: we finished reading the slot before the producer may reuse it */
-    atomic_store_explicit(&q->tail, tail + 1u, memory_order_release);
-    return true;
-}
-```
-
-Points to make while you write it:
-
-- **Free-running indices** avoid the "one slot always empty" trick: full is `head - tail == QSIZE`, empty is
-  `head == tail`, and unsigned wrap-around keeps the difference right because the size is a power of two.
-- **Ordering**: the producer must write the data before publishing the new `head` (release), and the
-  consumer must read `head` before reading the data (acquire). On a single-core Cortex-M the hardware
-  doesn't reorder these accesses, but the compiler can; on multicore or Cortex-A the hardware can too.
-  Plain `volatile` stops the compiler from removing accesses but doesn't order the non-volatile buffer
-  writes against them.
-- **Only one producer and one consumer.** Two producers would race on `head`; that needs a lock or a
-  compare-and-swap design.
-- **What happens when it's full?** Decide explicitly: drop new data and count it, overwrite old data, or
-  apply flow control (RTS/CTS). Silent loss is the wrong answer.
-
-This exact code passes a host stress test of five million items between two threads, and ThreadSanitizer
-reports no data races. Mentioning how you'd test it, with a stress test plus a race detector on the host,
-earns credit.
+- **State the invariant first**: one writer per index. Everything else follows from it.
+- **Full and empty**: with free-running unsigned indices and a power-of-two size, full is
+  `head - tail == QSIZE` and empty is `head == tail`, with no slot wasted. Say why the wrap-around is
+  harmless, and use 32-bit indices (8-bit ones break after integer promotion).
+- **Name the orderings without being asked**: data, then a release store of the index on one side; an
+  acquire load of the index, then data on the other. Add that `volatile` does not provide this ordering,
+  and that on a single-core Cortex-M the compiler can still reorder even if the hardware does not.
+- **State the limit**: one producer and one consumer. Two ISRs pushing need a lock, a CAS-based design or
+  one queue each.
+- **Decide what happens when it is full**: drop and count, overwrite the oldest, or apply flow control
+  (RTS/CTS). Silent loss is the wrong answer.
+- **Say how you would test it**: a host stress test with millions of items between two threads, under a
+  race detector.
 
 ## Answering well
 

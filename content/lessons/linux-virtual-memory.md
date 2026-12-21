@@ -86,6 +86,8 @@ contiguous allocation can fail although plenty of memory is free. Remedies: allo
 probe time, use CMA, use scatter-gather, or use `kvmalloc()` when contiguity isn't required. Memory
 compaction (moving movable pages) helps, at a latency cost.
 
+**Background:** which allocation function a driver should call, the GFP flags, and how to get large contiguous buffers from CMA are in [Memory Management for Driver Writers](/lessons/memory-for-drivers). This section is about the allocators themselves.
+
 ## Reclaim and the OOM killer
 
 Each zone has watermarks. Below *low*, the `kswapd` thread (`mm/vmscan.c`) wakes and reclaims in the

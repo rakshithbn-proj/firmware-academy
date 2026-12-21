@@ -161,16 +161,15 @@ export const embeddedLinuxQuizzes: Record<string, QuizQuestion[]> = {
   ],
   "platform-drivers": [
     {
-      question: "devm_clk_get_enabled() returns -EPROBE_DEFER in probe(). What should the driver do?",
+      question: "Why does the kernel create platform devices for SoC peripherals from the device tree, instead of finding them the way it finds PCI or USB devices?",
       choices: [
-        "Retry in a loop until the clock appears",
-        "Return the error (e.g. via dev_err_probe) so the driver core retries the probe later",
-        "Continue without the clock",
-        "Call panic() because the device tree is wrong",
+        "Device tree is faster to parse than PCI configuration space",
+        "On-SoC peripherals on internal buses cannot be discovered or enumerated, so their existence, registers and interrupts must be described",
+        "Platform devices do not need drivers",
+        "PCI and USB devices are also created from the device tree",
       ],
       answerIndex: 1,
-      explanation:
-        "-EPROBE_DEFER means a provider hasn't probed yet. Returning it lets the driver core retry once other drivers bind; dev_err_probe records the reason without log spam.",
+      explanation: "PCI and USB devices identify themselves during enumeration. A memory-mapped SoC block does not, so the device tree (or ACPI) describes it and the driver core matches it by compatible string.",
     },
     {
       question: "What does platform_get_irq(pdev, 0) return?",

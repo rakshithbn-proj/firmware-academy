@@ -23,6 +23,8 @@ Interviews for those teams ask you to predict `sizeof`, explain how a virtual ca
 correct move constructor. In firmware the same knowledge decides whether an abstraction fits in a 64 KB
 part, and whether a driver interface costs one indirect branch per byte.
 
+**Background:** [Zero-Cost Abstractions in Embedded C++](/lessons/cpp-zero-cost-abstractions) and [C++ Without the Heap or Exceptions](/lessons/cpp-without-heap-or-exceptions) cover the firmware subset of C++; this lesson explains what the compiler builds from it.
+
 ## Layout and the vptr
 
 ```cpp

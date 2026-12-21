@@ -987,15 +987,15 @@ export const embeddedCQuizzes: Record<string, QuizQuestion[]> = {
         "The write buffer lets execution continue before the store finishes. Disabling write buffering while debugging makes such faults precise.",
     },
     {
-      question: "What does bit 2 of EXC_RETURN (in LR at handler entry) tell a fault handler?",
+      question: "The fault status shows MMFSR MSTKERR (or BFSR STKERR). What does that usually mean?",
       choices: [
-        "Whether the FPU was used",
-        "Which stack holds the exception frame: PSP if set, MSP if clear",
-        "Whether the fault was precise",
-        "The interrupt priority",
+        "A divide by zero with trapping enabled",
+        "The fault happened while the hardware was stacking the exception frame: the stack pointer was already outside valid memory, usually a stack overflow",
+        "The MPU blocked an instruction fetch",
+        "An unaligned access in a task",
       ],
       answerIndex: 1,
-      explanation: "The handler must read the frame from the stack that was active, which this bit identifies.",
+      explanation: "Stacking errors mean the exception entry itself could not push the frame. The stacked registers may be missing or wrong, so look at the stack pointer and the stack limits first.",
     },
     {
       question: "UFSR reports INVSTATE. What usually caused it?",

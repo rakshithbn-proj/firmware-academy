@@ -266,3 +266,5 @@ requests a channel by name, configures it for the peripheral and submits transfe
 - **Slow throughput with an IOMMU**: mapping per small buffer; keep buffers mapped and use sync calls.
 - **Throughput collapses above 4 GB**: the DMA mask is narrower than the device's real capability, so
   every buffer is bounced. `/sys/kernel/debug/swiotlb/` shows bounce-buffer use.
+
+**Going deeper:** how the IOMMU or SMMU behind these mappings translates and isolates device accesses, and what it costs, is in [IOMMUs, SMMUs and DMA Remapping](/lessons/iommu-and-dma-remapping).

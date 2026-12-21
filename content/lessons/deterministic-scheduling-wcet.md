@@ -1,6 +1,6 @@
 ## The idea
 
-Schedulability analysis (see *Schedulability Analysis: RMS, Response-Time Analysis and EDF*) assumes
+Schedulability analysis (see [Schedulability Analysis: RMS, Response-Time Analysis and EDF](/lessons/rt-schedulability-analysis)) assumes
 you know each task's **worst-case execution time** (WCET) and that the scheduler behaves exactly as
 modelled. This lesson covers both halves of that assumption:
 
