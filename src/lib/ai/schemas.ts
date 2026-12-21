@@ -1,9 +1,7 @@
 import { z } from "zod";
 
 export const LessonSchema = z.object({
-  markdown: z
-    .string()
-    .describe("The full lesson body in GitHub-flavoured markdown, starting with a level-2 heading. No level-1 heading."),
+  markdown: z.string().describe("The full lesson body in GitHub-flavoured markdown, starting with a level-2 heading. No level-1 heading."),
 });
 
 export const QuizSchema = z.object({
@@ -63,9 +61,7 @@ export type FlashcardsOutput = z.infer<typeof FlashcardsSchema>;
 
 /** Post-validation beyond what JSON schema enforces (counts, index ranges). */
 export function sanitizeQuiz(q: QuizOutput): QuizOutput {
-  const questions = q.questions
-    .filter((x) => x.choices.length >= 2 && x.answerIndex >= 0 && x.answerIndex < x.choices.length)
-    .slice(0, 10);
+  const questions = q.questions.filter((x) => x.choices.length >= 2 && x.answerIndex >= 0 && x.answerIndex < x.choices.length).slice(0, 10);
   if (questions.length === 0) throw new Error("Quiz generation returned no valid questions");
   return { questions };
 }

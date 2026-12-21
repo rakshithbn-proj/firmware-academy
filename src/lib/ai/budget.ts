@@ -6,7 +6,10 @@ import { env } from "@/lib/env";
 import { costUsd, type UsageTokens } from "./pricing";
 
 export class BudgetExceededError extends Error {
-  constructor(public spent: number, public budget: number) {
+  constructor(
+    public spent: number,
+    public budget: number,
+  ) {
     super(`Monthly AI budget reached ($${spent.toFixed(2)} of $${budget.toFixed(2)}).`);
     this.name = "BudgetExceededError";
   }

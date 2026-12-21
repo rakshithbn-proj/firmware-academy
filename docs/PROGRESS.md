@@ -493,6 +493,18 @@ check now waits up to 2 minutes.
   comments; rejection of non-SPDX text), 1 integration (MIT at the SHA, none at another SHA, null when
   rate limited), 1 E2E (repository licence link and the file tag).
 
+### 2026-12-21 — Phase 4 (audit follow-up): PW-18, repository-grounded tutor
+- "Ask the tutor" on a line selection in the source explorer opens a thread pinned to
+  `{owner, repo, sha, path, startLine, endLine}` (`chat_thread.source`, migration 0009). The excerpt
+  and its licence note are shown above the chat.
+- Every turn re-reads the lines at the SHA (Postgres file cache) and sends them in the system prompt as
+  untrusted data, with citation rules. The UI turns `[L12]` / `[L12-L18]` into permalinks only when
+  inside the excerpt; anything else reads "outside the attached excerpt, not verified" (ADR-038).
+- Mock-verified only: the live prompt has not been run against the API (PW-07).
+- Tests: 3 unit (range validation; linking and unverified marking; code fences and links untouched),
+  2 integration (excerpt and prompt block from the fake GitHub; source stored on the thread), 1 E2E
+  (select lines → ask → linked citation at the SHA, flagged out-of-range citation, survives reload).
+
 ## Next up (backlog)
 
 - Applied drills for MISRA/static analysis, DO-254 and SOTIF, so those concepts reach "covered".

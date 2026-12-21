@@ -238,3 +238,44 @@ export function spdxFromHeader(content: string): string | null {
     .slice(0, 120);
   return /^[A-Za-z0-9.+\-() ]+$/.test(expr) && /[A-Za-z0-9]/.test(expr) ? expr.replace(/\s+/g, " ") : null;
 }
+
+// ─── Repository-grounded tutor threads (PW-18) ───────────────────────────────
+
+/** A pinned excerpt attached to a tutor thread. */
+export const ThreadSource = z
+  .object({
+    owner: OwnerRepo,
+    repo: OwnerRepo,
+    sha: Sha,
+    path: RepoPath,
+    startLine: z.number().int().min(1).max(1_000_000),
+    endLine: z.number().int().min(1).max(1_000_000),
+  })
+  .refine((s) => s.endLine >= s.startLine && s.endLine - s.startLine + 1 <= MAX_EXCERPT_LINES, "Invalid line range");
+export type ThreadSource = z.infer<typeof ThreadSource>;
+
+const CITE = /\[L(\d{1,7})(?:\s*[-–]\s*L?(\d{1,7}))?\](?!\()/g;
+
+/**
+ * Turn the tutor's `[L12]` / `[L12-L18]` citations into permalinks at the pinned commit, but only
+ * when they fall inside the attached excerpt. A citation outside it is kept as plain text and marked
+ * unverified, so a hallucinated line number never looks like a source. Code blocks are left alone.
+ */
+export function linkSourceCitations(md: string, src: ThreadSource): string {
+  return md
+    .split(/(```[\s\S]*?(?:```|$))/)
+    .map((part, i) =>
+      i % 2 === 1
+        ? part
+        : part.replace(CITE, (_m, a: string, b?: string) => {
+            const s = Number(a);
+            const e = b ? Number(b) : s;
+            const lo = Math.min(s, e);
+            const hi = Math.max(s, e);
+            const label = lo === hi ? `L${lo}` : `L${lo}–L${hi}`;
+            if (lo < src.startLine || hi > src.endLine) return `${label} _(outside the attached excerpt, not verified)_`;
+            return `[${label}](${githubBlobUrl(src.owner, src.repo, src.sha, src.path, lo, hi)})`;
+          }),
+    )
+    .join("");
+}

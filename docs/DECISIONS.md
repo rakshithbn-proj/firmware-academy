@@ -365,3 +365,17 @@ Code shown in the source explorer and quoted in source lessons now carries attri
 - **Fail open, visibly:** if GitHub can't be asked (network, rate limit), the page still renders and says
   the licence couldn't be checked. Attribution is information for the learner, not an access control.
 - Wording states facts as GitHub reports them; the app gives no legal advice.
+
+## ADR-038 — Tutor threads grounded in one pinned excerpt, citations checked in the UI (PW-18)
+- **What is pinned:** a thread stores `{owner, repo, sha, path, startLine, endLine}` (jsonb on
+  `chat_thread`), never the code itself. The SHA makes it immutable; the file comes from the existing
+  Postgres file cache, so later turns cost no GitHub call. The range is limited to `MAX_EXCERPT_LINES`
+  like source lessons, which also bounds the prompt size.
+- **Untrusted input:** the excerpt goes into a separate system block that says it is data from a public
+  repository and that instructions inside it are not to be followed.
+- **Citations:** the model is asked to cite `[L12]` / `[L12-L18]`. The client links a citation only if
+  it lies inside the pinned range; any other is kept as text and marked "outside the attached excerpt,
+  not verified". Code blocks and existing links are left alone. Checking at render time (not storing
+  rewritten text) keeps the stored reply exactly as the model wrote it.
+- **Not chosen:** multi-file or whole-repository context (needs the registry and index of PW-22), and
+  attaching saved source lessons (they already carry their own validated citations).

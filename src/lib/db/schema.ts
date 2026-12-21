@@ -178,6 +178,8 @@ export const chatThreads = pgTable(
     id: serial("id").primaryKey(),
     lessonId: integer("lesson_id").references(() => lessons.id, { onDelete: "set null" }),
     title: text("title").notNull(),
+    /** Pinned source excerpt the thread is about (PW-18): owner, repo, sha, path, line range. */
+    source: jsonb("source").$type<ThreadSourceRecord>(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -454,6 +456,7 @@ export const sourceFiles = pgTable(
 );
 
 export type SourceCitation = { path: string; startLine: number; endLine: number; note?: string };
+export type ThreadSourceRecord = { owner: string; repo: string; sha: string; path: string; startLine: number; endLine: number };
 
 /** A lesson written from real source code; every citation points at lines of a pinned file. */
 export const sourceLessons = pgTable("source_lesson", {

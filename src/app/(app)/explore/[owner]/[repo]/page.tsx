@@ -147,7 +147,12 @@ export default async function RepoPage({ params, searchParams }: { params: Param
       {header}
       {crumbs}
       <LicenceNote owner={owner} repo={repo} sha={sha} licence={licence} fileSpdx={spdxFromHeader(content)} />
-      <CodeView lines={splitLines(content)} newLessonBase={newLessonBase} githubUrl={githubBlobUrl(owner, repo, sha, path)} />
+      <CodeView
+        lines={splitLines(content)}
+        newLessonBase={newLessonBase}
+        tutorBase={`/tutor/new?${new URLSearchParams({ owner, repo, sha, path })}`}
+        githubUrl={githubBlobUrl(owner, repo, sha, path)}
+      />
     </>
   );
 }

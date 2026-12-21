@@ -5,7 +5,17 @@ import { useState } from "react";
 import { MAX_EXCERPT_LINES } from "@/lib/github/source";
 
 /** Line-numbered source. Tap a line number to start a selection, tap another to end it. */
-export function CodeView({ lines, newLessonBase, githubUrl }: { lines: string[]; newLessonBase: string; githubUrl: string }) {
+export function CodeView({
+  lines,
+  newLessonBase,
+  tutorBase,
+  githubUrl,
+}: {
+  lines: string[];
+  newLessonBase: string;
+  tutorBase: string;
+  githubUrl: string;
+}) {
   const [start, setStart] = useState<number | null>(null);
   const [end, setEnd] = useState<number | null>(null);
   const lo = start !== null ? Math.min(start, end ?? start) : null;
@@ -37,6 +47,11 @@ export function CodeView({ lines, newLessonBase, githubUrl }: { lines: string[];
             ) : (
               <Link href={`${newLessonBase}&start=${lo}&end=${hi}`} className="btn-primary min-h-9 py-1" data-testid="make-lesson">
                 Make a lesson
+              </Link>
+            )}
+            {count > 0 && count <= MAX_EXCERPT_LINES && (
+              <Link href={`${tutorBase}&start=${lo}&end=${hi}`} className="btn-secondary min-h-9 py-1" data-testid="ask-tutor-lines">
+                Ask the tutor
               </Link>
             )}
             <button type="button" className="btn-ghost min-h-9 py-1" onClick={() => (setStart(null), setEnd(null))}>

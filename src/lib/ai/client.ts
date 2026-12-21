@@ -52,9 +52,7 @@ function anthropic(): Anthropic {
 
 function cachedSystem(blocks: string[]): BetaTextBlockParam[] {
   // The first block is the stable, shared system prompt → cache breakpoint after it.
-  return blocks.map((text, i) =>
-    i === 0 ? { type: "text", text, cache_control: { type: "ephemeral" } } : { type: "text", text },
-  );
+  return blocks.map((text, i) => (i === 0 ? { type: "text", text, cache_control: { type: "ephemeral" } } : { type: "text", text }));
 }
 
 async function record(feature: Feature, message: Pick<BetaMessage, "model" | "usage" | "stop_reason">) {

@@ -83,7 +83,10 @@ export function mockFlashcards(l: LessonContext): FlashcardsOutput {
   return {
     cards: [
       { front: `What is the main idea of "${l.title}"?`, back: l.summary },
-      { front: "What does `volatile` guarantee?", back: "Every read/write is performed as written — no caching or elision by the compiler." },
+      {
+        front: "What does `volatile` guarantee?",
+        back: "Every read/write is performed as written — no caching or elision by the compiler.",
+      },
       { front: "Does `volatile` make `x++` atomic?", back: "No. It is still a read-modify-write that an interrupt can tear." },
       { front: "Idiom to clear bit n of `reg`?", back: "`reg &= ~(1u << n);`" },
       { front: "UART idle line level?", back: "High (logic 1); the start bit pulls it low." },
@@ -91,13 +94,18 @@ export function mockFlashcards(l: LessonContext): FlashcardsOutput {
   };
 }
 
-export function mockTutorReply(question: string, lessonTitle?: string): string {
+export function mockTutorReply(question: string, lessonTitle?: string, source?: { startLine: number; endLine: number }): string {
   const topic = lessonTitle ? ` about **${lessonTitle}**` : "";
+  const cite = source
+    ? `\n\nIn the attached excerpt, the key lines are [L${source.startLine}-L${source.endLine}]; line [L${source.endLine + 1000}] is outside it.`
+    : "";
   return `_(AI mock mode — no API call was made.)_
 
 You asked${topic}:
 
 > ${question.replace(/\n+/g, " ").slice(0, 200)}
+
+${cite}
 
 Here's how I'd approach it:
 
@@ -130,7 +138,11 @@ export function mockDesignReview(rubric: { id: string; section: string }[], answ
       const score = w >= 40 ? 2 : w >= 10 ? 1 : 0;
       return { id: r.id, score, comment: `${Math.round(w)} words in this part.` };
     }),
-    improvements: ["Quantify the main budgets.", "Name one alternative and why you rejected it.", "Describe the safe state for each fault."],
+    improvements: [
+      "Quantify the main budgets.",
+      "Name one alternative and why you rejected it.",
+      "Describe the safe state for each fault.",
+    ],
   };
 }
 

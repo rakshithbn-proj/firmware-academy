@@ -17,7 +17,15 @@ import {
   TUTOR_SYSTEM,
   tutorLessonContext,
 } from "./prompts";
-import { DesignReviewSchema, SourceLessonSchema, FlashcardsSchema, LessonSchema, QuizSchema, sanitizeFlashcards, sanitizeQuiz } from "./schemas";
+import {
+  DesignReviewSchema,
+  SourceLessonSchema,
+  FlashcardsSchema,
+  LessonSchema,
+  QuizSchema,
+  sanitizeFlashcards,
+  sanitizeQuiz,
+} from "./schemas";
 
 export async function generateLesson(l: LessonContext) {
   const out = await generateStructured({
@@ -62,6 +70,8 @@ export const MAX_HISTORY_MESSAGES = 40;
 export async function tutorReply(opts: {
   history: { role: "user" | "assistant"; content: string }[];
   lesson?: LessonContext | null;
+  /** Pinned excerpt context from tutorSourceContext (PW-18), and its line range for the mock. */
+  source?: { context: string; startLine: number; endLine: number } | null;
   onText: (delta: string) => void;
   signal?: AbortSignal;
 }) {
@@ -72,12 +82,12 @@ export async function tutorReply(opts: {
   const lastQuestion = [...history].reverse().find((m) => m.role === "user")?.content ?? "";
   return streamText({
     feature: "tutor",
-    system: opts.lesson ? [TUTOR_SYSTEM, tutorLessonContext(opts.lesson)] : [TUTOR_SYSTEM],
+    system: [TUTOR_SYSTEM, ...(opts.lesson ? [tutorLessonContext(opts.lesson)] : []), ...(opts.source ? [opts.source.context] : [])],
     messages,
     effort: "medium",
     onText: opts.onText,
     signal: opts.signal,
-    mock: () => mockTutorReply(lastQuestion, opts.lesson?.title),
+    mock: () => mockTutorReply(lastQuestion, opts.lesson?.title, opts.source ?? undefined),
   });
 }
 

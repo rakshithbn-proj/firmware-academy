@@ -17,6 +17,8 @@ import {
   Sha,
   sliceLines,
   splitLines,
+  linkSourceCitations,
+  ThreadSource,
   validateCitations,
 } from "@/lib/github/source";
 
@@ -144,5 +146,31 @@ describe("licence attribution (PW-19)", () => {
     expect(spdxFromHeader("// SPDX-License-Identifier: <script>alert(1)</script>\n")).toBeNull();
     expect(spdxFromHeader("// SPDX-License-Identifier:   \n")).toBeNull();
     expect(spdxFromHeader("int main(void) { return 0; }\n")).toBeNull();
+  });
+});
+
+describe("repository-grounded tutor (PW-18)", () => {
+  const SHA = "0123456789abcdef0123456789abcdef01234567";
+  const src = { owner: "acme", repo: "firmware", sha: SHA, path: "src/uart.c", startLine: 9, endLine: 15 };
+
+  it("validates a pinned excerpt", () => {
+    expect(ThreadSource.safeParse(src).success).toBe(true);
+    expect(ThreadSource.safeParse({ ...src, endLine: 8 }).success).toBe(false);
+    expect(ThreadSource.safeParse({ ...src, startLine: 1, endLine: 10_000 }).success).toBe(false);
+    expect(ThreadSource.safeParse({ ...src, path: "../etc/passwd" }).success).toBe(false);
+    expect(ThreadSource.safeParse({ ...src, sha: "main" }).success).toBe(false);
+  });
+
+  it("links citations inside the excerpt and marks the rest unverified", () => {
+    const out = linkSourceCitations("See [L10-L12] and [L9], but [L40] too.", src);
+    expect(out).toContain(`[L10–L12](${githubBlobUrl("acme", "firmware", SHA, "src/uart.c", 10, 12)})`);
+    expect(out).toContain(`[L9](${githubBlobUrl("acme", "firmware", SHA, "src/uart.c", 9, 9)})`);
+    expect(out).toContain("L40 _(outside the attached excerpt, not verified)_");
+    expect(linkSourceCitations("[L8-L10]", src)).toContain("not verified");
+  });
+
+  it("leaves code fences and existing links alone", () => {
+    const md = "```c\nx[L10] = 1;\n```\n[L10](https://example.com)";
+    expect(linkSourceCitations(md, src)).toBe(md);
   });
 });
