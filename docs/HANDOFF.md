@@ -47,9 +47,9 @@ When you write a lesson that closes a concept, add its slug to that concept's `l
 
 Tracks 1–4 were completed in PRs #6–#9 and tracks 8–10 in PRs #10–#12 (branch
 `claude/stoic-sagan-brgz8m`). The audit and interview-readiness round (branch
-`claude/keen-goodall-ln3tin`) ran in parallel, and was merged with `main` on 2026-12-21 and opened as a
-PR. Four lessons had been written on both sides; the audit versions were kept (ADR-029). Check the PR
-list first: if that PR is still open, finish it before starting new work. Each batch of work gets its
+`claude/keen-goodall-ln3tin`) ran in parallel. It was merged with `main` on 2026-12-21 and opened as
+PR #13. Four lessons had been written on both sides; the audit versions were kept (ADR-029). Check the PR
+list first: if #13 is still open, finish it before starting new work. Each batch of work gets its
 own PR (see §4 for the process and the PR routine below). Audit §8 (`docs/curriculum-audit.md`) and
 the PROGRESS backlog list what to do next, in priority order.
 

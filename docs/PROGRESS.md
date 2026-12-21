@@ -23,7 +23,7 @@ Status legend: ✅ done · 🚧 in progress · ⏳ pending · ⛔ blocked (needs
 | 9G — GitHub explorer | ✅ | Repos pinned to a commit, line selection, manual or AI source-grounded lessons with verified citations and permalinks. |
 | 9H — Content | ✅ | 25 complete lessons (19 new), 5-question checks for each new lesson, 3 new exercises. |
 | 9I — Deploy tooling | ✅ | `deploy.sh` (preflight, backup, health gate, rollback), deploy rehearsal in CI, manual deploy workflow, runbook. **Not deployed: VPS not reachable from the build environment.** |
-| 10 — Curriculum audit and interview readiness | ✅ | Independent audit (3.8 → 6.2 / 10), gap analysis, role matrix; 3 new tracks; 29 lessons; 5 exercises; 37 interview drills with follow-ups and mock loops; readiness scoring per role; quiz shuffling and confidence; 6 Studio scenarios; 90-day plan; concept coverage matrix. Merged with `main` on 2026-12-21; PR from branch `claude/keen-goodall-ln3tin`. |
+| 10 — Curriculum audit and interview readiness | ✅ | Independent audit (3.8 → 6.2 / 10), gap analysis, role matrix; 3 new tracks; 29 lessons; 5 exercises; 37 interview drills with follow-ups and mock loops; readiness scoring per role; quiz shuffling and confidence; 6 Studio scenarios; 90-day plan; concept coverage matrix. Merged with `main` on 2026-12-21; PR #13 from branch `claude/keen-goodall-ln3tin`. |
 
 ## Test status (local, 2026-12-20)
 
