@@ -65,6 +65,18 @@ export function searchSections(docs: SearchDoc[], query: string, limit = 3): Sea
     }));
 }
 
+export const SEARCH_QUERY_MAX = 200;
+
+/**
+ * Normalise a `?q=` value from the URL: first value if repeated, whitespace collapsed, trimmed,
+ * capped at SEARCH_QUERY_MAX characters. Never throws, so a hand-edited URL just searches less.
+ */
+export function parseSearchQuery(raw: string | string[] | undefined): string {
+  const first = Array.isArray(raw) ? raw[0] : raw;
+  if (typeof first !== "string") return "";
+  return first.replace(/\s+/g, " ").trim().slice(0, SEARCH_QUERY_MAX).trim();
+}
+
 /** First prose paragraph (not code) that mentions a query term, trimmed to ~300 chars. */
 function excerpt(body: string, q: string[]): string {
   const paras = body
@@ -88,7 +100,10 @@ export function offlineTutorReply(hits: SearchHit[], reason: string): string {
     head +
     "Here is what your lessons say about it:\n\n" +
     hits
-      .map((h) => `**[${h.lessonTitle} › ${h.heading || "Introduction"}](/lessons/${h.lessonSlug}${h.anchor ? `#${h.anchor}` : ""})**\n\n> ${h.excerpt}`)
+      .map(
+        (h) =>
+          `**[${h.lessonTitle} › ${h.heading || "Introduction"}](/lessons/${h.lessonSlug}${h.anchor ? `#${h.anchor}` : ""})**\n\n> ${h.excerpt}`,
+      )
       .join("\n\n")
   );
 }

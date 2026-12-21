@@ -14,9 +14,14 @@ export default async function TracksPage() {
         title="Learn"
         subtitle="Seven tracks, from embedded C to senior interviews."
         action={
-          <Link href="/coverage" className="btn-ghost shrink-0 text-sm" data-testid="coverage-link">
-            Coverage
-          </Link>
+          <div className="flex shrink-0 gap-1">
+            <Link href="/search" className="btn-ghost text-sm" aria-label="Search lessons" data-testid="search-link">
+              <Icon name="search" className="size-5" />
+            </Link>
+            <Link href="/coverage" className="btn-ghost text-sm" data-testid="coverage-link">
+              Coverage
+            </Link>
+          </div>
         }
       />
       <ul className="flex flex-col gap-3">

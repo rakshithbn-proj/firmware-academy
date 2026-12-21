@@ -9,7 +9,12 @@ type Item = { href: string; label: string; icon: string; match: (p: string) => b
 /** Bottom tabs on phones (5 max); the desktop sidebar shows every destination. */
 const PRIMARY: Item[] = [
   { href: "/", label: "Home", icon: "home", match: (p) => p === "/" },
-  { href: "/tracks", label: "Learn", icon: "book", match: (p) => p.startsWith("/tracks") || p.startsWith("/lessons") || p.startsWith("/coverage") },
+  {
+    href: "/tracks",
+    label: "Learn",
+    icon: "book",
+    match: (p) => p.startsWith("/tracks") || p.startsWith("/lessons") || p.startsWith("/coverage") || p.startsWith("/search"),
+  },
   {
     href: "/practice",
     label: "Practice",
@@ -28,6 +33,7 @@ const PRIMARY: Item[] = [
 const DESKTOP: Item[] = [
   PRIMARY[0],
   PRIMARY[1],
+  { href: "/search", label: "Search", icon: "search", match: (p) => p.startsWith("/search") },
   { href: "/review", label: "Review cards", icon: "cards", match: (p) => p.startsWith("/review") },
   { href: "/exercises", label: "Coding exercises", icon: "code", match: (p) => p.startsWith("/exercises") },
   { href: "/studio", label: "Design Studio", icon: "clock", match: (p) => p.startsWith("/studio") },
@@ -80,7 +86,10 @@ export function BottomNav({ dueCount = 0 }: { dueCount?: number }) {
           })}
         </ul>
       </nav>
-      <nav aria-label="Sidebar" className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-border bg-surface px-3 py-5 lg:flex">
+      <nav
+        aria-label="Sidebar"
+        className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-border bg-surface px-3 py-5 lg:flex"
+      >
         <p className="mb-4 px-3 text-sm font-bold">Firmware Academy</p>
         <ul className="flex flex-col gap-0.5">
           {DESKTOP.map((item) => {

@@ -9,7 +9,7 @@ implemented but incomplete or only partly tested. BROKEN = implemented but faili
 implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 **Scoring.** COMPLETE 1 · PARTIAL 0.5 · others 0. "Mock-verified" means tested with `AI_MOCK=1` only.
 
-## Core platform — 6 / 8 = 75 %
+## Core platform — 6.5 / 8 = 81 % (75 % at audit; +search page, PW-12)
 
 | Feature | Status | Evidence / gap |
 |---|---|---|
@@ -20,7 +20,7 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | User profile | NOT STARTED | Settings page shows AI status, usage and logout only. Low value for a single-user app. |
 | Course catalogue | COMPLETE | `/tracks`, `/tracks/[track]`, `/coverage` (complete vs planned). E2E. |
 | Lesson viewer | COMPLETE | Markdown + highlighting, objectives, notes, bookmarks, reading tracker, check. E2E. |
-| Search and discovery | PARTIAL | Recommendations, revision queue, coverage page. **No search box**: BM25 search exists (`learning/search.ts`) but is only used by the offline tutor. |
+| Search and discovery | COMPLETE | `/search` (PW-12): local BM25 over every lesson section (`learning/search.ts`), no AI call; hits link to the section anchor, AI-written lessons are labelled. Reached from the Learn header, More and the desktop sidebar. Plus recommendations, revision queue, coverage page. Unit `search.test.ts`, E2E `search.spec.ts`. Not covered: notes, cards and source files are not indexed. |
 
 ## Learning engine — 11 / 12 = 92 % (88 % at audit; +offline sync, PW-13)
 
