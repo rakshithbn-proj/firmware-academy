@@ -9,11 +9,11 @@ trustworthy value, and decides when a channel is wrong.
 | **Simplex + self-test** | nothing | some faults, through built-in test | non-critical functions |
 | **Duplex / command–monitor** | nothing, but fails safe | any disagreement | fail-passive functions: autopilot, motor drives with a safe stop |
 | **Triplex, 2-out-of-3 voting** | one failure | and isolates the faulty channel | fly-by-wire sensors and computers, ADAS sensor fusion |
-| **Dual-dual (two command–monitor pairs)** | one pair failure | within each pair | fail-operational computing (see *Worked Architecture: Emergency Autoland*) |
+| **Dual-dual (two command–monitor pairs)** | one pair failure | within each pair | fail-operational computing (see [Worked Architecture: Emergency Autoland](/lessons/autoland-architecture)) |
 | **Dissimilar redundancy** | common-mode design errors | | the highest criticality: different processors, compilers, teams or algorithms |
 
 The quantitative side, meaning loss probabilities and why common-cause failures dominate, is in
-*Safety Analysis* and the autoland lesson. This lesson is about getting the **voter and fault-isolation
+[Safety Analysis: FMEA, FTA, FMEDA and Diagnostic Coverage](/lessons/safety-analysis) and the autoland lesson. This lesson is about getting the **voter and fault-isolation
 logic** right, which is where real systems have failed.
 
 ## Why it matters

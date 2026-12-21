@@ -27,7 +27,7 @@ analysis, MPU partitioning) is part of the certification argument.
 | HardFault with a nonsense PC or LR, or `INVSTATE` | corrupted return address: stack overflow or a stack buffer overrun |
 | Crash in `malloc`/`free` itself | heap metadata corrupted earlier by an overrun or double free |
 | Data "changes" after being freed and reallocated | use-after-free: a stale pointer writes into someone else's block |
-| Corruption only with optimisation on, or only on one board | undefined behaviour (see *Undefined Behaviour, Aliasing and Object Lifetime*), uninitialised memory, or layout-dependent overrun |
+| Corruption only with optimisation on, or only on one board | undefined behaviour (see [Undefined Behaviour, Strict Aliasing and Object Lifetime](/lessons/ub-aliasing-lifetime)), uninitialised memory, or layout-dependent overrun |
 | Corruption correlates with DMA activity | DMA into freed or reused buffers, cache maintenance missing, wrong length register |
 
 ## Catch the writer with a hardware watchpoint
@@ -76,6 +76,8 @@ that GDB says **Hardware** watchpoint.
 
 The fix is to validate untrusted lengths (`if (len > sizeof rx_buf) drop the frame`) and count the
 drops, so that malformed input is visible.
+
+**Background:** setting up watchpoints in GDB is covered in [SWD, JTAG and GDB](/lessons/swd-and-gdb#breakpoints-and-watchpoints), and decoding the fault status registers in [HardFault Analysis](/lessons/hardfault-analysis).
 
 ## Detect it on the host: sanitizers
 

@@ -136,3 +136,5 @@ equivalent of an uncaught exception, and it is easier to diagnose.
 Virtual functions still work without RTTI and cost a vtable pointer per object plus an indirect
 call. Templates, `constexpr`, RAII lock guards and strong types cost nothing at run time. The
 discipline is not "avoid C++" but "know which features allocate or unwind, and keep those out".
+
+**Going deeper:** what classes, virtual functions and moves cost at the machine level is in [The C++ Object Model: Layout, Virtual Dispatch and Move Semantics](/lessons/cpp-object-model).

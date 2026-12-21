@@ -861,15 +861,15 @@ export const armSocQuizzes: Record<string, QuizQuestion[]> = {
       explanation: "DMA writes RAM directly. Invalidating discards stale lines. Before DMA transmits a buffer, clean it so RAM has the CPU's latest writes.",
     },
     {
-      question: "Why should DMA buffers on a Cortex-M7 be 32-byte aligned and a multiple of 32 bytes long?",
+      question: "A UART receives variable-length messages through circular DMA. Which interrupt tells you a message has probably ended?",
       choices: [
-        "DMA can only count in 32-byte units",
-        "Cache maintenance works on whole 32-byte lines; invalidating a line shared with another variable can destroy that variable's data",
-        "It makes the buffer non-cacheable",
-        "The linker requires it",
+        "Transfer complete, because the message filled the buffer",
+        "The UART idle-line interrupt, which fires when the line has been quiet for one character time",
+        "The DMA error interrupt",
+        "The receive-not-empty interrupt for each byte",
       ],
       answerIndex: 1,
-      explanation: "If a buffer shares a cache line with unrelated data, invalidation discards the CPU's pending writes to that data.",
+      explanation: "Half-transfer and transfer-complete track buffer position, not message boundaries. Idle line marks the gap after a message; read NDTR then to find how far DMA has written.",
     },
     {
       question: "A UART receive DMA runs in circular mode into a 512-byte buffer, and NDTR reads 412. Where will DMA write next?",
@@ -1255,16 +1255,15 @@ export const armSocQuizzes: Record<string, QuizQuestion[]> = {
         "Coherence serialises writes to one line. Per-CPU counters summed on read avoid the ping-pong.",
     },
     {
-      question: "After invalidating TLB entries with `TLBI` on arm64, what must follow before relying on the new translations?",
+      question: "Why does Cortex-M code put `__DSB()` immediately before `__WFI()`?",
       choices: [
-        "DMB ISHST only",
-        "DSB (to wait for the invalidation to complete), then ISB (so later instructions use the new context)",
-        "Nothing: TLBI is synchronous",
-        "A cache clean to the point of coherency",
+        "WFI is not allowed without a barrier",
+        "DSB waits until preceding memory accesses complete, so writes still in buffers (for example to a peripheral that should wake the core) finish before the core sleeps",
+        "DSB flushes the instruction pipeline so WFI is fetched again",
+        "It clears pending interrupts",
       ],
       answerIndex: 1,
-      explanation:
-        "DMB orders accesses but does not wait for maintenance to finish. DSB waits for completion. ISB discards instructions already fetched under the old state.",
+      explanation: "DMB only orders accesses; DSB waits for completion. ISB is the pipeline flush. Sleeping with a write still buffered can leave a peripheral unconfigured or a wake-up condition unarmed.",
     },
     {
       question: "On arm64 Linux, which instruction does `dma_wmb()` emit, and why is it preferred over `wmb()` for ordering descriptor writes in coherent memory?",
@@ -1291,16 +1290,15 @@ export const armSocQuizzes: Record<string, QuizQuestion[]> = {
         "On arm64, `writel()` issues `dma_wmb()` before the store. `_relaxed` accessors only keep ordering against other MMIO to the same device.",
     },
     {
-      question: "T0 runs `x=1; r1=y` and T1 runs `y=1; r2=x` with plain or acquire/release accesses. Where can both read 0 (r1=0, r2=0)?",
+      question: "Why do Neoverse servers and large automotive SoCs use directory-based coherence (home nodes with snoop filters) rather than broadcast snooping?",
       choices: [
-        "It is forbidden everywhere because stores are atomic",
-        "It is allowed on both x86 (store buffer) and Arm; only a full barrier or seq_cst between each store and load forbids it",
-        "It is allowed only on Arm",
-        "It is allowed only with uncached memory",
+        "Directories need no extra hardware",
+        "Broadcasting every miss to every cache stops scaling beyond a few cores; a home node tracks which caches hold each line and sends targeted snoops",
+        "Snooping cannot keep caches coherent at all",
+        "Directories remove the need for memory barriers",
       ],
       answerIndex: 1,
-      explanation:
-        "Store buffering is the one reordering x86-TSO permits. On Arm you need DMB ISH (or seq_cst atomics) between the store and the load on both sides.",
+      explanation: "Snooping (for example Arm ACE with CCI) is simple and fast for a few cores. CHI with CMN mesh interconnects uses home nodes and snoop filters so coherence traffic stays proportional to actual sharing.",
     },
   ],
 

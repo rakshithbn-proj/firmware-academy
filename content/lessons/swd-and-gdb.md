@@ -74,6 +74,8 @@ state over USB and resumes, which takes milliseconds. On a line executed thousan
 second the target slows dramatically. Put the condition in code instead (`if (len > 64) __BKPT(0);`)
 when timing matters.
 
+**Going deeper:** using watchpoints and other tools to hunt memory corruption is in [Debugging Memory Corruption](/lessons/memory-corruption-debugging).
+
 ## Seeing peripheral registers
 
 Raw addresses are hard to read. A chip's **SVD file** describes every peripheral register and bit

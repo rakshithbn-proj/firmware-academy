@@ -327,6 +327,20 @@ check now waits up to 2 minutes.
 - Coverage: 129 / 136 complete; 7 planned (GIC, UEFI/ACPI, RCU, co-debugging/trace, boot-failure
   debugging, GPU subsystem architecture, systems data structures).
 
+### 2026-12-21 — Duplicate content removed (follow-up to PR #13)
+- Worked through `docs/pr13-lesson-overlap.md` (ADR-030):
+  - The repeated sections in four lesson pairs are now short summaries with a link to the lesson that
+    owns the topic. `rt-schedulability-analysis` has a new "Debug this" case, an incomplete task model;
+    its response-time figures were computed with the lesson's algorithm and checked by hand.
+  - 24 in-prose references became links with exact titles.
+  - 25 "Background" / "Going deeper" pointers were added across the 11 partially overlapping pairs.
+- Check questions: the 4 near-duplicates from the review, plus 16 more found by comparing all 680
+  questions, were replaced with questions on material only their lesson teaches (21 replaced in total,
+  including the fence question whose section moved). No pair now scores above 0.51, and the
+  remaining pairs above 0.40 test different facts.
+- New `tests/unit/lesson-links.test.ts`: every link must reach a hand-written lesson, with its
+  current title and an existing section.
+
 ## Next up (backlog)
 
 - Revise the 14 shallow lessons listed in `docs/curriculum-audit.md` §5.
@@ -337,6 +351,8 @@ check now waits up to 2 minutes.
 - AI review of drill answers as an optional second opinion on self-scores (AI-on only, budgeted).
 - Compare `main`'s pre-merge versions of the four overlapping lessons (ADR-029) and fold in anything
   better.
+- When writing `systems-data-structures`, link to `lock-free-programming` for the SPSC ring instead of
+  teaching it again (overlap review §5).
 - More exercises per track (Linux driver and protocol parsing exercises).
 - Diagrams in lessons. Web push reminders (VAPID keys need an owner decision). GHCR images (owner
   decision). Progress export/import.

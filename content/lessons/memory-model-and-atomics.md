@@ -21,6 +21,8 @@ between x86 development machines (strongly ordered) and Arm targets (weakly orde
 laptop" is the usual symptom. Interviewers for NVIDIA, Qualcomm and Arm systems roles ask about this
 early, because it shows whether a candidate reasons from rules or from habits.
 
+**Background:** what `volatile` does for registers, and what it does not, is the subject of [volatile and Memory-Mapped I/O](/lessons/volatile-and-mmio). This lesson starts where that one stops: ordering and atomicity between threads and cores.
+
 ## volatile is not atomic: a measurement
 
 Four threads each increment two counters a million times: one `volatile unsigned`, one `atomic_uint`.

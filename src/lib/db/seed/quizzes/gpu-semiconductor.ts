@@ -124,15 +124,15 @@ export const gpuSemiconductorQuizzes: Record<string, QuizQuestion[]> = {
       explanation: "Without ordering, the GPU can read stale ring contents. In a Linux driver, writel() includes the needed barrier before the MMIO write.",
     },
     {
-      question: "The GPU's last written fence value is 0x00000003 and the driver waits for 0xFFFFFFFE. Using (int32_t)(gpu_seq - seq) >= 0, is the fence signalled?",
+      question: "An engine has 8 hardware queue slots and 20 contexts have work queued. What does the scheduler do?",
       choices: [
-        "No, because 3 is less than 0xFFFFFFFE",
-        "Yes: the difference is 5, so the counter has wrapped past the target",
-        "It cannot be determined",
-        "Only if an interrupt arrived",
+        "Rejects submissions from the 12 contexts that have no slot",
+        "Rotates queues through the 8 slots (oversubscription), using priority bands and time slices to decide which are mapped",
+        "Merges the 20 queues into one ring in submission order",
+        "Runs the extra contexts on the CPU",
       ],
       answerIndex: 1,
-      explanation: "0x00000003 − 0xFFFFFFFE = 5 in 32-bit arithmetic. The signed comparison stays correct across wrap-around as long as fewer than 2^31 jobs are outstanding.",
+      explanation: "With more active queues than hardware slots, the scheduler maps and unmaps queues over time. Priority decides who gets a slot first, and time slicing stops one context holding a slot indefinitely.",
     },
     {
       question: "What does user-mode submission change compared with ioctl-based submission?",
@@ -295,15 +295,15 @@ export const gpuSemiconductorQuizzes: Record<string, QuizQuestion[]> = {
       explanation: "This is a time-of-check to time-of-use attack. Verify the exact bytes that will execute, in memory the attacker cannot modify.",
     },
     {
-      question: "Version 3 of a firmware had a vulnerability fixed in version 4. Both are validly signed. What stops an attacker from installing version 3?",
+      question: "In remote attestation, why does the verifier send a fresh random nonce that the device must include in its signed quote?",
       choices: [
-        "The signature check",
-        "Anti-rollback: a minimum security version stored in fuses, RPMB or a monotonic counter, compared with the signed SVN in the image header",
-        "Encrypting the image",
-        "Nothing can stop it",
+        "To encrypt the PCR values",
+        "To prove the quote was produced now, not replayed from an earlier boot with good measurements",
+        "To select which PCRs to report",
+        "To derive the attestation key",
       ],
       answerIndex: 1,
-      explanation: "A signature proves origin, not freshness. The monotonic minimum SVN rejects old images even though they are genuine.",
+      explanation: "Without a nonce, a compromised device could resend an old, valid quote. The signature over the nonce and PCRs ties the measurements to this request.",
     },
     {
       question: "When should the device blow the fuses that raise its minimum SVN after an update?",
@@ -526,16 +526,15 @@ export const gpuSemiconductorQuizzes: Record<string, QuizQuestion[]> = {
         "Divergence within a warp serialises the paths. Branching on `threadIdx.x / 32` keeps whole warps on one path and costs nothing extra.",
     },
     {
-      question: "Why do GPUs keep many warps resident on each SM?",
+      question: "A memory-bound kernel is limited to low occupancy by its register use. Besides adding warps, what keeps enough bytes in flight to approach peak bandwidth?",
       choices: [
-        "To increase the clock frequency",
-        "To hide latency: when one warp stalls on a memory load the scheduler issues from another ready warp, so the latency × bandwidth product stays covered (Little's law)",
-        "Because each warp needs its own L2 cache",
-        "To reduce the register count per thread",
+        "Adding __syncthreads() calls",
+        "More bytes in flight per thread: vector loads such as float4, several independent loads per thread, or asynchronous copies",
+        "Making each block larger without changing registers",
+        "Reading the same address from every thread",
       ],
       answerIndex: 1,
-      explanation:
-        "A GPU tolerates latency through parallelism rather than large caches and out-of-order execution. Work in flight = latency × throughput.",
+      explanation: "Little's law: bytes in flight = latency × bandwidth, about 750 KB on an A100-class part. That can come from many warps or from more independent memory work per warp.",
     },
     {
       question: "On a compute capability 8.0 SM (64 warp slots, 65,536 registers allocated in units of 256 per warp), a kernel uses 256-thread blocks and 34 registers per thread. What is the theoretical occupancy?",
@@ -716,16 +715,15 @@ export const gpuSemiconductorQuizzes: Record<string, QuizQuestion[]> = {
 
   "gpu-sync-and-recovery": [
     {
-      question: "Why does a driver issue a barrier such as `mb()` between writing commands into the ring and writing the doorbell register?",
+      question: "Under the base PCIe ordering rules, a posted write is allowed to pass an earlier read request. Why?",
       choices: [
-        "To flush the GPU's caches",
-        "So that the command writes, which may go through write-combining or cached mappings, are visible before the doorbell MMIO write tells the GPU to fetch them",
-        "Because PCIe reorders all writes",
-        "To wait for the previous job to finish",
+        "To make reads faster",
+        "To avoid deadlock: a read waiting for its completion must not be able to block the writes that would let the system make progress",
+        "Because writes are always more important than reads",
+        "It is not allowed: posted writes never pass anything",
       ],
       answerIndex: 1,
-      explanation:
-        "PCIe keeps posted writes in order once they leave the CPU, but the CPU's store and write-combining buffers can reorder them first. Without the barrier the GPU can fetch stale commands.",
+      explanation: "Posted writes may not pass earlier posted writes, which gives the producer–consumer guarantee, but they must be able to pass read requests so that blocked reads cannot stall the fabric.",
     },
     {
       question: "A device DMA-writes results to host memory and then sends an MSI interrupt. Without Relaxed Ordering, why can the driver read the results as soon as the interrupt arrives?",

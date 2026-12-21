@@ -13,6 +13,8 @@ explains why driver code needs `dma_wmb()` before handing a descriptor to a devi
 slower than `writel_relaxed()`, and why code that is correct on x86 fails on Arm. Interviewers for Arm,
 Qualcomm and NVIDIA systems roles regularly ask candidates to walk through MESI and to pick a barrier.
 
+**Background:** cache organisation and the clean and invalidate operations for DMA are covered in [Caches and Coherency](/lessons/caches-and-coherency). The language-level side, C11 atomics and memory orders, is in [The C/C++ Memory Model and Atomics](/lessons/memory-model-and-atomics). This lesson connects the two at the hardware level.
+
 ## MESI: a cache line's states
 
 | State | Meaning | Can read locally? | Can write locally? |

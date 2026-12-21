@@ -33,6 +33,8 @@ you clarify requirements before drawing boxes, quantify budgets, consider failur
 verify the result. The same skill drives real programmes: most expensive late changes come from
 requirements and architecture mistakes, not coding errors.
 
+**Related:** [Approaching Embedded System Design Interviews](/lessons/embedded-system-design-interviews) uses the same arc (requirements, budgets, partitioning, failure modes) under interview time limits. This lesson is the engineering method behind it.
+
 ## Requirements that can be verified
 
 A useful pattern is **EARS** (Easy Approach to Requirements Syntax):
@@ -120,7 +122,7 @@ lockstep option wins 4.0 to 3.8, and halving the safety weight flips the result.
 
 The deeper lesson: **safety shouldn't be a weighted criterion at all.** It is a constraint. First
 eliminate every option that cannot meet the required ASIL or DAL. Here, the single MCU with a monitor
-probably can't reach ASIL D coverage (see *Safety Analysis*). Then trade the survivors on cost, schedule
+probably can't reach ASIL D coverage (see [Safety Analysis: FMEA, FTA, FMEDA and Diagnostic Coverage](/lessons/safety-analysis)). Then trade the survivors on cost, schedule
 and power. Write the result as an **architecture decision record**: context, options, decision,
 consequences, and what would make you revisit it.
 

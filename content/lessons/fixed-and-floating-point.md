@@ -71,8 +71,7 @@ and *n* from the resolution requirement.
 ## IEEE 754 floating point
 
 A `float` stores 1 sign bit, an 8-bit exponent (bias 127) and a 23-bit fraction with an implicit leading 1.
-Reading the bits the defined way (`memcpy`, not a pointer cast; see *Undefined Behaviour, Aliasing and
-Object Lifetime*):
+Reading the bits the defined way (`memcpy`, not a pointer cast; see [Undefined Behaviour, Strict Aliasing and Object Lifetime](/lessons/ub-aliasing-lifetime)):
 
 ```c
 static void float_fields(float f, unsigned *sign, int *exp, unsigned *mant) {

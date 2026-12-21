@@ -82,6 +82,8 @@ static irqreturn_t mem_irq(int irq, void *data)
 `CONFIG_DEBUG_ATOMIC_SLEEP` is enabled, and can deadlock without it. Better than `GFP_ATOMIC` is not
 allocating in atomic context at all: preallocate in probe, or move the work to a threaded handler.
 
+**Going deeper:** how these allocators work underneath (the buddy allocator, SLUB, reclaim and the OOM killer) is in [Linux Virtual Memory: Page Faults, Allocators and Reclaim](/lessons/linux-virtual-memory#physical-allocators).
+
 ## Mapping device registers
 
 Peripheral registers sit at physical addresses. The kernel cannot dereference those directly; it maps

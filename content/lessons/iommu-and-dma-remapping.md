@@ -75,6 +75,8 @@ Domain types (from `include/linux/iommu.h`):
 | `IOMMU_DOMAIN_UNMANAGED` | mappings set by an IOMMU-API user | VFIO (VM or user-space drivers), some GPU and remoteproc drivers |
 | `IOMMU_DOMAIN_SVA` | shares a process's page tables | shared virtual addressing |
 
+**Background:** coherent and streaming mappings, DMA masks and ownership are covered in [The DMA API and Coherent Memory](/lessons/linux-dma-api); this section only adds what the IOMMU changes underneath them.
+
 ## ATS, PRI, PASID and shared virtual addressing
 
 - **ATS (Address Translation Services)**: a PCIe device caches translations in its own **ATC**, saving

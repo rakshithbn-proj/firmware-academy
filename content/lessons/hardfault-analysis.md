@@ -124,3 +124,5 @@ A field unit reports `CFSR = 0x00008200`, `BFAR = 0x0000000C`, `PC = 0x0800_31C4
 
 The fix: `dev->config` can be NULL when the sensor failed to probe at boot. The record pointed
 straight at the line, from a device thousands of kilometres away.
+
+**Going deeper:** finding the corruption that caused the fault, with watchpoints, sanitizers and stack guards, is in [Debugging Memory Corruption](/lessons/memory-corruption-debugging).

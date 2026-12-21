@@ -63,15 +63,15 @@ export const debugPerfQuizzes: Record<string, QuizQuestion[]> = {
 
   "memory-corruption-debugging": [
     {
-      question: "A global configuration variable gets overwritten at random. What is the fastest way to find the code that writes it?",
+      question: "Firmware crashes inside free() itself. What does that signature point to?",
       choices: [
-        "Add printf calls everywhere the variable is used",
-        "Set a hardware watchpoint (a DWT comparator on Cortex-M) on its address; the core halts on the store and the backtrace names the writer",
-        "Single-step the whole program",
-        "Rewrite the module in C++",
+        "A bug in the C library's allocator",
+        "Heap metadata corrupted earlier, by an overrun of a neighbouring block or a double free; the crash site is where the damage is noticed, not where it was done",
+        "The heap is too small",
+        "free() was called from an interrupt with interrupts enabled",
       ],
       answerIndex: 1,
-      explanation: "Hardware watchpoints don't change timing and catch the write in the act. Also check the map file for what sits just before the variable.",
+      explanation: "Allocators trust their block headers. An overrun or a second free corrupts them, and the next malloc or free walks the damaged list. Find the writer with a watchpoint on the header, or run the logic under AddressSanitizer on the host.",
     },
     {
       question: "A Cortex-M HardFault log shows CFSR with INVSTATE set and a stacked PC that points into SRAM data. What is the most likely cause?",
@@ -182,15 +182,15 @@ export const debugPerfQuizzes: Record<string, QuizQuestion[]> = {
       explanation: "2³² µs ≈ 71.6 minutes: a torn read across a counter wrap. `volatile` doesn't make two separate reads atomic.",
     },
     {
-      question: "Why does using a binary semaphore instead of a mutex as a lock invite priority inversion on FreeRTOS?",
+      question: "You add a `usleep(100)` where you suspect a race window is, and the failure rate does not change. What have you learned?",
       choices: [
-        "Binary semaphores are slower",
-        "Mutexes record their holder and implement priority inheritance; a binary semaphore has no owner, so a medium-priority task can pre-empt the low-priority holder indefinitely",
-        "Semaphores cannot be used from tasks",
-        "There is no difference",
+        "Nothing: delays never affect races",
+        "Your hypothesis about where the window is is probably wrong, so move the delay or reconsider the interleaving",
+        "The bug is fixed",
+        "The race is in the kernel, not in your code",
       ],
       answerIndex: 1,
-      explanation: "Priority inheritance temporarily raises the holder's priority to that of the highest waiter. It needs an owner, which only mutexes track.",
+      explanation: "A delay inside the real window raises the failure rate dramatically (from a few per 10,000 to almost every trial in the lesson's measurement). No change means the window is elsewhere.",
     },
   ],
 

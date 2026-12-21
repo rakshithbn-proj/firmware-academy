@@ -93,13 +93,18 @@ for (const t of curriculumOutline) for (const m of t.modules) for (const l of m.
 3. **Time estimate**: add `estMinutes` (16–22 typical) after the lesson's `objectives` array in the
    curriculum file, unless one is already there.
 4. `npm run coverage` regenerates `docs/CURRICULUM.md` (CI fails if it is stale).
-5. Update the counts in `README.md` ("N lessons are complete … The other M are") and in
+5. **Link, don't repeat** (ADR-030). Refer to other lessons as `[Exact Title](/lessons/<slug>#<section>)`;
+   `tests/unit/lesson-links.test.ts` checks the title and the section. If another lesson already owns a
+   topic, summarise it in a sentence or two and link. Don't write a check question that another lesson's
+   check already asks. `systems-data-structures` in particular must link to `lock-free-programming` for
+   the SPSC ring.
+6. Update the counts in `README.md` ("N lessons are complete … The other M are") and in
    `docs/PROGRESS.md` (coverage table + a dated log entry).
-6. `npm run check:secrets`, `npm run verify`, `npm run test:e2e`. For lessons with wide tables or
+7. `npm run check:secrets`, `npm run verify`, `npm run test:e2e`. For lessons with wide tables or
    diagrams, check rendering at 375 px (§5).
-7. Commit with an area prefix, e.g. `content(embedded-linux): …`, ending with the attribution
+8. Commit with an area prefix, e.g. `content(embedded-linux): …`, ending with the attribution
    lines the session specifies.
-8. Run `npm run db:seed` if you want the local dev database to show the new content.
+9. Run `npm run db:seed` if you want the local dev database to show the new content.
 
 **Accuracy rules.** No fabricated citations, part numbers or API names. Verify claims by
 compiling and running examples wherever possible (§6). When unsure of a detail, write it more

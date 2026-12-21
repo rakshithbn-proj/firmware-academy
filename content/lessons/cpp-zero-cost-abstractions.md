@@ -99,6 +99,8 @@ eliminates. The same idea gives you mutex guards, chip-select guards (`SpiTransa
 its constructor and releases it in the destructor) and exclusive ownership of a peripheral through a
 move-only handle.
 
+**Going deeper:** object layout, virtual dispatch, move semantics and ownership are in [The C++ Object Model: Layout, Virtual Dispatch and Move Semantics](/lessons/cpp-object-model).
+
 ## Habits
 
 - Compare the disassembly of the C and C++ versions at least once. Trust, but verify.

@@ -95,7 +95,7 @@ __global__ void strided_copy(const float *in, float *out, int stride) {
 | ≥ 8 | 32 | 12.5 % |
 
 Array-of-structs layouts are strided accesses in disguise, which is why GPU code prefers struct-of-arrays
-(see *Cache-Aware Programming*). Alignment matters too: a warp access that starts mid-sector touches
+(see [Cache-Aware Programming and False Sharing](/lessons/cache-aware-programming)). Alignment matters too: a warp access that starts mid-sector touches
 one extra sector.
 
 ## Shared memory and bank conflicts
@@ -133,7 +133,7 @@ matrix in tiles.
 
 `cudaMallocManaged` returns one pointer valid on CPU and GPU. Pages migrate on demand: a GPU access to a
 CPU-resident page raises a **GPU page fault**. The driver migrates the page and replays the access (see
-*GPU Memory: VRAM, GPU MMU and Page Tables*).
+[GPU Memory: VRAM, GPU MMU and Page Tables](/lessons/gpu-memory-management)).
 
 - Convenient, but first-touch faults inside a kernel are slow: each fault stalls warps, and migration
   happens at page or larger granularity. Use `cudaMemPrefetchAsync()` to move data before the kernel

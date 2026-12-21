@@ -60,6 +60,8 @@ offsets honest. Many headers also mark read-only registers `volatile const`.
   caches or write buffers, use `__DSB()` / `__DMB()` where ordering with hardware matters.
 - It is not a substitute for proper synchronization in an RTOS.
 
+**Going deeper:** atomicity and ordering between threads, interrupts and cores, with measurements, are in [The C/C++ Memory Model and Atomics](/lessons/memory-model-and-atomics).
+
 ## Key takeaways
 
 1. Every hardware register access goes through a `volatile`-qualified lvalue.

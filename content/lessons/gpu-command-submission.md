@@ -110,31 +110,13 @@ scheduling and isolation guarantees into firmware.
 
 The GPU reports completion by writing a value to memory. At the end of a job the driver emits a packet
 meaning "when everything before this has finished, write sequence number N to address A, then raise an
-interrupt". The CPU compares the latest value at A with the number it is waiting for. Sequence numbers
-wrap around, so the comparison must be wrap-safe:
+interrupt". The CPU compares the latest value at A with the number it is waiting for. The kernel wraps
+this in fence objects (`dma_fence`) that other jobs, other drivers and user space can wait on.
 
-```c
-/* Has fence value 'seq' been reached, given the last value the GPU wrote? Wrap-safe. */
-static bool fence_signaled(uint32_t gpu_seq, uint32_t seq)
-{
-	return (int32_t)(gpu_seq - seq) >= 0;
-}
-```
-
-Subtracting and interpreting the result as signed is correct as long as fewer than 2^31 jobs are
-outstanding, which is always true in practice. `gpu_seq >= seq` would be wrong after the wrap.
-
-On top of this mechanism, the kernel exposes **fence objects**:
-
-- A Linux `dma_fence` represents "this job completes". Other jobs, other drivers (display, video,
-  camera) and user space can wait on it. Display uses it to flip to a new frame only once rendering
-  has finished.
-- **Implicit sync** attaches fences to buffers, so a consumer automatically waits for the last writer.
-  **Explicit sync** passes fences around as objects (`sync_file` file descriptors, `drm_syncobj`
-  handles), as Vulkan requires. Timeline semaphores carry a 64-bit counter instead of a single
-  signalled bit.
-- Firmware schedulers can resolve dependencies themselves: a queue waits on a memory location reaching
-  a value before the next job starts, without a round trip to the host.
+The details are in [CPU–GPU Synchronisation, Error Handling and Recovery](/lessons/gpu-sync-and-recovery):
+the wrap-safe sequence comparison, how the interrupt handler signals fences, and implicit versus
+explicit sync. This lesson only needs the idea that every job ends with a sequence number written to
+memory.
 
 ## Contexts and scheduling
 
@@ -167,18 +149,11 @@ and start the next context. It must also handle the context that does not respon
 
 ## Hangs, timeouts and recovery
 
-Every submitted job carries a deadline. `drm_sched` and firmware schedulers run a **watchdog**: if a job
-does not signal its fence in time (seconds, typically), the system escalates:
-
-1. Try to preempt the context. A context that cannot be preempted is hung.
-2. **Reset** the smallest unit that clears the hang: the context, the engine, or the whole GPU.
-3. Mark the **guilty** context: its fences complete with an error, and repeated offenders are banned.
-   Innocent contexts that were caught by an engine reset are resubmitted.
-4. Record the reason (engine, context, last packet address) for debugging; the KMD and firmware usually
-   provide a way to capture a GPU state dump.
-
-Getting recovery right is a large part of GPU firmware work: without it, one faulty shader takes down
-every application, or the display.
+Every submitted job carries a deadline. If its fence does not signal in time, the scheduler (the
+kernel's `drm_sched` or the firmware) declares a hang and resets the smallest unit that clears it. It
+also marks the guilty context, so that one faulty shader does not take down every application. The
+timeout, the escalation from soft recovery to a full GPU reset, and how innocent work is resubmitted
+are covered in [CPU–GPU Synchronisation, Error Handling and Recovery](/lessons/gpu-sync-and-recovery#detecting-hangs-the-scheduler-timeout).
 
 ## Common failures
 

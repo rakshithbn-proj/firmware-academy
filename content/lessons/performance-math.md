@@ -49,7 +49,7 @@ most useful equation in systems work:
 | Question | Calculation |
 |---|---|
 | NVMe queue depth to reach 500k IOPS at 100 µs latency | 500,000/s × 100 µs = **50** commands outstanding |
-| Bytes in flight to saturate a GPU's memory | 1.5 TB/s × 500 ns ≈ **750 KB** (see *SIMT, Warps and Occupancy*) |
+| Bytes in flight to saturate a GPU's memory | 1.5 TB/s × 500 ns ≈ **750 KB** (see [SIMT Execution, Warps and Occupancy](/lessons/gpu-simt-and-occupancy)) |
 | UART receive buffer at 3 Mbaud if the ISR may be delayed 200 µs | 300,000 bytes/s × 200 µs = **60 bytes**: round up, with margin, to 128 |
 | Requests in a service handling 2,000/s at 15 ms each | **30** concurrent, so 30 threads or async slots |
 
@@ -126,9 +126,9 @@ static int binary_search(const int *a, int n, int key) {
 | 4096 | 567.6 | 70.9 |
 
 Linear search wins up to about 16 elements: it is branch-predictable and streams through memory, while
-binary search's branches are unpredictable (see *CPU Microarchitecture*). By 4,096 elements, O(log *n*)
+binary search's branches are unpredictable (see [Pipelines, Branch Prediction and Out-of-Order Execution](/lessons/cpu-microarchitecture)). By 4,096 elements, O(log *n*)
 wins by 8×. The general lessons: measure at your actual sizes; prefer contiguous arrays to linked
-structures (cache behaviour, see *Cache-Aware Programming*); and in real-time code, prefer **bounded
+structures (cache behaviour, see [Cache-Aware Programming and False Sharing](/lessons/cache-aware-programming)); and in real-time code, prefer **bounded
 worst case** (a fixed-size table, O(1) bitmap allocators) over a better average with an unbounded tail,
 such as hash tables with pathological collisions.
 
@@ -167,4 +167,4 @@ re-measure the tail, not just the mean.
 - IEEE Std 802.3 (Ethernet framing: preamble, inter-frame gap, minimum frame size).
 - JEDEC, JESD79-4 (DDR4 SDRAM).
 - J. Dean, "Latency numbers every programmer should know" (widely reproduced; measure your own, as in
-  *Cache-Aware Programming*).
+  [Cache-Aware Programming and False Sharing](/lessons/cache-aware-programming)).

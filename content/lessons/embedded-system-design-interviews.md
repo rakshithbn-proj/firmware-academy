@@ -83,3 +83,5 @@ test (calibration, programming, key provisioning).
 Use the **System Design Studio** (Practice → Design Studio). Each scenario has 5-, 15-, 45- and
 60-minute formats with this structure, reference points to compare against, and a self-assessment
 rubric. Do one scenario at 15 minutes, then repeat it at 45 a few days later.
+
+**Going deeper:** the full method, with verifiable requirements, closing budgets, trade studies and traceability, is in [System Architecture: From Requirements to a Defensible Design](/lessons/system-architecture-method).
