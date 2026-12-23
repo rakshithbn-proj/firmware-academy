@@ -9,7 +9,7 @@ Last updated: 2026-12-23 (Phases 1–4 and PW-23 done; owner actions in §9). Re
 The live site was found to run a build from PR #5 or earlier (25 lessons); the owner must re-run the
 installer (PW-01). The owner asked to review the audit before the next major phase starts.
 
-**Next task: PW-30** (Phase 6: coding interview drills run through the runner with tests). PW-24 and PW-26 changed the
+**Next task: PW-32** (Phase 6: Linux and GPU drills 3 → 8 each, and at least five drills in every category). PW-24 and PW-26 changed the
 runner image (g++, syscall allowlist), so the owner's re-install, PW-01, is what deploys it. PW-22 is PARTIAL: multi-file source lessons and content search remain
 (register). Phase 4's AI features (PW-18, PW-20, PW-21) are built and tested
 with `AI_MOCK=1` only; they are verified against the real API once the owner runs the live smoke test
@@ -24,7 +24,7 @@ the pinned SHA; ADR-037) and PW-18 (tutor threads grounded in a pinned excerpt, 
 inside it; ADR-038, mock-verified) and PW-20 (the `/debug` assistant: deterministic crash decode plus
 optional AI analysis; ADR-039) and PW-21 (AI feedback on drill attempts as suggested scores, AI review
 of exercise runs; ADR-040) and PW-22 in part (saved repositories with a file index and README excerpt;
-ADR-041) and PW-23 (the CodeMirror 6 editor; ADR-042) and PW-24 (C++20 exercises; ADR-043) and PW-25 (13 more labs; ADR-044) and PW-26 (syscall allowlist and sanitizer mode; ADR-045) and PW-28 with PW-29 (Studio diagrams, ADR-046, and three silicon scenarios). The owner must re-run the installer for these to reach the live
+ADR-041) and PW-23 (the CodeMirror 6 editor; ADR-042) and PW-24 (C++20 exercises; ADR-043) and PW-25 (13 more labs; ADR-044) and PW-26 (syscall allowlist and sanitizer mode; ADR-045) and PW-28 with PW-29 (Studio diagrams, ADR-046, and three silicon scenarios) and PW-30 (coding drills run against tests; ADR-047) and PW-31 (story bank; ADR-048). The owner must re-run the installer for these to reach the live
 site (§9, PW-01).
 
 **Production.** The app is live at https://learning.srv922449.hstgr.cloud. The owner installed it on

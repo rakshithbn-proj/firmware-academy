@@ -153,7 +153,7 @@ weighted content formula. Full per-criterion breakdown in
 | GitHub integration | **79 %** | 5.5 / 7 (57 % at audit; +PW-19 licence attribution, +PW-22 repository registry, partial) |
 | Coding labs | **93 %** | 6.5 / 7 (64 % at audit; +PW-23 code editor, +PW-24 C++, +PW-26 syscall allowlist) |
 | System Design Studio | **94 %** | 7.5 / 8 (75 % at audit; +PW-28 diagrams, +PW-29 silicon scenarios) |
-| Interview preparation | **75 %** | 6 / 8 |
+| Interview preparation | **88 %** | 7 / 8 (75 % at audit; +PW-30 coding drills run, +PW-31 story bank) |
 | Infrastructure and deployment | **55 %** | 5.5 / 10 (was 50 % at audit; +error logging, PW-04) |
 | Testing and security | **92 %** | 11 / 12 (88 % at audit; +PW-15 viewport and axe tests) |
 

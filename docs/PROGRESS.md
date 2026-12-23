@@ -590,6 +590,17 @@ check now waits up to 2 minutes.
 - Three semiconductor scenarios with worked numbers: post-silicon bring-up plan, power sequencing controller, and fuse and
   key provisioning at a contract manufacturer. 16 scenarios in total.
 
+### 2026-12-23 — PW-30, coding drills that run
+- Seven coding and DSA interview drills are answered in the code editor and run against hidden tests. The result is stored
+  and counts for half of the main score; code that fails a test can't pass, whatever the self-scores say (ADR-047).
+- Two new DSA drills: cleaning up a boot memory map, and ordering drivers by their dependencies.
+- The code blocks in the model answers are what CI runs, so a shown answer can't be wrong unnoticed. Thirteen altered solutions
+  were used to check the tests: ten of the eleven bugs were caught (the other two were valid alternatives), and the missed one (rounding) led to a stricter check.
+
+### 2026-12-23 — PW-31, story bank
+- `/interview/stories`: write your own STAR stories, see which of eight competencies they cover, and practise them against 24
+  questions with a timer and the lesson's six-point rating (ADR-048). Two new behavioural drills.
+
 ## Next up (backlog)
 
 - Applied drills for MISRA/static analysis, DO-254 and SOTIF, so those concepts reach "covered".

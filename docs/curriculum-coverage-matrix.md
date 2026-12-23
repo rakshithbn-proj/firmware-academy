@@ -7,7 +7,7 @@ This matrix tracks the concepts of the curriculum brief (areas A–H) rather tha
 **Status is computed, with a demanding bar.** ✅ **Covered**: a hand-written, verified lesson *and* applied practice (a coding exercise run against real gcc, or a timed interview drill with rubric and follow-ups). 🟡 **Partial**: lessons without applied practice, or a known shallowness noted in the row. ❌ **Gap**: no hand-written lesson yet.
 
 **Totals:** 85 concepts — 70 covered, 13 partial, 2 gaps.
-**Practice:** 35 coding exercises · 43 interview drills · 16 Design Studio scenarios.
+**Practice:** 35 coding exercises · 47 interview drills · 16 Design Studio scenarios.
 
 | Area | Concepts | ✅ | 🟡 | ❌ |
 |---|---|---|---|---|
@@ -150,7 +150,7 @@ This matrix tracks the concepts of the curriculum brief (areas A–H) rather tha
 | Category | Foundation | Intermediate | Advanced | Senior | Staff / Principal | Total |
 |---|---|---|---|---|---|---|
 | C/C++ coding | 1 | 1 | 2 | 1 | · | 5 |
-| Data structures and algorithms | · | 1 | 1 | 1 | · | 3 |
+| Data structures and algorithms | · | 2 | 2 | 1 | · | 5 |
 | Memory debugging | · | 1 | 1 | 1 | · | 3 |
 | Linux drivers | · | 1 | 1 | 1 | · | 3 |
 | Multithreading and memory ordering | 1 | 1 | · | 1 | · | 3 |
@@ -160,7 +160,7 @@ This matrix tracks the concepts of the curriculum brief (areas A–H) rather tha
 | System design | 1 | 1 | 1 | · | 1 | 4 |
 | Safety reviews | · | 1 | 2 | 2 | · | 5 |
 | Debugging | · | 2 | 2 | 1 | · | 5 |
-| Behavioural | · | 1 | · | 1 | 1 | 3 |
+| Behavioural | · | 1 | 1 | 2 | 1 | 5 |
 
 ## Role weights used by the readiness score
 

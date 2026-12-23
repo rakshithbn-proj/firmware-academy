@@ -88,20 +88,20 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | Evaluation rubrics | COMPLETE | Per-section rubric, self-assessment 0–2. Unit + E2E. |
 | Design feedback | PARTIAL | Key points shown after submit (works offline); AI review mock-verified only. |
 
-## Interview preparation — 6 / 8 = 75 %
+## Interview preparation — 7 / 8 = 88 % (75 % at audit; +PW-30, +PW-31)
 
-43 drills (132 follow-ups) across 12 categories (37 at audit; +6 automotive/avionics drills, PW-11); mock loops; readiness per role.
+47 drills across 12 categories (37 at audit; +6 PW-11, +2 PW-30, +2 PW-31); mock loops; readiness per role.
 
 | Feature | Status | Evidence / gap |
 |---|---|---|
-| Coding interviews | PARTIAL | 7 drills (coding 4, DSA 3) answered in prose; not executed in the runner. |
+| Coding interviews | COMPLETE | 10 drills (coding 5, DSA 5). The 7 whose answer is code run in the runner against hidden tests; the result counts for half of the main score and failing code can't pass (PW-30, ADR-047). The other 3 are code review and design comparison, answered in words. Integration `runner.test.ts`, `interview.test.ts`; E2E `interview.spec.ts`. |
 | Embedded systems interviews | COMPLETE | Architecture, RT scheduling, multithreading, memory-debugging drills (12) + interview lessons. |
 | Linux and driver interviews | PARTIAL | 3 drills only. |
 | GPU architecture interviews | PARTIAL | 3 drills only. |
 | Debugging interviews | COMPLETE | 6 drills (debugging + memory-debugging) + scenario lesson. |
 | System design interviews | COMPLETE | 3 drills + 16 Studio scenarios + 2 lessons. |
-| Behavioural and leadership | PARTIAL | 3 drills + 2 lessons; no personal STAR story bank. |
-| Readiness scoring | COMPLETE | `readiness.ts` per role, evidence-weighted. Unit (244 lines), integration, E2E. Inputs are self-scores. |
+| Behavioural and leadership | COMPLETE | 5 drills, 2 lessons and a personal story bank: STAR parts, competency coverage, writing hints, timed practice against 24 questions with a six-point self-rating (PW-31, ADR-048). Unit `stories.test.ts`, integration, E2E `stories.spec.ts`. |
+| Readiness scoring | COMPLETE | `readiness.ts` per role, evidence-weighted. Unit (244 lines), integration, E2E. Inputs are self-scores, and measured test results for the runnable drills. |
 
 ## Infrastructure and deployment — 5.5 / 10 = 55 %
 

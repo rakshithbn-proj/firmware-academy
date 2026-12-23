@@ -1,10 +1,11 @@
-// The interview drill bank (content in drill-bank-1.ts, drill-bank-2.ts and drill-bank-3.ts).
+// The interview drill bank (content in drill-bank-1.ts, drill-bank-2.ts, drill-bank-3.ts and drill-bank-4.ts).
 import { drillsPart1 } from "./drill-bank-1";
 import { drillsPart2 } from "./drill-bank-2";
 import { drillsPart3 } from "./drill-bank-3";
+import { drillsPart4 } from "./drill-bank-4";
 import type { Category, Drill } from "./drills";
 
-export const drills: Drill[] = [...drillsPart1, ...drillsPart2, ...drillsPart3];
+export const drills: Drill[] = [...drillsPart1, ...drillsPart2, ...drillsPart3, ...drillsPart4];
 
 const bySlug = new Map(drills.map((d) => [d.slug, d]));
 

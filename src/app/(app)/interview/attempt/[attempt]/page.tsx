@@ -3,15 +3,30 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Markdown } from "@/components/markdown";
 import { ActionButton } from "@/components/action-button";
+import { RunResult } from "@/components/run-result";
 import { PageHeader } from "@/components/ui";
+import { runnerConfigured } from "@/lib/db/queries/exercises";
 import { aiMode } from "@/lib/env";
-import { requestDrillFeedbackAction } from "../../actions";
+import { requestDrillFeedbackAction, testAttemptAction } from "../../actions";
 import { lessonTitles } from "@/lib/db/queries/curriculum";
 import { getDrillAttempt } from "@/lib/db/queries/interview";
 import { CATEGORY_TITLES, CONFIDENCE_LABELS, formatClock, LEVEL_TITLES, MODE_TITLES, SCORE_LABELS } from "@/lib/learning/drills";
 import { AnswerStep, DrillSelfScore, FollowUpStep } from "./workspace";
 
 export const metadata: Metadata = { title: "Interview drill" };
+
+/** The learner's submitted source, as plain text. */
+function Code({ text }: { text: string }) {
+  return (
+    <pre
+      className="my-2 max-h-96 overflow-auto rounded-lg bg-[var(--code-bg)] p-3 text-xs text-[var(--code-text)]"
+      tabIndex={0}
+      data-testid="your-code"
+    >
+      <code>{text || "(no code)"}</code>
+    </pre>
+  );
+}
 
 export default async function DrillAttemptPage({ params }: { params: Promise<{ attempt: string }> }) {
   const { attempt } = await params;
@@ -43,7 +58,13 @@ export default async function DrillAttemptPage({ params }: { params: Promise<{ a
       <>
         {header}
         {prompt}
-        <AnswerStep id={a.id} startedAt={a.startedAt.toISOString()} limitSec={a.limitSec} timed={timed} />
+        <AnswerStep
+          id={a.id}
+          startedAt={a.startedAt.toISOString()}
+          limitSec={a.limitSec}
+          timed={timed}
+          code={d.code && { starter: d.code.starter, runnerReady: runnerConfigured() }}
+        />
       </>
     );
   }
@@ -57,6 +78,7 @@ export default async function DrillAttemptPage({ params }: { params: Promise<{ a
           <div className="mt-2 text-sm">
             <Markdown className="text-sm">{d.prompt}</Markdown>
             <p className="mt-3 text-xs font-semibold tracking-wide text-muted uppercase">You answered</p>
+            {d.code && <Code text={a.code} />}
             <p className="whitespace-pre-wrap">{a.answer || "(blank)"}</p>
           </div>
         </details>
@@ -99,6 +121,11 @@ export default async function DrillAttemptPage({ params }: { params: Promise<{ a
               {a.score !== null ? `${Math.round(100 * a.score)}%` : "Rate below"}
             </p>
           </div>
+          {r.tests !== null && r.tests < 1 && (
+            <p className="text-sm text-danger" data-testid="tests-cap">
+              The code failed its tests: capped at 65 %, below a pass.
+            </p>
+          )}
           {r.criticalMiss && <p className="text-sm text-danger">A critical point was missed: capped at 50 %.</p>}
           {a.score !== null && a.confidence === 2 && a.score < 0.5 && (
             <p className="text-sm text-danger" data-testid="overconfident">
@@ -117,9 +144,26 @@ export default async function DrillAttemptPage({ params }: { params: Promise<{ a
       {!study && (
         <section className="card mb-4">
           <h2 className="font-semibold">Your answer</h2>
+          {d.code && <Code text={a.code} />}
           <p className="mt-2 text-sm whitespace-pre-wrap" data-testid="your-answer">
             {a.answer || "(blank)"}
           </p>
+        </section>
+      )}
+
+      {!study && d.code && (
+        <section className="mb-4 flex flex-col gap-2" data-testid="drill-tests">
+          <h2 className="font-semibold">Tests on your code</h2>
+          {a.testResult ? (
+            <RunResult result={a.testResult} />
+          ) : (
+            <div className="card flex flex-col gap-3 text-sm text-muted">
+              <p>The code was not run, so the score rests on your own rating.</p>
+              {a.score === null && runnerConfigured() && (
+                <ActionButton action={testAttemptAction} fields={{ id: String(a.id) }} label="Run the tests now" pendingLabel="Running…" testId="test-attempt" />
+              )}
+            </div>
+          )}
         </section>
       )}
 
@@ -237,6 +281,13 @@ export default async function DrillAttemptPage({ params }: { params: Promise<{ a
       <section className="card mb-6 text-sm">
         <h2 className="font-semibold">Learn it properly</h2>
         <ul className="mt-2 flex flex-col gap-1">
+          {d.category === "behavioural" && (
+            <li>
+              <Link href="/interview/stories" className="text-accent underline">
+                Your story bank
+              </Link>
+            </li>
+          )}
           {d.lessons.map((l) => (
             <li key={l}>
               <Link href={`/lessons/${l}`} className="text-accent underline">

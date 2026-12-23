@@ -1,5 +1,7 @@
+import { PASS } from "@/lib/learning/readiness";
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import type { DrillTestResult } from "@/lib/learning/drills";
 import { drills, getDrill } from "@/lib/learning/drill-bank";
 import {
   CATEGORIES,
@@ -11,6 +13,7 @@ import {
   formatClock,
   LEVELS,
   pickFollowUps,
+  FAILED_TESTS_CAP,
   scoreAttempt,
   timeLimitSec,
 } from "@/lib/learning/drills";
@@ -108,6 +111,20 @@ describe("attempt scoring", () => {
     const s = scoreAttempt(d, fu, { ...all(2), [crit.id]: 0 }, Object.fromEntries(fu.map((id) => [id, 2])));
     expect(s.criticalMiss).toBe(true);
     expect(s.overall).toBe(0.5);
+  });
+
+  it("counts the measured test result as half of the main part, and failing code can't pass (PW-30)", () => {
+    const run = (status: DrillTestResult["status"], passed: number, total: number) => ({ status, passed, total, output: "" });
+    const fus = (v: number) => Object.fromEntries(fu.map((id) => [id, v]));
+    expect(scoreAttempt(d, fu, all(2), fus(2), run("passed", 8, 8))).toMatchObject({ overall: 1, tests: 1 });
+    expect(scoreAttempt(d, fu, all(1), fus(2), run("passed", 8, 8)).overall).toBeCloseTo(0.6 * 0.75 + 0.4);
+    // Perfect self-scores don't help: 7 of 8 checks would be 96 %.
+    expect(scoreAttempt(d, fu, all(2), fus(2), run("failed", 7, 8)).overall).toBe(FAILED_TESTS_CAP);
+    expect(FAILED_TESTS_CAP).toBeLessThan(PASS);
+    // A crash gets nothing for the checks before it.
+    expect(scoreAttempt(d, fu, all(2), fus(0), run("runtime_error", 7, 7)).overall).toBeCloseTo(0.3);
+    // Never run (no runner): scored as before.
+    expect(scoreAttempt(d, fu, all(2), fus(2), null)).toMatchObject({ overall: 1, tests: null });
   });
 
   it("cleans scores and answers to known ids and valid values", () => {

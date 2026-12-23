@@ -3,17 +3,10 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { CodeEditor } from "@/components/code-editor";
 import { Icon } from "@/components/icons";
+import { RUN_STATUS_LABEL, RunResult } from "@/components/run-result";
 import { runExerciseAction, saveDraftAction, type RunOutcome } from "./actions";
 
 type Recent = { id: number; status: string; passed: number; total: number; at: string };
-
-const STATUS_LABEL: Record<string, string> = {
-  passed: "All tests passed",
-  failed: "Some tests failed",
-  compile_error: "Compile error",
-  runtime_error: "Crashed",
-  timeout: "Timed out",
-};
 
 export function Workspace({
   slug,
@@ -132,27 +125,7 @@ export function Workspace({
           {result.error}
         </p>
       )}
-      {result?.ok && (
-        <div
-          className={`card text-sm ${result.status === "passed" ? "border-accent" : "border-danger"}`}
-          role="status"
-          data-testid="run-result"
-        >
-          <p className="mb-2 font-semibold">
-            {STATUS_LABEL[result.status] ?? result.status}
-            {result.total > 0 && ` — ${result.passed}/${result.total} checks`}
-            {result.firstPass && " · +30 XP"}
-          </p>
-          <pre className="max-h-72 overflow-auto rounded-lg bg-surface-2 p-2 text-xs whitespace-pre-wrap">
-            {result.output.split("\n").map((line, i) => (
-              <span key={i} className={line.startsWith("PASS") ? "text-accent" : line.startsWith("FAIL") ? "text-danger" : ""}>
-                {line}
-                {"\n"}
-              </span>
-            ))}
-          </pre>
-        </div>
-      )}
+      {result?.ok && <RunResult result={result} note={result.firstPass ? " · +30 XP" : undefined} />}
 
       <div className="card text-sm">
         <div className="flex items-center justify-between">
@@ -202,7 +175,7 @@ export function Workspace({
             {recent.map((r) => (
               <li key={r.id}>
                 {new Date(r.at).toLocaleString("en", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })} —{" "}
-                {STATUS_LABEL[r.status] ?? r.status}
+                {RUN_STATUS_LABEL[r.status] ?? r.status}
                 {r.total ? ` (${r.passed}/${r.total})` : ""}
               </li>
             ))}

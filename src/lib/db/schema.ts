@@ -1,4 +1,6 @@
 import { sql } from "drizzle-orm";
+import type { DrillTestResult } from "../learning/drills";
+import type { CompetencyId } from "../learning/stories";
 import {
   boolean,
   uniqueIndex,
@@ -412,6 +414,9 @@ export const drillAttempts = pgTable(
     /** Follow-ups drawn for this attempt (hidden until the main answer is submitted). */
     followUpIds: jsonb("follow_up_ids").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
     answer: text("answer").notNull().default(""),
+    /** Submitted code of a runnable drill (PW-30) and what the runner reported for it (null: it never ran). */
+    code: text("code").notNull().default(""),
+    testResult: jsonb("test_result").$type<DrillTestResult>(),
     followUpAnswers: jsonb("follow_up_answers").$type<Record<string, string>>().notNull().default(sql`'{}'::jsonb`),
     /** Given before the reveal: 0 guess, 1 unsure, 2 sure. */
     confidence: integer("confidence"),
@@ -430,6 +435,35 @@ export const drillAttempts = pgTable(
   },
   (t) => [index("drill_attempt_slug_idx").on(t.drillSlug), index("drill_attempt_started_idx").on(t.startedAt), index("drill_attempt_sim_idx").on(t.simulationId)],
 );
+
+export const storyScope = pgEnum("story_scope", ["component", "team", "cross-team"]);
+
+/** The learner's own behavioural-interview stories (PW-31). Never sent to the AI (ADR-048). */
+export const stories = pgTable("story", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull().default(""),
+  scope: storyScope("scope").notNull().default("component"),
+  /** Competency ids from src/lib/learning/stories.ts. */
+  competencies: jsonb("competencies").$type<CompetencyId[]>().notNull().default(sql`'[]'::jsonb`),
+  situation: text("situation").notNull().default(""),
+  task: text("task").notNull().default(""),
+  action: text("action").notNull().default(""),
+  result: text("result").notNull().default(""),
+  learning: text("learning").notNull().default(""),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+/** One rehearsal of a behavioural question, rated by the learner on six criteria (0–2 each). */
+export const storyPractice = pgTable("story_practice", {
+  id: serial("id").primaryKey(),
+  questionId: text("question_id").notNull(),
+  storyId: integer("story_id").references(() => stories.id, { onDelete: "set null" }),
+  seconds: integer("seconds").notNull(),
+  scores: jsonb("scores").$type<Record<string, number>>().notNull(),
+  points: integer("points").notNull(),
+  createdAt: createdAt(),
+});
 
 /** The learner's 90-day plan (the newest row is the active one). */
 export const studyPlans = pgTable("study_plan", {

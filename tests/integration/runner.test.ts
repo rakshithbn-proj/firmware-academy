@@ -4,6 +4,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { seedExercises } from "@/lib/db/seed/exercises-content";
+import { drills } from "@/lib/learning/drill-bank";
+import { referenceCode } from "@/lib/learning/drills";
 import { parseResults, runJob } from "../../runner/lib.mjs";
 
 type Job = { status: string; passed: number; total: number; output: string };
@@ -33,6 +35,23 @@ describe("exercise bank against the real compiler", () => {
       const st = await run({ code: e.starter, tests: e.tests, language: e.language });
       expect(st.status, st.output).toBe("failed");
       expect(st.passed).toBeLessThan(st.total);
+    }, 30_000);
+  }
+});
+
+describe("runnable interview drills against the real compiler (PW-30)", () => {
+  for (const d of drills.filter((x) => x.code)) {
+    it(`${d.slug}: the model answer passes as shown, the starter compiles and fails`, async () => {
+      const { starter, tests } = d.code!;
+      const names = [...tests.matchAll(/CHECK(?:_EQ)?\("([^"]+)"/g)].map((m) => m[1]);
+      expect(new Set(names).size).toBe(names.length);
+      const sol = await run({ code: referenceCode(d), tests });
+      expect(sol, sol.output).toMatchObject({ status: "passed", total: names.length });
+      expect(sol.output).not.toMatch(/warning:/);
+      const clean = await run({ code: referenceCode(d), tests, sanitize: true });
+      expect(clean, clean.output).toMatchObject({ status: "passed", total: names.length });
+      const st = await run({ code: starter, tests });
+      expect(st.status, st.output).toBe("failed");
     }, 30_000);
   }
 });

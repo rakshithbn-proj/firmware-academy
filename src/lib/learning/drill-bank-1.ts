@@ -1,5 +1,14 @@
 // Drill bank, part 1: coding, DSA, memory debugging, Linux drivers, multithreading, architecture.
 // Every factual claim here is taught (with sources or verified code) in the lessons each drill links.
+import {
+  bitmapAllocCode,
+  blockPoolCode,
+  fixedPointPiCode,
+  initOrderCode,
+  mergeRegionsCode,
+  registerFieldCode,
+  ringBufferCode,
+} from "./drill-code";
 import type { Drill } from "./drills";
 
 export const drillsPart1: Drill[] = [
@@ -12,7 +21,7 @@ export const drillsPart1: Drill[] = [
     minutes: 8,
     prompt: `A peripheral has a 32-bit control register at \`0x40021000\`. Bits 7:4 are a 4-bit \`MODE\` field, bit 31 is \`EN\`.
 
-Write C to (1) read \`MODE\`, (2) set \`MODE\` to a new value without disturbing other bits, and (3) set \`EN\`. Explain every keyword and cast you use.`,
+Write C to (1) read \`MODE\`, (2) set \`MODE\` to a new value without disturbing other bits, and (3) set \`EN\`. The functions get the register's address, so they can be tested on a host. Explain every keyword and cast you use, and show how the driver would name the real register.`,
     rubric: [
       { id: "volatile", label: "Accesses through a `volatile uint32_t *` (or equivalent) and explains why", critical: true },
       { id: "rmw", label: "Read-modify-write: clear the field with a mask, then OR the shifted, masked value", critical: true },
@@ -22,18 +31,18 @@ Write C to (1) read \`MODE\`, (2) set \`MODE\` to a new value without disturbing
     ],
     modelAnswer: `\`\`\`c
 #include <stdint.h>
-#define CTRL        (*(volatile uint32_t *)0x40021000u)
+#define CTRL        ((volatile uint32_t *)0x40021000u)   /* mode_set(CTRL, 5) */
 #define MODE_SHIFT  4u
 #define MODE_MASK   (0xFu << MODE_SHIFT)
 #define EN          (1u << 31)
 
-static inline uint32_t mode_get(void) { return (CTRL & MODE_MASK) >> MODE_SHIFT; }
-static inline void mode_set(uint32_t m) {
-    uint32_t v = CTRL;                  /* one read */
+uint32_t mode_get(volatile const uint32_t *ctrl) { return (*ctrl & MODE_MASK) >> MODE_SHIFT; }
+void mode_set(volatile uint32_t *ctrl, uint32_t m) {
+    uint32_t v = *ctrl;                 /* one read */
     v = (v & ~MODE_MASK) | ((m << MODE_SHIFT) & MODE_MASK);
-    CTRL = v;                           /* one write */
+    *ctrl = v;                          /* one write */
 }
-static inline void enable(void) { CTRL |= EN; }
+void enable(volatile uint32_t *ctrl) { *ctrl |= EN; }
 \`\`\`
 
 - \`volatile\` tells the compiler every access is observable, so it must not cache, merge or drop reads and writes. It does **not** order accesses against other cores or DMA, and it does not make them atomic.
@@ -42,7 +51,7 @@ static inline void enable(void) { CTRL |= EN; }
 - The read-modify-write is three steps. If an ISR also writes \`CTRL\`, mask interrupts around it, or use the hardware's set/clear registers or bit-banding where available.`,
     pitfalls: [
       "Forgetting `volatile`, then wondering why a polling loop compiles to an infinite loop",
-      "Writing `CTRL = m << 4;`, which wipes every other field",
+      "Writing `*ctrl = m << 4;`, which wipes every other field",
       "Using `1 << 31`, which is undefined behaviour with a 32-bit signed int",
       "Claiming `volatile` gives atomicity or inter-core ordering",
     ],
@@ -67,7 +76,7 @@ static inline void enable(void) { CTRL |= EN; }
       },
       {
         id: "order",
-        question: "You write a DMA descriptor in normal RAM, then set `EN` to start the DMA. Is `volatile` on `CTRL` enough to guarantee the device sees the descriptor first?",
+        question: "You write a DMA descriptor in normal RAM, then set `EN` to start the DMA. Is a `volatile` control register enough to guarantee the device sees the descriptor first?",
         keyPoints: [
           "No: volatile orders only volatile accesses as seen by the compiler; the descriptor is a normal store",
           "A barrier is needed (e.g. `__DMB()`/`DSB` on Arm, `wmb()` in Linux) before the doorbell write",
@@ -76,6 +85,7 @@ static inline void enable(void) { CTRL |= EN; }
       },
     ],
     lessons: ["bit-manipulation", "volatile-and-mmio", "integer-types-and-promotion"],
+    code: registerFieldCode,
   },
   {
     slug: "integer-promotion-review",
@@ -156,7 +166,7 @@ Catching them: \`-Wall -Wextra -Wconversion -Wsign-compare\`, UBSan (\`-fsanitiz
     category: "coding",
     level: "intermediate",
     minutes: 15,
-    prompt: `Write a single-producer single-consumer byte ring buffer for an ISR (producer) and the main loop (consumer) on a single-core Cortex-M. API: \`bool rb_put(rb_t *, uint8_t)\` and \`bool rb_get(rb_t *, uint8_t *)\`. Capacity is a power of two. No locks and no disabling interrupts.
+    prompt: `Write a single-producer single-consumer byte ring buffer for an ISR (producer) and the main loop (consumer) on a single-core Cortex-M. API: \`bool rb_put(rb_t *, uint8_t)\` and \`bool rb_get(rb_t *, uint8_t *)\`. Capacity is 256 bytes, and an \`rb_t\` that is all zeros is empty. No locks and no disabling interrupts.
 
 Explain how you distinguish full from empty and why the code is safe without a lock.`,
     rubric: [
@@ -233,6 +243,7 @@ bool rb_get(rb_t *r, uint8_t *out) {
       },
     ],
     lessons: ["lock-free-programming", "memory-model-and-atomics", "queues-and-semaphores"],
+    code: ringBufferCode,
   },
 
   {
@@ -241,7 +252,7 @@ bool rb_get(rb_t *r, uint8_t *out) {
     category: "coding",
     level: "senior",
     minutes: 15,
-    prompt: `A motor controller on a Cortex-M0+ (no FPU) needs a PI current loop. Inputs and output are Q15 (\`int16_t\`, −1.0 to just under +1.0); gains \`kp\` and \`ki\` are Q15. Write \`int16_t pi_step(pi_q15 *c, int16_t setpoint, int16_t meas)\` with output saturation and integrator anti-windup. Explain every width and rounding choice.`,
+    prompt: `A motor controller on a Cortex-M0+ (no FPU) needs a PI current loop. Inputs and output are Q15 (\`int16_t\`, −1.0 to just under +1.0); gains \`kp\` and \`ki\` are Q15 and not negative. Write \`int16_t pi_step(pi_q15 *c, int16_t setpoint, int16_t meas)\` with output saturation and integrator anti-windup. Explain every width and rounding choice.`,
     rubric: [
       { id: "error-width", label: "Computes the error in 32 bits: setpoint − meas spans ±65534, which overflows int16_t", critical: true },
       { id: "products", label: "Q15 × Q15 products in a wider type, shifted by 15 back to Q15, with rounding (add 1 << 14) rather than truncation" },
@@ -313,6 +324,7 @@ int16_t pi_step(pi_q15 *c, int16_t setpoint, int16_t meas) {
       },
     ],
     lessons: ["fixed-and-floating-point", "integer-types-and-promotion", "timers-and-pwm"],
+    code: fixedPointPiCode,
   },
 
   // ─── Data structures and algorithms ────────────────────────────────────────
@@ -322,7 +334,7 @@ int16_t pi_step(pi_q15 *c, int16_t setpoint, int16_t meas) {
     category: "dsa",
     level: "intermediate",
     minutes: 15,
-    prompt: `Safety rules forbid \`malloc\` after initialisation. Design an allocator for 64 message buffers of 128 bytes each with O(1) allocate and free. Write \`pool_init\`, \`pool_alloc\`, \`pool_free\`, and say how you would detect a double free.`,
+    prompt: `Safety rules forbid \`malloc\` after initialisation. Design an allocator for 64 message buffers of 128 bytes each with O(1) allocate and free. Write \`pool_init\`, \`pool_alloc\` (NULL when empty) and \`pool_free\` (0 on success, negative for a pointer it must refuse), and say how you detect a double free.`,
     rubric: [
       { id: "freelist", label: "Intrusive free list: the link pointer is stored inside each free block, so no extra memory", critical: true },
       { id: "o1", label: "Alloc pops and free pushes the list head: O(1), deterministic time" },
@@ -402,6 +414,7 @@ O(1) both ways with no fragmentation. Worst-case time is constant, which matters
       },
     ],
     lessons: ["cpp-without-heap-or-exceptions", "pointers-and-memory-layout", "memory-corruption-debugging"],
+    code: blockPoolCode,
   },
   {
     slug: "timer-management",
@@ -469,7 +482,7 @@ That is the Linux kernel's choice for \`timer_list\`: the timer wheel trades pre
     category: "dsa",
     level: "senior",
     minutes: 15,
-    prompt: `A DMA engine needs physically contiguous runs of 4 KB pages from a 64 MB carve-out (16,384 pages). Write \`int alloc_run(uint64_t *map, unsigned nwords, unsigned npages)\` returning the first page of a free run of \`npages\` (0 bits are free) or −1. Then discuss complexity, fragmentation, and how you would make it fast.`,
+    prompt: `A DMA engine needs physically contiguous runs of 4 KB pages from a 64 MB carve-out (16,384 pages). Write \`int alloc_run(uint64_t *map, unsigned nwords, unsigned npages)\` which finds the lowest free run of \`npages\` pages (0 bits are free, \`npages\` ≥ 1), marks it used and returns its first page, or −1. Then discuss complexity, fragmentation, and how you would make it fast.`,
     rubric: [
       { id: "correct", label: "Correct first-fit scan that handles runs crossing word boundaries", critical: true },
       { id: "wordskip", label: "Skips full words (all ones) in one step; uses count-trailing-zeros (__builtin_ctzll) to jump", critical: true },
@@ -537,6 +550,180 @@ First-fit fragments: after random frees, a free total of 8 MB may contain no 1 M
       },
     ],
     lessons: ["bit-manipulation", "iommu-and-dma-remapping", "linux-dma-api"],
+    code: bitmapAllocCode,
+  },
+  {
+    slug: "merge-memory-regions",
+    title: "Clean up a boot memory map",
+    category: "dsa",
+    level: "advanced",
+    minutes: 15,
+    prompt: `Early boot code collects memory regions from several tables. They arrive unsorted and may overlap, touch or be empty, and one may end exactly at the top of the 64-bit address space. Write
+
+\`\`\`c
+struct region { uint64_t base, size; };
+unsigned merge_regions(struct region *r, unsigned n);
+\`\`\`
+
+which rewrites the array in place as sorted, disjoint regions with a gap between any two (regions that touch become one), drops empty ones and returns the new count. There is no allocator and little stack yet; \`n\` is at most 64. A region never wraps past the top, and together they never cover the whole space. State the complexity and defend your choice of sort.`,
+    rubric: [
+      { id: "sweep", label: "Sort by base, then one pass that extends the last output region or starts a new one", critical: true },
+      { id: "overflow", label: "Avoids `base + size`, which wraps to 0 for a region ending at the top; compares inclusive last addresses instead", critical: true },
+      { id: "contained", label: "Handles a region fully inside the previous one (takes the maximum end, never shrinks)" },
+      { id: "sort", label: "Justifies the sort: insertion sort is in place, needs no recursion and is fine for 64 entries; O(n²) worst case, the merge itself is O(n)" },
+      { id: "test", label: "Names tests: touching, contained, empty, top of address space, random maps compared with a bitmap" },
+    ],
+    modelAnswer: `\`\`\`c
+#include <stdint.h>
+struct region { uint64_t base, size; };
+
+unsigned merge_regions(struct region *r, unsigned n) {
+    unsigned k = 0;
+    for (unsigned i = 0; i < n; i++)             /* drop empty regions */
+        if (r[i].size) r[k++] = r[i];
+    n = k;
+    for (unsigned i = 1; i < n; i++) {           /* insertion sort by base */
+        struct region x = r[i];
+        unsigned j = i;
+        for (; j > 0 && r[j - 1].base > x.base; j--) r[j] = r[j - 1];
+        r[j] = x;
+    }
+    k = 0;
+    for (unsigned i = 0; i < n; i++) {
+        uint64_t last = r[i].base + (r[i].size - 1);            /* inclusive: can't wrap */
+        if (k > 0) {
+            struct region *p = &r[k - 1];
+            uint64_t plast = p->base + (p->size - 1);
+            if (plast == UINT64_MAX || r[i].base <= plast + 1) {  /* overlaps or touches */
+                if (last > plast) p->size = last - p->base + 1;
+                continue;
+            }
+        }
+        r[k++] = r[i];
+    }
+    return k;
+}
+\`\`\`
+
+After sorting by base, a region can only overlap or touch the last region written, so one pass is enough. The output index never passes the input index, so working in place is safe.
+
+**The trap is the end address.** A region at \`0xFFFF_FFFF_FFFF_F000\` of size \`0x1000\` has \`base + size == 0\`, and a comparison with that end silently drops or duplicates memory. Inclusive last addresses can't wrap for a region that isn't empty. The one remaining \`+ 1\` is guarded by the \`UINT64_MAX\` test.
+
+**Cost.** Insertion sort is O(n²), at most about 2,000 moves for 64 entries, and close to O(n) for the nearly sorted tables firmware produces. It needs no recursion and no second array. For thousands of regions, heapsort keeps both properties at O(n log n).`,
+    pitfalls: [
+      "Comparing `base + size`, which wraps for the topmost region",
+      "Setting the end to that of the later region, which shrinks the result when it was contained in the earlier one",
+      "Calling the library's `qsort`, which may recurse or allocate, before there is a heap",
+    ],
+    followUps: [
+      {
+        id: "types",
+        question: "Regions now carry a type: usable or reserved. Reserved must win where they overlap. What changes?",
+        keyPoints: [
+          "Merge only regions of the same type; an overlap splits a usable region into up to two pieces",
+          "The output can have more entries than the input, so the array needs spare capacity or a separate output",
+          "Simple approach: merge each type on its own, then subtract the reserved list from the usable list in one sweep",
+        ],
+      },
+      {
+        id: "pages",
+        question: "The page allocator wants whole 4 KB pages. How do you round usable and reserved regions?",
+        keyPoints: [
+          "Usable regions shrink: base rounded up, end rounded down; a region may vanish",
+          "Reserved regions grow: base rounded down, end rounded up",
+          "Round before the final merge, because rounding can create new contacts and overlaps",
+        ],
+      },
+      {
+        id: "mpu",
+        question: "The merged list has to be programmed into an MPU with 8 regions, and there are 11. What are your options?",
+        keyPoints: [
+          "Merge neighbours with the same attributes, or with attributes that can safely be the stricter of the two",
+          "Use a background region plus exceptions, where higher-numbered regions take priority (Armv7-M), or subregion disable bits",
+          "Fail at boot rather than leave memory unprotected; better, change the linker layout so that fewer regions are needed",
+        ],
+      },
+    ],
+    lessons: ["systems-data-structures", "integer-types-and-promotion", "memory-map-and-buses"],
+    code: mergeRegionsCode,
+  },
+  {
+    slug: "driver-init-order",
+    title: "Order drivers by their dependencies",
+    category: "dsa",
+    level: "intermediate",
+    minutes: 12,
+    prompt: `A firmware image has up to 64 drivers. Bit \`j\` of \`dep[i]\` is set if driver \`i\` needs driver \`j\` to be initialised first. Write
+
+\`\`\`c
+int init_order(const uint64_t *dep, unsigned n, uint8_t *order);
+\`\`\`
+
+which fills \`order\` with a valid sequence and returns 0, or returns −1 if there is none. When several drivers are ready, take the lowest number, so the order never changes between builds. Name the algorithm, give its complexity, and say what the firmware should do on −1.`,
+    rubric: [
+      { id: "topo", label: "Topological sort (Kahn): repeatedly take a driver whose dependencies are all done", critical: true },
+      { id: "cycle", label: "Detects a cycle: drivers remain but none is ready; includes a driver that needs itself or one that doesn't exist", critical: true },
+      { id: "bitmask", label: "Uses the bit masks: ready means `(dep[i] & ~done) == 0`, one operation per driver" },
+      { id: "shift", label: "Shifts a 64-bit one (`1ull << i`); `1 << i` is undefined from bit 31 upwards" },
+      { id: "policy", label: "Policy for −1: catch it at build time; at run time report the drivers involved, start only what is safe" },
+    ],
+    modelAnswer: `\`\`\`c
+#include <stdint.h>
+
+int init_order(const uint64_t *dep, unsigned n, uint8_t *order) {
+    uint64_t done = 0;
+    for (unsigned k = 0; k < n; k++) {
+        unsigned i = 0;
+        while (i < n && (((done >> i) & 1) || (dep[i] & ~done))) i++;  /* done already, or not ready */
+        if (i == n) return -1;                                         /* none is ready: a cycle */
+        order[k] = (uint8_t)i;
+        done |= 1ull << i;
+    }
+    return 0;
+}
+\`\`\`
+
+This is Kahn's topological sort with sets as bit masks. Each round scans for the lowest driver that isn't done and has no missing dependency. If a round finds none, the remaining drivers wait for each other, or for a driver that doesn't exist.
+
+**Cost.** n rounds of at most n checks: 64 × 64 = 4,096 steps, a few tens of microseconds on a Cortex-M at boot, with no memory beyond one mask. For thousands of nodes, use adjacency lists with in-degree counts and a queue: O(V + E), or a heap in place of the queue to keep the lowest-first rule.
+
+**On −1.** The dependency table is fixed at build time, so check it there and fail the build. If it can depend on the hardware, log which drivers are left (\`~done\`), start the ones that were ordered, and enter a degraded mode instead of hanging.`,
+    pitfalls: [
+      "Looping forever when no driver is ready",
+      "Using `1 << i` for up to 64 drivers",
+      "Recursive depth-first search without a visited state, which never returns on a cycle",
+    ],
+    followUps: [
+      {
+        id: "parallel",
+        question: "Some drivers take 50 ms to initialise, and you have two cores. How do you shorten the boot?",
+        keyPoints: [
+          "Start every ready driver as soon as a core is free, not in one fixed sequence",
+          "The limit is the longest dependency chain (critical path), whatever the number of cores",
+          "Prefer the driver with the longest remaining path; split waiting from work so one core can overlap hardware delays",
+        ],
+      },
+      {
+        id: "defer",
+        question: "Linux has no table like this for device drivers. How does it cope with a missing dependency?",
+        keyPoints: [
+          "A probe that finds a resource missing returns `-EPROBE_DEFER`; the driver core retries it after other drivers have bound",
+          "Device links (`fw_devlink`) derived from firmware tables order suppliers before consumers and avoid many of the retries",
+          "A dependency that never appears leaves the device in the deferred list, visible in debugfs `devices_deferred`",
+        ],
+      },
+      {
+        id: "shutdown",
+        question: "What order do you use for shutdown or suspend, and why?",
+        keyPoints: [
+          "The reverse of the initialisation order: consumers stop before the services they use",
+          "Reversing the actual sequence is safer than sorting again",
+          "If initialisation failed halfway, undo only the drivers that were started",
+        ],
+      },
+    ],
+    lessons: ["systems-data-structures", "bit-manipulation", "platform-drivers"],
+    code: initOrderCode,
   },
 
   // ─── Memory debugging ──────────────────────────────────────────────────────
