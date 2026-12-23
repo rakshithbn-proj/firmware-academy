@@ -448,3 +448,13 @@ Code shown in the source explorer and quoted in source lessons now carries attri
 - **The language is a column on `exercise`** (default `c`), read by the server from the database. The runner takes
   an optional `language` and rejects unknown values; without one it compiles C, as before.
 - **Cost:** a larger runner image. The limits per job are unchanged.
+
+## ADR-044 — Labs simulate hardware, kernels and interrupts in the harness (PW-25)
+- **Host-testable logic.** Kernel, GIC, GPU and trace labs run as ordinary C against small models in the harness.
+  They teach the logic (order of cleanup, grace periods, wrap-safe numbers), not the build environment; real
+  modules need QEMU (PW-27).
+- **Concurrency without threads.** The sandbox allows one process (`RLIMIT_NPROC`), and real races would make
+  tests flaky. `fix-isr-races` makes every shared access a harness call and tries an interrupt after each one,
+  so a race fails on every run.
+- **Find-the-bug labs** start from plausible shipped code and a bug report. The starter still has to fail its checks
+  without crashing: overruns land in a canary area the harness owns.

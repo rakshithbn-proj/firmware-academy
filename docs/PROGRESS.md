@@ -62,7 +62,7 @@ Status legend: ✅ done · 🚧 in progress · ⏳ pending · ⛔ blocked (needs
 | **Total** | **136 / 136** | |
 
 Concept coverage (`docs/curriculum-coverage-matrix.md`): 83 interview concepts, 60 covered, 21 partial,
-2 gaps. Practice: 22 coding exercises, 37 interview drills, 13 Design Studio scenarios. Planned lessons
+2 gaps. Practice: 35 coding exercises, 37 interview drills, 13 Design Studio scenarios. Planned lessons
 show their outline and say so; with an API key they can be generated on demand (labelled AI-written,
 not counted).
 
@@ -571,6 +571,12 @@ check now waits up to 2 minutes.
   channel, delegate. Every solution passes without warnings and also under ASan/UBSan with
   `-Wpedantic -Wconversion`; every starter compiles and fails.
 - The C++ object model concept is no longer marked shallow in the concept map.
+
+### 2026-12-23 — PW-25, more coding labs
+- 13 new C labs (35 exercises in total). Every technical track now has at least two and Embedded Linux has four;
+  a unit test enforces it. GIC, RCU, trace, and state-machine concepts now have applied practice.
+- Every solution passes without warnings and under ASan/UBSan; every starter compiles and fails.
+- The integration test caught one wrong harness (a simulated clock that started after its own overflow).
 
 ## Next up (backlog)
 

@@ -95,7 +95,7 @@ export const AREAS: Area[] = [
       {
         topic: "GIC (distributor, redistributors, LPIs)",
         lessons: ["gic-interrupt-controller"],
-        todo: "no applied drill or exercise yet (GIC bring-up logic could be a host-testable exercise)",
+        practice: ["gic-acknowledge-eoi"],
       },
       {
         topic: "MMU, page tables, TLB; MPU",
@@ -142,12 +142,12 @@ export const AREAS: Area[] = [
       {
         topic: "Modules, character, platform drivers, driver model",
         lessons: ["kernel-modules-basics", "character-device-drivers", "platform-drivers", "linux-device-model"],
-        practice: ["platform-probe"],
+        practice: ["platform-probe", "linux-chardev-rw"],
       },
       {
         topic: "Device tree, devm resources, probe deferral",
         lessons: ["device-tree-fundamentals", "devm-managed-resources"],
-        practice: ["platform-probe"],
+        practice: ["platform-probe", "linux-devm-unwind", "linux-of-match"],
       },
       {
         topic: "Interrupts, threaded IRQs, workqueues, timers",
@@ -168,7 +168,7 @@ export const AREAS: Area[] = [
       {
         topic: "RCU internals",
         lessons: ["rcu-in-depth", "kernel-locking", "coherence-and-barriers"],
-        todo: "no applied drill or exercise yet",
+        practice: ["linux-rcu-grace-period"],
       },
       { topic: "Power management (runtime PM, suspend)", lessons: ["linux-power-management"], practice: ["platform-probe"] },
       {
@@ -210,7 +210,7 @@ export const AREAS: Area[] = [
         lessons: ["gpu-command-submission", "gpu-memory-management"],
         practice: ["gpu-hang-recovery"],
       },
-      { topic: "Fences, CPU–GPU synchronisation, hang recovery", lessons: ["gpu-sync-and-recovery"], practice: ["gpu-hang-recovery"] },
+      { topic: "Fences, CPU–GPU synchronisation, hang recovery", lessons: ["gpu-sync-and-recovery"], practice: ["gpu-hang-recovery", "gpu-fence-timeline"] },
       {
         topic: "GPU microcontrollers and firmware responsibilities",
         lessons: ["gpu-microcontrollers", "gpu-subsystem-architecture"],
@@ -247,12 +247,12 @@ export const AREAS: Area[] = [
       {
         topic: "Stack, heap, use-after-free corruption",
         lessons: ["memory-corruption-debugging", "hardfault-analysis"],
-        practice: ["corrupted-global", "rtos-stack-overflow", "dma-use-after-free"],
+        practice: ["corrupted-global", "rtos-stack-overflow", "dma-use-after-free", "fix-frame-parser"],
       },
       {
         topic: "Races and deadlocks (TSan, lockdep)",
         lessons: ["concurrency-bug-debugging"],
-        practice: ["lock-free-queue-review", "nested-critical-sections"],
+        practice: ["lock-free-queue-review", "nested-critical-sections", "fix-isr-races"],
       },
       { topic: "Profiling, PMU counters, flame graphs", lessons: ["performance-profiling"], practice: ["perf-regression"] },
       {
@@ -270,7 +270,7 @@ export const AREAS: Area[] = [
         lessons: ["boot-failure-debugging", "watchdogs", "debugging-methodology"],
         practice: ["intermittent-boot"],
       },
-      { topic: "Trace (ETM/ITM, CoreSight)", lessons: ["hw-sw-co-debugging"], todo: "no applied drill yet (e.g. decode an ITM capture)" },
+      { topic: "Trace (ETM/ITM, CoreSight)", lessons: ["hw-sw-co-debugging"], practice: ["itm-trace-decode"] },
     ],
   },
   {
@@ -290,7 +290,7 @@ export const AREAS: Area[] = [
       {
         topic: "WCET, cyclic executives, multicore interference",
         lessons: ["deterministic-scheduling-wcet", "arinc-653-partitioning"],
-        practice: ["multicore-interference"],
+        practice: ["multicore-interference", "cyclic-schedule-check", "arinc653-partition-window"],
       },
       {
         topic: "Redundancy, voting, fault detection and isolation",
@@ -349,7 +349,7 @@ export const AREAS: Area[] = [
       {
         topic: "Event-driven and state-machine architecture",
         lessons: ["event-driven-architecture", "state-machines"],
-        shallow: "no applied drill",
+        practice: ["button-state-machine"],
       },
       {
         topic: "Scenario practice (FMS, autoland, FBW, ADAS, BMS, gateway, autonomy, GPU)",
@@ -378,7 +378,7 @@ export const AREAS: Area[] = [
         lessons: ["safety-analysis", "arp4754a-arp4761"],
         practice: ["fbw-computer-architecture"],
       },
-      { topic: "Throughput, bandwidth, Little's law, queueing", lessons: ["performance-math"], practice: ["perf-regression"] },
+      { topic: "Throughput, bandwidth, Little's law, queueing", lessons: ["performance-math"], practice: ["perf-regression", "latency-histogram"] },
       {
         topic: "Algorithmic complexity for embedded data structures",
         lessons: ["performance-math", "systems-data-structures"],
