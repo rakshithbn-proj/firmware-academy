@@ -627,6 +627,11 @@ check now waits up to 2 minutes.
   Outdated counts and file paths are gone. A dated "Current stage" table lists what is done and what is waiting. No app changes.
 - Direction from the owner: less time, more impact, mostly on a phone; open to all five role families, within three months. Proposed next: a 10-minute interviewer (not built).
 
+### 2026-12-23 — Skills and hooks for Claude Code sessions
+- Added the skills `ponytail`, `socratic-tutor` and `frontend-design`, and three hooks: prepare the session, scan for secrets before a commit,
+  lint and typecheck before finishing (ADR-052). No app changes.
+- Each hook was run by hand, passing and failing: a broken set-up script, a type error and a fake API key.
+
 ## Next up (backlog)
 
 - A QEMU-based kernel-module lab in the runner (the biggest practical-experience gap).
