@@ -29,7 +29,7 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | Lessons and learning objectives | COMPLETE | 136 hand-written lessons (all of them, since PW-08); objectives per lesson in `seed/curriculum/*.ts`. `tests/unit/curriculum.test.ts`. |
 | MCQs | COMPLETE | 136 checks, 722 questions; shuffled per attempt; pass ≥ 80 % completes. E2E `quiz.spec.ts`. |
 | Answer explanations | COMPLETE | Every question has an explanation (enforced by unit test); shown in review. |
-| Coding exercises | COMPLETE | 35 exercises (29 C, 6 C++20). At least two per technical track, four for Embedded Linux (PW-25), enforced by `tests/unit/exercise-bank.test.ts`. The Interview track practises through drills. |
+| Coding exercises | COMPLETE | 43 exercises (37 C, 6 C++20). At least two per technical track, eight for Embedded Linux (PW-25, then eight driver and protocol labs), enforced by `tests/unit/exercise-bank.test.ts`. The Interview track practises through drills. |
 | Progress persistence | COMPLETE | `lesson_progress`, `quiz_attempt`, XP, activity days. Integration + E2E. |
 | Exact resume position | COMPLETE | `/api/reading` stores scroll anchor; E2E "a lesson reopens exactly where reading stopped". |
 | Notes and bookmarks | COMPLETE | Lesson + general notes, anchored bookmarks, history. E2E `platform.spec.ts`. |
@@ -68,7 +68,7 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | Feature | Status | Evidence / gap |
 |---|---|---|
 | Code editor (Monaco requested) | COMPLETE | CodeMirror 6 instead of Monaco, which does not support mobile browsers (PW-23, ADR-042); plain-text fallback. E2E `platform.spec.ts`. |
-| C/C++ exercises | COMPLETE | 29 C and 6 C++20 exercises. C++: RAII, fixed-capacity container, typed registers, result type, move-only handle, delegate (PW-24, ADR-043). Integration `runner.test.ts`, E2E `platform.spec.ts`. |
+| C/C++ exercises | COMPLETE | 37 C and 6 C++20 exercises. C++: RAII, fixed-capacity container, typed registers, result type, move-only handle, delegate (PW-24, ADR-043). Integration `runner.test.ts`, E2E `platform.spec.ts`. |
 | Compiler integration | PARTIAL | gcc `-std=c11` and g++ `-std=c++20 -fno-exceptions -fno-rtti`, both `-O1 -Wall -Wextra`; optional ASan/UBSan run (PW-26); no ARM cross-compiler. |
 | Sandboxed execution | COMPLETE | Separate container, no network, read-only FS, caps dropped, non-root. CI smoke test (fork refused, no network, malloc limit, timeout). |
 | Execution limits | COMPLETE | prlimit CPU/memory/file/process + wall-clock timeouts, output cap, one job at a time. Integration tests. |
@@ -103,7 +103,7 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | Behavioural and leadership | COMPLETE | 5 drills, 2 lessons and a personal story bank: STAR parts, competency coverage, writing hints, timed practice against 24 questions with a six-point self-rating (PW-31, ADR-048). Unit `stories.test.ts`, integration, E2E `stories.spec.ts`. |
 | Readiness scoring | COMPLETE | `readiness.ts` per role, evidence-weighted. Unit (244 lines), integration, E2E. Inputs are self-scores, and measured test results for the runnable drills. |
 
-## Infrastructure and deployment — 5.5 / 10 = 55 %
+## Infrastructure and deployment — 6.5 / 10 = 65 % (55 % before the redeploy, PW-01)
 
 | Feature | Status | Evidence / gap |
 |---|---|---|
@@ -111,7 +111,7 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | HTTPS | COMPLETE | Live TLS + HSTS. Certificate issuer/expiry not independently verifiable from this sandbox. |
 | Container health | PARTIAL | `/api/health` 200 proves app + DB. Runner and container states: BLOCKED (no VPS access). |
 | Server RAM and disk | BLOCKED | Owner has declined SSH; needs owner to run `free -h`, `df -h`, `docker stats`. |
-| Deployed = latest `main` | BROKEN | Live build ≤ PR #5; `main` is at PR #14. Now verifiable: `/api/version` + `deploy.sh` refuses a mismatched release (PW-02); the redeploy itself is the owner's (PW-01). |
+| Deployed = latest `main` | COMPLETE | On 2026-12-23 `/api/version` reported `b917452` (PR #35), then the head of `main`. Later merges need the installer again; `deploy.sh` refuses a mismatched release (PW-02). |
 | Database backup strategy | PARTIAL | Pre-deploy `pg_dump` (0600) in `deploy.sh`; nightly cron and off-server copy are unconfirmed owner actions. |
 | Recovery procedure | PARTIAL | Runbook + restore rehearsed in CI; never rehearsed on production. |
 | Logging and error monitoring | PARTIAL | Structured JSON error lines via `instrumentation.ts` + optional rate-limited webhook (unit tests); `/api/version`; backup `Uptime` workflow (health + drift). The 5-minute external monitor is an owner action (PW-04, HANDOFF §9). |

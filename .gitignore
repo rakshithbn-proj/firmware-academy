@@ -53,3 +53,6 @@ deploy/*.env
 !deploy/*.env.example
 deploy/backups/
 deploy/.deployed
+
+# worktrees of parallel agents
+/.claude/worktrees/

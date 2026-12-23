@@ -522,3 +522,21 @@ Code shown in the source explorer and quoted in source lessons now carries attri
 - **Honest results.** "No match so far" is shown until every file of the folder was searched. If GitHub refuses, the cached files are
   still searched and the reason is shown.
 - **Literal and case-insensitive,** no regular expressions: a user-written pattern could take very long to run in Postgres.
+
+## ADR-050 — "Download my data" is a one-way export
+- **One JSON file, read from one database snapshot.** Lessons and exercises are named by slug, because serial ids mean nothing outside
+  the database.
+- **No import.** Merging a file into live progress raises conflicts that `pg_dump` and `pg_restore` don't have. The database
+  backup (PW-03) stays the way to restore, and the card says so.
+- **Nothing is left out by accident.** A unit test fails when a table is in neither the exported nor the excluded list. Excluded are
+  sessions, login attempts, AI cost records, replay ids, cached GitHub files and curriculum text.
+
+## ADR-051 — Independent work is built by two or three agents at once
+- **A project skill, not a third-party framework.** `.claude/skills/parallel-batch` uses the built-in subagents, each in its own
+  worktree. The orchestration plugins reviewed install hooks, servers or background processes, and none publishes independent evidence of
+  saving tokens.
+- **Limits:** two or three agents (four cores, one shared test database), separate files per agent, and only for items that don't depend on
+  each other. Migrations, docs, registration and merging stay with the main session.
+- **One verification on the combined tree.** Each agent runs only fast checks. `scripts/check-exercises.ts` tests exercises
+  without a database.
+- This buys time, not tokens: every agent reads the code for itself.
