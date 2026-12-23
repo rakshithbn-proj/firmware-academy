@@ -103,7 +103,7 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | Behavioural and leadership | COMPLETE | 5 drills, 2 lessons and a personal story bank: STAR parts, competency coverage, writing hints, timed practice against 24 questions with a six-point self-rating (PW-31, ADR-048). Unit `stories.test.ts`, integration, E2E `stories.spec.ts`. |
 | Readiness scoring | COMPLETE | `readiness.ts` per role, evidence-weighted. Unit (244 lines), integration, E2E. Inputs are self-scores, and measured test results for the runnable drills. |
 
-## Infrastructure and deployment — 5.5 / 10 = 55 %
+## Infrastructure and deployment — 6.5 / 10 = 65 % (55 % before the redeploy, PW-01)
 
 | Feature | Status | Evidence / gap |
 |---|---|---|
@@ -111,7 +111,7 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | HTTPS | COMPLETE | Live TLS + HSTS. Certificate issuer/expiry not independently verifiable from this sandbox. |
 | Container health | PARTIAL | `/api/health` 200 proves app + DB. Runner and container states: BLOCKED (no VPS access). |
 | Server RAM and disk | BLOCKED | Owner has declined SSH; needs owner to run `free -h`, `df -h`, `docker stats`. |
-| Deployed = latest `main` | BROKEN | Live build ≤ PR #5; `main` is at PR #14. Now verifiable: `/api/version` + `deploy.sh` refuses a mismatched release (PW-02); the redeploy itself is the owner's (PW-01). |
+| Deployed = latest `main` | COMPLETE | On 2026-12-23 `/api/version` reported `b917452` (PR #35), then the head of `main`. Later merges need the installer again; `deploy.sh` refuses a mismatched release (PW-02). |
 | Database backup strategy | PARTIAL | Pre-deploy `pg_dump` (0600) in `deploy.sh`; nightly cron and off-server copy are unconfirmed owner actions. |
 | Recovery procedure | PARTIAL | Runbook + restore rehearsed in CI; never rehearsed on production. |
 | Logging and error monitoring | PARTIAL | Structured JSON error lines via `instrumentation.ts` + optional rate-limited webhook (unit tests); `/api/version`; backup `Uptime` workflow (health + drift). The 5-minute external monitor is an owner action (PW-04, HANDOFF §9). |

@@ -16,7 +16,7 @@ be done by the owner (VPS, GitHub settings, API key).
 
 | ID | Feature / Task | Current Status | What's Missing | Priority | Estimated Effort | Dependencies |
 |---|---|---|---|---|---|---|
-| PW-01 | Production on current `main` | BROKEN | Live build ≤ PR #5 (≈25 of 129 lessons, no `/interview`, `/plan`, tracks 5–7). Owner re-runs the installer, then verify | **P0** | 15 min owner + 30 min verification | Owner (VPS) |
+| PW-01 | Production on current `main` | COMPLETE (2026-12-23) | The owner re-ran the installer: `/api/version` reported `b917452`, the head of `main` at that time, and `/api/health` was ok. Pages behind the login were not checked from outside. Re-run it after each merge that should go live | **P0** | 0 | — |
 | PW-02 | Version endpoint (`GIT_SHA` in image, `/api/version`) | COMPLETE (2026-12-21) | Done: `GIT_SHA` build arg → `/api/version`; `deploy.sh` rolls back on mismatch and checks the public URL; CI builds with the SHA | P1 | 2–3 h | — (makes PW-01 verifiable next time) |
 | PW-03 | Backups: nightly cron, off-server copy, restore drill | PARTIAL | Cron/off-site unconfirmed; restore never tested in production | P1 | 0.5 d (mostly owner) | Owner (VPS, storage choice) |
 | PW-04 | Uptime monitoring + error reporting | PARTIAL | Done: structured error logs, optional error webhook, backup `Uptime` workflow. Left: owner creates the 5-minute monitor (HANDOFF §9) | P1 | 0.5–1 d | Owner picks a monitor service (free tier fine) |
