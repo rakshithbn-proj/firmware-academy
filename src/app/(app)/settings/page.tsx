@@ -146,6 +146,19 @@ export default async function SettingsPage() {
         <OtherDevicesButton others={sessions.length - 1} />
       </section>
 
+      <section className="card" data-testid="export-data">
+        <h2 className="mb-1 flex items-center gap-2 font-semibold">
+          <Icon name="download" className="size-5 text-accent" /> Download my data
+        </h2>
+        <p className="mb-3 text-sm text-muted">
+          One JSON file with your progress, notes, flashcards, chats, code, interview practice and plans. It is a copy to keep, not a
+          backup: the app cannot restore from it.
+        </p>
+        <a href="/api/export" download className="btn-secondary" data-testid="export-link">
+          Download JSON
+        </a>
+      </section>
+
       <section className="card text-sm text-muted">
         <h2 className="mb-2 font-semibold text-text">About</h2>
         <p>
