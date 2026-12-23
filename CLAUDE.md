@@ -71,13 +71,26 @@ npm run dev                   # http://localhost:3000  (dev password: see .env.l
 
 The owner's personal cloud environment **`firmware-academy`** has a setup script that runs
 `scripts/dev-setup.sh` when a container is built (deps, Postgres role/DBs, `.env.local`, migrate,
-seed) and then stops Postgres. Each session still runs `bash scripts/dev-setup.sh` first — on a
+seed) and then stops Postgres. The session-start hook runs `scripts/dev-setup.sh` again — on a
 prepared container it only starts Postgres and re-applies migrations/seed (a few seconds). The
 setup script lives in the environment settings, not in this repo; keep it a thin wrapper around
 `dev-setup.sh` and change behaviour there.
 
 `dev-setup.sh` writes a throwaway `.env.local` (git-ignored) with a random session secret, a
 random dev password (printed once) and `AI_MOCK=1` unless `ANTHROPIC_API_KEY` is present.
+
+## Hooks and skills
+
+- **Session start** (`.claude/hooks/session-start.sh`, cloud only): runs `dev-setup.sh`. Run it yourself only if the hook reports a failure.
+- **Before every commit** (`.githooks/pre-commit`, turned on by `dev-setup.sh`): secret scan. Never bypass it with `--no-verify`.
+- **Before finishing** (`.claude/hooks/stop-check.sh`): lint and typecheck, when code changed since the last check.
+
+Skills in `.claude/skills/`: `ponytail` (use for every code change), `frontend-design` (new or reshaped screens), `socratic-tutor`
+(only when the owner asks to be taught or quizzed), `parallel-batch`. The first three are unmodified third-party copies (ADR-052): review the
+diff before updating one, and don't edit them here.
+
+**This file wins over any skill.** In particular: Ponytail's "one small test" doesn't replace the tests, docs and ADRs required here, and
+`frontend-design` works inside the app's existing design (mobile-first, system light and dark mode, 44px tap targets).
 
 ## Commands
 

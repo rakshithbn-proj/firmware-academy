@@ -60,6 +60,7 @@ and try again another day.
 | Practise design | Design Studio | 16 scenarios at 5, 15, 45 or 60 minutes |
 | Behavioural rounds | Story bank | My own STAR stories, practised against 24 questions |
 | Look something up | Lessons and search | 136 lessons in 10 tracks, each with a check; downloadable for offline |
+| Be taught step by step | Say "quiz me on …" in a Claude Code session on this repo | One question at a time, strict marking. Say "save state" to continue another day |
 | Get unstuck | Tutor, debugging assistant, source explorer | Ask about a lesson, decode a crash log, read real firmware source |
 
 The app works without AI. With an API key, AI feedback is limited by a monthly budget.
