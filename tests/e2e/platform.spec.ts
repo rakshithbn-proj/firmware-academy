@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { seedExercises } from "../../src/lib/db/seed/exercises-content";
-import { login } from "./helpers";
+import { login, replaceEditorCode } from "./helpers";
 
 test.beforeEach(async ({ page }) => login(page));
 
@@ -61,14 +61,7 @@ test("coding exercise: failing and passing runs through the isolated runner", as
   const cm = page.getByTestId("code-editor-cm");
   await expect(cm).toHaveAttribute("data-ready", "1");
   await expect(cm.locator(".cm-lineNumbers")).toBeVisible();
-  await cm.locator(".cm-content").fill(ex.solution);
-  // fill() edits the DOM; CodeMirror reads that back asynchronously (typing is immediate).
-  await expect(page.getByTestId("editor-status")).toHaveText("Editing…");
-  // The draft autosaves; after a reload the editor reopens on it.
-  await expect(page.getByTestId("editor-status")).toHaveText("Saved", { timeout: 10_000 });
-  await page.reload();
-  await expect(cm).toHaveAttribute("data-ready", "1");
-  await expect(cm.locator(".cm-content")).toContainText("mask_of");
+  await replaceEditorCode(page, ex.solution);
   await page.getByTestId("run-tests").click();
   await expect(page.getByTestId("run-result")).toContainText("All tests passed");
   await expect(page.getByTestId("run-result")).toContainText("+30 XP");
@@ -92,6 +85,30 @@ test("coding exercise: failing and passing runs through the isolated runner", as
   await expect(page.getByTestId("practice-exercises")).toContainText(`1/${seedExercises.length} solved`);
   await page.goto("/lessons/bit-manipulation");
   await expect(page.getByTestId("lesson-exercises")).toContainText("Insert and extract register fields");
+});
+
+test("the exercise editor keeps fast typing, autosaves edits back to the original, and resets", async ({ page }) => {
+  const starter = seedExercises.find((e) => e.slug === "crc8-frame-check")!.starter;
+  await page.goto("/exercises/crc8-frame-check");
+  const status = page.getByTestId("editor-status");
+  const typed = "int abcdefghijklmnopqrstuvwxyz0123456789 = 42;";
+  await replaceEditorCode(page, "x");
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.type(typed); // no delay: keystrokes outrun React renders
+  await expect(status).toHaveText("Editing…");
+  await expect(status).toHaveText("Saved", { timeout: 10_000 });
+  await page.getByTestId("editor-plain-toggle").click();
+  await expect(page.getByTestId("code-editor")).toHaveValue(typed);
+  await page.getByTestId("editor-plain-toggle").click();
+
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(status).toHaveText("Editing…");
+  await expect(page.getByTestId("code-editor-cm").locator(".cm-content")).not.toContainText("abcdef");
+  await expect(status).toHaveText("Saved", { timeout: 10_000 });
+  await page.reload();
+  await page.getByTestId("editor-plain-toggle").click();
+  await expect(page.getByTestId("code-editor")).toHaveValue(starter);
 });
 
 test("hints and the reference solution are revealed on request", async ({ page }) => {

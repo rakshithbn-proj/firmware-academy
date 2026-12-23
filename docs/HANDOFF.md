@@ -1,6 +1,6 @@
 # Handoff — state of the work and how to continue
 
-Last updated: 2026-12-21, end of the audit follow-up session (Phases 1–4 done; PW-23 in progress; owner actions in §9). Read this first in a new session, together with `CLAUDE.md`,
+Last updated: 2026-12-23 (Phases 1–4 and PW-23 done; owner actions in §9). Read this first in a new session, together with `CLAUDE.md`,
 `docs/PROGRESS.md` (history) and `docs/CURRICULUM.md` (generated coverage matrix).
 
 ## 1. Where things stand
@@ -9,7 +9,7 @@ Last updated: 2026-12-21, end of the audit follow-up session (Phases 1–4 done;
 The live site was found to run a build from PR #5 or earlier (25 lessons); the owner must re-run the
 installer (PW-01). The owner asked to review the audit before the next major phase starts.
 
-**Next task: finish PW-23** (CodeMirror editor; see §2 "Resume here"), **then PW-24** (Phase 5: g++ in the runner and five C++ exercises; the runner image changes, so
+**Next task: PW-24** (Phase 5: g++ in the runner and five C++ exercises; the runner image changes, so
 the owner's re-install, PW-01, is what deploys it). PW-22 is PARTIAL: multi-file source lessons and content search remain
 (register). Phase 4's AI features (PW-18, PW-20, PW-21) are built and tested
 with `AI_MOCK=1` only; they are verified against the real API once the owner runs the live smoke test
@@ -24,7 +24,7 @@ the pinned SHA; ADR-037) and PW-18 (tutor threads grounded in a pinned excerpt, 
 inside it; ADR-038, mock-verified) and PW-20 (the `/debug` assistant: deterministic crash decode plus
 optional AI analysis; ADR-039) and PW-21 (AI feedback on drill attempts as suggested scores, AI review
 of exercise runs; ADR-040) and PW-22 in part (saved repositories with a file index and README excerpt;
-ADR-041) (PW-23, the CodeMirror 6 editor, is built but not merged; ADR-042). The owner must re-run the installer for these to reach the live
+ADR-041) and PW-23 (the CodeMirror 6 editor; ADR-042). The owner must re-run the installer for these to reach the live
 site (§9, PW-01).
 
 **Production.** The app is live at https://learning.srv922449.hstgr.cloud. The owner installed it on
@@ -70,55 +70,17 @@ When you write a lesson that closes a concept, add its slug to that concept's `l
 
 ## 2. Work in flight
 
-### Resume here (2026-12-21)
+### Resume here (2026-12-23)
 
-1. **PR #29** (PW-20 debugging assistant, PW-21 AI feedback, PW-22 partial, two CodeQL fixes).
-   Check its state first. If it is still open, wait for `verify`, `docker`, `CodeQL` and `analyze`
-   to pass on its head, then squash-merge it. The last head is `a95e7c2`, which fixes the CodeQL
-   README-excerpt alerts (tags stripped to a fixed point).
-   If CodeQL still flags something, read the annotations with
-   `gh api repos/rakshithbn-proj/firmware-academy/check-runs/<id>/annotations`. The code-scanning
-   API returns 403.
-2. **PW-23 (code editor), not merged.** The work sits in a single commit whose subject starts with
-   `wip(exercises): CodeMirror editor`, on top of `main`, on branch `claude/confident-mayer-axclox`.
-   Cherry-pick it onto the new session's branch:
-   `git fetch origin claude/confident-mayer-axclox && git log FETCH_HEAD`.
-   - **Files:** `src/components/code-editor.tsx` (new), `src/app/(app)/exercises/[slug]/workspace.tsx`,
-     `tests/e2e/platform.spec.ts`, `package.json`/`package-lock.json` (the @codemirror/* and
-     @lezer/highlight packages), and ADR-042.
-   - **Open problem:** the exercise test in `platform.spec.ts` fails about half the time, but only
-     when other spec files run before it.
-     - Reproduce with `NO_PROXY=localhost,127.0.0.1 npx playwright test --trace off --project=mobile-chromium tests/e2e/platform.spec.ts`
-       and repeat it a few times.
-     - Symptom: the test fills `.cm-content` with the solution, but the second "Run" reports
-       "Some tests failed — 0/9 … got 0x0". The retry reports "redefinition".
-     - Facts so far:
-       - The editor visibly holds the solution.
-       - At least one POST carried the solution.
-       - An isolated spec that only fills and runs always passes.
-     - Already tried, all still flaky:
-       - a `latest` ref, set in `onChange`, that the run action sends;
-       - removing `router.refresh()` after a run;
-       - waiting for "Editing…" and for the code-review section;
-       - longer timeouts;
-       - waiting for the autosave "Saved" and reloading before the run (written into the spec, not
-         yet confirmed).
-   - **Suspects:** the run sends a stale draft. Either:
-     - the server-revalidated page re-renders and the value-sync effect in `code-editor.tsx` pushes
-       the old `initialCode` back into CodeMirror; or
-     - an autosave from before the fill lands after the run starts.
-   - **Next steps:**
-     - Log the request body of each run in the test.
-     - Make the value-sync effect skip updates while the editor has focus or local edits.
-   - **Fallback** if it can't be fixed: drop the `revalidatePath` on exercise runs that PW-21 added,
-     and reload the code-review section on demand instead.
-   - When the test is stable (run the full suite three times):
-     - Mark PW-23 COMPLETE in the register.
-     - In the matrix and the scorecard, set Coding labs to 5.5/7 = 79 % and the editor row to COMPLETE.
-     - Open the PR.
-3. **Then the roadmap continues:** PW-24, PW-25, PW-26, then PW-28 to PW-32. Owner-only tasks are
-   PW-01, 03, 05, 06, 07, 35 and 36: don't attempt them.
-   PW-22 still needs multi-file source lessons and content search.
+1. PW-23 (code editor) is done. **Next: PW-24** (g++ in the runner and at least five C++ exercises),
+   then PW-25, PW-26, PW-28 to PW-32, and the rest of PW-22 (multi-file source lessons, content search).
+2. Owner-only tasks are PW-01, 03, 05, 06, 07, 35 and 36: don't attempt them.
+3. **Editor tests:** never use Playwright's `fill()` on CodeMirror. It sets a DOM selection that the editor
+   can move back before the text arrives, so the old document stays after the new one (this was the PW-23
+   flake). Use `replaceEditorCode()` from `tests/e2e/helpers.ts`.
+4. **Faster E2E locally:** build once, then run several `npx playwright test` processes side by side, each
+   with `CI=1` (skips the build), its own `E2E_PORT` (200 apart) and its own `DATABASE_URL_TEST` database.
+   Pass `--retries=0`, because `CI=1` otherwise turns on a retry that can hide a flake.
 
 ### Earlier history
 

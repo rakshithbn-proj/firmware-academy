@@ -35,35 +35,38 @@ export function Workspace({
   const [code, setCode] = useState(initialCode);
   // The editor reports changes outside React's render cycle; Run always sends the latest text.
   const latest = useRef(initialCode);
+  const [revision, setRevision] = useState(0);
   const [result, setResult] = useState<RunOutcome | null>(null);
   const [hintCount, setHintCount] = useState(0);
   const [showSolution, setShowSolution] = useState(false);
-  const [saved, setSaved] = useState(true);
+  const [savedCode, setSavedCode] = useState(initialCode); // the draft the server holds
+  const saved = code === savedCode;
   const [pending, start] = useTransition();
   const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // Autosave drafts a couple of seconds after typing stops.
   useEffect(() => {
-    if (code === initialCode) return;
-    clearTimeout(saveTimer.current);
+    if (code === savedCode) return;
     saveTimer.current = setTimeout(() => {
       saveDraftAction(slug, code).then(
-        () => setSaved(true),
+        () => setSavedCode(code),
         () => {},
       );
     }, 2000);
     return () => clearTimeout(saveTimer.current);
-  }, [code, initialCode, slug]);
+  }, [code, savedCode, slug]);
 
-  const run = () =>
+  const run = () => {
+    const sent = latest.current;
     start(async () => {
       try {
-        setResult(await runExerciseAction(slug, latest.current));
-        setSaved(true);
+        setResult(await runExerciseAction(slug, sent)); // also saves the draft
+        setSavedCode(sent);
       } catch {
         setResult({ ok: false, error: "Couldn't reach the server. Your code is still here." });
       }
     });
+  };
 
   return (
     <section className="flex min-w-0 flex-col gap-3" aria-label="Your solution">
@@ -75,10 +78,10 @@ export function Workspace({
         <CodeEditor
           label="Code editor"
           value={code}
+          revision={revision}
           onChange={(next) => {
             latest.current = next;
             setCode(next);
-            setSaved(false);
           }}
           onRun={() => runnerReady && run()}
         />
@@ -95,7 +98,7 @@ export function Workspace({
             if (confirm("Reset the editor to the starter code?")) {
               latest.current = starter;
               setCode(starter);
-              setSaved(false);
+              setRevision((n) => n + 1);
             }
           }}
         >

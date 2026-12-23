@@ -22,6 +22,8 @@ function highlightSpecs(t: typeof import("@lezer/highlight").tags) {
 
 type Props = {
   value: string;
+  /** Bump to replace the document with `value` from outside (reset). Other `value` changes are the editor's own. */
+  revision: number;
   onChange: (code: string) => void;
   /** Ctrl/Cmd+Enter. */
   onRun?: () => void;
@@ -33,15 +35,15 @@ type Props = {
  * numbers, bracket matching, auto-indent and undo. Until it loads, if it fails, or when the learner
  * picks "Plain text" (remembered on the device), a plain textarea does the same job.
  */
-export function CodeEditor({ value, onChange, onRun, label }: Props) {
+export function CodeEditor({ value, revision, onChange, onRun, label }: Props) {
   const [plain, setPlain] = useState(false);
   const [ready, setReady] = useState(false);
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<import("@codemirror/view").EditorView | null>(null);
   // Latest callbacks for the long-lived editor instance.
-  const cb = useRef({ onChange, onRun });
+  const cb = useRef({ onChange, onRun, value });
   useEffect(() => {
-    cb.current = { onChange, onRun };
+    cb.current = { onChange, onRun, value };
   });
 
   useEffect(() => {
@@ -78,7 +80,7 @@ export function CodeEditor({ value, onChange, onRun, label }: Props) {
         const v = new EditorView({
           parent: host.current,
           state: EditorState.create({
-            doc: value,
+            doc: cb.current.value,
             extensions: [
               lineNumbers(),
               highlightActiveLine(),
@@ -131,15 +133,15 @@ export function CodeEditor({ value, onChange, onRun, label }: Props) {
       view.current = null;
       setReady(false);
     };
-    // The editor owns its document after creation; outside changes are synced below.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [plain, label]);
 
-  // Outside changes (reset to starter, loading a draft) replace the editor's document.
+  // The editor owns its document. `value` lags behind fast typing (React renders later), so copying it back
+  // on every change could undo keystrokes; only an explicit outside change (a new revision) is copied in.
   useEffect(() => {
     const v = view.current;
-    if (v && v.state.doc.toString() !== value) v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: value } });
-  }, [value]);
+    const next = cb.current.value;
+    if (v && v.state.doc.toString() !== next) v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: next } });
+  }, [revision]);
 
   const toggle = () => {
     const next = !plain;

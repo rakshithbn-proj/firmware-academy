@@ -543,7 +543,7 @@ check now waits up to 2 minutes.
 - Tests: 4 unit (tree parsing and caps, README choice, excerpt, ranking), 2 integration (index,
   re-index, removal cascade; nothing saved on a GitHub error), 1 E2E (save → find → open → list → remove).
 
-### 2026-12-21 — Phase 5 (audit follow-up): PW-23, code editor (IN PROGRESS, not merged)
+### 2026-12-21 — Phase 5 (audit follow-up): PW-23, code editor
 - Exercises use CodeMirror 6 (`src/components/code-editor.tsx`): C highlighting in the same palette
   as lesson code blocks, line numbers, bracket matching and closing, auto-indent, undo history, Tab to
   indent, Ctrl/Cmd+Enter to run. It loads on demand (about 66 KB gzipped, only on exercise pages);
@@ -552,8 +552,18 @@ check now waits up to 2 minutes.
   content).
 - Tests: `platform.spec.ts` types the solution into CodeMirror, runs it, and checks the plain-text
   toggle shows the exact saved draft and is remembered across a reload; the axe sweep covers the page.
-- **Not finished:** that E2E fails about half the time when other spec files run before it (the
-  run reports 0/9 although the editor holds the solution). Not merged; see HANDOFF §2.
+- Not merged that day: that E2E failed about half the time.
+
+### 2026-12-23 — PW-23 finished
+- Cause of the flake: logging each run's request body showed the editor really held the solution *followed by
+  the starter*. Playwright's `fill()` selects the DOM text and then inserts; CodeMirror sometimes restored
+  its own cursor in between. The new test helper selects and inserts through the editor (14/14 probe runs
+  correct, 5 of 12 wrong before).
+- Three app bugs found while looking, all fixed: an older React render could overwrite newer keystrokes (only
+  Reset now pushes text into the editor); editing back to the original text was not autosaved; undoing to
+  the saved text left the status on "Editing…". New E2E: fast typing, autosave, reset.
+- Tests: the full Playwright suite passed three times, 118/118 each, no retries. The three runs were side by
+  side, each complete, in the normal order and on its own database.
 
 ## Next up (backlog)
 

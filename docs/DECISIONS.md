@@ -435,3 +435,5 @@ Code shown in the source explorer and quoted in source lessons now carries attri
   content element is focusable so the scrollable region is keyboard-reachable (axe).
 - **Not chosen:** language-server features (completion, diagnostics). The runner's compiler output is
   the diagnostics; revisit if C++ labs (PW-24) make completion worthwhile.
+- **The editor owns its document.** React state follows the editor, never the reverse, except on Reset (a
+  `revision` prop). Copying the value back on every render could undo keystrokes typed since that render.
