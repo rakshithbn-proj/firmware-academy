@@ -1,5 +1,7 @@
+import { PASS } from "@/lib/learning/readiness";
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import type { DrillTestResult } from "@/lib/learning/drills";
 import { drills, getDrill } from "@/lib/learning/drill-bank";
 import {
   CATEGORIES,
@@ -11,6 +13,7 @@ import {
   formatClock,
   LEVELS,
   pickFollowUps,
+  FAILED_TESTS_CAP,
   scoreAttempt,
   timeLimitSec,
 } from "@/lib/learning/drills";
@@ -57,10 +60,10 @@ describe("drill bank", () => {
     expect(new Set(drills.map((d) => d.slug)).size).toBe(drills.length);
   });
 
-  it("covers all 12 categories with at least three drills and a spread of levels", () => {
+  it("covers all 12 categories with at least five drills and a spread of levels", () => {
     for (const c of CATEGORIES) {
       const inCat = drills.filter((d) => d.category === c);
-      expect(inCat.length, c).toBeGreaterThanOrEqual(3);
+      expect(inCat.length, c).toBeGreaterThanOrEqual(5);
       expect(new Set(inCat.map((d) => d.level)).size, c).toBeGreaterThanOrEqual(3);
     }
     for (const l of LEVELS) expect(drills.some((d) => d.level === l), l).toBe(true);
@@ -108,6 +111,20 @@ describe("attempt scoring", () => {
     const s = scoreAttempt(d, fu, { ...all(2), [crit.id]: 0 }, Object.fromEntries(fu.map((id) => [id, 2])));
     expect(s.criticalMiss).toBe(true);
     expect(s.overall).toBe(0.5);
+  });
+
+  it("counts the measured test result as half of the main part, and failing code can't pass (PW-30)", () => {
+    const run = (status: DrillTestResult["status"], passed: number, total: number) => ({ status, passed, total, output: "" });
+    const fus = (v: number) => Object.fromEntries(fu.map((id) => [id, v]));
+    expect(scoreAttempt(d, fu, all(2), fus(2), run("passed", 8, 8))).toMatchObject({ overall: 1, tests: 1 });
+    expect(scoreAttempt(d, fu, all(1), fus(2), run("passed", 8, 8)).overall).toBeCloseTo(0.6 * 0.75 + 0.4);
+    // Perfect self-scores don't help: 7 of 8 checks would be 96 %.
+    expect(scoreAttempt(d, fu, all(2), fus(2), run("failed", 7, 8)).overall).toBe(FAILED_TESTS_CAP);
+    expect(FAILED_TESTS_CAP).toBeLessThan(PASS);
+    // A crash gets nothing for the checks before it.
+    expect(scoreAttempt(d, fu, all(2), fus(0), run("runtime_error", 7, 7)).overall).toBeCloseTo(0.3);
+    // Never run (no runner): scored as before.
+    expect(scoreAttempt(d, fu, all(2), fus(2), null)).toMatchObject({ overall: 1, tests: null });
   });
 
   it("cleans scores and answers to known ids and valid values", () => {
@@ -207,7 +224,10 @@ describe("role readiness", () => {
     const role = getRole("gpu-firmware");
     const gpuDrills = drills.filter((d) => d.category === "gpu");
     const r = readinessReport(drills, gpuDrills.map((d) => attempt(d.slug, 1)), [], role, NOW);
-    expect(r.categories.find((c) => c.category === "gpu")!.score).toBe(95); // capped at senior
+    const gpuScore = (report: typeof r) => report.categories.find((c) => c.category === "gpu")!.score;
+    expect(gpuScore(r)).toBe(100);
+    const noStaff = gpuDrills.filter((d) => d.level !== "staff");
+    expect(gpuScore(readinessReport(drills, noStaff.map((d) => attempt(d.slug, 1)), [], role, NOW))).toBe(95); // capped at senior
     expect(r.role.score).toBeGreaterThan(0);
     expect(r.role.score).toBeLessThan(30);
     expect(r.role.verdict).toBe("not-yet");

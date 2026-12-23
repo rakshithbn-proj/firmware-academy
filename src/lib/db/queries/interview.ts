@@ -1,11 +1,12 @@
 import "server-only";
 import { requireSession } from "@/lib/auth/session";
-import { and, desc, eq, gte, inArray, isNotNull } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNotNull, isNull } from "drizzle-orm";
 import { drills, getDrill } from "@/lib/learning/drill-bank";
 import {
   cleanFollowUpAnswers,
   cleanScores,
   MAX_ANSWER_CHARS,
+  MAX_CODE_CHARS,
   type Mode,
   pickFollowUps,
   scoreAttempt,
@@ -16,6 +17,7 @@ import { type AnswerEvidence, type AttemptEvidence, PASS, drillStats, getRole, p
 import { XP } from "@/lib/learning/streak";
 import { db } from "../client";
 import { drillAttempts, interviewSimulations, quizAttempts, quizzes } from "../schema";
+import { runOnRunner } from "./exercises";
 import { recordActivity } from "./progress";
 import { DrillFeedbackSchema, type DrillFeedbackOutput } from "@/lib/ai/schemas";
 
@@ -56,14 +58,14 @@ export async function getDrillAttempt(id: number) {
   const drill = getDrill(row.drillSlug);
   if (!drill) return null;
   const followUps = row.followUpIds.flatMap((fid) => drill.followUps.filter((f) => f.id === fid));
-  const result = scoreAttempt(drill, row.followUpIds, row.selfScores, row.followUpScores);
+  const result = scoreAttempt(drill, row.followUpIds, row.selfScores, row.followUpScores, row.testResult);
   const parsed = row.aiFeedback == null ? null : DrillFeedbackSchema.safeParse(row.aiFeedback);
   const feedback = parsed?.success ? parsed.data : null;
   return { ...row, drill, followUps, result, feedback, limitSec: timeLimitSec(drill, row.mode === "study" ? 0 : followUps.length) };
 }
 
 /** Main answer in; reveals the follow-ups. Idempotent once past this step. */
-export async function submitMainAnswer(id: number, answer: string, now = new Date()) {
+export async function submitMainAnswer(id: number, answer: string, now = new Date(), code = "") {
   await requireSession();
   const a = await getDrillAttempt(id);
   if (!a) return false;
@@ -72,6 +74,7 @@ export async function submitMainAnswer(id: number, answer: string, now = new Dat
     .update(drillAttempts)
     .set({
       answer: answer.slice(0, MAX_ANSWER_CHARS),
+      code: a.drill.code ? code.slice(0, MAX_CODE_CHARS) : "",
       answeredAt: now,
       status: a.followUps.length ? "follow_ups" : "review",
       submittedAt: a.followUps.length ? null : now,
@@ -79,6 +82,31 @@ export async function submitMainAnswer(id: number, answer: string, now = new Dat
     .where(and(eq(drillAttempts.id, id), eq(drillAttempts.status, "answering")));
   if (!a.followUps.length) await recordActivity({ xp: XP.drillAttempt }, now);
   return true;
+}
+
+/** Run a drill's hidden tests on code that is still being written. Nothing is stored. */
+export async function tryDrillCode(id: number, code: string) {
+  await requireSession();
+  const a = await getDrillAttempt(id);
+  if (!a?.drill.code || a.status !== "answering") return null;
+  return runOnRunner(code, a.drill.code.tests, "c");
+}
+
+/**
+ * Run the hidden tests on the submitted code and store the result, once. Throws RunnerUnavailableError if the
+ * runner can't be reached; the attempt then stays untested and this can be called again until it is scored.
+ */
+export async function testDrillAttempt(id: number) {
+  await requireSession();
+  const a = await getDrillAttempt(id);
+  if (!a?.drill.code || a.mode === "study" || a.status === "answering" || a.score !== null) return null;
+  if (a.testResult) return a.testResult;
+  const testResult = await runOnRunner(a.code, a.drill.code.tests, "c");
+  await db()
+    .update(drillAttempts)
+    .set({ testResult })
+    .where(and(eq(drillAttempts.id, id), isNull(drillAttempts.testResult), isNull(drillAttempts.score)));
+  return testResult;
 }
 
 /** Follow-up answers plus the confidence rating; opens the review and awards XP once. */
@@ -107,7 +135,7 @@ export async function saveDrillScores(id: number, selfScores: Record<string, unk
     selfScores,
   );
   const fu = cleanScores(a.followUpIds, followUpScores);
-  const result = scoreAttempt(a.drill, a.followUpIds, self, fu);
+  const result = scoreAttempt(a.drill, a.followUpIds, self, fu, a.testResult);
   await db().update(drillAttempts).set({ selfScores: self, followUpScores: fu, score: result.overall }).where(eq(drillAttempts.id, id));
   return result;
 }
@@ -124,7 +152,7 @@ export async function drillHistory(limit = 20) {
   return rows.flatMap((r) => {
     const d = getDrill(r.drillSlug);
     return d
-      ? [{ id: r.id, title: d.title, category: d.category, mode: r.mode, status: r.status, score: r.score, startedAt: r.startedAt }]
+      ? [{ id: r.id, title: d.title, category: d.category, mode: r.mode, status: r.status, score: r.score, tests: r.testResult, startedAt: r.startedAt }]
       : [];
   });
 }

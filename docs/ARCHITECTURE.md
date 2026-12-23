@@ -136,6 +136,7 @@ Model & request conventions:
 | `/lessons/[lesson]/quiz?q=<id>` | Quiz runner (lesson check or AI quiz), per-question review |
 | `/practice` | Flashcards, revision queue, weak topics, studio and exercises entry points |
 | `/review` | Flashcard SRS session |
+| `/interview/stories`, `/interview/stories/[story]`, `/interview/stories/practice` | Story bank: own STAR stories, competency coverage, timed practice |
 | `/studio`, `/studio/[session]` | System Design Studio: timed session, autosave, key points, self-assessment, AI review |
 | `/exercises`, `/exercises/[slug]` | C and C++ exercises run in the isolated runner; hints, solution, drafts |
 | `/explore`, `/explore/[owner]/[repo]` | GitHub explorer pinned to a commit; select lines |

@@ -1,9 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { CodeEditor } from "@/components/code-editor";
+import { RunResult } from "@/components/run-result";
 import { CONFIDENCE_LABELS, formatClock, SCORE_LABELS } from "@/lib/learning/drills";
-import { saveDrillScoresAction, submitAnswerAction, submitFollowUpsAction } from "../../actions";
+import { type DrillRun, runDrillCodeAction, saveDrillScoresAction, submitAnswerAction, submitFollowUpsAction } from "../../actions";
 
 const DRAFT_PREFIX = "fa-drill-"; // settings/logout-button.tsx clears this prefix on sign-out
 const draftKey = (id: number, part: string) => `${DRAFT_PREFIX}${id}-${part}`;
@@ -57,16 +59,49 @@ function StickyBar({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function AnswerStep({ id, startedAt, limitSec, timed }: { id: number; startedAt: string; limitSec: number; timed: boolean }) {
+export function AnswerStep({
+  id,
+  startedAt,
+  limitSec,
+  timed,
+  code: codeTask,
+}: {
+  id: number;
+  startedAt: string;
+  limitSec: number;
+  timed: boolean;
+  /** Present on a runnable drill (PW-30). */
+  code?: { starter: string; runnerReady: boolean };
+}) {
   const router = useRouter();
   const [answer, setAnswer] = useState("");
+  const [code, setCode] = useState(codeTask?.starter ?? "");
+  const [revision, setRevision] = useState(0);
+  const latest = useRef(code); // the editor reports changes outside React's render cycle
+  const [run, setRun] = useState<DrillRun | null>(null);
+  const [running, startRun] = useTransition();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- restore a client-only draft once
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- restore client-only drafts once
     setAnswer(readDraft(id, "main"));
+    const draft = readDraft(id, "code");
+    if (draft) {
+      latest.current = draft;
+      setCode(draft);
+      setRevision((n) => n + 1);
+    }
   }, [id]);
+
+  const runTests = () =>
+    startRun(async () => {
+      try {
+        setRun(await runDrillCodeAction(id, latest.current));
+      } catch {
+        setRun({ ok: false, error: "Couldn't reach the server. Your code is still here." });
+      }
+    });
 
   return (
     <div className="flex flex-col gap-3">
@@ -75,14 +110,14 @@ export function AnswerStep({ id, startedAt, limitSec, timed }: { id: number; sta
         <button
           type="button"
           className="btn-primary"
-          disabled={pending}
+          disabled={pending || running}
           data-testid="submit-answer"
           onClick={() =>
             start(async () => {
               try {
                 setError(null);
-                await submitAnswerAction(id, answer);
-                clearDrafts(id, ["main"]);
+                await submitAnswerAction(id, answer, codeTask ? latest.current : "");
+                clearDrafts(id, ["main", "code"]);
                 router.refresh();
               } catch {
                 setError("Couldn't save. Your draft is kept on this device; try again.");
@@ -93,13 +128,54 @@ export function AnswerStep({ id, startedAt, limitSec, timed }: { id: number; sta
           {pending ? "Submitting…" : "Submit answer"}
         </button>
       </StickyBar>
+      {codeTask && (
+        <>
+          <div className="card p-0">
+            <CodeEditor
+              label="Your code"
+              value={code}
+              revision={revision}
+              onChange={(next) => {
+                latest.current = next;
+                setCode(next);
+                writeDraft(id, "code", next);
+              }}
+              onRun={() => codeTask.runnerReady && !running && !pending && runTests()}
+            />
+          </div>
+          <button
+            type="button"
+            className="btn-secondary"
+            disabled={running || pending || !codeTask.runnerReady}
+            onClick={runTests}
+            data-testid="run-drill-tests"
+          >
+            {running ? "Running…" : "Run tests"}
+          </button>
+          <p className="text-xs text-muted" data-testid="drill-code-note">
+            {codeTask.runnerReady
+              ? "Submitting runs the tests once more. That result is half of the main score, and code that fails a test can't pass the drill."
+              : "The code runner isn't configured on this server, so this attempt is scored by you alone."}
+          </p>
+          {run && !run.ok && (
+            <p role="alert" className="text-sm text-danger">
+              {run.error}
+            </p>
+          )}
+          {run?.ok && <RunResult result={run.result} />}
+        </>
+      )}
       <label className="text-sm font-semibold" htmlFor="drill-answer">
-        Your answer
+        {codeTask ? "Your explanation" : "Your answer"}
       </label>
       <textarea
         id="drill-answer"
-        className="min-h-72 w-full rounded-xl border border-border bg-surface p-3 text-sm"
-        placeholder="Answer as you would out loud: structure first, then detail. Code and numbers welcome."
+        className={`${codeTask ? "min-h-40" : "min-h-72"} w-full rounded-xl border border-border bg-surface p-3 text-sm`}
+        placeholder={
+          codeTask
+            ? "What you would say while coding: choices, complexity, limits, how you would test it."
+            : "Answer as you would out loud: structure first, then detail. Code and numbers welcome."
+        }
         value={answer}
         onChange={(e) => {
           setAnswer(e.target.value);

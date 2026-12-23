@@ -51,6 +51,17 @@ export type RubricItem = {
 
 export type FollowUp = { id: string; question: string; keyPoints: string[] };
 
+/** A drill whose main answer is C code that the runner compiles against hidden tests (PW-30, ADR-047). */
+export type DrillCode = { starter: string; tests: string };
+
+/** What the runner reported for the submitted code; null when it never ran. */
+export type DrillTestResult = {
+  status: "passed" | "failed" | "compile_error" | "runtime_error" | "timeout";
+  passed: number;
+  total: number;
+  output: string;
+};
+
 export type Drill = {
   slug: string;
   title: string;
@@ -69,6 +80,8 @@ export type Drill = {
   followUps: FollowUp[];
   /** Lessons that teach the material. */
   lessons: string[];
+  /** Present when the answer is code that can be run. The first C block of `modelAnswer` must pass its tests. */
+  code?: DrillCode;
 };
 
 export const FOLLOW_UPS_PER_ATTEMPT = 2;
@@ -107,6 +120,7 @@ export function cleanScores(ids: string[], scores: Record<string, unknown>): Rec
 }
 
 export const MAX_ANSWER_CHARS = 20_000;
+export const MAX_CODE_CHARS = 64 * 1024;
 
 export function cleanFollowUpAnswers(ids: string[], answers: Record<string, unknown>): Record<string, string> {
   const out: Record<string, string> = {};
@@ -126,33 +140,53 @@ export type AttemptScore = {
   overall: number | null;
   /** A critical rubric item was rated 0. */
   criticalMiss: boolean;
+  /** Fraction of tests the submitted code passed; null when it never ran. */
+  tests: number | null;
 };
 
 export const FOLLOW_UP_WEIGHT = 0.4;
 export const CRITICAL_MISS_CAP = 0.5;
+/** Code that fails a test keeps the attempt below the pass mark (readiness PASS = 0.7), whatever the self-scores say. */
+export const FAILED_TESTS_CAP = 0.65;
+
+/** Fraction of tests passed. Code that doesn't compile, crashes or hangs gets no credit for earlier checks. */
+export function testFraction(t: DrillTestResult): number {
+  if (t.status === "passed") return 1;
+  return t.status === "failed" && t.total > 0 ? t.passed / t.total : 0;
+}
+
+/** The reference solution of a runnable drill: the first C block of its model answer, exactly as shown. */
+export function referenceCode(d: Drill): string {
+  return /```c\n([\s\S]*?)```/.exec(d.modelAnswer)?.[1] ?? "";
+}
 
 /**
  * Combine the main rubric (60 %) and the drawn follow-ups (40 %). Follow-ups are where rehearsed answers
  * break down, so they carry real weight; an unanswered follow-up still has to be rated (honestly: 0).
+ * If the code of a runnable drill ran, the measured test result is half of the main part, and failing code can't pass.
  */
 export function scoreAttempt(
   drill: Drill,
   followUpIds: string[],
   selfScores: Record<string, number>,
   followUpScores: Record<string, number>,
+  testResult: DrillTestResult | null = null,
 ): AttemptScore {
   const rated = (ids: string[], s: Record<string, number>) => ids.every((id) => s[id] === 0 || s[id] === 1 || s[id] === 2);
   const mean = (ids: string[], s: Record<string, number>) => (ids.length ? ids.reduce((a, id) => a + s[id], 0) / (2 * ids.length) : 1);
   const rubricIds = drill.rubric.map((r) => r.id);
   const rubric = rated(rubricIds, selfScores) ? mean(rubricIds, selfScores) : null;
+  const tests = testResult ? testFraction(testResult) : null;
   const followUps = rated(followUpIds, followUpScores) ? mean(followUpIds, followUpScores) : null;
   const criticalMiss = drill.rubric.some((r) => r.critical && selfScores[r.id] === 0);
   let overall: number | null = null;
   if (rubric !== null && followUps !== null) {
-    overall = followUpIds.length ? (1 - FOLLOW_UP_WEIGHT) * rubric + FOLLOW_UP_WEIGHT * followUps : rubric;
+    const main = tests === null ? rubric : (rubric + tests) / 2;
+    overall = followUpIds.length ? (1 - FOLLOW_UP_WEIGHT) * main + FOLLOW_UP_WEIGHT * followUps : main;
+    if (tests !== null && tests < 1) overall = Math.min(overall, FAILED_TESTS_CAP);
     if (criticalMiss) overall = Math.min(overall, CRITICAL_MISS_CAP);
   }
-  return { rubric, followUps, overall, criticalMiss };
+  return { rubric, followUps, overall, criticalMiss, tests };
 }
 
 /** Seconds allowed for the whole attempt (main answer plus follow-ups). */
@@ -182,5 +216,6 @@ export function drillProblems(d: Drill): string[] {
   if (d.followUps.some((f) => f.keyPoints.length < 2)) p.push("follow-up needs at least 2 key points");
   if (d.pitfalls.length < 2) p.push("needs at least 2 pitfalls");
   if (d.lessons.length < 1) p.push("needs at least one lesson");
+  if (d.code && !referenceCode(d)) p.push("a runnable drill needs a C block in its model answer");
   return p;
 }

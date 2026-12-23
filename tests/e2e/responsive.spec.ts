@@ -18,6 +18,8 @@ const PAGES = [
   "/exercises",
   "/exercises/field-insert-extract",
   "/interview",
+  "/interview/stories",
+  "/interview/stories/practice?q=failure.1",
   "/plan",
   "/studio",
   "/tutor",

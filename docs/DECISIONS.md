@@ -484,3 +484,25 @@ Code shown in the source explorer and quoted in source lessons now carries attri
   scroll sideways at full text size instead of shrinking. The same text always gives the same drawing.
 - **Mistakes don't block.** Bad lines are listed with their number, the rest is drawn, and the text is saved either way.
 - **Limits:** 40 boxes, 80 links, 4000 characters. Groups are captions in the boxes, not frames around them.
+
+## ADR-047 — Coding drills are measured where the answer is code (PW-30)
+- **Only code-shaped drills run.** Seven of ten coding/DSA drills ask for functions. A code review and a comparison of data
+  structures are better judged against the rubric, so they stay in words.
+- **Score:** tests and rubric are half each of the main part (60 %); follow-ups stay at 40 %. The rubric still covers what tests
+  can't see, such as `volatile`, ownership rules and complexity. A failed test caps the attempt at 65 %, below the 70 % pass, so
+  readiness levels can't be earned with code that doesn't work. A crash or timeout counts as no checks passed.
+- **Trying is free, submitting counts.** Tests can be run while the clock runs; the server runs the submitted code again and
+  stores only that result.
+- **Without the runner** the attempt is self-scored as before and says so. The tests can be run later, until the score is saved.
+- **The model answer is the tested solution.** CI extracts the first C block of the displayed answer; there is no second copy.
+- **Opaque types.** Where the learner designs the data structure (ring buffer), the tests give it zeroed memory and use only the
+  functions, so different correct designs pass.
+
+## ADR-048 — The story bank is private, and practice doesn't change readiness (PW-31)
+- **No AI.** The stories are personal and may touch on employers. They stay in the app's database and are not sent to the
+  model, unlike drill answers, where AI feedback is requested explicitly.
+- **Hints, not scores.** The editor checks what can be checked mechanically: empty parts, "we" against "I", a result without a
+  number, spoken length, balance. It doesn't grade the story.
+- **Practice is separate from readiness.** Rehearsing one's own prepared stories is easier than a timed drill with hidden follow-ups;
+  counting it would inflate the behavioural category. The drills remain the evidence.
+- **Questions rotate:** the least-asked question comes first, so practice doesn't settle on a favourite.

@@ -115,6 +115,16 @@ export default async function InterviewPage({ searchParams }: { searchParams: Pr
         )}
       </section>
 
+      <Link href="/interview/stories" className="card mb-6 flex min-h-14 items-center justify-between gap-3" data-testid="story-bank-link">
+        <span>
+          <span className="block font-semibold">Story bank</span>
+          <span className="block text-sm text-muted">Write your own stories for behavioural rounds and practise telling them</span>
+        </span>
+        <span aria-hidden className="text-muted">
+          ›
+        </span>
+      </Link>
+
       <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">Areas and drills</h2>
       <div className="mb-6 flex flex-col gap-3">
         {report.categories.map((c) => (
@@ -139,6 +149,7 @@ export default async function InterviewPage({ searchParams }: { searchParams: Pr
                   <li key={d.slug} className="rounded-xl bg-surface-2 p-3" data-testid={`drill-${d.slug}`}>
                     <p className="text-xs text-muted">
                       {LEVEL_TITLES[d.level]} · {d.minutes} min + follow-ups
+                      {d.code && " · code is run against tests"}
                     </p>
                     <p className="font-medium">{d.title}</p>
                     {s && (
@@ -186,6 +197,7 @@ export default async function InterviewPage({ searchParams }: { searchParams: Pr
                     <span className="block truncate font-medium">{h.title}</span>
                     <span className="text-xs text-muted">
                       {MODE_TITLES[h.mode].split(" ")[0]} · {h.startedAt.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+                      {h.tests && ` · tests ${h.tests.status === "passed" ? "passed" : "failed"}`}
                     </span>
                   </span>
                   <span className="chip shrink-0">
@@ -202,6 +214,10 @@ export default async function InterviewPage({ searchParams }: { searchParams: Pr
         <summary className="cursor-pointer font-semibold">How the score works (and why memorising will not move it)</summary>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-muted">
           <li>Each attempt draws two follow-up questions at random, hidden until your main answer is in. They are 40 % of the attempt.</li>
+          <li>
+            Where the answer is code, it runs against hidden tests. The result is half of the main score, and code that fails a test keeps the
+            attempt at 65 % or less, below a pass.
+          </li>
           <li>Missing a critical rubric point caps the attempt at 50 %, as it would fail the round.</li>
           <li>
             Study mode shows the answer and scores nothing. Untimed attempts count half. Levels are only earned with a timed pass (≥ 70 %).

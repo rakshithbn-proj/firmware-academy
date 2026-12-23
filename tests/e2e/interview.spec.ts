@@ -1,5 +1,7 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { login } from "./helpers";
+import { getDrill } from "../../src/lib/learning/drill-bank";
+import { login, replaceEditorCode } from "./helpers";
 
 test.beforeEach(async ({ page }) => login(page));
 
@@ -102,4 +104,50 @@ test("AI feedback on a drill is a suggestion the learner can apply, never the sc
   await expect(page.getByTestId("drill-score")).toHaveText("Rate below"); // nothing saved yet
   await page.getByTestId("save-drill-scores").click();
   await expect(page.getByTestId("drill-score")).not.toHaveText("Rate below");
+});
+
+test("a coding drill runs against hidden tests, and failing code can't pass (PW-30)", async ({ page }) => {
+  const model = /```c\n([\s\S]*?)```/.exec(getDrill("register-field-macros")!.modelAnswer)![1];
+  const start = async () => {
+    await page.goto("/interview");
+    await page.getByTestId("category-coding").locator("summary").click();
+    await page.getByTestId("start-register-field-macros-timed").click();
+    await expect(page).toHaveURL(/\/interview\/attempt\/\d+$/);
+  };
+  const finish = async () => {
+    await page.getByTestId("submit-answer").click();
+    await page.getByTestId("drill-confidence-1").click();
+    await page.getByTestId("submit-follow-ups").click();
+  };
+  const rateAll = async () => {
+    const groups = page.getByTestId("drill-self-score").getByRole("radiogroup");
+    for (let i = 0; i < (await groups.count()); i++) await groups.nth(i).getByText("Covered").click();
+    await page.getByTestId("save-drill-scores").click();
+  };
+
+  // Working code: try it, reload (the draft survives), submit.
+  await start();
+  await replaceEditorCode(page, model);
+  await page.getByTestId("run-drill-tests").click();
+  await expect(page.getByTestId("run-result")).toContainText("All tests passed — 6/6 checks");
+  await page.reload();
+  await expect(page.getByTestId("code-editor-cm")).toContainText("MODE_MASK");
+  await page.getByTestId("drill-answer").fill("volatile, one read and one write, unsigned constants.");
+  const axe = await new AxeBuilder({ page }).include("main").analyze();
+  expect(axe.violations.map((v) => v.id)).toEqual([]);
+  await finish();
+  await expect(page.getByTestId("your-code")).toContainText("mode_set");
+  await expect(page.getByTestId("drill-tests")).toContainText("All tests passed");
+  await rateAll();
+  await expect(page.getByTestId("drill-score")).toHaveText("100%");
+
+  // The unchanged starter, rated "Covered" throughout, still can't pass.
+  await start();
+  await finish();
+  await expect(page.getByTestId("drill-tests")).toContainText("Some tests failed");
+  await rateAll();
+  await expect(page.getByTestId("drill-score")).toHaveText("65%");
+  await expect(page.getByTestId("tests-cap")).toBeVisible();
+  await page.goto("/interview");
+  await expect(page.getByTestId("drill-history")).toContainText("tests failed");
 });

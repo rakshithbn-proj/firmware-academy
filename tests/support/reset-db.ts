@@ -8,7 +8,7 @@ export async function resetDatabase(db: PostgresJsDatabase<any>) {
              flashcard, chat_thread, chat_message, ai_usage, login_attempt, auth_session, client_mutation,
              note, bookmark, lesson_view, exercise, exercise_submission, exercise_draft,
              design_session, source_file, source_lesson, drill_attempt, interview_simulation, study_plan,
-             saved_repo, repo_file
+             saved_repo, repo_file, story, story_practice
     RESTART IDENTITY CASCADE
   `);
 }

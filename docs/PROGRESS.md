@@ -590,9 +590,26 @@ check now waits up to 2 minutes.
 - Three semiconductor scenarios with worked numbers: post-silicon bring-up plan, power sequencing controller, and fuse and
   key provisioning at a contract manufacturer. 16 scenarios in total.
 
+### 2026-12-23 — PW-30, coding drills that run
+- Seven coding and DSA interview drills are answered in the code editor and run against hidden tests. The result is stored
+  and counts for half of the main score; code that fails a test can't pass, whatever the self-scores say (ADR-047).
+- Two new DSA drills: cleaning up a boot memory map, and ordering drivers by their dependencies.
+- The code blocks in the model answers are what CI runs, so a shown answer can't be wrong unnoticed. Thirteen altered solutions
+  were used to check the tests: ten of the eleven bugs were caught (the other two were valid alternatives), and the missed one (rounding) led to a stricter check.
+
+### 2026-12-23 — PW-31, story bank
+- `/interview/stories`: write your own STAR stories, see which of eight competencies they cover, and practise them against 24
+  questions with a timer and the lesson's six-point rating (ADR-048). Two new behavioural drills.
+
+### 2026-12-23 — PW-32, Linux and GPU drills
+- 20 new drills: Linux drivers and GPU go from three to eight each, and every category has at least five (a unit test enforces it).
+- Many start from evidence: an ASan report, GDB backtraces, `buddyinfo`, a logic capture, a disassembled SSDT, `cyclictest` output.
+  The ASan report and the backtraces come from real runs, the SSDT compiles with `iasl`, and the ring and timestamp fixes
+  were tested on the host. The other logs are written scenarios.
+- The nine concepts that were partial only for lack of an applied drill are now covered.
+
 ## Next up (backlog)
 
-- Applied drills for MISRA/static analysis, DO-254 and SOTIF, so those concepts reach "covered".
 - A QEMU-based kernel-module lab in the runner (the biggest practical-experience gap).
 - More staff-level drills, and C++ drills.
 - AI review of drill answers as an optional second opinion on self-scores (AI-on only, budgeted).

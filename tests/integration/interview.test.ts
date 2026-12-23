@@ -1,4 +1,5 @@
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { RunnerUnavailableError } from "@/lib/db/queries/exercises";
 import {
   answerEvidence,
   attemptEvidence,
@@ -12,7 +13,10 @@ import {
   startSimulationRound,
   submitFollowUps,
   submitMainAnswer,
+  testDrillAttempt,
+  tryDrillCode,
 } from "@/lib/db/queries/interview";
+import { resetEnvCache } from "@/lib/env";
 import { activitySummary } from "@/lib/db/queries/progress";
 import { getQuiz, quizForLesson, submitAttempt } from "@/lib/db/queries/quizzes";
 import { getLesson } from "@/lib/db/queries/curriculum";
@@ -85,6 +89,76 @@ describe("drill attempts", () => {
     expect(a.followUps).toHaveLength(a.drill.followUps.length);
     expect(await saveDrillScores(id, all(a.drill.rubric.map((r) => r.id), 2), all(a.followUpIds, 2))).toBeNull();
     expect(await attemptEvidence()).toHaveLength(0);
+  });
+});
+
+describe("runnable drills (PW-30)", () => {
+  const ENV = { RUNNER_URL: "http://runner.test", RUNNER_TOKEN: "integration-runner-token" };
+  let sent: { code: string; tests: string }[] = [];
+  let respond: () => Response;
+  beforeEach(() => {
+    Object.assign(process.env, ENV);
+    resetEnvCache();
+    sent = [];
+    respond = () => Response.json({ status: "passed", passed: 7, total: 7, output: "PASS a\n" });
+    vi.stubGlobal("fetch", async (_url: unknown, init: RequestInit) => {
+      sent.push(JSON.parse(String(init.body)));
+      return respond();
+    });
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete process.env.RUNNER_URL;
+    delete process.env.RUNNER_TOKEN;
+    resetEnvCache();
+  });
+
+  it("stores one result for the submitted code and uses it in the score", async () => {
+    const id = (await startDrillAttempt("spsc-ring-buffer", "timed"))!;
+    expect(await tryDrillCode(id, "draft")).toMatchObject({ status: "passed" });
+    expect((await getDrillAttempt(id))!.testResult).toBeNull(); // trying stores nothing
+    expect(await testDrillAttempt(id)).toBeNull(); // nothing submitted yet
+
+    respond = () => Response.json({ status: "failed", passed: 3, total: 7, output: "FAIL b\n" });
+    await submitMainAnswer(id, "one writer per index", new Date(), "submitted code");
+    await testDrillAttempt(id);
+    await testDrillAttempt(id); // already tested: not run again
+    expect(sent.map((s) => s.code)).toEqual(["draft", "submitted code"]);
+    expect(sent[1].tests).toContain("rb_put");
+    expect(await tryDrillCode(id, "too late")).toBeNull();
+
+    await submitFollowUps(id, {}, 2);
+    const a = (await getDrillAttempt(id))!;
+    expect(a).toMatchObject({ code: "submitted code", testResult: { status: "failed", passed: 3, total: 7 } });
+    const r = await saveDrillScores(id, all(a.drill.rubric.map((x) => x.id), 2), all(a.followUpIds, 2));
+    expect(r?.overall).toBe(0.65);
+    expect((await attemptEvidence())[0].score).toBeCloseTo(0.65);
+    expect((await drillHistory())[0].tests).toMatchObject({ status: "failed" });
+  });
+
+  it("leaves the attempt untested when the runner is down, and tests it later until it is scored", async () => {
+    respond = () => new Response("", { status: 503 });
+    const id = (await startDrillAttempt("fixed-block-pool", "untimed"))!;
+    await submitMainAnswer(id, "", new Date(), "code");
+    await expect(testDrillAttempt(id)).rejects.toThrow(RunnerUnavailableError);
+    await submitFollowUps(id, {}, 1);
+    respond = () => Response.json({ status: "passed", passed: 12, total: 12, output: "" });
+    expect(await testDrillAttempt(id)).toMatchObject({ status: "passed" });
+
+    const other = (await startDrillAttempt("fixed-block-pool", "untimed"))!;
+    await submitMainAnswer(other, "", new Date(), "code");
+    await submitFollowUps(other, {}, 1);
+    const a = (await getDrillAttempt(other))!;
+    await saveDrillScores(other, all(a.drill.rubric.map((x) => x.id), 1), all(a.followUpIds, 1));
+    expect(await testDrillAttempt(other)).toBeNull(); // a frozen score is not changed afterwards
+  });
+
+  it("ignores code on drills that are answered in words", async () => {
+    const id = (await startDrillAttempt("rm-response-time", "timed"))!;
+    await submitMainAnswer(id, "words", new Date(), "int x;");
+    expect((await getDrillAttempt(id))!.code).toBe("");
+    expect(await testDrillAttempt(id)).toBeNull();
+    expect(sent).toHaveLength(0);
   });
 });
 
