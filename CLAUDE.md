@@ -14,6 +14,7 @@ workflow must run inside a fresh cloud container with no local machine.
    `npm run check:secrets` (also enforced in CI).
 2. **Do not touch production infrastructure** (the Hostinger VPS, its Docker/Traefik stack, DNS)
    unless the owner explicitly approves that specific action in the current conversation.
+   **Merging into `main` deploys to production** once CI passes (ADR-055), so merge only when the owner asks.
    Deployment files live in `deploy/` and are documentation/config only.
 3. Ask the owner only for real permission, security, billing, or irreversible production
    decisions. Otherwise decide, document the decision in `docs/DECISIONS.md`, and proceed.
@@ -147,7 +148,7 @@ The browser checks in `hallmark` and `hairline-create` need `CHROME_PATH="$PWD/s
 - Docker in the cloud sandbox: Docker Hub may rate-limit; build with
   `docker build --build-arg NODE_IMAGE=mirror.gcr.io/library/node:22-alpine --network host .`
 
-## Production target (reference only — do not deploy without approval)
+## Production target (deploys by itself after a merge into `main`)
 
 Ubuntu VPS, 4 GB RAM, existing Docker Compose + Traefik. Traefik network `root_default`,
 cert resolver `mytlschallenge`, host `learning.srv922449.hstgr.cloud`. See `deploy/README.md`.

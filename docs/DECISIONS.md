@@ -583,3 +583,13 @@ Code shown in the source explorer and quoted in source lessons now carries attri
 - **21st.dev is a remote MCP server,** so its tools can change without a commit here. `.mcp.json` holds only the URL. The API key belongs in the
   cloud environment's network secrets (header `x-api-key`), never in this public repo.
 - **Skill files are kept out of the app build:** Tailwind, ESLint and Docker ignore them.
+
+## ADR-055 — A merge into `main` deploys by itself
+- **Owner's decision,** replacing the manual-only workflow of ADR-019. Deploy starts when the CI workflow succeeds for a push to `main`.
+- **Pull requests and forks can't start it:** the run must be a push to this repository's `main`, and the server's gate accepts only
+  commits on `main` (ADR-053).
+- **Only the newest commit deploys.** If `main` moved on during CI, or an old CI run is repeated, the run is skipped, so the site
+  never goes back by accident. The manual button can still deploy an older commit on purpose.
+- **Protection is unchanged:** preflight, database backup, health check and automatic rollback. A rollback doesn't undo migrations;
+  that needs the backup.
+- **Risk:** whoever can push to `main` can now change production without another step, and `main` is not a protected branch (PW-05).

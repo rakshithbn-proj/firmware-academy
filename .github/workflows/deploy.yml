@@ -1,5 +1,6 @@
-# Manual production deploy to the VPS. Runs deploy/deploy.sh over SSH (preflight → backup → build →
-# health gate → automatic rollback). Never runs on its own: trigger it from the Actions tab.
+# Production deploy to the VPS. Runs deploy/deploy.sh over SSH (preflight → backup → build →
+# health gate → automatic rollback). Runs by itself when CI passes on main (ADR-055), or from the
+# Actions tab, for example to redeploy an older commit.
 #
 # One-time setup (owner): see deploy/README.md, "Deploying from GitHub Actions".
 #   Settings → Environments → production (add yourself as required reviewer if you want a confirm step)
@@ -7,6 +8,10 @@
 name: Deploy
 
 on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       ref:
@@ -20,14 +25,21 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
-  deploy:
+  resolve:
+    # Automatic runs: only a green CI run for a push to this repository's main, never one for a pull request.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    environment:
-      name: production
-      url: https://learning.srv922449.hstgr.cloud
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,7 +48,7 @@ jobs:
       - name: Resolve and validate the commit
         id: commit
         env:
-          REF: ${{ inputs.ref }}
+          REF: ${{ inputs.ref || github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
           [[ "$REF" =~ ^[A-Za-z0-9._/-]{1,100}$ ]] || { echo "invalid ref"; exit 1; }
@@ -44,10 +56,15 @@ jobs:
             || { echo "unknown ref: $REF"; exit 1; }
           [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "unexpected sha"; exit 1; }
           git merge-base --is-ancestor "$sha" origin/main || { echo "$sha is not on main; merge it first"; exit 1; }
+          if [ "$GITHUB_EVENT_NAME" = workflow_run ] && [ "$sha" != "$(git rev-parse origin/main)" ]; then
+            echo "::notice::$sha is no longer the newest commit on main; skipped. The newest one deploys after its own CI."
+            exit 0
+          fi
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "Deploying $sha"
 
       - name: Check CI passed for this commit
+        if: steps.commit.outputs.sha != ''
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ steps.commit.outputs.sha }}
@@ -57,6 +74,15 @@ jobs:
             --jq '[.workflow_runs[] | select(.conclusion=="success")] | length')
           [ "$conclusion" -ge 1 ] || { echo "no successful CI run for $SHA"; exit 1; }
 
+  deploy:
+    needs: resolve
+    if: needs.resolve.outputs.sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://learning.srv922449.hstgr.cloud
+    steps:
       - name: Configure SSH
         env:
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
@@ -76,7 +102,7 @@ jobs:
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
-          SHA: ${{ steps.commit.outputs.sha }}
+          SHA: ${{ needs.resolve.outputs.sha }}
         run: |
           set -euo pipefail
           # On the server the key is limited to deploy/ci-gate.sh, which accepts only "deploy <commit on main>".

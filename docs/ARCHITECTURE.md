@@ -204,6 +204,6 @@ sandbox smoke test, deploy rehearsal).
   `entrypoints=websecure`, `tls.certresolver=mytlschallenge`); `db` only on `internal`; `runner` only
   on `sandbox` (internal-only). Memory limits: app 512 MB, db 384 MB, runner 256 MB.
 - `deploy/deploy.sh`: preflight → pre-deploy `pg_dump` → build → health gate → automatic rollback
-  (ADR-019). `.github/workflows/deploy.yml` runs it over SSH on demand.
+  (ADR-019). `.github/workflows/deploy.yml` runs it over SSH after CI passes on `main`, or on demand (ADR-055).
 - Secrets live in `deploy/app.env` on the server only (chmod 600, enforced).
 - Backups: pre-deploy dumps plus a nightly `pg_dump` cron (`deploy/README.md`).

@@ -105,11 +105,12 @@ Rehearsed in a cloud container against a real Traefik v3.6 with these exact labe
 update with backup, broken release rolled back, backup restored into a scratch database, security
 headers through Traefik). CI runs the same deploy/update/rollback sequence on every push.
 
-## Deploying from GitHub Actions (optional)
+## Deploying from GitHub Actions
 
-`.github/workflows/deploy.yml` runs `deploy.sh` over SSH. It is manual only (Actions → Deploy → Run
-workflow); it refuses commits that are not on `main` or have no green CI run, and checks the public
-URL afterwards. One-time owner setup:
+`.github/workflows/deploy.yml` runs `deploy.sh` over SSH. **Every merge into `main` deploys by itself** once CI
+passes on `main` (ADR-055). To redeploy or go back to an older commit: Actions → Deploy → Run workflow. It refuses commits
+that are not on `main` or have no green CI run, and checks the public URL afterwards. To pause automatic deploys: Actions →
+Deploy → ⋯ → Disable workflow (this also disables the button). One-time owner setup:
 
 1. On the VPS, as root:
    `curl -fsSL https://raw.githubusercontent.com/rakshithbn-proj/firmware-academy/main/deploy/setup-ci-key.sh | sudo bash`
