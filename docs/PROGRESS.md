@@ -624,8 +624,8 @@ check now waits up to 2 minutes.
 
 ### 2026-12-23 — README rewritten for personal use
 - The README is now a study guide for the owner: rules, a 15-minute routine, what to use when, and how to update the site.
-  Outdated counts and file paths are gone. No app changes.
-- Direction from the owner: less time, more impact, mostly on a phone. Proposed next: a 10-minute interviewer (not built).
+  Outdated counts and file paths are gone. A dated "Current stage" table lists what is done and what is waiting. No app changes.
+- Direction from the owner: less time, more impact, mostly on a phone; open to all five role families, within three months. Proposed next: a 10-minute interviewer (not built).
 
 ## Next up (backlog)
 

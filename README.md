@@ -7,6 +7,25 @@ a phone, and time is short.
 
 **Open it:** <https://learning.srv922449.hstgr.cloud> (install it from the browser menu to use it like an app)
 
+**Target:** open to all five role families in the app (GPU firmware, Linux/BSP, SoC firmware, safety-critical,
+robotics), in **three months**, by late March 2027. Set the app to **SoC firmware** for the shared core, and
+switch when a real interview is booked.
+
+## Current stage (23 December 2026)
+
+| Area | Status |
+|---|---|
+| Lessons | ✅ All 136 written, each with a check |
+| Interview concepts | ✅ 79 of 85 covered, 4 partial, 2 gaps (kernel modules in QEMU, running GPU code) |
+| Practice | ✅ 67 drills, 43 coding exercises, 16 design scenarios, story bank, mock loops |
+| Data download | ✅ **Settings → Download my data** saves one JSON file (a copy, it can't be restored) |
+| Live site | ⏳ Runs `b917452`. The newest 8 labs and the data download need a [site update](#running-it) |
+| AI features | ⏳ Built, but tested only with fake responses. Needs one live test with my API key |
+| Backups | ⏳ A restore has never been tested on the server |
+| 10-minute interviewer | ⬜ Planned, not built |
+
+**The content is ready. The main job now is practising every day.**
+
 ## Rules
 
 1. **Question first, lesson last.** Try to answer before reading anything.
