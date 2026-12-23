@@ -584,6 +584,12 @@ check now waits up to 2 minutes.
 - "Memory checks" runs an exercise with ASan and UBSan and shows the report. All 35 solutions pass in this mode, also in
   the real image at 0.5 CPU and 256 MB.
 
+### 2026-12-23 — PW-28 and PW-29, Studio diagrams and silicon scenarios
+- Architecture diagrams typed as text and drawn while typing, saved with the session, shown in the review and part of the AI
+  review prompt (ADR-046, migration 0013). No new dependency.
+- Three semiconductor scenarios with worked numbers: post-silicon bring-up plan, power sequencing controller, and fuse and
+  key provisioning at a contract manufacturer. 16 scenarios in total.
+
 ## Next up (backlog)
 
 - Applied drills for MISRA/static analysis, DO-254 and SOTIF, so those concepts reach "covered".

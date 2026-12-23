@@ -1,0 +1,1 @@
+ALTER TABLE "design_session" ADD COLUMN "diagram" text DEFAULT '' NOT NULL;

@@ -45,7 +45,7 @@ track 1─* module 1─* lesson 1─1 lesson_progress   (status, reading positio
                        │ 1─* chat_thread 1─* chat_message
                        │ 1─* note, bookmark, lesson_view (history)
                        │ 1─* exercise 1─* exercise_submission, 1─1 exercise_draft
-design_session    (studio: scenario, duration, answers, self scores, AI review)
+design_session    (studio: scenario, duration, answers, diagram text, self scores, AI review)
 source_file       (cached GitHub file at a pinned commit)  1─* source_lesson (citations → lines)
 ai_usage          (every Anthropic call: feature, model, tokens, cost)
 activity_day      (per-day XP / counts → streaks & chart)

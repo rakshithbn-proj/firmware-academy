@@ -92,6 +92,13 @@
       "when": 1798027594441,
       "tag": "0012_cpp-exercises",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798028985154,
+      "tag": "0013_studio-diagram",
+      "breakpoints": true
     }
   ]
 }

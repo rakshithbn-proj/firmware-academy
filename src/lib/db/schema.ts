@@ -375,6 +375,8 @@ export const designSessions = pgTable(
     status: designSessionStatus("status").notNull().default("in_progress"),
     /** Section id → the learner's text. */
     answers: jsonb("answers").$type<Record<string, string>>().notNull().default(sql`'{}'::jsonb`),
+    /** Architecture diagram as text (src/lib/learning/diagram.ts). */
+    diagram: text("diagram").notNull().default(""),
     /** Rubric item id → self-assessed score (0–2). */
     selfScores: jsonb("self_scores").$type<Record<string, number>>().notNull().default(sql`'{}'::jsonb`),
     aiFeedback: text("ai_feedback"),

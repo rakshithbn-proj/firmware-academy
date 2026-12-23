@@ -31,7 +31,7 @@ readiness `src/lib/learning/readiness.ts` (pure and unit-tested in `tests/unit/r
 three drills over at least three levels, and at least one drill at Senior or above. The bank holds 37
 drills; the per-level matrix is generated in [curriculum-coverage-matrix.md](curriculum-coverage-matrix.md).
 
-**Plus the Design Studio:** 13 scenarios at 5, 15, 45 or 60 minutes, self-assessed against key points with
+**Plus the Design Studio:** 16 scenarios at 5, 15, 45 or 60 minutes, self-assessed against key points with
 optional AI review. These include emergency autoland, FMS, FBW/eVTOL, ADAS, BMS, zonal gateway, robot
 autonomy, GPU power and GPU scheduling firmware.
 

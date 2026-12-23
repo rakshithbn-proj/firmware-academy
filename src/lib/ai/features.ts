@@ -116,6 +116,7 @@ export async function reviewDesign(d: {
   givens: string[];
   durationMin: number;
   sections: { id: string; title: string; answer: string }[];
+  diagram: string;
   rubric: { id: string; section: string; label: string }[];
 }) {
   const answers = Object.fromEntries(d.sections.map((s) => [s.id, s.answer]));

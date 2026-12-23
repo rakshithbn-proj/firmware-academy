@@ -51,7 +51,7 @@ GitHub source explorer and an AI tutor (Anthropic API) that is optional.
   the depth blocks by your weakest areas, and ends with three weeks of simulations. See the
   [roadmap](docs/90-day-learning-roadmap.md).
 - **Practise design**: the System Design Studio runs timed 5, 15, 45 or 60-minute sessions on
-  13 hand-written scenarios, including autoland, a flight management system, fly-by-wire, an EV
+  16 hand-written scenarios with optional architecture diagrams, including autoland, a flight management system, fly-by-wire, an EV
   battery management system, an ADAS ECU, GPU firmware scheduling and robot compute. Autosave and a
   timer are built in. After you submit, you get reference key points and a self-assessment rubric,
   plus an AI review when AI is on.

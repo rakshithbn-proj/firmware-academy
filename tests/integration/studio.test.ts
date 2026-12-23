@@ -23,17 +23,19 @@ describe("design sessions", () => {
 
   it("autosaves, submits once with XP, then accepts self-scores and a review", async () => {
     const id = (await startDesignSession("fleet-ota-updates", 15))!;
-    expect(await saveDesignAnswers(id, { requirements: "signed images", production: "ignored" })).toBe(true);
+    expect(await saveDesignAnswers(id, { requirements: "signed images", production: "ignored" }, "A -> B")).toBe(true);
     let s = (await getDesignSession(id))!;
     expect(s.answers).toEqual({ requirements: "signed images" });
+    expect(s.diagram).toBe("A -> B");
     expect(await saveSelfScores(id, { "requirements.0": 2 })).toBe(false); // not yet submitted
 
-    await submitDesignSession(id, { requirements: "signed images, A/B slots", architecture: "MCUboot" });
-    await submitDesignSession(id, { requirements: "changed later" }); // idempotent
+    await submitDesignSession(id, { requirements: "signed images, A/B slots", architecture: "MCUboot" }, "Cloud -> Device: MQTT");
+    await submitDesignSession(id, { requirements: "changed later" }, ""); // idempotent
     s = (await getDesignSession(id))!;
     expect(s.status).toBe("submitted");
     expect(s.answers.requirements).toBe("signed images, A/B slots");
-    expect(await saveDesignAnswers(id, { requirements: "late edit" })).toBe(false);
+    expect(s.diagram).toBe("Cloud -> Device: MQTT");
+    expect(await saveDesignAnswers(id, { requirements: "late edit" }, "late")).toBe(false);
     expect((await activitySummary()).todayXp).toBe(XP.designSession);
 
     const all = Object.fromEntries(s.rubric.map((r) => [r.id, 1]));

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { formatClock, wordCount } from "@/lib/learning/design";
+import { DiagramEditor } from "./diagram-editor";
 import { saveAnswersAction, submitSessionAction } from "../actions";
 
 type Section = { id: string; title: string; minutes: number; prompts: string[] };
@@ -13,20 +14,23 @@ export function DesignWorkspace({
   durationMin,
   sections,
   initial,
+  initialDiagram,
 }: {
   id: number;
   startedAt: string;
   durationMin: number;
   sections: Section[];
   initial: Record<string, string>;
+  initialDiagram: string;
 }) {
   const router = useRouter();
   const [answers, setAnswers] = useState<Record<string, string>>(initial);
+  const [diagram, setDiagram] = useState(initialDiagram);
   const [now, setNow] = useState<number | null>(null);
   const [saved, setSaved] = useState<"idle" | "saving" | "saved">("idle");
   const [submitting, startSubmit] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const latest = useRef(answers);
+  const latest = useRef({ answers, diagram });
 
   useEffect(() => {
     // Set the clock in an effect so server and client renders match.
@@ -43,13 +47,23 @@ export function DesignWorkspace({
   const over = left < 0;
 
   function update(sectionId: string, value: string) {
-    const next = { ...latest.current, [sectionId]: value };
-    latest.current = next;
+    const next = { ...latest.current.answers, [sectionId]: value };
+    latest.current = { ...latest.current, answers: next };
     setAnswers(next);
+    scheduleSave();
+  }
+
+  function updateDiagram(value: string) {
+    latest.current = { ...latest.current, diagram: value };
+    setDiagram(value);
+    scheduleSave();
+  }
+
+  function scheduleSave() {
     setSaved("saving");
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(async () => {
-      await saveAnswersAction(id, latest.current);
+      await saveAnswersAction(id, latest.current.answers, latest.current.diagram);
       setSaved("saved");
     }, 1500);
   }
@@ -57,7 +71,7 @@ export function DesignWorkspace({
   function submit() {
     if (timer.current) clearTimeout(timer.current);
     startSubmit(async () => {
-      await submitSessionAction(id, latest.current);
+      await submitSessionAction(id, latest.current.answers, latest.current.diagram);
       router.refresh();
     });
   }
@@ -104,6 +118,7 @@ export function DesignWorkspace({
             data-testid={`answer-${s.id}`}
           />
           <span className="text-right text-xs text-muted">{wordCount(answers[s.id] ?? "")} words</span>
+          {s.id === "architecture" && <DiagramEditor value={diagram} onChange={updateDiagram} />}
         </section>
       ))}
     </div>

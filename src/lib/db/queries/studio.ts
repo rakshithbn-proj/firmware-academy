@@ -4,6 +4,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { DesignReviewSchema } from "@/lib/ai/schemas";
 import { cleanAnswers, cleanScores, type Duration, isDuration, rubricFor, selfScore } from "@/lib/learning/design";
+import { cleanDiagram } from "@/lib/learning/diagram";
 import { getScenario } from "@/lib/learning/design-scenarios";
 import { XP } from "@/lib/learning/streak";
 import { db } from "../client";
@@ -36,26 +37,26 @@ export async function getDesignSession(id: number) {
 }
 
 /** Autosave; only while the session is open. Returns false once submitted. */
-export async function saveDesignAnswers(id: number, answers: Record<string, unknown>) {
+export async function saveDesignAnswers(id: number, answers: Record<string, unknown>, diagram: string) {
   await requireSession();
   const s = await getDesignSession(id);
   if (!s || s.status !== "in_progress") return false;
   await db()
     .update(designSessions)
-    .set({ answers: cleanAnswers(s.duration, answers) })
+    .set({ answers: cleanAnswers(s.duration, answers), diagram: cleanDiagram(diagram) })
     .where(and(eq(designSessions.id, id), eq(designSessions.status, "in_progress")));
   return true;
 }
 
 /** Submit once; awards XP the first time. Over-time submissions are accepted and shown as such. */
-export async function submitDesignSession(id: number, answers: Record<string, unknown>, now = new Date()) {
+export async function submitDesignSession(id: number, answers: Record<string, unknown>, diagram: string, now = new Date()) {
   await requireSession();
   const s = await getDesignSession(id);
   if (!s) return false;
   if (s.status === "submitted") return true;
   const updated = await db()
     .update(designSessions)
-    .set({ answers: cleanAnswers(s.duration, answers), status: "submitted", submittedAt: now })
+    .set({ answers: cleanAnswers(s.duration, answers), diagram: cleanDiagram(diagram), status: "submitted", submittedAt: now })
     .where(and(eq(designSessions.id, id), eq(designSessions.status, "in_progress")))
     .returning({ id: designSessions.id });
   if (updated.length) await recordActivity({ xp: XP.designSession }, now);
