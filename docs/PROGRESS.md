@@ -641,6 +641,14 @@ check now waits up to 2 minutes.
   `deploy <commit on main>` (`deploy/ci-gate.sh`, ADR-053). The workflow reports an unreadable key before connecting.
 - Not yet proven on the VPS: the first real run failed at login because the saved key was unreadable. Nothing changed there.
 
+### 2026-12-23 — Website design skills
+- Added `hallmark`, `astryx`, `hairline-create`, `hairline-adopt` and `unslop`, and the 21st.dev MCP server in `.mcp.json` (ADR-054). No app changes.
+- Tailwind had picked up class names from the skill files (CSS grew from 40 KB to 55 KB), so `.claude` is now excluded from it, from ESLint and from the Docker build.
+
+### 2026-12-23 — Merges deploy by themselves
+- The Deploy workflow now runs when CI passes on `main` (ADR-055). The manual button stays for older commits. The deploy key from
+  ADR-053 works: three manual deploys succeeded today. The first automatic deploy is still to be confirmed.
+
 ## Next up (backlog)
 
 - A QEMU-based kernel-module lab in the runner (the biggest practical-experience gap).

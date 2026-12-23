@@ -14,6 +14,7 @@ workflow must run inside a fresh cloud container with no local machine.
    `npm run check:secrets` (also enforced in CI).
 2. **Do not touch production infrastructure** (the Hostinger VPS, its Docker/Traefik stack, DNS)
    unless the owner explicitly approves that specific action in the current conversation.
+   **Merging into `main` deploys to production** once CI passes (ADR-055), so merge only when the owner asks.
    Deployment files live in `deploy/` and are documentation/config only.
 3. Ask the owner only for real permission, security, billing, or irreversible production
    decisions. Otherwise decide, document the decision in `docs/DECISIONS.md`, and proceed.
@@ -86,8 +87,20 @@ random dev password (printed once) and `AI_MOCK=1` unless `ANTHROPIC_API_KEY` is
 - **Before finishing** (`.claude/hooks/stop-check.sh`): lint and typecheck, when code changed since the last check.
 
 Skills in `.claude/skills/`: `ponytail` (use for every code change), `frontend-design` (new or reshaped screens), `socratic-tutor`
-(only when the owner asks to be taught or quizzed), `parallel-batch`. The first three are unmodified third-party copies (ADR-052): review the
-diff before updating one, and don't edit them here.
+(only when the owner asks to be taught or quizzed), `parallel-batch`, and the website skills below. All except `parallel-batch` are unmodified
+third-party copies (ADR-052, ADR-054): review the diff before updating one, and don't edit them here.
+
+Website skills, mainly for **new sites**. In this app `frontend-design` stays the default; use these here only when the owner names them:
+
+| Skill | Use it for |
+|---|---|
+| `hallmark` | Designing a new site or page. `audit <path>` reports, `redesign <path>` rebuilds |
+| `astryx` | A new React app or dashboard on Meta's Astryx components. Don't run `astryx init` or add its packages in this repo |
+| `hairline-create`, `hairline-adopt` | An interactive isometric line figure, from an idea or from an SVG |
+| `unslop` | A last pass on an existing screen that looks AI-generated |
+| `21st` MCP server (`.mcp.json`) | Finding ready-made React/Tailwind components. Review the code before using it |
+
+The browser checks in `hallmark` and `hairline-create` need `CHROME_PATH="$PWD/scripts/chromium-root.sh"`; Hallmark also needs `npm i --no-save puppeteer-core`.
 
 **This file wins over any skill.** In particular: Ponytail's "one small test" doesn't replace the tests, docs and ADRs required here, and
 `frontend-design` works inside the app's existing design (mobile-first, system light and dark mode, 44px tap targets).
@@ -135,7 +148,7 @@ diff before updating one, and don't edit them here.
 - Docker in the cloud sandbox: Docker Hub may rate-limit; build with
   `docker build --build-arg NODE_IMAGE=mirror.gcr.io/library/node:22-alpine --network host .`
 
-## Production target (reference only — do not deploy without approval)
+## Production target (deploys by itself after a merge into `main`)
 
 Ubuntu VPS, 4 GB RAM, existing Docker Compose + Traefik. Traefik network `root_default`,
 cert resolver `mytlschallenge`, host `learning.srv922449.hstgr.cloud`. See `deploy/README.md`.

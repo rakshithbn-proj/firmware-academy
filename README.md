@@ -19,7 +19,7 @@ switch when a real interview is booked.
 | Interview concepts | ✅ 79 of 85 covered, 4 partial, 2 gaps (kernel modules in QEMU, running GPU code) |
 | Practice | ✅ 67 drills, 43 coding exercises, 16 design scenarios, story bank, mock loops |
 | Data download | ✅ **Settings → Download my data** saves one JSON file (a copy, it can't be restored) |
-| Live site | ⏳ Runs `b917452`. The newest 8 labs and the data download need a [site update](#running-it) |
+| Live site | ⏳ Updates by itself after every merge, once CI passes (first automatic run still to be confirmed) |
 | AI features | ⏳ Built, but tested only with fake responses. Needs one live test with my API key |
 | Backups | ⏳ A restore has never been tested on the server |
 | 10-minute interviewer | ⬜ Planned, not built |
@@ -77,7 +77,7 @@ and a strong 30-second answer → the question returns a few days later.
 
 ## Running it
 
-**Update the live site** (in the VPS terminal). Merged changes go live only after this:
+**Update the live site:** merged changes go live by themselves once CI passes. If that fails, run this in the VPS terminal:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/rakshithbn-proj/firmware-academy/main/deploy/install.sh | sudo bash

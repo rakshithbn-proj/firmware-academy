@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     "dist/**",
     "playwright-report/**",
     "test-results/**",
+    // Unmodified third-party skill files (ADR-052, ADR-054)
+    ".claude/skills/**",
   ]),
 ]);
 

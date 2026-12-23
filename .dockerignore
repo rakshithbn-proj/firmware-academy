@@ -1,6 +1,7 @@
 # Never send secrets, local state or build output into the build context.
 .git
 .github
+.claude
 .env*
 !.env.example
 node_modules
