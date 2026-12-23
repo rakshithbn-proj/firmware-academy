@@ -93,10 +93,12 @@ describe("design review AI helpers", () => {
       givens: s.givens,
       durationMin: 15,
       sections: [{ title: "Requirements and constraints", answer: "" }],
+      diagram: "Cloud -> Device: MQTT",
       rubric,
     });
     for (const r of rubric) expect(p).toContain(r.id);
     expect(p).toContain("(left blank)");
+    expect(p).toContain("Cloud -> Device: MQTT");
   });
 
   it("mock review scores by amount written", () => {

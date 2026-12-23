@@ -1,6 +1,7 @@
 // Hand-written System Design Studio scenarios. Each section's keyPoints are the reference
 // checklist revealed after submission; they double as the self-assessment rubric.
 import type { Scenario } from "./design";
+import { siliconScenarios } from "./design-scenarios-silicon";
 
 export const scenarios: Scenario[] = [
   {
@@ -868,6 +869,7 @@ export const scenarios: Scenario[] = [
       },
     },
   },
+  ...siliconScenarios,
 ];
 
 export function getScenario(slug: string): Scenario | undefined {

@@ -15,9 +15,11 @@ import {
   submitDesignSession,
 } from "@/lib/db/queries/studio";
 import { SECTION_TITLES, SESSION_PLANS } from "@/lib/learning/design";
+import { MAX_DIAGRAM_CHARS } from "@/lib/learning/diagram";
 
 const Id = z.coerce.number().int().positive();
 const Answers = z.record(z.string(), z.string().max(20_000));
+const DiagramText = z.string().max(MAX_DIAGRAM_CHARS);
 const Scores = z.record(z.string(), z.number().int().min(0).max(2));
 
 export async function startSessionAction(formData: FormData) {
@@ -30,15 +32,15 @@ export async function startSessionAction(formData: FormData) {
   redirect(`/studio/${id}`);
 }
 
-export async function saveAnswersAction(id: number, answers: Record<string, string>) {
+export async function saveAnswersAction(id: number, answers: Record<string, string>, diagram: string) {
   await requireSession();
-  return saveDesignAnswers(Id.parse(id), Answers.parse(answers));
+  return saveDesignAnswers(Id.parse(id), Answers.parse(answers), DiagramText.parse(diagram));
 }
 
-export async function submitSessionAction(id: number, answers: Record<string, string>) {
+export async function submitSessionAction(id: number, answers: Record<string, string>, diagram: string) {
   await requireSession();
   const sid = Id.parse(id);
-  await submitDesignSession(sid, Answers.parse(answers));
+  await submitDesignSession(sid, Answers.parse(answers), DiagramText.parse(diagram));
   revalidatePath("/studio");
   revalidatePath(`/studio/${sid}`);
   revalidatePath("/", "layout");
@@ -66,6 +68,7 @@ export async function requestReviewAction(_prev: ReviewState, formData: FormData
       givens: s.scenario.givens,
       durationMin: s.duration,
       sections: SESSION_PLANS[s.duration].sections.map(({ id }) => ({ id, title: SECTION_TITLES[id], answer: s.answers[id] ?? "" })),
+      diagram: s.diagram,
       rubric: s.rubric,
     });
     await saveDesignReview(s.id, review);

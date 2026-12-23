@@ -62,6 +62,7 @@ const checks: Check[] = [
             answer: "A timer ISR triggers DMA-driven I2C reads; a task packs samples into a ring buffer that the BLE task drains.",
           },
         ],
+        diagram: "Sensors -> MCU: I2C\nMCU -> Phone: BLE",
         rubric: [{ id: "r1", section: "arch", label: "Uses DMA or interrupts rather than polling" }],
       });
       return `${r.items.length} rubric items scored`;

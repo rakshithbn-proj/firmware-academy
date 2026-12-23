@@ -24,7 +24,7 @@ System Architecture; Engineering Mathematics). All ten are reported; the origina
 | Lesson checks (hand-written MCQ quizzes) | 129 (one per hand-written lesson), 680 questions, all with explanations |
 | Coding labs (C exercises, real gcc) | 16 |
 | Interview drills | 37 (111 follow-up questions), 12 categories, at audit; 43 after PW-11 |
-| Design Studio scenarios | 13 |
+| Design Studio scenarios | 16 |
 | Lessons with a `## References` section | **29 / 129** (22 %) at audit; **136 / 136** after PW-10 |
 | Lessons with linked practice (exercise or drill) | 71 / 129 (55 %) at audit; 77 / 136 after PW-11 |
 | Lessons flagged "shallow" by the previous audit and still not expanded | 14 |

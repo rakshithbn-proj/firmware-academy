@@ -473,3 +473,14 @@ Code shown in the source explorer and quoted in source lessons now carries attri
   `-fstrict-flex-arrays=3` is needed, or UBSan skips the last array of a struct.
 - **gVisor: not now.** It needs a runtime installed on the VPS (owner action) and memory the 4 GB host lacks. The remaining
   risk is a kernel bug reachable through about 50 basic syscalls, on a single-user system.
+
+## ADR-046 — Studio diagrams are text with our own small layout, not Mermaid (PW-28)
+- **Text, not a box editor.** On a phone, typing `Sensor -> MCU: SPI` is quicker than dragging boxes, and text can be
+  stored, compared and sent to the AI review as it is.
+- **Why not Mermaid.** It adds a large client bundle and produces an SVG string that has to be injected as HTML, which this
+  project avoids. A Studio diagram needs boxes, links, labels and partitions; one pure module
+  (`src/lib/learning/diagram.ts`) covers that and renders as React elements.
+- **Layout:** layered from top to bottom, which suits a narrow screen; cycles are drawn with one link pointing up. Wide drawings
+  scroll sideways at full text size instead of shrinking. The same text always gives the same drawing.
+- **Mistakes don't block.** Bad lines are listed with their number, the rest is drawn, and the text is saved either way.
+- **Limits:** 40 boxes, 80 links, 4000 characters. Groups are captions in the boxes, not frames around them.

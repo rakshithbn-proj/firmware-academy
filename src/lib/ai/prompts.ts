@@ -158,6 +158,7 @@ export function designReviewPrompt(d: {
   givens: string[];
   durationMin: number;
   sections: { title: string; answer: string }[];
+  diagram: string;
   rubric: { id: string; label: string }[];
 }): string {
   const sections = d.sections.map((s) => `### ${s.title}\n${s.answer.trim() || "(left blank)"}`).join("\n\n");
@@ -169,6 +170,9 @@ ${d.givens.map((g) => `- ${g}`).join("\n")}
 
 The learner's answer:
 ${sections}
+
+Architecture diagram as text ("A -> B: label" is a link, "group X: A, B" names a partition):
+${d.diagram.trim() || "(none drawn)"}
 
 Rubric:
 ${rubric}`;

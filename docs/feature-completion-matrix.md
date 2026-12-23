@@ -75,16 +75,16 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | Test case evaluation | COMPLETE | PASS/FAIL harness per exercise; every solution passes, every starter fails (integration test, real gcc and g++). |
 | Security isolation | COMPLETE | Container hardening plus a per-program seccomp allowlist (PW-26, ADR-045), proven by the CI container smoke test. The kernel is still shared (no gVisor), and gcc itself runs under Docker's default profile. Fine for one user. |
 
-## System Design Studio — 6 / 8 = 75 %
+## System Design Studio — 7.5 / 8 = 94 %
 
 | Feature | Status | Evidence / gap |
 |---|---|---|
-| Architecture exercises | COMPLETE | 13 hand-written scenarios with givens, sections, key points. E2E `studio.spec.ts`. |
+| Architecture exercises | COMPLETE | 16 hand-written scenarios with givens, sections, key points. E2E `studio.spec.ts`. |
 | Automotive scenarios | COMPLETE | 3 (zonal gateway, EV BMS, ADAS perception ECU). |
 | Avionics scenarios | COMPLETE | 3 (eVTOL FCC, emergency autoland, FMS). |
-| GPU and semiconductor scenarios | PARTIAL | 2 GPU (power management, firmware scheduler); **0 silicon bring-up / validation** scenarios. |
+| GPU and semiconductor scenarios | COMPLETE | 2 GPU (power management, firmware scheduler) and 3 semiconductor (post-silicon bring-up, power sequencing, fuse and key provisioning) (PW-29). |
 | Timed interviews | COMPLETE | 5/15/45/60-minute sessions, timer, autosave. E2E. |
-| Architecture diagrams | NOT STARTED | Text answers only. |
+| Architecture diagrams | COMPLETE | Typed as text (`A -> B: label`), drawn live, saved with the session, shown in the review and sent with the AI review (PW-28, ADR-046). No drag-and-drop editing. Unit `diagram.test.ts`, integration, E2E `studio.spec.ts` with axe. |
 | Evaluation rubrics | COMPLETE | Per-section rubric, self-assessment 0–2. Unit + E2E. |
 | Design feedback | PARTIAL | Key points shown after submit (works offline); AI review mock-verified only. |
 
@@ -99,7 +99,7 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | Linux and driver interviews | PARTIAL | 3 drills only. |
 | GPU architecture interviews | PARTIAL | 3 drills only. |
 | Debugging interviews | COMPLETE | 6 drills (debugging + memory-debugging) + scenario lesson. |
-| System design interviews | COMPLETE | 3 drills + 13 Studio scenarios + 2 lessons. |
+| System design interviews | COMPLETE | 3 drills + 16 Studio scenarios + 2 lessons. |
 | Behavioural and leadership | PARTIAL | 3 drills + 2 lessons; no personal STAR story bank. |
 | Readiness scoring | COMPLETE | `readiness.ts` per role, evidence-weighted. Unit (244 lines), integration, E2E. Inputs are self-scores. |
 

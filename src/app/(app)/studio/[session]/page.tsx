@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/action-button";
+import { DiagramView } from "@/components/diagram";
 import { Markdown } from "@/components/markdown";
 import { PageHeader } from "@/components/ui";
 import { getDesignSession } from "@/lib/db/queries/studio";
@@ -55,6 +56,7 @@ export default async function DesignSessionPage({ params }: { params: Promise<{ 
             prompts: s.scenario.sections[sid].prompts,
           }))}
           initial={s.answers}
+          initialDiagram={s.diagram}
         />
       </>
     );
@@ -93,6 +95,15 @@ export default async function DesignSessionPage({ params }: { params: Promise<{ 
             <div className="mt-2 text-sm">
               {s.answers[sid]?.trim() ? <Markdown>{s.answers[sid]}</Markdown> : <p className="text-muted italic">Left blank.</p>}
             </div>
+            {sid === "architecture" && s.diagram.trim() && (
+              <div className="mt-3 flex flex-col gap-2">
+                <DiagramView text={s.diagram} />
+                <details className="text-xs text-muted">
+                  <summary className="cursor-pointer">Diagram as text</summary>
+                  <pre className="mt-1 whitespace-pre-wrap">{s.diagram}</pre>
+                </details>
+              </div>
+            )}
             <p className="mt-3 text-xs font-semibold tracking-wide text-muted uppercase">A strong answer covers</p>
             <ul className="mt-1 list-disc pl-5 text-sm">
               {s.scenario.sections[sid].keyPoints.map((k) => (
