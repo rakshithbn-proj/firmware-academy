@@ -448,3 +448,28 @@ Code shown in the source explorer and quoted in source lessons now carries attri
 - **The language is a column on `exercise`** (default `c`), read by the server from the database. The runner takes
   an optional `language` and rejects unknown values; without one it compiles C, as before.
 - **Cost:** a larger runner image. The limits per job are unchanged.
+
+## ADR-044 — Labs simulate hardware, kernels and interrupts in the harness (PW-25)
+- **Host-testable logic.** Kernel, GIC, GPU and trace labs run as ordinary C against small models in the harness.
+  They teach the logic (order of cleanup, grace periods, wrap-safe numbers), not the build environment; real
+  modules need QEMU (PW-27).
+- **Concurrency without threads.** The sandbox allows one process (`RLIMIT_NPROC`), and real races would make
+  tests flaky. `fix-isr-races` makes every shared access a harness call and tries an interrupt after each one,
+  so a race fails on every run.
+- **Find-the-bug labs** start from plausible shipped code and a bug report. The starter still has to fail its checks
+  without crashing: overruns land in a canary area the harness owns.
+
+## ADR-045 — A syscall allowlist per program, not a container profile or gVisor (PW-26)
+- **What was open.** Inside the hardened container a submitted program could still open sockets, signal the runner,
+  exec other binaries and read `RUNNER_TOKEN` from `/proc/1/environ`. Tested, not assumed.
+- **Why not a custom container profile.** It must allow what Node and gcc need, including sockets, fork and exec, so it
+  could close none of the first three. A small launcher (`runner/confine.c`) applies the filter to the program only.
+- **Allowlist, `EPERM`, fail closed.** Unknown syscalls are refused by default. `EPERM` instead of a kill gives the learner
+  an ordinary error. If the filter can't be installed, the program isn't started.
+- **exec** is allowed for one call, recognised by the randomised address of its path argument. A program that got past that
+  would still be under the same filter.
+- **The token:** `node` is installed without read permission, so the kernel marks the server non-dumpable.
+- **Sanitizers are opt-in.** They change timing and memory use, and a normal run should stay close to a plain build.
+  `-fstrict-flex-arrays=3` is needed, or UBSan skips the last array of a struct.
+- **gVisor: not now.** It needs a runtime installed on the VPS (owner action) and memory the 4 GB host lacks. The remaining
+  risk is a kernel bug reachable through about 50 basic syscalls, on a single-user system.

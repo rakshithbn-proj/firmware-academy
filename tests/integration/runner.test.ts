@@ -1,10 +1,25 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { seedExercises } from "@/lib/db/seed/exercises-content";
 import { parseResults, runJob } from "../../runner/lib.mjs";
 
 type Job = { status: string; passed: number; total: number; output: string };
-const run = runJob as (j: { code: string; tests: string; language?: "c" | "cpp" }) => Promise<Job>;
+const run = runJob as (j: { code: string; tests: string; language?: "c" | "cpp"; sanitize?: boolean }) => Promise<Job>;
+
+// Submitted programs run under the same syscall allowlist as in the runner image.
+const binDir = mkdtempSync(path.join(tmpdir(), "confine-"));
+beforeAll(() => {
+  const bin = path.join(binDir, "confine");
+  execFileSync("gcc", ["-O2", "-Wall", "-Wextra", "-Werror", "-fPIE", "-pie", "-o", bin, "runner/confine.c"]);
+  process.env.RUNNER_CONFINE = bin;
+});
+afterAll(() => {
+  delete process.env.RUNNER_CONFINE;
+  rmSync(binDir, { recursive: true, force: true });
+});
 
 describe("exercise bank against the real compiler", () => {
   for (const e of seedExercises) {
@@ -13,6 +28,8 @@ describe("exercise bank against the real compiler", () => {
       expect(sol.output).not.toMatch(/warning:/);
       expect(sol).toMatchObject({ status: "passed" });
       expect(sol.total).toBeGreaterThanOrEqual(4);
+      const clean = await run({ code: e.solution, tests: e.tests, language: e.language, sanitize: true });
+      expect(clean, clean.output).toMatchObject({ status: "passed", total: sol.total });
       const st = await run({ code: e.starter, tests: e.tests, language: e.language });
       expect(st.status, st.output).toBe("failed");
       expect(st.passed).toBeLessThan(st.total);
@@ -47,6 +64,38 @@ describe("runner safety limits", () => {
   it("parses PASS/FAIL lines", () => {
     expect(parseResults("PASS a\nFAIL b: x\nnoise\nPASS c\n")).toEqual({ passed: 2, total: 3 });
   });
+});
+
+describe("syscall allowlist (PW-26)", () => {
+  const tests = '#include <stdio.h>\nint probe(void);\nint main(void){ printf(probe() ? "PASS denied\\n" : "FAIL allowed\\n"); return 0; }\n';
+  const denied: Record<string, [string, string]> = {
+    "socket()": ["#include <sys/socket.h>", "socket(AF_INET, SOCK_STREAM, 0)"],
+    "kill() of another process": ["#include <signal.h>\n#include <unistd.h>", "kill(getppid(), 0)"],
+    "exec of another program": ["#include <unistd.h>", 'execl("/bin/echo", "echo", (char *)0)'],
+    "creating a file": ["#include <fcntl.h>", 'open("x", O_CREAT | O_WRONLY, 0600)'],
+    "ptrace()": ["#include <sys/ptrace.h>", "ptrace(PTRACE_TRACEME, 0, 0, 0)"],
+    "fork()": ["#include <unistd.h>", "fork()"],
+  };
+  for (const [name, [headers, expr]] of Object.entries(denied)) {
+    it(`refuses ${name}`, async () => {
+      const code = `#define _GNU_SOURCE\n#include <errno.h>\n${headers}\nint probe(void){ return (${expr}) == -1 && errno == EPERM; }`;
+      expect(await run({ code, tests })).toMatchObject({ status: "passed" });
+    }, 20_000);
+  }
+  it("still lets a program abort itself", async () => {
+    const r = await run({ code: "#include <stdlib.h>\nint probe(void){ abort(); }", tests });
+    expect(r.output).toContain("SIGABRT");
+  }, 20_000);
+});
+
+describe("sanitizer mode (PW-26)", () => {
+  it("names the bug and the line in the learner's file", async () => {
+    const e = seedExercises.find((x) => x.slug === "fix-frame-parser")!;
+    const r = await run({ code: e.starter, tests: e.tests, sanitize: true });
+    expect(r.status).toBe("runtime_error");
+    expect(r.output).toMatch(/solution\.c:\d+:\d+: runtime error: index 8 out of bounds/);
+    expect(r.output).not.toContain("Shadow bytes");
+  }, 20_000);
 });
 
 describe("runner HTTP service", () => {

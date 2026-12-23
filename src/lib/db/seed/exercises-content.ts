@@ -1,4 +1,6 @@
+import { HARNESS } from "./exercise-harness";
 import { cppExercises } from "./exercises-cpp";
+import { labExercises } from "./exercises-labs";
 
 // Hand-written coding exercises. Each is a C function the learner implements; `tests` is a C
 // harness (with main) compiled together with the learner's code by the isolated runner
@@ -25,15 +27,6 @@ export type SeedExercise = {
   solution: string;
   hints: string[];
 };
-
-const HARNESS = `#include <stdio.h>
-#include <stdint.h>
-#include <stdbool.h>
-#include <stddef.h>
-#define CHECK(name, cond) do { if (cond) printf("PASS %s\\n", name); else printf("FAIL %s\\n", name); } while (0)
-#define CHECK_EQ(name, got, want) do { unsigned long long g_ = (unsigned long long)(got), w_ = (unsigned long long)(want); \\
-  if (g_ == w_) printf("PASS %s\\n", name); else printf("FAIL %s: got 0x%llx, want 0x%llx\\n", name, g_, w_); } while (0)
-`;
 
 const cExercises: SeedExercise[] = [
   {
@@ -1347,4 +1340,4 @@ unsigned tx_reclaim(struct tx_ring *r) {
   },
 ];
 
-export const seedExercises: SeedExercise[] = [...cExercises, ...cppExercises];
+export const seedExercises: SeedExercise[] = [...cExercises, ...cppExercises, ...labExercises];

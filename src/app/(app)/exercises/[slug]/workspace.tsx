@@ -39,6 +39,7 @@ export function Workspace({
   const latest = useRef(initialCode);
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState<RunOutcome | null>(null);
+  const [sanitize, setSanitize] = useState(false);
   const [hintCount, setHintCount] = useState(0);
   const [showSolution, setShowSolution] = useState(false);
   const [savedCode, setSavedCode] = useState(initialCode); // the draft the server holds
@@ -62,7 +63,7 @@ export function Workspace({
     const sent = latest.current;
     start(async () => {
       try {
-        setResult(await runExerciseAction(slug, sent)); // also saves the draft
+        setResult(await runExerciseAction(slug, sent, sanitize)); // also saves the draft
         setSavedCode(sent);
       } catch {
         setResult({ ok: false, error: "Couldn't reach the server. Your code is still here." });
@@ -107,6 +108,19 @@ export function Workspace({
           Reset
         </button>
       </div>
+      <label className="flex min-h-11 items-center gap-3 text-sm">
+        <input
+          type="checkbox"
+          className="size-5 shrink-0 accent-[var(--accent)]"
+          checked={sanitize}
+          onChange={(e) => setSanitize(e.target.checked)}
+          data-testid="sanitize"
+        />
+        <span>
+          Memory checks
+          <span className="block text-xs text-muted">Stops at the first overflow, use-after-free or undefined behaviour (ASan, UBSan).</span>
+        </span>
+      </label>
       {!runnerReady && (
         <p className="text-xs text-muted" data-testid="runner-off">
           Running tests needs the isolated runner service, which isn&apos;t configured here. Your code autosaves.

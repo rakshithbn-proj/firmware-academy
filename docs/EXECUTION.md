@@ -38,11 +38,20 @@ The language comes from the database, never from the browser. The runner rejects
 
 - Fresh temp directory per job, deleted afterwards.
 - Compile: `prlimit --cpu=10 --as=512 MiB`, 15 s wall clock.
-- Run: `prlimit --cpu=2 --as=64 MiB --fsize=1 MiB --nproc=1`, 3 s wall clock (`RUNNER_TIMEOUT_MS`),
+- Run: under `confine` (`runner/confine.c`), a launcher that installs a **syscall allowlist** and then starts the
+  program. Allowed: memory, reading files, writing to open descriptors, clocks, exit. Everything else returns
+  `EPERM`: sockets, new processes, exec of anything else, signals to others, ptrace, creating or writing files.
+  If the filter can't be installed, the program doesn't start.
+- Run limits: `prlimit --cpu=2 --as=64 MiB --fsize=1 MiB --nproc=1`, 3 s wall clock (`RUNNER_TIMEOUT_MS`),
   started in its own process group, and the whole group is `SIGKILL`ed on timeout.
 - Output capped at 16 KiB.
 - Results come from `PASS`/`FAIL` lines printed by the test harness; status is one of
   `passed | failed | compile_error | runtime_error | timeout`.
+
+**Sanitizer mode** ("Memory checks" in the UI, `sanitize: true` in the job) adds AddressSanitizer and
+UndefinedBehaviorSanitizer and stops at the first error. ASan reserves terabytes of address space, so
+`--as` can't apply; the container's 256 MB limit bounds memory instead, and the submitted program is marked as
+the first to be killed. Leak checking is off because it needs `ptrace`.
 
 **Per container** (`deploy/docker-compose.prod.yml`):
 
@@ -54,12 +63,17 @@ The language comes from the database, never from the browser. The runner rejects
   Traefik or the database. The app joins `sandbox` as well as its normal networks so it can reach
   `http://runner:8080`; the runner is never published through Traefik.
 
+- `node` has no read permission in the image, which makes the server process non-dumpable: programs with the same uid
+  can't read `RUNNER_TOKEN` from `/proc/1/environ`.
+- The seccomp profile of the container itself is Docker's default. Node and gcc need most of it; `confine` is what
+  restricts the untrusted program (ADR-045).
+
 `RLIMIT_NPROC` counts every process and thread the user owns, not just the job's, so it is applied
 only to the submitted program (which never needs to fork); the compile step needs gcc to start
 `cc1`, `as` and `ld`, and is bounded by the container's pids limit instead. `--nproc=1` is effective
 because the job runs as the unprivileged container user. **Run outside a
 container as root (as the E2E suite does on a CI machine), the runner is not a sandbox**: it is for
-tests only.
+tests only. Without `RUNNER_CONFINE` it also has no syscall allowlist, and says so when it starts.
 
 ## Verification
 
@@ -75,7 +89,10 @@ tests only.
   - `connect()` to the internet fails;
   - a 200 MB allocation is refused;
   - an infinite loop times out;
-  - writing to the root filesystem fails.
+  - writing to the root filesystem fails;
+  - the allowlist refuses `socket`, `kill`, exec, `ptrace`, `io_uring` and creating files, all with `EPERM`;
+  - the server's environment is unreadable;
+  - sanitizer mode passes a correct program and reports a use-after-free.
 
   The same checks were run by hand in a development container with the hardened flags on an
   `internal` Docker network.

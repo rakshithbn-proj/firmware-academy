@@ -87,6 +87,14 @@ test("coding exercise: failing and passing runs through the isolated runner", as
   await expect(page.getByTestId("lesson-exercises")).toContainText("Insert and extract register fields");
 });
 
+test("memory checks point at the overflow in a buggy parser", async ({ page }) => {
+  await page.goto("/exercises/fix-frame-parser");
+  await page.getByTestId("sanitize").check();
+  await page.getByTestId("run-tests").click();
+  await expect(page.getByTestId("run-result")).toContainText("Crashed", { timeout: 15_000 });
+  await expect(page.getByTestId("run-result")).toContainText("out of bounds");
+});
+
 test("a C++ exercise compiles as C++20 and passes", async ({ page }) => {
   const ex = seedExercises.find((e) => e.slug === "cpp-irq-guard")!;
   await page.goto(`/exercises/${ex.slug}`);
