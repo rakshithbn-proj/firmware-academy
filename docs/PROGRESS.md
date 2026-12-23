@@ -632,6 +632,10 @@ check now waits up to 2 minutes.
   lint and typecheck before finishing (ADR-052). No app changes.
 - Each hook was run by hand, passing and failing: a broken set-up script, a type error and a fake API key.
 
+### 2026-12-23 — Reset study profile
+- "Reset study profile" in Settings clears the target role, daily time and 90-day plan after a confirmation, so a new plan starts at
+  day 1. All plan rows are removed, so an older plan can't become active again. Lessons, scores, notes and cards are kept.
+
 ## Next up (backlog)
 
 - A QEMU-based kernel-module lab in the runner (the biggest practical-experience gap).

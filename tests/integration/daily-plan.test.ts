@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { getLesson } from "@/lib/db/queries/curriculum";
-import { activePlan, planView, saveStudyProfile, setDailyMinutes, startPlan, todayView } from "@/lib/db/queries/plan";
+import { activePlan, planView, resetStudyProfile, saveStudyProfile, setDailyMinutes, startPlan, todayView } from "@/lib/db/queries/plan";
 import { markLessonCompleted } from "@/lib/db/queries/progress";
 import { closeDb, freshDb } from "../support/db";
 
@@ -63,6 +63,24 @@ describe("daily plan (PW-14)", () => {
     expect(plan.depthOrder).toEqual(frozen);
     const v = (await planView(later))!;
     expect(v.role.slug).toBe("safety-critical");
+    expect(v.weeks[0].items.find((i) => i.kind === "lesson" && i.slug === "integer-types-and-promotion")!.done).toBe(true);
+  });
+
+  it("resetting the study profile removes every plan, keeps progress and allows a fresh start", async () => {
+    const start = new Date("2026-03-02T09:00:00Z");
+    await startPlan("safety-critical", start);
+    await startPlan("gpu-firmware", start, 90);
+    await markLessonCompleted((await getLesson("integer-types-and-promotion"))!.id, start);
+
+    await resetStudyProfile();
+    expect(await activePlan()).toBeNull(); // the older plan must not come back
+    expect(await todayView(start)).toBeNull();
+
+    const later = new Date(start.getTime() + 40 * DAY);
+    expect(await saveStudyProfile("safety-critical", 30, later)).toBe("started");
+    const v = (await planView(later))!;
+    expect(v.day).toBe(1);
+    expect(v.plan).toMatchObject({ role: "safety-critical", dailyMinutes: 30, depthOrder: null });
     expect(v.weeks[0].items.find((i) => i.kind === "lesson" && i.slug === "integer-types-and-promotion")!.done).toBe(true);
   });
 });

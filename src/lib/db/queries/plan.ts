@@ -204,3 +204,12 @@ export async function saveStudyProfile(roleSlug: string, dailyMinutes: DailyBudg
   await db().update(studyPlans).set({ role: role.slug, dailyMinutes }).where(eq(studyPlans.id, plan.id));
   return "updated" as const;
 }
+
+/**
+ * Remove the study profile: role, daily time, start date and depth order. Every plan row goes, not only the
+ * active one, or an older plan would become active again. Learning progress lives elsewhere and stays.
+ */
+export async function resetStudyProfile() {
+  await requireSession();
+  await db().delete(studyPlans);
+}
