@@ -1,6 +1,8 @@
 import { HARNESS } from "./exercise-harness";
 import { cppExercises } from "./exercises-cpp";
+import { driverExercises } from "./exercises-drivers";
 import { labExercises } from "./exercises-labs";
+import { protocolExercises } from "./exercises-protocols";
 
 // Hand-written coding exercises. Each is a C function the learner implements; `tests` is a C
 // harness (with main) compiled together with the learner's code by the isolated runner
@@ -1340,4 +1342,4 @@ unsigned tx_reclaim(struct tx_ring *r) {
   },
 ];
 
-export const seedExercises: SeedExercise[] = [...cExercises, ...cppExercises, ...labExercises];
+export const seedExercises: SeedExercise[] = [...cExercises, ...cppExercises, ...labExercises, ...driverExercises, ...protocolExercises];

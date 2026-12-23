@@ -97,7 +97,7 @@ Companion reports:
 | `robots.txt` | Disallow all |
 | HTTPS certificate | TLS handshake succeeds. Issuer and expiry **not independently verified**: this sandbox's egress proxy re-terminates TLS. Earlier report says Let's Encrypt, valid to 2027-03-20. |
 | Service worker | Identical to `main` (file unchanged since PR #3, so this proves nothing about the version) |
-| **Deployed version** | **Behind `main`**: built from a commit ≤ `2a1147e` (PR #5). Evidence in §2.1. |
+| **Deployed version** | `b917452` (PR #35) since 2026-12-23. At the audit it was a commit ≤ `2a1147e` (PR #5); see §2.1. |
 | Runner container, DB container health, RAM, disk, backups, cron | **BLOCKED** — needs the owner to run commands on the VPS |
 | AI mode in production (key present?) | **Unknown** — visible only after login |
 
@@ -154,7 +154,7 @@ weighted content formula. Full per-criterion breakdown in
 | Coding labs | **93 %** | 6.5 / 7 (64 % at audit; +PW-23 code editor, +PW-24 C++, +PW-26 syscall allowlist) |
 | System Design Studio | **94 %** | 7.5 / 8 (75 % at audit; +PW-28 diagrams, +PW-29 silicon scenarios) |
 | Interview preparation | **100 %** | 8 / 8 (75 % at audit; +PW-30 coding drills run, +PW-31 story bank, +PW-32 Linux and GPU drills) |
-| Infrastructure and deployment | **55 %** | 5.5 / 10 (was 50 % at audit; +error logging, PW-04) |
+| Infrastructure and deployment | **65 %** | 6.5 / 10 (50 % at audit; +error logging, PW-04; +live site on `main`, PW-01) |
 | Testing and security | **92 %** | 11 / 12 (88 % at audit; +PW-15 viewport and axe tests) |
 
 These measure breadth against your feature list, not polish. A 75 % area still has the gaps listed in
@@ -163,8 +163,8 @@ the matrix.
 ## 9. Readiness verdicts
 
 - **Production readiness: conditionally ready for one user.** The stack is sound and well tested, but
-  the live site is several releases behind, has no monitoring, and its backups are unverified. Ready
-  once P0/P1 items PW-01 to PW-05 are done.
+  the live site has no external monitoring and its backups are unverified (it was brought up to
+  `main` on 2026-12-23, PW-01). Ready once P0/P1 items PW-03 to PW-05 are done.
 - **Curriculum readiness: usable for serious study now; not yet senior-complete.** All 136 lessons
   are hand-written with checks since PW-08 (2026-12-21). Every lesson has references (PW-10) and the 14 shallow
   lessons were expanded (PW-09). What remains is applied practice for the lessons without any.

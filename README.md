@@ -37,7 +37,7 @@ and try again another day.
 | Know what to do now | Today list, 90-day plan | Fits a daily limit of 15 minutes to 2 hours |
 | Remember it | Flashcards, revision queue, weak topics | Spaced repetition; missed questions come back |
 | Practise interviews | Drills and mock loops | 67 drills in 12 categories, with hidden follow-ups and a readiness score per role |
-| Practise coding | Exercises and coding drills | 35 exercises (29 C, 6 C++20) and 7 coding drills, run against real tests |
+| Practise coding | Exercises and coding drills | 43 exercises (37 C, 6 C++20) and 7 coding drills, run against real tests |
 | Practise design | Design Studio | 16 scenarios at 5, 15, 45 or 60 minutes |
 | Behavioural rounds | Story bank | My own STAR stories, practised against 24 questions |
 | Look something up | Lessons and search | 136 lessons in 10 tracks, each with a check; downloadable for offline |

@@ -145,7 +145,7 @@ Model & request conventions:
 | `/downloads` | Offline downloads (per track) |
 | `/coverage` | Curriculum coverage matrix |
 | `/tutor`, `/tutor/[thread]` | Tutor chats (offline search answers when AI is off) |
-| `/more`, `/settings` | Secondary navigation; AI mode, usage, budget, logout |
+| `/more`, `/settings` | Secondary navigation; AI mode, usage, budget, logout; `/api/export` downloads the learner's data as JSON (ADR-050) |
 | `/offline` | Offline fallback page (precached), lists downloaded tracks |
 | `/api/health` | Liveness + DB check |
 | `/api/chat` | Streams a tutor reply |
