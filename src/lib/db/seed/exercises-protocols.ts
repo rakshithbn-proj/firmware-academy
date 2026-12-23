@@ -526,7 +526,7 @@ bool can_extract(const uint8_t data[8], unsigned start, unsigned len, bool motor
     ],
   },
   {
-    slug: "mil1553-status-check",
+    slug: "mil1553-command-decode",
     lessonSlug: "mil-std-1553",
     title: "Decode and check 1553 command words",
     difficulty: "core",

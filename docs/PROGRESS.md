@@ -62,14 +62,14 @@ Status legend: ✅ done · 🚧 in progress · ⏳ pending · ⛔ blocked (needs
 | **Total** | **136 / 136** | |
 
 Concept coverage (`docs/curriculum-coverage-matrix.md`): 83 interview concepts, 60 covered, 21 partial,
-2 gaps. Practice: 35 coding exercises, 37 interview drills, 13 Design Studio scenarios. Planned lessons
+2 gaps. Practice: 43 coding exercises, 67 interview drills, 16 Design Studio scenarios. Planned lessons
 show their outline and say so; with an API key they can be generated on demand (labelled AI-written,
 not counted).
 
 ## Production
 
-> **Audit 2026-12-21:** the live site runs a build from PR #5 or earlier, not current `main`
-> (evidence in `docs/project-status-report.md` §2). The verification below describes the original install.
+> **2026-12-23:** the owner re-ran the installer; `/api/version` reported `b917452` (PR #35). At the audit of 2026-12-21
+> the site was still on PR #5 or earlier. The verification below describes the original install.
 
 **Live at https://learning.srv922449.hstgr.cloud** (installed by the owner with `deploy/install.sh`
 on 2026-12-20). Verified from outside:
@@ -614,6 +614,14 @@ check now waits up to 2 minutes.
 - A saved repository can be searched inside its files, in the folder being viewed. A search downloads at most 80 new files,
   keeps them, and says how many of the folder's files it covered.
 
+### 2026-12-23 — First parallel batch: eight labs and a data download
+- Four Linux driver labs (threaded interrupt on a shared line, `regmap` update with a cache, I²C transfer with bounded retry, DMA mapping
+  with unwinding) and four protocol labs (ISO-TP reassembly, LIN identifier and checksum, CAN signal extraction, MIL-STD-1553
+  command words). 43 exercises in total. Kernel services are simulated and each prompt names what is simplified.
+- "Download my data" in Settings: one JSON file with everything the learner created (ADR-050). Export only.
+- Built by three agents at once with the new `parallel-batch` skill (ADR-051), then reviewed, integrated and verified together.
+- The live site was confirmed on `b917452` after the owner's re-install (PW-01).
+
 ## Next up (backlog)
 
 - A QEMU-based kernel-module lab in the runner (the biggest practical-experience gap).
@@ -621,6 +629,5 @@ check now waits up to 2 minutes.
 - AI review of drill answers as an optional second opinion on self-scores (AI-on only, budgeted).
 - Compare `main`'s pre-merge versions of the four overlapping lessons (ADR-029) and fold in anything
   better.
-- More exercises per track (Linux driver and protocol parsing exercises).
 - Diagrams in lessons. Web push reminders (VAPID keys need an owner decision). GHCR images (owner
-  decision). Progress export/import.
+  decision). Importing an exported file.

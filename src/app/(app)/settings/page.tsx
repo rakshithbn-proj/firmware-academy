@@ -152,7 +152,7 @@ export default async function SettingsPage() {
         </h2>
         <p className="mb-3 text-sm text-muted">
           One JSON file with your progress, notes, flashcards, chats, code, interview practice and plans. It is a copy to keep, not a
-          backup: the app cannot restore from it.
+          backup: the app cannot restore from it. Work done offline is included once it has synced.
         </p>
         <a href="/api/export" download className="btn-secondary" data-testid="export-link">
           Download JSON

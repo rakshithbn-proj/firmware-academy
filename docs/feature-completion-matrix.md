@@ -29,7 +29,7 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | Lessons and learning objectives | COMPLETE | 136 hand-written lessons (all of them, since PW-08); objectives per lesson in `seed/curriculum/*.ts`. `tests/unit/curriculum.test.ts`. |
 | MCQs | COMPLETE | 136 checks, 722 questions; shuffled per attempt; pass ≥ 80 % completes. E2E `quiz.spec.ts`. |
 | Answer explanations | COMPLETE | Every question has an explanation (enforced by unit test); shown in review. |
-| Coding exercises | COMPLETE | 35 exercises (29 C, 6 C++20). At least two per technical track, four for Embedded Linux (PW-25), enforced by `tests/unit/exercise-bank.test.ts`. The Interview track practises through drills. |
+| Coding exercises | COMPLETE | 43 exercises (37 C, 6 C++20). At least two per technical track, eight for Embedded Linux (PW-25, then eight driver and protocol labs), enforced by `tests/unit/exercise-bank.test.ts`. The Interview track practises through drills. |
 | Progress persistence | COMPLETE | `lesson_progress`, `quiz_attempt`, XP, activity days. Integration + E2E. |
 | Exact resume position | COMPLETE | `/api/reading` stores scroll anchor; E2E "a lesson reopens exactly where reading stopped". |
 | Notes and bookmarks | COMPLETE | Lesson + general notes, anchored bookmarks, history. E2E `platform.spec.ts`. |
@@ -68,7 +68,7 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | Feature | Status | Evidence / gap |
 |---|---|---|
 | Code editor (Monaco requested) | COMPLETE | CodeMirror 6 instead of Monaco, which does not support mobile browsers (PW-23, ADR-042); plain-text fallback. E2E `platform.spec.ts`. |
-| C/C++ exercises | COMPLETE | 29 C and 6 C++20 exercises. C++: RAII, fixed-capacity container, typed registers, result type, move-only handle, delegate (PW-24, ADR-043). Integration `runner.test.ts`, E2E `platform.spec.ts`. |
+| C/C++ exercises | COMPLETE | 37 C and 6 C++20 exercises. C++: RAII, fixed-capacity container, typed registers, result type, move-only handle, delegate (PW-24, ADR-043). Integration `runner.test.ts`, E2E `platform.spec.ts`. |
 | Compiler integration | PARTIAL | gcc `-std=c11` and g++ `-std=c++20 -fno-exceptions -fno-rtti`, both `-O1 -Wall -Wextra`; optional ASan/UBSan run (PW-26); no ARM cross-compiler. |
 | Sandboxed execution | COMPLETE | Separate container, no network, read-only FS, caps dropped, non-root. CI smoke test (fork refused, no network, malloc limit, timeout). |
 | Execution limits | COMPLETE | prlimit CPU/memory/file/process + wall-clock timeouts, output cap, one job at a time. Integration tests. |

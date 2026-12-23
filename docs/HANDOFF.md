@@ -6,12 +6,12 @@ Last updated: 2026-12-23 (Phases 1–4 and PW-23 done; owner actions in §9). Re
 ## 1. Where things stand
 
 **Audit (2026-12-21).** Read `docs/project-status-report.md` and `docs/pending-work-register.md` first.
-The live site was found to run a build from PR #5 or earlier (25 lessons); the owner must re-run the
-installer (PW-01). The owner asked to review the audit before the next major phase starts.
+The live site was behind at the audit. The owner re-ran the installer on 2026-12-23 and it then served `b917452` (PR #35).
+Every later merge needs the installer again (§9, PW-01).
 
 **Next task: none that can be done without the owner.** The register's code tasks are done except PW-27 (QEMU driver labs), which
-needs an owner decision on VPS capacity. The owner's next task is PW-01 (re-run the installer). PW-24 and PW-26 changed the
-runner image (g++, syscall allowlist), so the owner's re-install, PW-01, is what deploys it. Phase 4's AI features (PW-18, PW-20, PW-21) are built and tested
+needs an owner decision on VPS capacity. The owner's next tasks are PW-03 (backups) and PW-07 (live AI test).
+Build independent items with the `parallel-batch` skill (ADR-051). Phase 4's AI features (PW-18, PW-20, PW-21) are built and tested
 with `AI_MOCK=1` only; they are verified against the real API once the owner runs the live smoke test
 (PW-07). Phases 2 and 3 are complete. Done: Phase 1 code tasks (PR #15), PW-08 (the seven missing
 lessons, PR #20), PW-10 (references in every lesson, PR #21, enforced by
@@ -24,8 +24,7 @@ the pinned SHA; ADR-037) and PW-18 (tutor threads grounded in a pinned excerpt, 
 inside it; ADR-038, mock-verified) and PW-20 (the `/debug` assistant: deterministic crash decode plus
 optional AI analysis; ADR-039) and PW-21 (AI feedback on drill attempts as suggested scores, AI review
 of exercise runs; ADR-040) and PW-22 in part (saved repositories with a file index and README excerpt;
-ADR-041) and PW-23 (the CodeMirror 6 editor; ADR-042) and PW-24 (C++20 exercises; ADR-043) and PW-25 (13 more labs; ADR-044) and PW-26 (syscall allowlist and sanitizer mode; ADR-045) and PW-28 with PW-29 (Studio diagrams, ADR-046, and three silicon scenarios) and PW-30 (coding drills run against tests; ADR-047) and PW-31 (story bank; ADR-048) and PW-32 (20 more drills, at least five per category) and the rest of PW-22 (lessons over several files, search inside files; ADR-049). The owner must re-run the installer for these to reach the live
-site (§9, PW-01).
+ADR-041) and PW-23 (the CodeMirror 6 editor; ADR-042) and PW-24 (C++20 exercises; ADR-043) and PW-25 (13 more labs; ADR-044) and PW-26 (syscall allowlist and sanitizer mode; ADR-045) and PW-28 with PW-29 (Studio diagrams, ADR-046, and three silicon scenarios) and PW-30 (coding drills run against tests; ADR-047) and PW-31 (story bank; ADR-048) and PW-32 (20 more drills, at least five per category) and the rest of PW-22 (lessons over several files, search inside files; ADR-049). All of these are live since the re-install of 2026-12-23.
 
 **Production.** The app is live at https://learning.srv922449.hstgr.cloud. The owner installed it on
 the VPS with the one-command installer (`deploy/install.sh`). Content changes reach the live site

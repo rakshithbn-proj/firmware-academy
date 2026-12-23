@@ -55,7 +55,7 @@ GitHub source explorer and an AI tutor (Anthropic API) that is optional.
   battery management system, an ADAS ECU, GPU firmware scheduling and robot compute. Autosave and a
   timer are built in. After you submit, you get reference key points and a self-assessment rubric,
   plus an AI review when AI is on.
-- **Write code**: 35 exercises (29 C, 6 C++20), compiled and run against tests in an isolated runner container
+- **Write code**: 43 exercises (37 C, 6 C++20), compiled and run against tests in an isolated runner container
   (no network, read-only root, resource limits) on desktop or phone. Hints and reference solutions
   are included.
 - **Read real source**: open a public GitHub repository (curated list: FreeRTOS, Zephyr, Linux,

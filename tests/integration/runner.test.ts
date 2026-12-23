@@ -23,7 +23,8 @@ afterAll(() => {
   rmSync(binDir, { recursive: true, force: true });
 });
 
-describe("exercise bank against the real compiler", () => {
+// Each job compiles in its own directory, so these run a few at a time. The timing-sensitive tests below stay sequential.
+describe.concurrent("exercise bank against the real compiler", () => {
   for (const e of seedExercises) {
     it(`${e.slug}: solution passes every check, starter compiles and fails`, async () => {
       const sol = await run({ code: e.solution, tests: e.tests, language: e.language });
@@ -39,7 +40,7 @@ describe("exercise bank against the real compiler", () => {
   }
 });
 
-describe("runnable interview drills against the real compiler (PW-30)", () => {
+describe.concurrent("runnable interview drills against the real compiler (PW-30)", () => {
   for (const d of drills.filter((x) => x.code)) {
     it(`${d.slug}: the model answer passes as shown, the starter compiles and fails`, async () => {
       const { starter, tests } = d.code!;
