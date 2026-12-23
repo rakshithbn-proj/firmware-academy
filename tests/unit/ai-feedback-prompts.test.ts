@@ -30,6 +30,7 @@ describe("code review prompt (PW-21)", () => {
   it("fences code and output, and caps the output", () => {
     const p = codeReviewPrompt({
       title: "T",
+      language: "cpp",
       prompt: "p",
       numbered: "   1  int x;",
       status: "failed",
@@ -38,8 +39,9 @@ describe("code review prompt (PW-21)", () => {
       output: "y".repeat(10_000),
     });
     expect(p).toContain("Test result: failed (1/2 passed)");
+    expect(p).toContain("Language: C++20");
     expect(p).toContain("<code>\n   1  int x;\n</code>");
-    expect(p.match(/y/g)?.length).toBe(4000);
+    expect(p.split("<output>")[1].match(/y/g)?.length).toBe(4000);
   });
 
   it("mock output matches the schema", () => {

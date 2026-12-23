@@ -110,6 +110,7 @@ export async function seedCurriculum(
         lessonId: lessonIds.get(e.lessonSlug) ?? null,
         title: e.title,
         difficulty: e.difficulty,
+        language: e.language ?? "c",
         promptMd: e.promptMd,
         starter: e.starter,
         tests: e.tests,

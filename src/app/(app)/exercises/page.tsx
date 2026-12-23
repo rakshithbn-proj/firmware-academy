@@ -18,7 +18,7 @@ export default async function ExercisesPage() {
     <>
       <PageHeader
         title="Coding exercises"
-        subtitle={`${solved}/${rows.length} solved · C11, compiled with gcc and run against tests`}
+        subtitle={`${solved}/${rows.length} solved · C11 and C++20, compiled with gcc and run against tests`}
         back={{ href: "/practice", label: "Practice" }}
       />
       {!runnerConfigured() && (
@@ -47,6 +47,7 @@ export default async function ExercisesPage() {
                     <span className="min-w-0 flex-1">
                       <span className="block font-medium">{e.title}</span>
                       <span className="block text-xs text-muted">
+                        {e.language === "cpp" ? "C++ · " : ""}
                         {e.difficulty === "stretch" ? "Stretch" : "Core"}
                         {e.attempts ? ` · ${e.attempts} run${e.attempts === 1 ? "" : "s"}` : ""}
                       </span>

@@ -275,7 +275,7 @@ Follow-ups:
 ${fus || "(none)"}`;
 }
 
-export const CODE_REVIEW_SYSTEM = `You review a learner's C solution to a firmware exercise in Firmware Academy, a private learning app.
+export const CODE_REVIEW_SYSTEM = `You review a learner's C or C++ solution to a firmware exercise in Firmware Academy, a private learning app.
 ${LEARNER_PROFILE}
 You get the exercise, the learner's code with line numbers, and the result from running the hidden tests.
 Rules:
@@ -286,6 +286,7 @@ Rules:
 
 export function codeReviewPrompt(d: {
   title: string;
+  language: "c" | "cpp";
   prompt: string;
   numbered: string;
   status: string;
@@ -294,6 +295,7 @@ export function codeReviewPrompt(d: {
   output: string;
 }): string {
   return `Exercise: ${d.title}
+Language: ${d.language === "cpp" ? "C++20 without exceptions or RTTI (solution.hpp, included by the tests)" : "C11 (solution.c)"}
 ${d.prompt}
 
 Test result: ${d.status} (${d.passed}/${d.total} passed)

@@ -19,7 +19,7 @@ export function runnerConfigured() {
 export class RunnerUnavailableError extends Error {}
 
 /** Send code to the isolated runner. Never executes anything in the app process. */
-export async function runOnRunner(code: string, tests: string): Promise<RunResult> {
+export async function runOnRunner(code: string, tests: string, language: "c" | "cpp"): Promise<RunResult> {
   await requireSession();
   const e = env();
   if (!e.RUNNER_URL || !e.RUNNER_TOKEN) throw new RunnerUnavailableError("The code runner is not configured on this server.");
@@ -28,7 +28,7 @@ export async function runOnRunner(code: string, tests: string): Promise<RunResul
     res = await fetch(new URL("/run", e.RUNNER_URL), {
       method: "POST",
       headers: { Authorization: `Bearer ${e.RUNNER_TOKEN}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ code, tests }),
+      body: JSON.stringify({ code, tests, language }),
       signal: AbortSignal.timeout(60_000),
     });
   } catch {
@@ -52,6 +52,7 @@ export async function listExercises() {
       slug: exercises.slug,
       title: exercises.title,
       difficulty: exercises.difficulty,
+      language: exercises.language,
       lessonSlug: lessons.slug,
       lessonTitle: lessons.title,
       trackTitle: tracks.title,

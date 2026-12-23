@@ -4,16 +4,16 @@ import { seedExercises } from "@/lib/db/seed/exercises-content";
 import { parseResults, runJob } from "../../runner/lib.mjs";
 
 type Job = { status: string; passed: number; total: number; output: string };
-const run = runJob as (j: { code: string; tests: string }) => Promise<Job>;
+const run = runJob as (j: { code: string; tests: string; language?: "c" | "cpp" }) => Promise<Job>;
 
 describe("exercise bank against the real compiler", () => {
   for (const e of seedExercises) {
     it(`${e.slug}: solution passes every check, starter compiles and fails`, async () => {
-      const sol = await run({ code: e.solution, tests: e.tests });
+      const sol = await run({ code: e.solution, tests: e.tests, language: e.language });
       expect(sol.output).not.toMatch(/warning:/);
       expect(sol).toMatchObject({ status: "passed" });
       expect(sol.total).toBeGreaterThanOrEqual(4);
-      const st = await run({ code: e.starter, tests: e.tests });
+      const st = await run({ code: e.starter, tests: e.tests, language: e.language });
       expect(st.status, st.output).toBe("failed");
       expect(st.passed).toBeLessThan(st.total);
     }, 30_000);
@@ -35,6 +35,11 @@ describe("runner safety limits", () => {
     expect(r.status).toBe("compile_error");
     expect(r.output).toContain("error");
   });
+  it("compiles C++20 with exceptions disabled, reporting errors against solution.hpp", async () => {
+    const r = await run({ language: "cpp", code: "inline int f() { throw 1; }", tests: '#include "solution.hpp"\nint main() { return f(); }\n' });
+    expect(r.status).toBe("compile_error");
+    expect(r.output).toMatch(/solution\.hpp:1.*exception handling disabled/);
+  }, 20_000);
   it("caps runaway output", async () => {
     const r = await run({ code: '#include <stdio.h>\nint f(void){ for(int i=0;i<1000000;i++) puts("spam"); return 0; }', tests });
     expect(r.output.length).toBeLessThan(17 * 1024 + 200);
@@ -76,6 +81,14 @@ describe("runner HTTP service", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ status: "passed" });
   }, 20_000);
+  it("rejects an unknown language", async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/run`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ code: "", tests: "", language: "rust" }),
+    });
+    expect(res.status).toBe(400);
+  });
   it("rejects oversized bodies", async () => {
     const res = await fetch(`http://127.0.0.1:${port}/run`, {
       method: "POST",

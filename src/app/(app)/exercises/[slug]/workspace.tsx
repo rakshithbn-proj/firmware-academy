@@ -17,6 +17,7 @@ const STATUS_LABEL: Record<string, string> = {
 
 export function Workspace({
   slug,
+  fileName,
   starter,
   initialCode,
   solution,
@@ -25,6 +26,7 @@ export function Workspace({
   recent,
 }: {
   slug: string;
+  fileName: string;
   starter: string;
   initialCode: string;
   solution: string;
@@ -72,7 +74,7 @@ export function Workspace({
     <section className="flex min-w-0 flex-col gap-3" aria-label="Your solution">
       <div className="card p-0">
         <div className="flex items-center justify-between border-b border-border px-3 py-2 text-xs text-muted">
-          <span className="font-mono">solution.c</span>
+          <span className="font-mono">{fileName}</span>
           <span data-testid="editor-status">{saved ? "Saved" : "Editing…"}</span>
         </div>
         <CodeEditor

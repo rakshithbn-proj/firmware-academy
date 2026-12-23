@@ -63,6 +63,7 @@ describe("code review (PW-21)", () => {
   it("drops issues pointing outside the submitted code", async () => {
     const r = await reviewCode({
       title: "T",
+      language: "c",
       prompt: "p",
       code: "int f(void)\n{\n  return 0;\n}",
       status: "failed",

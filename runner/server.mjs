@@ -1,4 +1,4 @@
-// Firmware Academy code runner — compiles and runs untrusted C exercises.
+// Firmware Academy code runner — compiles and runs untrusted C and C++ exercises.
 //
 // Defence in depth (see docs/EXECUTION.md):
 //   1. Container: no network egress, read-only root fs, tmpfs work dir, all capabilities dropped,
@@ -63,8 +63,10 @@ const server = createServer((req, res) => {
       return send(res, 400, { error: "invalid json" });
     }
     if (typeof body?.code !== "string" || typeof body?.tests !== "string") return send(res, 400, { error: "code and tests required" });
+    const language = body.language ?? "c";
+    if (language !== "c" && language !== "cpp") return send(res, 400, { error: "unknown language" });
     try {
-      send(res, 200, await enqueue({ code: body.code, tests: body.tests }));
+      send(res, 200, await enqueue({ code: body.code, tests: body.tests, language }));
     } catch (err) {
       console.error(err);
       send(res, 500, { error: "runner failure" });

@@ -62,7 +62,7 @@ Status legend: ✅ done · 🚧 in progress · ⏳ pending · ⛔ blocked (needs
 | **Total** | **136 / 136** | |
 
 Concept coverage (`docs/curriculum-coverage-matrix.md`): 83 interview concepts, 60 covered, 21 partial,
-2 gaps. Practice: 16 coding exercises, 37 interview drills, 13 Design Studio scenarios. Planned lessons
+2 gaps. Practice: 22 coding exercises, 37 interview drills, 13 Design Studio scenarios. Planned lessons
 show their outline and say so; with an API key they can be generated on demand (labelled AI-written,
 not counted).
 
@@ -564,6 +564,13 @@ check now waits up to 2 minutes.
   the saved text left the status on "Editing…". New E2E: fast typing, autosave, reset.
 - Tests: the full Playwright suite passed three times, 118/118 each, no retries. The three runs were side by
   side, each complete, in the normal order and on its own database.
+
+### 2026-12-23 — PW-24, C++ exercises
+- The runner compiles C++20 (g++, no exceptions or RTTI) and exercises carry a language (migration 0012, ADR-043).
+- Six C++ exercises: interrupt guard, fixed-capacity vector, typed register fields, `Result<T, E>`, move-only DMA
+  channel, delegate. Every solution passes without warnings and also under ASan/UBSan with
+  `-Wpedantic -Wconversion`; every starter compiles and fails.
+- The C++ object model concept is no longer marked shallow in the concept map.
 
 ## Next up (backlog)
 

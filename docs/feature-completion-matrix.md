@@ -29,7 +29,7 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | Lessons and learning objectives | COMPLETE | 136 hand-written lessons (all of them, since PW-08); objectives per lesson in `seed/curriculum/*.ts`. `tests/unit/curriculum.test.ts`. |
 | MCQs | COMPLETE | 136 checks, 722 questions; shuffled per attempt; pass ≥ 80 % completes. E2E `quiz.spec.ts`. |
 | Answer explanations | COMPLETE | Every question has an explanation (enforced by unit test); shown in review. |
-| Coding exercises | PARTIAL | 16 C exercises, linked to 12 lessons; none for Embedded Linux or Interview tracks; C only. |
+| Coding exercises | PARTIAL | 22 exercises (16 C, 6 C++20), linked to 16 lessons; none for the Embedded Linux or Interview tracks. |
 | Progress persistence | COMPLETE | `lesson_progress`, `quiz_attempt`, XP, activity days. Integration + E2E. |
 | Exact resume position | COMPLETE | `/api/reading` stores scroll anchor; E2E "a lesson reopens exactly where reading stopped". |
 | Notes and bookmarks | COMPLETE | Lesson + general notes, anchored bookmarks, history. E2E `platform.spec.ts`. |
@@ -63,16 +63,16 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | License attribution | COMPLETE | Repository licence at the pinned SHA (GitHub licence detection, `?ref=<sha>`, cached per SHA) and the file's own `SPDX-License-Identifier` tag, shown on directory, file and source-lesson views (PW-19, ADR-037). Unit `source.test.ts`, integration `github.test.ts`, E2E `explore.spec.ts`. Facts as reported, not legal advice. |
 | AI-generated lessons from repositories | PARTIAL | Works for a single excerpt (mock-verified); manual lessons when AI is off (E2E). |
 
-## Coding labs — 5.5 / 7 = 79 % (64 % at audit; +editor, PW-23)
+## Coding labs — 6 / 7 = 86 % (64 % at audit; +editor, PW-23; +C++, PW-24)
 
 | Feature | Status | Evidence / gap |
 |---|---|---|
 | Code editor (Monaco requested) | COMPLETE | CodeMirror 6 instead of Monaco, which does not support mobile browsers (PW-23, ADR-042); plain-text fallback. E2E `platform.spec.ts`. |
-| C/C++ exercises | PARTIAL | 16 C exercises; **0 C++** (runner has no g++). |
-| Compiler integration | PARTIAL | gcc `-std=c11 -O1 -Wall -Wextra`; no C++, no ARM cross-compiler, no sanitizers. |
+| C/C++ exercises | COMPLETE | 16 C and 6 C++20 exercises: RAII, fixed-capacity container, typed registers, result type, move-only handle, delegate (PW-24, ADR-043). Integration `runner.test.ts`, E2E `platform.spec.ts`. |
+| Compiler integration | PARTIAL | gcc `-std=c11` and g++ `-std=c++20 -fno-exceptions -fno-rtti`, both `-O1 -Wall -Wextra`; no ARM cross-compiler, no sanitizers. |
 | Sandboxed execution | COMPLETE | Separate container, no network, read-only FS, caps dropped, non-root. CI smoke test (fork refused, no network, malloc limit, timeout). |
 | Execution limits | COMPLETE | prlimit CPU/memory/file/process + wall-clock timeouts, output cap, one job at a time. Integration tests. |
-| Test case evaluation | COMPLETE | PASS/FAIL harness per exercise; every solution passes, every starter fails (integration test, real gcc). |
+| Test case evaluation | COMPLETE | PASS/FAIL harness per exercise; every solution passes, every starter fails (integration test, real gcc and g++). |
 | Security isolation | PARTIAL | Good container hardening, but default seccomp and a shared kernel; no gVisor/custom seccomp. Fine for one user. |
 
 ## System Design Studio — 6 / 8 = 75 %

@@ -6,12 +6,12 @@ This matrix tracks the concepts of the curriculum brief (areas A–H) rather tha
 
 **Status is computed, with a demanding bar.** ✅ **Covered**: a hand-written, verified lesson *and* applied practice (a coding exercise run against real gcc, or a timed interview drill with rubric and follow-ups). 🟡 **Partial**: lessons without applied practice, or a known shallowness noted in the row. ❌ **Gap**: no hand-written lesson yet.
 
-**Totals:** 85 concepts — 65 covered, 18 partial, 2 gaps.
-**Practice:** 16 coding exercises · 43 interview drills · 13 Design Studio scenarios.
+**Totals:** 85 concepts — 66 covered, 17 partial, 2 gaps.
+**Practice:** 22 coding exercises · 43 interview drills · 13 Design Studio scenarios.
 
 | Area | Concepts | ✅ | 🟡 | ❌ |
 |---|---|---|---|---|
-| A. Advanced Embedded C and C++ | 14 | 13 | 1 | 0 |
+| A. Advanced Embedded C and C++ | 14 | 14 | 0 | 0 |
 | B. ARM and Computer Architecture | 10 | 8 | 2 | 0 |
 | C. Embedded Linux and Kernel Development | 14 | 8 | 5 | 1 |
 | D. GPU and Semiconductor Systems | 10 | 7 | 2 | 1 |
@@ -28,11 +28,11 @@ This matrix tracks the concepts of the curriculum brief (areas A–H) rather tha
 | Storage duration, object lifetime, ownership | ✅ | `ub-aliasing-lifetime`, `cpp-object-model` | `dma-use-after-free` |  |
 | Undefined vs implementation-defined behaviour, strict aliasing | ✅ | `ub-aliasing-lifetime`, `integer-types-and-promotion` | `integer-promotion-review` |  |
 | Integer promotion and conversions | ✅ | `integer-types-and-promotion` | `integer-promotion-review`, `field-insert-extract` |  |
-| volatile, MMIO, register access | ✅ | `volatile-and-mmio`, `bit-manipulation`, `cpp-type-safe-registers` | `register-field-macros`, `field-insert-extract` |  |
+| volatile, MMIO, register access | ✅ | `volatile-and-mmio`, `bit-manipulation`, `cpp-type-safe-registers` | `register-field-macros`, `field-insert-extract`, `cpp-typed-register-field` |  |
 | Endianness and serialisation | ✅ | `pointers-and-memory-layout` | `endian-serialization` |  |
 | Linker scripts, sections, startup code | ✅ | `linker-scripts`, `startup-code`, `compilation-pipeline` | `corrupted-global` |  |
-| C++ object model, virtual dispatch, RAII, move semantics | 🟡 | `cpp-object-model`, `cpp-zero-cost-abstractions` | — | no drill or exercise exercises C++ code yet |
-| C++ without heap or exceptions | ✅ | `cpp-without-heap-or-exceptions` | `fixed-block-pool` |  |
+| C++ object model, virtual dispatch, RAII, move semantics | ✅ | `cpp-object-model`, `cpp-zero-cost-abstractions` | `cpp-irq-guard`, `cpp-move-only-handle`, `cpp-delegate` |  |
+| C++ without heap or exceptions | ✅ | `cpp-without-heap-or-exceptions` | `fixed-block-pool`, `cpp-static-vector`, `cpp-result-type` |  |
 | C11/C++ memory model and atomics | ✅ | `memory-model-and-atomics` | `flag-handoff-ordering`, `spsc-ring-buffer` |  |
 | Lock-free programming (SPSC, CAS, ABA, reclamation) | ✅ | `lock-free-programming` | `spsc-ring-indices`, `lock-free-queue-review` |  |
 | Cache-aware programming, false sharing | ✅ | `cache-aware-programming` | `spsc-ring-buffer` |  |
