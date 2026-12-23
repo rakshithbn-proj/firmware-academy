@@ -437,3 +437,14 @@ Code shown in the source explorer and quoted in source lessons now carries attri
   the diagnostics; revisit if C++ labs (PW-24) make completion worthwhile.
 - **The editor owns its document.** React state follows the editor, never the reverse, except on Reset (a
   `revision` prop). Copying the value back on every render could undo keystrokes typed since that render.
+
+## ADR-043 — C++ exercises: a header included by the harness, C++20, no exceptions or RTTI (PW-24)
+- **One translation unit.** The learner writes `solution.hpp` and `tests.cpp` includes it. Separate files, as in
+  the C exercises, can't test templates or class definitions. It also lets the harness supply simulated
+  hardware (`irq_save`, `bus_write`) before the include.
+- **`-fno-exceptions -fno-rtti`** match the lessons and most firmware builds, so `throw` is a compile error here too.
+- **C++20, not C++23.** `requires` makes "this must not compile" testable at run time, as an ordinary check.
+  C++23's `std::expected` is left out on purpose: building a small one is an exercise.
+- **The language is a column on `exercise`** (default `c`), read by the server from the database. The runner takes
+  an optional `language` and rejects unknown values; without one it compiles C, as before.
+- **Cost:** a larger runner image. The limits per job are unchanged.

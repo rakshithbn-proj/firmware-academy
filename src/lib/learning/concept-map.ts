@@ -44,7 +44,7 @@ export const AREAS: Area[] = [
       {
         topic: "volatile, MMIO, register access",
         lessons: ["volatile-and-mmio", "bit-manipulation", "cpp-type-safe-registers"],
-        practice: ["register-field-macros", "field-insert-extract"],
+        practice: ["register-field-macros", "field-insert-extract", "cpp-typed-register-field"],
       },
       { topic: "Endianness and serialisation", lessons: ["pointers-and-memory-layout"], practice: ["endian-serialization"] },
       {
@@ -55,9 +55,9 @@ export const AREAS: Area[] = [
       {
         topic: "C++ object model, virtual dispatch, RAII, move semantics",
         lessons: ["cpp-object-model", "cpp-zero-cost-abstractions"],
-        shallow: "no drill or exercise exercises C++ code yet",
+        practice: ["cpp-irq-guard", "cpp-move-only-handle", "cpp-delegate"],
       },
-      { topic: "C++ without heap or exceptions", lessons: ["cpp-without-heap-or-exceptions"], practice: ["fixed-block-pool"] },
+      { topic: "C++ without heap or exceptions", lessons: ["cpp-without-heap-or-exceptions"], practice: ["fixed-block-pool", "cpp-static-vector", "cpp-result-type"] },
       {
         topic: "C11/C++ memory model and atomics",
         lessons: ["memory-model-and-atomics"],

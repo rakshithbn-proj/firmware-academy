@@ -31,6 +31,8 @@ export default async function ExercisePage({ params }: Props) {
         subtitle={
           <span className="flex flex-wrap items-center gap-2">
             <span>{ex.difficulty === "stretch" ? "Stretch" : "Core"}</span>
+            <span aria-hidden>·</span>
+            <span>{ex.language === "cpp" ? "C++20" : "C11"}</span>
             {ex.lessonSlug && (
               <>
                 <span aria-hidden>·</span>
@@ -55,6 +57,7 @@ export default async function ExercisePage({ params }: Props) {
         </section>
         <Workspace
           slug={ex.slug}
+          fileName={ex.language === "cpp" ? "solution.hpp" : "solution.c"}
           starter={ex.starter}
           initialCode={ex.draft ?? ex.starter}
           solution={ex.solution}

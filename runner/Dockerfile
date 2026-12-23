@@ -1,9 +1,9 @@
-# Isolated C runner for Firmware Academy exercises. See docs/EXECUTION.md.
-# Ubuntu base: gcc + libc headers + a small Node to serve HTTP (no npm dependencies).
+# Isolated C/C++ runner for Firmware Academy exercises. See docs/EXECUTION.md.
+# Ubuntu base: gcc, g++ and their headers + a small Node to serve HTTP (no npm dependencies).
 ARG BASE_IMAGE=ubuntu:24.04
 FROM ${BASE_IMAGE}
 RUN apt-get update \
- && apt-get install -y --no-install-recommends gcc libc6-dev nodejs util-linux \
+ && apt-get install -y --no-install-recommends gcc g++ libc6-dev nodejs util-linux \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /runner
 COPY server.mjs lib.mjs ./

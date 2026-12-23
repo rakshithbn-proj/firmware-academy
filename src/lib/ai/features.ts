@@ -216,6 +216,7 @@ export async function drillFeedback(d: {
 /** Review of a submitted exercise solution (PW-21). Line numbers outside the code are dropped. */
 export async function reviewCode(d: {
   title: string;
+  language: "c" | "cpp";
   prompt: string;
   code: string;
   status: string;

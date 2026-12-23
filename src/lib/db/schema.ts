@@ -320,6 +320,7 @@ export const exercises = pgTable(
     lessonId: integer("lesson_id").references(() => lessons.id, { onDelete: "set null" }),
     title: text("title").notNull(),
     difficulty: text("difficulty").notNull().default("core"),
+    language: text("language").$type<"c" | "cpp">().notNull().default("c"),
     promptMd: text("prompt_md").notNull(),
     starter: text("starter").notNull(),
     tests: text("tests").notNull(),

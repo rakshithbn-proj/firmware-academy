@@ -12,6 +12,12 @@ const main = (call) => `#include <stdio.h>\nint probe(void);\nint main(void){pri
     tests: '#include <stdio.h>\nint add(int,int);\nint main(void){printf("ok %d\\n", add(2,2)==4);printf("PASS add\\n");return 0;}',
   });
   checks.push(["correct program passes", ok.status === "passed" && ok.output.includes("ok 1")]);
+  const cpp = await post({
+    language: "cpp",
+    code: "template <typename T> constexpr T twice(T v) { return v + v; }",
+    tests: '#include <cstdio>\n#include "solution.hpp"\nint main(){std::printf(twice(2)==4 ? "PASS cpp\\n" : "FAIL cpp\\n");}',
+  });
+  checks.push(["C++20 program passes", cpp.status === "passed"]);
   const fork = await post({ code: "#include <unistd.h>\nint probe(void){return fork() < 0 ? -1 : 1;}", tests: main("probe()") });
   checks.push(["fork() is refused", fork.output.includes("result=-1")]);
   const net = await post({

@@ -1,14 +1,20 @@
+import { cppExercises } from "./exercises-cpp";
+
 // Hand-written coding exercises. Each is a C function the learner implements; `tests` is a C
 // harness (with main) compiled together with the learner's code by the isolated runner
 // (runner/, see docs/EXECUTION.md). The harness prints one line per check:
 //   "PASS <name>" or "FAIL <name>: <detail>"
 // and the runner reports the counts. Tests enforce that every `solution` passes all checks and
 // every `starter` compiles but fails at least one.
+export type ExerciseLanguage = "c" | "cpp";
+
 export type SeedExercise = {
   slug: string;
   lessonSlug: string;
   title: string;
   difficulty: "core" | "stretch";
+  /** Default "c". For "cpp" the learner writes solution.hpp and the harness includes it. */
+  language?: ExerciseLanguage;
   /** Markdown task description shown to the learner. */
   promptMd: string;
   /** Code the editor starts with. Must compile and fail the tests as-is. */
@@ -29,7 +35,7 @@ const HARNESS = `#include <stdio.h>
   if (g_ == w_) printf("PASS %s\\n", name); else printf("FAIL %s: got 0x%llx, want 0x%llx\\n", name, g_, w_); } while (0)
 `;
 
-export const seedExercises: SeedExercise[] = [
+const cExercises: SeedExercise[] = [
   {
     slug: "field-insert-extract",
     lessonSlug: "bit-manipulation",
@@ -1340,3 +1346,5 @@ unsigned tx_reclaim(struct tx_ring *r) {
     ],
   },
 ];
+
+export const seedExercises: SeedExercise[] = [...cExercises, ...cppExercises];

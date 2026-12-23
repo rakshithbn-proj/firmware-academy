@@ -1,6 +1,6 @@
 # Code execution architecture
 
-Coding exercises compile and run **untrusted C** written in the browser. The web app never does
+Coding exercises compile and run **untrusted C and C++** written in the browser. The web app never does
 this itself; it forwards the code to a separate **runner** service that exists only to be
 disposable.
 
@@ -8,6 +8,7 @@ disposable.
 browser ──(server action, session cookie)──▶ app ──HTTP + bearer token──▶ runner
                                               │        (sandbox network,            │
                                               │         internal: no egress)        ├─ gcc -std=c11 … solution.c tests.c
+                                              │                                     │  or g++ -std=c++20 … tests.cpp
                                               ▼                                      └─ ./prog under prlimit + timeout
                                           Postgres (submissions, drafts, XP)
 ```
@@ -20,7 +21,16 @@ browser ──(server action, session cookie)──▶ app ──HTTP + bearer t
 | Server action | `src/app/(app)/exercises/[slug]/actions.ts` | `requireSession()`, zod-validates slug and code (≤ 64 KiB), loads the **tests from the database** (the browser never supplies them), calls the runner, records the submission. |
 | Runner client | `src/lib/db/queries/exercises.ts` → `runOnRunner` | `fetch` to `RUNNER_URL/run` with `Authorization: Bearer RUNNER_TOKEN`, 60 s timeout. If `RUNNER_URL`/`RUNNER_TOKEN` are unset the UI says so and saves the draft; nothing runs locally. |
 | Runner | `runner/server.mjs`, `runner/lib.mjs` | Node built-ins only (no npm dependencies). One job at a time; 128 KiB request limit; constant-time token check. |
-| Image | `runner/Dockerfile` | Ubuntu + gcc + libc headers + Node, runs as `65534:65534` (nobody). |
+| Image | `runner/Dockerfile` | Ubuntu + gcc, g++ and headers + Node, runs as `65534:65534` (nobody). |
+
+## Languages
+
+| `exercise.language` | Learner's file | Compiled as |
+|---|---|---|
+| `c` (default) | `solution.c` | `gcc -std=c11 -O1 -Wall -Wextra`, linked with `tests.c` |
+| `cpp` | `solution.hpp` | `g++ -std=c++20 -fno-exceptions -fno-rtti -O1 -Wall -Wextra tests.cpp`; the harness includes the header |
+
+The language comes from the database, never from the browser. The runner rejects any other value (400).
 
 ## Limits (defence in depth)
 
@@ -60,7 +70,7 @@ tests only.
   runner process.
 - CI `docker` job: builds `runner/Dockerfile`, starts it with the production flags and
   `--network none`, then pipes `runner/smoke.cjs` into it. That checks:
-  - a correct program passes;
+  - a correct C program and a C++20 program pass;
   - `fork()` is refused;
   - `connect()` to the internet fails;
   - a 200 MB allocation is refused;
@@ -81,6 +91,6 @@ tests only.
 
 ## Not supported (on purpose)
 
-- Languages other than C11, stdin, multiple files, and network or filesystem APIs in exercises.
+- Languages other than C11 and C++20, stdin, multiple files, and network or filesystem APIs in exercises.
 - Running hardware-specific code: exercises model registers as plain memory so they are portable
   and testable on the host. That is how much real firmware unit testing works too.

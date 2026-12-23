@@ -87,6 +87,18 @@ test("coding exercise: failing and passing runs through the isolated runner", as
   await expect(page.getByTestId("lesson-exercises")).toContainText("Insert and extract register fields");
 });
 
+test("a C++ exercise compiles as C++20 and passes", async ({ page }) => {
+  const ex = seedExercises.find((e) => e.slug === "cpp-irq-guard")!;
+  await page.goto(`/exercises/${ex.slug}`);
+  await expect(page.getByText("C++20", { exact: true })).toBeVisible();
+  await expect(page.getByText("solution.hpp", { exact: true })).toBeVisible();
+  await page.getByTestId("run-tests").click();
+  await expect(page.getByTestId("run-result")).toContainText("Some tests failed", { timeout: 15_000 });
+  await replaceEditorCode(page, ex.solution);
+  await page.getByTestId("run-tests").click();
+  await expect(page.getByTestId("run-result")).toContainText("All tests passed", { timeout: 15_000 });
+});
+
 test("the exercise editor keeps fast typing, autosaves edits back to the original, and resets", async ({ page }) => {
   const starter = seedExercises.find((e) => e.slug === "crc8-frame-check")!.starter;
   await page.goto("/exercises/crc8-frame-check");

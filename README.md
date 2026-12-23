@@ -2,7 +2,7 @@
 
 A private, single-user, mobile-first learning platform for senior firmware and embedded-systems
 engineering. It installs as a PWA and works on a phone first and a desktop second, with
-hand-written lessons, lesson checks, flashcards, a system design studio, sandboxed C exercises, a
+hand-written lessons, lesson checks, flashcards, a system design studio, sandboxed C and C++ exercises, a
 GitHub source explorer and an AI tutor (Anthropic API) that is optional.
 
 - **Stack:** Next.js 16 · TypeScript · Tailwind CSS v4 · PostgreSQL 16 · Drizzle ORM · PWA · Anthropic API
@@ -55,7 +55,7 @@ GitHub source explorer and an AI tutor (Anthropic API) that is optional.
   battery management system, an ADAS ECU, GPU firmware scheduling and robot compute. Autosave and a
   timer are built in. After you submit, you get reference key points and a self-assessment rubric,
   plus an AI review when AI is on.
-- **Write code**: 16 C exercises, compiled and run against tests in an isolated runner container
+- **Write code**: 22 exercises (16 C, 6 C++20), compiled and run against tests in an isolated runner container
   (no network, read-only root, resource limits) on desktop or phone. Hints and reference solutions
   are included.
 - **Read real source**: open a public GitHub repository (curated list: FreeRTOS, Zephyr, Linux,
@@ -82,7 +82,7 @@ AI modes: with `ANTHROPIC_API_KEY` set, AI is **live** (budgeted by `AI_MONTHLY_
 `AI_MOCK=1` gives deterministic fake responses, used by all tests. With no key and no mock, AI is
 **off** and every non-AI feature still works.
 
-The coding exercises need the runner: `node runner/server.mjs` locally (needs `gcc` and `prlimit`),
+The coding exercises need the runner: `node runner/server.mjs` locally (needs `gcc`, `g++` and `prlimit`),
 or the `runner` container in production. See [docs/EXECUTION.md](docs/EXECUTION.md).
 
 ## Development

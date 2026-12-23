@@ -151,7 +151,7 @@ weighted content formula. Full per-criterion breakdown in
 | Curriculum | **94 %** | weighted (see curriculum report; 77 % at audit, +PW-08, +PW-10, +PW-09, +PW-11) |
 | AI capabilities | **57 %** | 4 / 7 (50 % at audit; +PW-20 debugging assistant, decode complete, AI part mock-verified) |
 | GitHub integration | **79 %** | 5.5 / 7 (57 % at audit; +PW-19 licence attribution, +PW-22 repository registry, partial) |
-| Coding labs | **79 %** | 5.5 / 7 (64 % at audit; +PW-23 code editor) |
+| Coding labs | **86 %** | 6 / 7 (64 % at audit; +PW-23 code editor, +PW-24 C++) |
 | System Design Studio | **75 %** | 6 / 8 |
 | Interview preparation | **75 %** | 6 / 8 |
 | Infrastructure and deployment | **55 %** | 5.5 / 10 (was 50 % at audit; +error logging, PW-04) |

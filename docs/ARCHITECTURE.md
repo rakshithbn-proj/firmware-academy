@@ -32,7 +32,7 @@
    │ postgres://          │ http://runner:8080 (bearer RUNNER_TOKEN)
    │ (network internal)   │ (network sandbox, internal-only: no internet)
    ▼                     ▼
- db: PostgreSQL 16      runner: gcc + Node, read-only root, tmpfs /work, cap_drop ALL,
+ db: PostgreSQL 16      runner: gcc/g++, Node, read-only root, tmpfs /work, cap_drop ALL,
  (volume fa_pgdata)     uid 65534, 64 pids, 256 MB, 0.5 CPU (docs/EXECUTION.md)
 ```
 
@@ -137,7 +137,7 @@ Model & request conventions:
 | `/practice` | Flashcards, revision queue, weak topics, studio and exercises entry points |
 | `/review` | Flashcard SRS session |
 | `/studio`, `/studio/[session]` | System Design Studio: timed session, autosave, key points, self-assessment, AI review |
-| `/exercises`, `/exercises/[slug]` | C exercises run in the isolated runner; hints, solution, drafts |
+| `/exercises`, `/exercises/[slug]` | C and C++ exercises run in the isolated runner; hints, solution, drafts |
 | `/explore`, `/explore/[owner]/[repo]` | GitHub explorer pinned to a commit; select lines |
 | `/explore/new`, `/explore/lessons/[id]` | Source-grounded lesson (manual or AI) with verified citations |
 | `/library` | Notes, bookmarks, history |
@@ -197,7 +197,7 @@ sandbox smoke test, deploy rehearsal).
 
 - Multi-stage `Dockerfile` → `node:22-alpine`, non-root user, `standalone` output. The entrypoint runs
   `migrate.mjs` (migrations + idempotent seed) before the server starts.
-- `runner/Dockerfile`: Ubuntu + gcc + Node, no npm dependencies, runs as uid 65534.
+- `runner/Dockerfile`: Ubuntu + gcc/g++ + Node, no npm dependencies, runs as uid 65534.
 - `deploy/docker-compose.prod.yml` (compose project `firmware-academy`): `app` joins the external
   `root_default` network with Traefik labels (`Host(\`learning.srv922449.hstgr.cloud\`)`,
   `entrypoints=websecure`, `tls.certresolver=mytlschallenge`); `db` only on `internal`; `runner` only

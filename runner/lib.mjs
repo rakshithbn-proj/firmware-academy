@@ -7,7 +7,17 @@ import path from "node:path";
 const MAX_OUTPUT = 16 * 1024;
 const COMPILE_TIMEOUT_MS = 15_000;
 export const RUN_TIMEOUT_MS = Number(process.env.RUNNER_TIMEOUT_MS ?? 3_000);
-const CC = process.env.RUNNER_CC ?? "gcc";
+const COMMON = ["-O1", "-Wall", "-Wextra", "-fno-strict-aliasing", "-o", "prog"];
+/** The learner's file, the harness file and the compile command per language. C++ harnesses include solution.hpp. */
+const LANGUAGES = {
+  c: { code: "solution.c", tests: "tests.c", cc: process.env.RUNNER_CC ?? "gcc", args: ["-std=c11", ...COMMON, "solution.c", "tests.c", "-lm"] },
+  cpp: {
+    code: "solution.hpp",
+    tests: "tests.cpp",
+    cc: process.env.RUNNER_CXX ?? "g++",
+    args: ["-std=c++20", "-fno-exceptions", "-fno-rtti", ...COMMON, "tests.cpp"],
+  },
+};
 
 /** Run a command (argv, no shell) with limits; resolves with exit info and capped output. */
 function run(cmd, args, { cwd, timeoutMs, limits }) {
@@ -73,14 +83,15 @@ export function parseResults(output) {
   return { passed, total: passed + failed };
 }
 
-export async function runJob({ code, tests }) {
+export async function runJob({ code, tests, language = "c" }) {
+  const lang = LANGUAGES[language];
   const dir = await mkdtemp(path.join(process.env.RUNNER_WORKDIR ?? tmpdir(), "job-"));
   try {
-    await writeFile(path.join(dir, "solution.c"), code);
-    await writeFile(path.join(dir, "tests.c"), tests);
+    await writeFile(path.join(dir, lang.code), code);
+    await writeFile(path.join(dir, lang.tests), tests);
     const compile = await run(
-      CC,
-      ["-std=c11", "-O1", "-Wall", "-Wextra", "-fno-strict-aliasing", "-o", "prog", "solution.c", "tests.c", "-lm"],
+      lang.cc,
+      lang.args,
       { cwd: dir, timeoutMs: COMPILE_TIMEOUT_MS, limits: { cpuSec: 10, memBytes: 512 * 1024 * 1024, fileBytes: 16 * 1024 * 1024 } },
     );
     if (compile.timedOut) return { status: "compile_error", passed: 0, total: 0, output: "Compilation timed out." };

@@ -20,7 +20,7 @@ export async function runExerciseAction(slug: string, code: string): Promise<Run
   if (!ex) return { ok: false, error: "Exercise not found." };
   const source = Code.parse(code);
   try {
-    const r = await runOnRunner(source, ex.tests);
+    const r = await runOnRunner(source, ex.tests, ex.language);
     const { firstPass } = await recordSubmission(ex.id, source, r);
     revalidatePath("/exercises");
     revalidatePath(`/exercises/${ex.slug}`);
@@ -53,6 +53,7 @@ export async function reviewSubmissionAction(_prev: ReviewState, formData: FormD
   try {
     const review = await reviewCode({
       title: ex.title,
+      language: ex.language,
       prompt: ex.promptMd,
       code: sub.code,
       status: sub.status,
