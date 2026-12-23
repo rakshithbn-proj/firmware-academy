@@ -17,6 +17,8 @@ export function RepoIndex({
   saved,
   find,
   matches,
+  hidden,
+  collecting,
   link,
 }: {
   owner: string;
@@ -27,10 +29,15 @@ export function RepoIndex({
   saved: Saved | null;
   find: string;
   matches: string[] | null;
+  /** Query parameters the search form must keep. */
+  hidden: [string, string][];
+  /** While choosing lines for a lesson, hide the buttons that would leave this commit and lose them. */
+  collecting: boolean;
   link: (path: string) => string;
 }) {
   const fields = { owner, repo, sha, ref };
   if (!saved) {
+    if (collecting) return null;
     return (
       <section className="card mb-4 flex flex-col gap-2" data-testid="repo-index">
         <p className="text-sm text-muted">Save this repository to index every file path at this commit and find files by name.</p>
@@ -68,8 +75,9 @@ export function RepoIndex({
       )}
       {here && (
         <form method="get" className="flex gap-2" role="search">
-          <input type="hidden" name="sha" value={sha} />
-          <input type="hidden" name="ref" value={ref} />
+          {hidden.map(([k, v], i) => (
+            <input key={i} type="hidden" name={k} value={v} />
+          ))}
           <label htmlFor="find" className="sr-only">
             Find a file
           </label>
@@ -98,13 +106,15 @@ export function RepoIndex({
           ))}
         </ul>
       )}
-      <ActionButton
-        action={saveRepoAction}
-        fields={{ ...fields, latest: "1" }}
-        label={`Re-index at the latest ${saved.ref.length === 40 ? "commit" : saved.ref}`}
-        pendingLabel="Indexing…"
-        testId="reindex-repo"
-      />
+      {!collecting && (
+        <ActionButton
+          action={saveRepoAction}
+          fields={{ ...fields, latest: "1" }}
+          label={`Re-index at the latest ${saved.ref.length === 40 ? "commit" : saved.ref}`}
+          pendingLabel="Indexing…"
+          testId="reindex-repo"
+        />
+      )}
     </section>
   );
 }

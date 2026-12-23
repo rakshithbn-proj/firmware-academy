@@ -17,14 +17,15 @@ export default async function SourceLessonPage({ params }: { params: Promise<{ i
   const l = await getSourceLesson(id);
   if (!l) notFound();
 
-  let lines: string[] | null = null;
-  let fileSpdx: string | null = null;
+  const paths = [...new Set([l.path, ...l.moreExcerpts.map((e) => e.path)])];
+  const files = new Map<string, { lines: string[]; spdx: string | null }>();
   let fileError = "";
   const licence = await repoLicense(l.owner, l.repo, l.sha);
   try {
-    const content = (await getSourceFile(l.owner, l.repo, l.sha, l.path)).content;
-    lines = splitLines(content);
-    fileSpdx = spdxFromHeader(content);
+    for (const p of paths) {
+      const content = (await getSourceFile(l.owner, l.repo, l.sha, p)).content;
+      files.set(p, { lines: splitLines(content), spdx: spdxFromHeader(content) });
+    }
   } catch (err) {
     if (!(err instanceof GitHubError)) throw err;
     fileError = err.message;
@@ -34,7 +35,7 @@ export default async function SourceLessonPage({ params }: { params: Promise<{ i
     <>
       <PageHeader
         title={l.title}
-        subtitle={`${l.owner}/${l.repo} · ${l.path} · ${l.origin === "ai" ? "AI explanation of real code" : "your notes"}`}
+        subtitle={`${l.owner}/${l.repo} · ${paths.join(", ")} · ${l.origin === "ai" ? "AI explanation of real code" : "your notes"}`}
         back={{ href: "/explore", label: "Source explorer" }}
       />
       {l.bodyMd.trim() ? (
@@ -52,10 +53,10 @@ export default async function SourceLessonPage({ params }: { params: Promise<{ i
           {fileError}
         </p>
       )}
-      <LicenceNote owner={l.owner} repo={l.repo} sha={l.sha} licence={licence} fileSpdx={fileSpdx} />
+      <LicenceNote owner={l.owner} repo={l.repo} sha={l.sha} licence={licence} fileSpdx={paths.length === 1 ? files.get(l.path)?.spdx : null} />
       <ol className="flex flex-col gap-4" data-testid="citations">
         {l.citations.map((c, i) => (
-          <li key={`${c.startLine}-${c.endLine}-${i}`} className="flex flex-col gap-2">
+          <li key={`${c.path}-${c.startLine}-${c.endLine}-${i}`} className="flex flex-col gap-2">
             <p className="text-sm">
               <a
                 href={githubBlobUrl(l.owner, l.repo, l.sha, c.path, c.startLine, c.endLine)}
@@ -67,7 +68,12 @@ export default async function SourceLessonPage({ params }: { params: Promise<{ i
               </a>
               {c.note ? <span className="text-muted"> — {c.note}</span> : null}
             </p>
-            {lines && c.path === l.path && <SourceExcerpt lines={lines.slice(c.startLine - 1, c.endLine)} start={c.startLine} />}
+            {paths.length > 1 && files.get(c.path)?.spdx && (
+              <p className="text-xs text-muted">
+                This file declares <code>SPDX-License-Identifier: {files.get(c.path)!.spdx}</code>.
+              </p>
+            )}
+            {files.has(c.path) && <SourceExcerpt lines={files.get(c.path)!.lines.slice(c.startLine - 1, c.endLine)} start={c.startLine} />}
           </li>
         ))}
       </ol>

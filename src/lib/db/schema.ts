@@ -544,6 +544,11 @@ export const sourceLessons = pgTable("source_lesson", {
   path: text("path").notNull(),
   startLine: integer("start_line").notNull(),
   endLine: integer("end_line").notNull(),
+  /** Further excerpts from the same commit, for a lesson over several files (PW-22). */
+  moreExcerpts: jsonb("more_excerpts")
+    .$type<{ path: string; startLine: number; endLine: number }[]>()
+    .notNull()
+    .default(sql`'[]'::jsonb`),
   title: text("title").notNull(),
   bodyMd: text("body_md").notNull(),
   citations: jsonb("citations").$type<SourceCitation[]>().notNull().default(sql`'[]'::jsonb`),

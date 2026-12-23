@@ -1,0 +1,1 @@
+ALTER TABLE "source_lesson" ADD COLUMN "more_excerpts" jsonb DEFAULT '[]'::jsonb NOT NULL;

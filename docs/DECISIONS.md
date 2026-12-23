@@ -506,3 +506,19 @@ Code shown in the source explorer and quoted in source lessons now carries attri
 - **Practice is separate from readiness.** Rehearsing one's own prepared stories is easier than a timed drill with hidden follow-ups;
   counting it would inflate the behavioural category. The drills remain the evidence.
 - **Questions rotate:** the least-asked question comes first, so practice doesn't settle on a favourite.
+
+## ADR-049 — Lessons over several files, and content search by folder (PW-22)
+- **The selection lives in the URL.** Lines chosen in one file travel as `x=path:start-end` while the learner browses to the
+  next one. No draft rows and no browser storage, and the back button works. Everything is validated again on the server.
+- **One commit per lesson.** All excerpts come from the same SHA. While lines are being chosen, "re-index" is hidden, because it would
+  change the commit.
+- **Limits:** four excerpts and 400 lines in total, so the prompt stays affordable and the lesson readable.
+- **Citations name their file.** A line number that is valid in one file may be wrong in another, so a citation counts only
+  inside an excerpt of the file it names. The first excerpt keeps the old columns; the rest are in `more_excerpts`, so old
+  lessons are unchanged.
+- **Content search downloads as little as possible.** GitHub's code search needs a token and covers only the default branch, not a pinned
+  commit. Whole-repository archives are too large for the VPS (Linux, Zephyr). So a search covers the folder being viewed,
+  fetches at most 80 files that aren't cached yet, and reports "searched N of M". Repeating it covers more.
+- **Honest results.** "No match so far" is shown until every file of the folder was searched. If GitHub refuses, the cached files are
+  still searched and the reason is shown.
+- **Literal and case-insensitive,** no regular expressions: a user-written pattern could take very long to run in Postgres.

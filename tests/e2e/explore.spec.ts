@@ -113,3 +113,63 @@ test("save a repository, find a file in its index, and see it listed (PW-22)", a
   await page.getByTestId("remove-repo").click();
   await expect(page.getByTestId("saved-repo")).toHaveCount(0);
 });
+
+test("make a lesson from two files, with citations checked per file (PW-22)", async ({ page }) => {
+  await page.goto(`/explore/acme/firmware?sha=${SHA}&ref=main&path=src/uart.c`);
+  await page.getByRole("button", { name: "Line 9", exact: true }).click();
+  await page.getByRole("button", { name: "Line 15", exact: true }).click();
+  await page.getByTestId("make-lesson").click();
+  await page.getByTestId("add-excerpt").click();
+
+  // The first choice travels along while browsing to the second file.
+  await expect(page.getByTestId("collecting")).toContainText("src/uart.c L9–15");
+  await page.getByRole("link", { name: "src", exact: true }).click();
+  await page.getByRole("link", { name: /gpio\.c/ }).click();
+  await expect(page.getByTestId("collecting")).toContainText("src/uart.c L9–15");
+  await page.getByRole("button", { name: "Line 2", exact: true }).click();
+  await page.getByRole("button", { name: "Line 3", exact: true }).click();
+  await expect(page.getByTestId("make-lesson")).toHaveText("Add to the lesson");
+  await page.getByTestId("make-lesson").click();
+
+  await expect(page.getByTestId("excerpt")).toHaveCount(2);
+  await page.getByRole("link", { name: "Remove src/uart.c L9–15" }).click();
+  await expect(page.getByTestId("excerpt")).toHaveCount(1);
+  await page.goBack();
+  await expect(page.getByTestId("excerpt")).toHaveCount(2);
+  await page.getByTestId("explain-ai").click();
+
+  await expect(page).toHaveURL(/\/explore\/lessons\/\d+$/);
+  // Both excerpts, and the mock's in-range citation in uart.c. In gpio.c it equals the whole excerpt.
+  const citations = page.getByTestId("citations").locator(":scope > li");
+  await expect(citations).toHaveCount(3);
+  await expect(citations.nth(0)).toContainText("UART_DR = (uint32_t)c;");
+  await expect(citations.nth(1)).toContainText("void gpio_toggle");
+  await expect(citations.nth(1)).toContainText("SPDX-License-Identifier: GPL-2.0-only OR MIT");
+  await expect(citations.nth(1).getByRole("link")).toHaveAttribute("href", `https://github.com/acme/firmware/blob/${SHA}/src/gpio.c#L2-L3`);
+
+  await page.goto("/explore");
+  await expect(page.getByTestId("source-lessons")).toContainText("src/uart.c L9–15 + 1 more excerpt");
+});
+
+test("search inside the files of a saved repository and open the line (PW-22)", async ({ page }) => {
+  await page.goto(`/explore/acme/firmware?sha=${SHA}&ref=main`);
+  await expect(page.getByTestId("content-search")).toHaveCount(0); // needs the index
+  await page.getByTestId("save-repo").click();
+
+  await page.getByLabel("Search inside files in this repository").fill("uart_dr");
+  await page.getByTestId("grep-submit").click();
+  await expect(page.getByTestId("grep-status")).toHaveText("Searched 3 of 3 source and text files in this repository.");
+  await expect(page.getByTestId("grep-hit")).toHaveCount(3);
+  await page.getByTestId("grep-hit").nth(1).click();
+  await expect(page).toHaveURL(/path=src%2Fuart\.c#L14$/);
+  await expect(page.locator("#L14")).toBeInViewport();
+
+  await page.getByRole("link", { name: "src", exact: true }).click();
+  await page.getByLabel("Search inside files in src/").fill("nothing_like_this");
+  await page.getByTestId("grep-submit").click();
+  await expect(page.getByTestId("content-search")).toContainText("No match.");
+
+  await page.goto("/explore");
+  await page.getByTestId("remove-repo").click();
+  await expect(page.getByTestId("saved-repo")).toHaveCount(0);
+});

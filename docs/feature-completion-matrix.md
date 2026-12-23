@@ -51,17 +51,17 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | AI assessment and feedback | PARTIAL | AI rubric review for Design Studio, AI rubric feedback for drill attempts (suggested scores the learner can apply; their own saved scores count) and AI review of the latest exercise run (line references outside the code dropped) (PW-21, ADR-040). Unit `ai-feedback-prompts.test.ts`, integration `ai-feedback.test.ts`, E2E `interview.spec.ts`, `platform.spec.ts`, `ai-off.spec.ts`. All mock-verified only: stays PARTIAL until the live smoke test (PW-07). |
 | API failure handling | COMPLETE | Error mapping, refusal handling, budget gate, AI-off mode, offline fallback mid-stream. Integration + AI-off E2E. |
 
-## GitHub integration — 5.5 / 7 = 79 % (57 % at audit; +licence attribution, PW-19; +repository registry, PW-22)
+## GitHub integration — 6.5 / 7 = 93 % (57 % at audit; +licence attribution, PW-19; +registry, content search and multi-file lessons, PW-22)
 
 | Feature | Status | Evidence / gap |
 |---|---|---|
-| Repository registration | PARTIAL | Open any public repo by URL; 5 curated repos (FreeRTOS, Zephyr, Linux, MCUboot, CMSIS 6) in `github/source.ts`. No persisted list of registered repos. |
-| Repository ingestion | PARTIAL | Saved repositories (PW-22, ADR-041): every file path at a pinned commit is indexed from one recursive-tree call (capped at 20 000, truncation shown), searchable by name; the README's opening prose is extracted without AI. Unit `source.test.ts`, integration `github.test.ts`, E2E `explore.spec.ts`. Not done: multi-file source lessons, full-text search inside files, an AI summary. |
+| Repository registration | COMPLETE | Open any public repo by URL; 5 curated repos (FreeRTOS, Zephyr, Linux, MCUboot, CMSIS 6); saved repositories are listed on `/explore`, can be re-indexed at the latest commit and removed (PW-22, ADR-041). E2E `explore.spec.ts`. |
+| Repository ingestion | COMPLETE | Saved repositories (PW-22, ADR-041): every file path at a pinned commit is indexed from one recursive-tree call (capped at 20 000, truncation shown), searchable by name; the README's opening prose is extracted without AI. Unit `source.test.ts`, integration `github.test.ts`, E2E `explore.spec.ts`. Search inside files, folder by folder: up to 80 files are downloaded per search and kept, and the page says how many were covered (ADR-049). There is deliberately no AI summary. |
 | README and source exploration | COMPLETE | Directory tree, file view, line selection. Integration test against a fake GitHub; E2E `explore.spec.ts`. |
 | Commit pinning | COMPLETE | Every view resolves to a 40-char SHA; permalinks use it. Unit + integration. |
 | Source citations | COMPLETE | `validateCitations` rejects out-of-range citations. Unit tests. |
 | License attribution | COMPLETE | Repository licence at the pinned SHA (GitHub licence detection, `?ref=<sha>`, cached per SHA) and the file's own `SPDX-License-Identifier` tag, shown on directory, file and source-lesson views (PW-19, ADR-037). Unit `source.test.ts`, integration `github.test.ts`, E2E `explore.spec.ts`. Facts as reported, not legal advice. |
-| AI-generated lessons from repositories | PARTIAL | Works for a single excerpt (mock-verified); manual lessons when AI is off (E2E). |
+| AI-generated lessons from repositories | PARTIAL | Up to four excerpts from different files of one commit, each citation checked against its own file (PW-22, ADR-049); manual lessons when AI is off (E2E). Mock-verified only: stays PARTIAL until the live smoke test (PW-07). |
 
 ## Coding labs — 6.5 / 7 = 93 % (64 % at audit; +editor, PW-23; +C++, PW-24; +syscall allowlist, PW-26)
 

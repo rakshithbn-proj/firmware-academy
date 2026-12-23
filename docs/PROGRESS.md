@@ -608,6 +608,12 @@ check now waits up to 2 minutes.
   were tested on the host. The other logs are written scenarios.
 - The nine concepts that were partial only for lack of an applied drill are now covered.
 
+### 2026-12-23 — PW-22 finished: lessons over several files, search inside files
+- A source lesson can combine up to four excerpts from different files at the same commit. Each AI citation must name a file
+  and lie inside that file's excerpt; anything else is dropped (ADR-049, migration 0016).
+- A saved repository can be searched inside its files, in the folder being viewed. A search downloads at most 80 new files,
+  keeps them, and says how many of the folder's files it covered.
+
 ## Next up (backlog)
 
 - A QEMU-based kernel-module lab in the runner (the biggest practical-experience gap).

@@ -75,11 +75,7 @@ const checks: Check[] = [
         owner: "example",
         repo: "uart",
         sha: "0".repeat(40),
-        path: "uart.c",
-        language: "c",
-        start: 1,
-        end: 5,
-        numbered: SOURCE,
+        excerpts: [{ path: "uart.c", language: "c", startLine: 1, endLine: 5, numbered: SOURCE }],
       });
       return `source lesson: ${JSON.stringify(r).length} chars`;
     },

@@ -97,8 +97,8 @@ Coverage: **●** strong (lessons + practice + drills) · **◐** partial · **�
 | S3 Modern C++ | ◐ | ◐ | `cpp-object-model` added; still no templates/metaprogramming lesson beyond registers |
 | S4 Systems DSA | ○ | ◐ | `performance-math` (complexity), DSA coding drills, ring/pool exercises. Still no dedicated DSA lesson series. |
 | S5 CPU architecture | ◐ | ● | `cpu-microarchitecture`, `coherence-and-barriers`, `cache-aware-programming` |
-| S6 ARM specifics | ● | ● | existing ARM track, exception-level and interrupt-latency drills. **The GIC is still *planned***, which is the largest hole for Qualcomm and Arm interviews |
-| S7 x86 platform | ○ | ○ | **Not covered.** UEFI/ACPI/SMM is a known gap; see Remaining gaps. |
+| S6 ARM specifics | ● | ● | existing ARM track, `gic-interrupt-controller`; exception-level, interrupt-latency, GIC wiring and posted-write drills |
+| S7 x86 platform | ○ | ◐ | `uefi-acpi-platform-firmware` and the ACPI drill. Other x86 platform topics, such as SMM, are only mentioned |
 | S8 Kernel internals | ○ | ● | `linux-processes-and-scheduler`, `linux-virtual-memory` |
 | S9 Linux drivers | ● | ● | existing track + `linux-power-management`; hands-on module labs still need QEMU |
 | S10 IOMMU / virtualisation | ○ | ◐ | `iommu-and-dma-remapping`; KVM/VFIO/SR-IOV only introduced |
@@ -107,7 +107,7 @@ Coverage: **●** strong (lessons + practice + drills) · **◐** partial · **�
 | S13 Debugging | ◐ | ● | new Debugging and Performance track; debugging scenario drills |
 | S14 Performance engineering | ○ | ● | `performance-profiling`, `cache-aware-programming`, `performance-math` |
 | S15 Real-time analysis | ○ | ● | `rt-schedulability-analysis`, `deterministic-scheduling-wcet`, RTA exercise |
-| S16 Safety/certification | ◐ | ◐ | `safety-analysis`, `redundancy-and-voting`, ARP4754B/4761A, FMEA/DAL/ASIL drills. DO-254 and SOTIF now have lessons but no drills, ASPICE has only process context, and the baseline DO-178C and ISO 26262 lessons are still shallow |
+| S16 Safety/certification | ◐ | ◐ | `safety-analysis`, `redundancy-and-voting`, ARP4754B/4761A, FMEA, DAL, ASIL, DO-254 and SOTIF drills. ASPICE has only process context, and certification practice on a real project can't be replaced by lessons |
 | S17 System design | ◐ | ● | `system-architecture-method`, `autoland-architecture`, 16 Studio scenarios |
 | S18 Behavioural/leadership | ○ | ◐ | `senior-behavioural-interviews`, behavioural drills. Only live practice closes this fully. |
 | S19 Bring-up | ● | ● | existing GPU/semiconductor track |
@@ -125,8 +125,8 @@ make trade-offs explicit.
 | NVIDIA GPU Systems Software Engineer | Low | **Moderate–Good** | No hands-on CUDA (no GPU in the environment); GPU driver internals beyond submission and memory management. |
 | Qualcomm Senior Embedded Software Engineer | Moderate | **Good** | Hexagon DSP and modem specifics are not covered, and are role-specific. |
 | AMD Senior Firmware Engineer | Moderate | **Good** | x86 server boot and BIOS settings for data-centre roles. |
-| Intel Senior Platform Firmware Engineer | Low | **Low–Moderate** | **UEFI, ACPI, SMM, Boot Guard and x86 are not covered.** Do not target these roles without that module. |
-| Arm Systems Software Engineer | Moderate | **Good** | TF-A and EDK II hands-on work. The SMMU is covered (`iommu-and-dma-remapping`), but the **GIC is not** (lesson planned). |
+| Intel Senior Platform Firmware Engineer | Low | **Low–Moderate** | One lesson and one drill on UEFI and ACPI. **SMM, Boot Guard and hands-on EDK II work are not covered.** Do not target these roles without them. |
+| Arm Systems Software Engineer | Moderate | **Good** | TF-A and EDK II hands-on work. The SMMU and the GIC are covered (`iommu-and-dma-remapping`, `gic-interrupt-controller`). |
 | Senior Embedded Linux/Kernel Engineer | Moderate | **Good** | Upstream workflow (patches, review), and real module labs on QEMU. |
 | Principal Embedded Systems Architect | Moderate | **Good** | Leadership evidence comes from the learner's career, not the curriculum. Strongest fit for the aerospace background. |
 
