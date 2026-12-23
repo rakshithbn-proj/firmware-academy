@@ -15,7 +15,8 @@ describe("parseDiagram", () => {
   });
 
   it("accepts the arrows a phone keyboard produces, and hyphens inside names", () => {
-    for (const arrow of ["->", "-->", "→", "—>", "–>"]) expect(links(`A ${arrow} B`)).toEqual(["A -> B"]);
+    for (const arrow of ["->", "-->", "→", "—>", "–>", "--->"]) expect(links(`A ${arrow} B`)).toEqual(["A -> B"]);
+    for (const arrow of ["<->", "<-->", "↔", "<—>"]) expect(links(`A ${arrow} B`)).toEqual(["A <-> B"]);
     expect(links("Cortex-M4 -> QSPI-flash")).toEqual(["Cortex-M4 -> QSPI-flash"]);
   });
 

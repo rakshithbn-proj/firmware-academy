@@ -19,8 +19,9 @@ export type Diagram = { nodes: DiagramNode[]; edges: DiagramEdge[]; errors: { li
 /** Text as stored: one length limit for the browser, the server and the AI prompt. */
 export const cleanDiagram = (v: unknown): string => (typeof v === "string" ? v.slice(0, MAX_DIAGRAM_CHARS) : "");
 
-// Phone keyboards turn "--" into a dash, so accept those arrows as well.
-const ARROW = /\s*(<-+>|<[–—]>|↔|-+>|[–—]>|→)\s*/;
+// Phone keyboards turn "--" into a dash, so any run of dashes before ">" counts as one hyphen.
+const DASHES = /[-–—]+(?=>)/g;
+const ARROW = /\s*(<?->|[→↔])\s*/;
 
 export function parseDiagram(text: string): Diagram {
   const nodes: DiagramNode[] = [];
@@ -31,7 +32,7 @@ export function parseDiagram(text: string): Diagram {
   cleanDiagram(text)
     .split("\n")
     .forEach((raw, i) => {
-      const line = raw.trim();
+      const line = raw.trim().replace(DASHES, "-");
       const fail = (message: string) => void errors.push({ line: i + 1, message });
       if (!line || line.startsWith("#")) return;
 
