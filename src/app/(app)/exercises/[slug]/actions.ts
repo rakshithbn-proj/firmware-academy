@@ -14,13 +14,13 @@ export type RunOutcome =
   | { ok: true; status: string; passed: number; total: number; output: string; firstPass: boolean }
   | { ok: false; error: string };
 
-export async function runExerciseAction(slug: string, code: string): Promise<RunOutcome> {
+export async function runExerciseAction(slug: string, code: string, sanitize = false): Promise<RunOutcome> {
   await requireSession();
   const ex = await getExercise(Slug.parse(slug));
   if (!ex) return { ok: false, error: "Exercise not found." };
   const source = Code.parse(code);
   try {
-    const r = await runOnRunner(source, ex.tests, ex.language);
+    const r = await runOnRunner(source, ex.tests, ex.language, z.boolean().parse(sanitize));
     const { firstPass } = await recordSubmission(ex.id, source, r);
     revalidatePath("/exercises");
     revalidatePath(`/exercises/${ex.slug}`);

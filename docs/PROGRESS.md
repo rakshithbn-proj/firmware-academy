@@ -578,6 +578,12 @@ check now waits up to 2 minutes.
 - Every solution passes without warnings and under ASan/UBSan; every starter compiles and fails.
 - The integration test caught one wrong harness (a simulated clock that started after its own overflow).
 
+### 2026-12-23 — PW-26, runner hardening
+- A probe inside the hardened container showed that a submitted program could open sockets, signal the server, exec other
+  binaries and read the runner token. All four are closed (ADR-045), with nine new checks in the CI smoke test.
+- "Memory checks" runs an exercise with ASan and UBSan and shows the report. All 35 solutions pass in this mode, also in
+  the real image at 0.5 CPU and 256 MB.
+
 ## Next up (backlog)
 
 - Applied drills for MISRA/static analysis, DO-254 and SOTIF, so those concepts reach "covered".

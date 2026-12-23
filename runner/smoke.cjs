@@ -31,6 +31,24 @@ const main = (call) => `#include <stdio.h>\nint probe(void);\nint main(void){pri
   checks.push(["infinite loop times out", loop.status === "timeout"]);
   const wr = await post({ code: '#include <stdio.h>\nint probe(void){return fopen("/runner/x","w") ? 1 : -1;}', tests: main("probe()") });
   checks.push(["root filesystem is read-only", wr.output.includes("result=-1")]);
+  // The syscall allowlist (confine.c). Each of these succeeds without it.
+  const eperm = async (name, headers, expr) => {
+    const r = await post({ code: `#define _GNU_SOURCE\n#include <errno.h>\n${headers}\nint probe(void){return (${expr}) == -1 && errno == EPERM ? -1 : 1;}`, tests: main("probe()") });
+    checks.push([name, r.output.includes("result=-1")]);
+  };
+  await eperm("socket() is refused", "#include <sys/socket.h>", "socket(AF_INET,SOCK_STREAM,0)");
+  await eperm("signalling the server is refused", "#include <signal.h>", "kill(1,0)");
+  await eperm("exec of another program is refused", "#include <unistd.h>", 'execl("/bin/echo","echo",(char*)0)');
+  await eperm("ptrace() is refused", "#include <sys/ptrace.h>", "ptrace(PTRACE_TRACEME,0,0,0)");
+  await eperm("io_uring is refused", "#include <unistd.h>\n#include <sys/syscall.h>", "syscall(SYS_io_uring_setup,1,0)");
+  await eperm("creating a file is refused", "#include <fcntl.h>", 'open("/work/x",O_CREAT|O_WRONLY,0600)');
+  const envr = await post({ code: '#include <stdio.h>\nint probe(void){return fopen("/proc/1/environ","r") ? 1 : -1;}', tests: main("probe()") });
+  checks.push(["the server's environment is unreadable", envr.output.includes("result=-1")]);
+  const san = (code) => post({ sanitize: true, code, tests: '#include <stdio.h>\nint probe(void);\nint main(void){printf(probe()==7?"PASS p\\n":"FAIL p\\n");return 0;}' });
+  const clean = await san("#include <stdlib.h>\nint probe(void){int *p=malloc(4);*p=7;int v=*p;free(p);return v;}");
+  checks.push(["sanitizer mode passes a correct program", clean.status === "passed"]);
+  const uaf = await san("#include <stdlib.h>\nint probe(void){int *p=malloc(4);*p=7;free(p);return *(volatile int*)p;}");
+  checks.push(["sanitizer mode reports a use-after-free", uaf.status === "runtime_error" && uaf.output.includes("heap-use-after-free")]);
   for (const [name, pass] of checks) console.log(`${pass ? "PASS" : "FAIL"} ${name}`);
   process.exit(checks.every(([, p]) => p) ? 0 : 1);
 })();

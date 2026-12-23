@@ -19,12 +19,25 @@ const LANGUAGES = {
   },
 };
 
+/** Launcher that applies a syscall allowlist to the submitted program (confine.c). Set in the image; required there. */
+const confine = () => process.env.RUNNER_CONFINE;
+
+// Sanitizer mode: stop at the first error. Leak checking needs ptrace, which the sandbox forbids. The caps keep the shadow heap inside the container limit.
+// Strict flex arrays: otherwise the last array in a struct is exempt from bounds checks.
+const SANITIZE = ["-g", "-fstrict-flex-arrays=3", "-fsanitize=address,undefined", "-fno-sanitize-recover=all"];
+const SANITIZE_ENV = {
+  ASAN_OPTIONS: "detect_leaks=0:quarantine_size_mb=8:max_allocation_size_mb=64:allocator_may_return_null=1:print_legend=0",
+  UBSAN_OPTIONS: "print_stacktrace=1",
+};
+const SANITIZER_REPORT = /ERROR: AddressSanitizer|runtime error: /;
+
 /** Run a command (argv, no shell) with limits; resolves with exit info and capped output. */
-function run(cmd, args, { cwd, timeoutMs, limits }) {
+function run(cmd, args, { cwd, timeoutMs, limits, env = {} }) {
   return new Promise((resolve) => {
     const prlimitArgs = [
       `--cpu=${limits.cpuSec}`,
-      `--as=${limits.memBytes}`,
+      // ASan reserves terabytes of address space, so in sanitizer mode the container limit bounds memory instead.
+      ...(limits.memBytes === undefined ? [] : [`--as=${limits.memBytes}`]),
       `--fsize=${limits.fileBytes}`,
       // RLIMIT_NPROC counts every process/thread of the user, not just this child's, so it is only
       // applied where no child process is needed (the submitted program). gcc must spawn cc1/as/ld.
@@ -37,7 +50,7 @@ function run(cmd, args, { cwd, timeoutMs, limits }) {
     const child = spawn("prlimit", prlimitArgs, {
       cwd,
       detached: true, // own process group, so a timeout kills every descendant
-      env: { PATH: process.env.PATH ?? "/usr/bin:/bin", LANG: "C" },
+      env: { PATH: process.env.PATH ?? "/usr/bin:/bin", LANG: "C", ...env },
       stdio: ["ignore", "pipe", "pipe"],
     });
     let out = "";
@@ -83,7 +96,7 @@ export function parseResults(output) {
   return { passed, total: passed + failed };
 }
 
-export async function runJob({ code, tests, language = "c" }) {
+export async function runJob({ code, tests, language = "c", sanitize = false }) {
   const lang = LANGUAGES[language];
   const dir = await mkdtemp(path.join(process.env.RUNNER_WORKDIR ?? tmpdir(), "job-"));
   try {
@@ -91,20 +104,26 @@ export async function runJob({ code, tests, language = "c" }) {
     await writeFile(path.join(dir, lang.tests), tests);
     const compile = await run(
       lang.cc,
-      lang.args,
+      sanitize ? [...SANITIZE, ...lang.args] : lang.args,
       { cwd: dir, timeoutMs: COMPILE_TIMEOUT_MS, limits: { cpuSec: 10, memBytes: 512 * 1024 * 1024, fileBytes: 16 * 1024 * 1024 } },
     );
     if (compile.timedOut) return { status: "compile_error", passed: 0, total: 0, output: "Compilation timed out." };
     if (compile.code !== 0) return { status: "compile_error", passed: 0, total: 0, output: compile.output };
-    const exec = await run("./prog", [], {
+    const launcher = confine();
+    const exec = await run(launcher ?? "./prog", launcher ? ["./prog"] : [], {
       cwd: dir,
       timeoutMs: RUN_TIMEOUT_MS,
-      limits: { cpuSec: 2, memBytes: 64 * 1024 * 1024, fileBytes: 1024 * 1024, nproc: 1 },
+      limits: { cpuSec: 2, memBytes: sanitize ? undefined : 64 * 1024 * 1024, fileBytes: 1024 * 1024, nproc: 1 },
+      env: sanitize ? SANITIZE_ENV : {},
     });
     const { passed, total } = parseResults(exec.output);
     const warnings = compile.output.trim() ? `Compiler warnings:\n${compile.output}\n` : "";
     if (exec.timedOut || exec.signal === "SIGXCPU" || exec.signal === "SIGKILL")
       return { status: "timeout", passed, total, output: `${warnings}${exec.output}\nTimed out (limit ${RUN_TIMEOUT_MS / 1000}s).` };
+    if (sanitize && exec.code !== 0 && SANITIZER_REPORT.test(exec.output)) {
+      const report = exec.output.split("Shadow bytes around")[0].trimEnd();
+      return { status: "runtime_error", passed, total, output: `${warnings}${report}\nStopped by the memory and undefined-behaviour checks.` };
+    }
     if (exec.signal || (exec.code !== 0 && total === 0))
       return { status: "runtime_error", passed, total, output: `${warnings}${exec.output}\nProgram crashed (${exec.signal ?? `exit ${exec.code}`}).` };
     const status = total > 0 && passed === total && exec.code === 0 ? "passed" : "failed";

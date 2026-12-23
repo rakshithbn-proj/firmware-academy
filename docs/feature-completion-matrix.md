@@ -63,17 +63,17 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | License attribution | COMPLETE | Repository licence at the pinned SHA (GitHub licence detection, `?ref=<sha>`, cached per SHA) and the file's own `SPDX-License-Identifier` tag, shown on directory, file and source-lesson views (PW-19, ADR-037). Unit `source.test.ts`, integration `github.test.ts`, E2E `explore.spec.ts`. Facts as reported, not legal advice. |
 | AI-generated lessons from repositories | PARTIAL | Works for a single excerpt (mock-verified); manual lessons when AI is off (E2E). |
 
-## Coding labs — 6 / 7 = 86 % (64 % at audit; +editor, PW-23; +C++, PW-24)
+## Coding labs — 6.5 / 7 = 93 % (64 % at audit; +editor, PW-23; +C++, PW-24; +syscall allowlist, PW-26)
 
 | Feature | Status | Evidence / gap |
 |---|---|---|
 | Code editor (Monaco requested) | COMPLETE | CodeMirror 6 instead of Monaco, which does not support mobile browsers (PW-23, ADR-042); plain-text fallback. E2E `platform.spec.ts`. |
 | C/C++ exercises | COMPLETE | 29 C and 6 C++20 exercises. C++: RAII, fixed-capacity container, typed registers, result type, move-only handle, delegate (PW-24, ADR-043). Integration `runner.test.ts`, E2E `platform.spec.ts`. |
-| Compiler integration | PARTIAL | gcc `-std=c11` and g++ `-std=c++20 -fno-exceptions -fno-rtti`, both `-O1 -Wall -Wextra`; no ARM cross-compiler, no sanitizers. |
+| Compiler integration | PARTIAL | gcc `-std=c11` and g++ `-std=c++20 -fno-exceptions -fno-rtti`, both `-O1 -Wall -Wextra`; optional ASan/UBSan run (PW-26); no ARM cross-compiler. |
 | Sandboxed execution | COMPLETE | Separate container, no network, read-only FS, caps dropped, non-root. CI smoke test (fork refused, no network, malloc limit, timeout). |
 | Execution limits | COMPLETE | prlimit CPU/memory/file/process + wall-clock timeouts, output cap, one job at a time. Integration tests. |
 | Test case evaluation | COMPLETE | PASS/FAIL harness per exercise; every solution passes, every starter fails (integration test, real gcc and g++). |
-| Security isolation | PARTIAL | Good container hardening, but default seccomp and a shared kernel; no gVisor/custom seccomp. Fine for one user. |
+| Security isolation | COMPLETE | Container hardening plus a per-program seccomp allowlist (PW-26, ADR-045), proven by the CI container smoke test. The kernel is still shared (no gVisor), and gcc itself runs under Docker's default profile. Fine for one user. |
 
 ## System Design Studio — 6 / 8 = 75 %
 
