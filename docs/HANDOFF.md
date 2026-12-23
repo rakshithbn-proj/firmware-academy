@@ -1,6 +1,6 @@
 # Handoff — state of the work and how to continue
 
-Last updated: 2026-12-21 (Phase 1 code batch and Phase 3 PW-08 of the audit roadmap; owner actions in §9). Read this first in a new session, together with `CLAUDE.md`,
+Last updated: 2026-12-23 (Phases 1–4 and PW-23 done; owner actions in §9). Read this first in a new session, together with `CLAUDE.md`,
 `docs/PROGRESS.md` (history) and `docs/CURRICULUM.md` (generated coverage matrix).
 
 ## 1. Where things stand
@@ -9,8 +9,8 @@ Last updated: 2026-12-21 (Phase 1 code batch and Phase 3 PW-08 of the audit road
 The live site was found to run a build from PR #5 or earlier (25 lessons); the owner must re-run the
 installer (PW-01). The owner asked to review the audit before the next major phase starts.
 
-**Next task: PW-23** (Phase 5: choose and integrate a code editor for exercises, Monaco or CodeMirror 6,
-with an ADR on mobile weight). PW-22 is PARTIAL: multi-file source lessons and content search remain
+**Next task: PW-24** (Phase 5: g++ in the runner and five C++ exercises; the runner image changes, so
+the owner's re-install, PW-01, is what deploys it). PW-22 is PARTIAL: multi-file source lessons and content search remain
 (register). Phase 4's AI features (PW-18, PW-20, PW-21) are built and tested
 with `AI_MOCK=1` only; they are verified against the real API once the owner runs the live smoke test
 (PW-07). Phases 2 and 3 are complete. Done: Phase 1 code tasks (PR #15), PW-08 (the seven missing
@@ -24,7 +24,7 @@ the pinned SHA; ADR-037) and PW-18 (tutor threads grounded in a pinned excerpt, 
 inside it; ADR-038, mock-verified) and PW-20 (the `/debug` assistant: deterministic crash decode plus
 optional AI analysis; ADR-039) and PW-21 (AI feedback on drill attempts as suggested scores, AI review
 of exercise runs; ADR-040) and PW-22 in part (saved repositories with a file index and README excerpt;
-ADR-041). The owner must re-run the installer for these to reach the live
+ADR-041) and PW-23 (the CodeMirror 6 editor; ADR-042). The owner must re-run the installer for these to reach the live
 site (§9, PW-01).
 
 **Production.** The app is live at https://learning.srv922449.hstgr.cloud. The owner installed it on
@@ -69,6 +69,20 @@ When you write a lesson that closes a concept, add its slug to that concept's `l
 `todo`, and run `npm run coverage`.
 
 ## 2. Work in flight
+
+### Resume here (2026-12-23)
+
+1. PW-23 (code editor) is done. **Next: PW-24** (g++ in the runner and at least five C++ exercises),
+   then PW-25, PW-26, PW-28 to PW-32, and the rest of PW-22 (multi-file source lessons, content search).
+2. Owner-only tasks are PW-01, 03, 05, 06, 07, 35 and 36: don't attempt them.
+3. **Editor tests:** never use Playwright's `fill()` on CodeMirror. It sets a DOM selection that the editor
+   can move back before the text arrives, so the old document stays after the new one (this was the PW-23
+   flake). Use `replaceEditorCode()` from `tests/e2e/helpers.ts`.
+4. **Faster E2E locally:** build once, then run several `npx playwright test` processes side by side, each
+   with `CI=1` (skips the build), its own `E2E_PORT` (200 apart) and its own `DATABASE_URL_TEST` database.
+   Pass `--retries=0`, because `CI=1` otherwise turns on a retry that can hide a flake.
+
+### Earlier history
 
 Tracks 1–4 were completed in PRs #6–#9 and tracks 8–10 in PRs #10–#12 (branch
 `claude/stoic-sagan-brgz8m`). The audit and interview-readiness round (branch

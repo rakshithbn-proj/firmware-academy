@@ -19,3 +19,16 @@ export async function answerCurrent(page: Page, pick: (question: number) => numb
   await expect(page.getByTestId("quiz-explanation")).toBeVisible();
   return qi;
 }
+
+/**
+ * Replace the CodeMirror document the way a user does: focus, select all, insert. Playwright's `fill()` sets
+ * a DOM selection that CodeMirror may move back to its own cursor before the text arrives, which leaves the
+ * old document after the new one.
+ */
+export async function replaceEditorCode(page: Page, code: string) {
+  const editor = page.getByTestId("code-editor-cm");
+  await expect(editor).toHaveAttribute("data-ready", "1");
+  await editor.locator(".cm-content").click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.insertText(code);
+}

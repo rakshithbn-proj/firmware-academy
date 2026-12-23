@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { CodeEditor } from "@/components/code-editor";
 import { Icon } from "@/components/icons";
 import { runExerciseAction, saveDraftAction, type RunOutcome } from "./actions";
 
@@ -33,75 +33,57 @@ export function Workspace({
   recent: Recent[];
 }) {
   const [code, setCode] = useState(initialCode);
+  // The editor reports changes outside React's render cycle; Run always sends the latest text.
+  const latest = useRef(initialCode);
+  const [revision, setRevision] = useState(0);
   const [result, setResult] = useState<RunOutcome | null>(null);
-  const router = useRouter();
   const [hintCount, setHintCount] = useState(0);
   const [showSolution, setShowSolution] = useState(false);
-  const [saved, setSaved] = useState(true);
+  const [savedCode, setSavedCode] = useState(initialCode); // the draft the server holds
+  const saved = code === savedCode;
   const [pending, start] = useTransition();
   const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // Autosave drafts a couple of seconds after typing stops.
   useEffect(() => {
-    if (code === initialCode) return;
-    clearTimeout(saveTimer.current);
+    if (code === savedCode) return;
     saveTimer.current = setTimeout(() => {
       saveDraftAction(slug, code).then(
-        () => setSaved(true),
+        () => setSavedCode(code),
         () => {},
       );
     }, 2000);
     return () => clearTimeout(saveTimer.current);
-  }, [code, initialCode, slug]);
+  }, [code, savedCode, slug]);
 
-  const run = () =>
+  const run = () => {
+    const sent = latest.current;
     start(async () => {
       try {
-        setResult(await runExerciseAction(slug, code));
-        setSaved(true);
-        router.refresh(); // shows the new run under "Code review"
+        setResult(await runExerciseAction(slug, sent)); // also saves the draft
+        setSavedCode(sent);
       } catch {
         setResult({ ok: false, error: "Couldn't reach the server. Your code is still here." });
       }
     });
+  };
 
   return (
     <section className="flex min-w-0 flex-col gap-3" aria-label="Your solution">
       <div className="card p-0">
         <div className="flex items-center justify-between border-b border-border px-3 py-2 text-xs text-muted">
           <span className="font-mono">solution.c</span>
-          <span>{saved ? "Saved" : "Editing…"}</span>
+          <span data-testid="editor-status">{saved ? "Saved" : "Editing…"}</span>
         </div>
-        <label htmlFor="code" className="sr-only">
-          Code editor
-        </label>
-        <textarea
-          id="code"
-          data-testid="code-editor"
+        <CodeEditor
+          label="Code editor"
           value={code}
-          spellCheck={false}
-          autoCapitalize="off"
-          autoCorrect="off"
-          wrap="off"
-          className="block min-h-80 w-full resize-y bg-[var(--code-bg)] p-3 font-mono text-[13px] leading-5 text-[var(--code-text)] outline-none lg:min-h-[28rem]"
-          onChange={(e) => {
-            setCode(e.target.value);
-            setSaved(false);
+          revision={revision}
+          onChange={(next) => {
+            latest.current = next;
+            setCode(next);
           }}
-          onKeyDown={(e) => {
-            if (e.key === "Tab" && !e.shiftKey) {
-              e.preventDefault();
-              const t = e.currentTarget;
-              const { selectionStart: s, selectionEnd: end } = t;
-              const next = code.slice(0, s) + "    " + code.slice(end);
-              setCode(next);
-              setSaved(false);
-              requestAnimationFrame(() => t.setSelectionRange(s + 4, s + 4));
-            } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && runnerReady) {
-              e.preventDefault();
-              run();
-            }
-          }}
+          onRun={() => runnerReady && run()}
         />
       </div>
 
@@ -114,8 +96,9 @@ export function Workspace({
           className="btn-secondary"
           onClick={() => {
             if (confirm("Reset the editor to the starter code?")) {
+              latest.current = starter;
               setCode(starter);
-              setSaved(false);
+              setRevision((n) => n + 1);
             }
           }}
         >

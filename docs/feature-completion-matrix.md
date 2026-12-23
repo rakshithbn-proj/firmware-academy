@@ -63,11 +63,11 @@ implemented. BLOCKED = cannot proceed or be verified without a named dependency.
 | License attribution | COMPLETE | Repository licence at the pinned SHA (GitHub licence detection, `?ref=<sha>`, cached per SHA) and the file's own `SPDX-License-Identifier` tag, shown on directory, file and source-lesson views (PW-19, ADR-037). Unit `source.test.ts`, integration `github.test.ts`, E2E `explore.spec.ts`. Facts as reported, not legal advice. |
 | AI-generated lessons from repositories | PARTIAL | Works for a single excerpt (mock-verified); manual lessons when AI is off (E2E). |
 
-## Coding labs — 4.5 / 7 = 64 %
+## Coding labs — 5.5 / 7 = 79 % (64 % at audit; +editor, PW-23)
 
 | Feature | Status | Evidence / gap |
 |---|---|---|
-| Monaco editor | NOT STARTED | Plain `<textarea>` (`exercises/[slug]/workspace.tsx:72`). |
+| Code editor (Monaco requested) | COMPLETE | CodeMirror 6 instead of Monaco, which does not support mobile browsers (PW-23, ADR-042); plain-text fallback. E2E `platform.spec.ts`. |
 | C/C++ exercises | PARTIAL | 16 C exercises; **0 C++** (runner has no g++). |
 | Compiler integration | PARTIAL | gcc `-std=c11 -O1 -Wall -Wextra`; no C++, no ARM cross-compiler, no sanitizers. |
 | Sandboxed execution | COMPLETE | Separate container, no network, read-only FS, caps dropped, non-root. CI smoke test (fork refused, no network, malloc limit, timeout). |
