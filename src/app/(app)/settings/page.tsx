@@ -7,6 +7,7 @@ import { aiMode, env } from "@/lib/env";
 import { activeSessions } from "@/lib/auth/session";
 import { LogoutButton } from "./logout-button";
 import { OtherDevicesButton } from "./other-devices-button";
+import { ResetProfileButton } from "./reset-profile-button";
 import { saveStudyProfileAction } from "./actions";
 import { activePlan } from "@/lib/db/queries/plan";
 import { DAILY_BUDGET_OPTIONS, DEFAULT_DAILY_MINUTES, weeklyHours } from "@/lib/learning/plan";
@@ -59,7 +60,7 @@ export default async function SettingsPage() {
             ? `${role.title}, ${minutes} min a day (about ${weeklyHours(minutes)} h a week). Changing the role keeps your progress and start date.`
             : "No plan yet. Saving starts the 90-day plan today with this role and daily time."}
         </p>
-        <form action={saveStudyProfileAction} className="flex flex-col gap-3">
+        <form key={plan?.id ?? "none"} action={saveStudyProfileAction} className="flex flex-col gap-3">
           <label className="flex flex-col gap-1 text-sm">
             <span className="font-medium">Target role</span>
             <select name="role" defaultValue={role?.slug ?? ROLES[0].slug} className="input min-h-11" data-testid="profile-role">
@@ -84,6 +85,7 @@ export default async function SettingsPage() {
             {plan ? "Save profile" : "Save and start the plan"}
           </button>
         </form>
+        {plan && <ResetProfileButton />}
       </section>
 
       <section className="card">

@@ -627,6 +627,10 @@ check now waits up to 2 minutes.
   Outdated counts and file paths are gone. A dated "Current stage" table lists what is done and what is waiting. No app changes.
 - Direction from the owner: less time, more impact, mostly on a phone; open to all five role families, within three months. Proposed next: a 10-minute interviewer (not built).
 
+### 2026-12-23 — Reset study profile
+- "Reset study profile" in Settings clears the target role, daily time and 90-day plan after a confirmation, so a new plan starts at
+  day 1. All plan rows are removed, so an older plan can't become active again. Lessons, scores, notes and cards are kept.
+
 ## Next up (backlog)
 
 - A QEMU-based kernel-module lab in the runner (the biggest practical-experience gap).

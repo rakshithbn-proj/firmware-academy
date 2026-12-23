@@ -66,3 +66,31 @@ test("the study profile in Settings changes the plan's role and daily time (PW-3
   await expect(page.getByTestId("budget-90")).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText("Safety-critical / real-time embedded engineer").first()).toBeVisible();
 });
+
+test("the study profile can be reset from Settings, after a confirmation", async ({ page }) => {
+  await page.goto("/settings");
+  const summary = page.getByTestId("study-profile-summary");
+  await expect(summary).toContainText("90 min a day");
+
+  // Cancelling changes nothing.
+  page.once("dialog", (d) => d.dismiss());
+  await page.getByTestId("profile-reset").click();
+  await page.reload();
+  await expect(summary).toContainText("90 min a day");
+
+  page.once("dialog", (d) => d.accept());
+  await page.getByTestId("profile-reset").click();
+  await expect(summary).toContainText("No plan yet");
+  await expect(page.getByTestId("profile-reset")).toHaveCount(0);
+  await expect(page.getByTestId("profile-minutes")).toHaveValue("45");
+
+  await page.goto("/plan");
+  await expect(page.getByTestId("start-plan-gpu-firmware")).toBeVisible();
+
+  // A new profile starts again at day 1.
+  await page.goto("/settings");
+  await page.getByTestId("profile-save").click();
+  await expect(page.getByTestId("profile-reset")).toBeVisible();
+  await page.goto("/plan");
+  await expect(page.getByTestId("plan-status")).toContainText("Day 1 of 91");
+});
