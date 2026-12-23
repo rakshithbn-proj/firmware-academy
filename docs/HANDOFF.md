@@ -357,6 +357,5 @@ git push origin --delete claude/jolly-bohr-27rao6 claude/eloquent-ptolemy-omk9cb
 
 ### PW-36 — CD workflow
 
-`.github/workflows/deploy.yml` only runs when triggered by hand and needs an SSH key in GitHub
-secrets, which you declined. Recommendation: leave it dormant (it does nothing without the secrets)
-and keep deploying with the installer. If you would rather delete it, say so and Claude will remove it.
+The owner chose to use it on 2026-12-23. Setup: `deploy/README.md`, "Deploying from GitHub Actions". The key can only deploy
+this app (ADR-053). Then Actions → Deploy → Run workflow. The installer still works as the alternative.
