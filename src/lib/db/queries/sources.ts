@@ -1,7 +1,7 @@
 import "server-only";
 import { requireSession } from "@/lib/auth/session";
 import { desc, eq } from "drizzle-orm";
-import type { Citation } from "@/lib/github/source";
+import type { Citation, Excerpt } from "@/lib/github/source";
 import { db } from "../client";
 import { sourceLessons } from "../schema";
 
@@ -12,6 +12,7 @@ export async function createSourceLesson(v: {
   path: string;
   startLine: number;
   endLine: number;
+  moreExcerpts?: Excerpt[];
   title: string;
   bodyMd: string;
   citations: Citation[];
@@ -32,6 +33,7 @@ export async function listSourceLessons(limit = 100) {
       path: sourceLessons.path,
       startLine: sourceLessons.startLine,
       endLine: sourceLessons.endLine,
+      moreExcerpts: sourceLessons.moreExcerpts,
       title: sourceLessons.title,
       origin: sourceLessons.origin,
       createdAt: sourceLessons.createdAt,

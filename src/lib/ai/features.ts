@@ -136,16 +136,12 @@ export async function reviewDesign(d: {
   };
 }
 
-/** Explain a pinned source excerpt. Citations are returned raw; callers must validate them. */
+/** Explain one or more excerpts pinned to a commit. Citations are returned raw; callers must validate them. */
 export async function explainSource(d: {
   owner: string;
   repo: string;
   sha: string;
-  path: string;
-  language: string;
-  start: number;
-  end: number;
-  numbered: string;
+  excerpts: { path: string; language: string; startLine: number; endLine: number; numbered: string }[];
 }) {
   return generateStructured({
     feature: "source_lesson",

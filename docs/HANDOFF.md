@@ -9,7 +9,8 @@ Last updated: 2026-12-23 (Phases 1–4 and PW-23 done; owner actions in §9). Re
 The live site was found to run a build from PR #5 or earlier (25 lessons); the owner must re-run the
 installer (PW-01). The owner asked to review the audit before the next major phase starts.
 
-**Next task: the rest of PW-22** (source lessons over several files, search inside file contents). PW-24 and PW-26 changed the
+**Next task: none that can be done without the owner.** The register's code tasks are done except PW-27 (QEMU driver labs), which
+needs an owner decision on VPS capacity. The owner's next task is PW-01 (re-run the installer). PW-24 and PW-26 changed the
 runner image (g++, syscall allowlist), so the owner's re-install, PW-01, is what deploys it. Phase 4's AI features (PW-18, PW-20, PW-21) are built and tested
 with `AI_MOCK=1` only; they are verified against the real API once the owner runs the live smoke test
 (PW-07). Phases 2 and 3 are complete. Done: Phase 1 code tasks (PR #15), PW-08 (the seven missing
@@ -23,7 +24,7 @@ the pinned SHA; ADR-037) and PW-18 (tutor threads grounded in a pinned excerpt, 
 inside it; ADR-038, mock-verified) and PW-20 (the `/debug` assistant: deterministic crash decode plus
 optional AI analysis; ADR-039) and PW-21 (AI feedback on drill attempts as suggested scores, AI review
 of exercise runs; ADR-040) and PW-22 in part (saved repositories with a file index and README excerpt;
-ADR-041) and PW-23 (the CodeMirror 6 editor; ADR-042) and PW-24 (C++20 exercises; ADR-043) and PW-25 (13 more labs; ADR-044) and PW-26 (syscall allowlist and sanitizer mode; ADR-045) and PW-28 with PW-29 (Studio diagrams, ADR-046, and three silicon scenarios) and PW-30 (coding drills run against tests; ADR-047) and PW-31 (story bank; ADR-048) and PW-32 (20 more drills, at least five per category). The owner must re-run the installer for these to reach the live
+ADR-041) and PW-23 (the CodeMirror 6 editor; ADR-042) and PW-24 (C++20 exercises; ADR-043) and PW-25 (13 more labs; ADR-044) and PW-26 (syscall allowlist and sanitizer mode; ADR-045) and PW-28 with PW-29 (Studio diagrams, ADR-046, and three silicon scenarios) and PW-30 (coding drills run against tests; ADR-047) and PW-31 (story bank; ADR-048) and PW-32 (20 more drills, at least five per category) and the rest of PW-22 (lessons over several files, search inside files; ADR-049). The owner must re-run the installer for these to reach the live
 site (§9, PW-01).
 
 **Production.** The app is live at https://learning.srv922449.hstgr.cloud. The owner installed it on
@@ -71,7 +72,7 @@ When you write a lesson that closes a concept, add its slug to that concept's `l
 
 ### Resume here (2026-12-23)
 
-1. PW-23 to PW-26 and PW-28 to PW-32 are done. **Next: the rest of PW-22** (multi-file source lessons, content search).
+1. PW-23 to PW-26 and PW-28 to PW-32 are done, and so is PW-22. **Next: PW-27** (QEMU driver labs), once the owner has decided on capacity.
 2. Owner-only tasks are PW-01, 03, 05, 06, 07, 35 and 36: don't attempt them.
 3. **Editor tests:** never use Playwright's `fill()` on CodeMirror. It sets a DOM selection that the editor
    can move back before the text arrives, so the old document stays after the new one (this was the PW-23

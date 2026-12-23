@@ -375,3 +375,109 @@ export function findFiles(paths: string[], query: string, limit = 50): string[] 
     .slice(0, limit)
     .map((r) => r.p);
 }
+
+// ─── Lessons over several files (PW-22) ──────────────────────────────────────
+
+/** Excerpts one lesson can combine, all from the same commit, and their lines in total. */
+export const MAX_LESSON_EXCERPTS = 4;
+export const MAX_LESSON_LINES = 400;
+
+export const Excerpt = z
+  .object({
+    path: RepoPath.min(1),
+    startLine: z.number().int().min(1).max(1_000_000),
+    endLine: z.number().int().min(1).max(1_000_000),
+  })
+  .refine((e) => e.endLine >= e.startLine && e.endLine - e.startLine + 1 <= MAX_EXCERPT_LINES, "Invalid line range");
+export type Excerpt = z.infer<typeof Excerpt>;
+
+/** "src/uart.c:9-15", the form used in the explorer's URLs. */
+export const formatExcerpt = (e: Excerpt) => `${e.path}:${e.startLine}-${e.endLine}`;
+export const excerptLabel = (e: Excerpt) => `${e.path} L${e.startLine}–${e.endLine}`;
+
+export function parseExcerpt(s: string): Excerpt | null {
+  const m = /^(.+):(\d{1,7})-(\d{1,7})$/.exec(s);
+  const r = m && Excerpt.safeParse({ path: m[1], startLine: Number(m[2]), endLine: Number(m[3]) });
+  return r && r.success ? r.data : null;
+}
+
+/** Excerpts from a repeated query parameter: invalid ones and duplicates dropped, at most the allowed number. */
+export function parseExcerpts(raw: string | string[] | undefined): Excerpt[] {
+  const out = new Map<string, Excerpt>();
+  for (const s of raw === undefined ? [] : [raw].flat()) {
+    const e = parseExcerpt(s);
+    if (e) out.set(formatExcerpt(e), e);
+  }
+  return [...out.values()].slice(0, MAX_LESSON_EXCERPTS);
+}
+
+/** Why this set of excerpts can't make a lesson, or null. */
+export function excerptsProblem(list: Excerpt[]): string | null {
+  if (list.length === 0) return "Select some lines first.";
+  if (list.length > MAX_LESSON_EXCERPTS) return `A lesson can combine at most ${MAX_LESSON_EXCERPTS} excerpts.`;
+  const total = list.reduce((n, e) => n + e.endLine - e.startLine + 1, 0);
+  return total > MAX_LESSON_LINES ? `A lesson can quote at most ${MAX_LESSON_LINES} lines in total (now ${total}).` : null;
+}
+
+/** The new-lesson page for these excerpts: the last one is the current selection, earlier ones are repeated `x`. */
+export function newLessonHref(repo: { owner: string; repo: string; sha: string }, list: Excerpt[]): string {
+  const last = list[list.length - 1];
+  const q = new URLSearchParams({ owner: repo.owner, repo: repo.repo, sha: repo.sha });
+  for (const e of list.slice(0, -1)) q.append("x", formatExcerpt(e));
+  if (last) {
+    q.set("path", last.path);
+    q.set("start", String(last.startLine));
+    q.set("end", String(last.endLine));
+  }
+  return `/explore/new?${q}`;
+}
+
+/**
+ * validateCitations over several excerpts: a citation must name one of the files and lie inside an
+ * excerpt of that file. With a single excerpt the path is implied. Ordered by excerpt, then line.
+ */
+export function validateLessonCitations(
+  citations: { path?: string; startLine: number; endLine: number; note?: string }[],
+  excerpts: (Excerpt & { totalLines: number })[],
+): Citation[] {
+  const seen = new Set<string>();
+  return excerpts.flatMap((e) =>
+    validateCitations(
+      excerpts.length === 1 ? citations : citations.filter((c) => c.path === e.path),
+      { path: e.path, totalLines: e.totalLines },
+      { start: e.startLine, end: e.endLine },
+    ).filter((c) => {
+      const key = formatExcerpt(c);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }),
+  );
+}
+
+// ─── Search inside files (PW-22) ─────────────────────────────────────────────
+
+export const MIN_SEARCH_CHARS = 3;
+/** Text files without a language in LANG that are worth searching. */
+const SEARCHABLE_EXT = /\.(txt|inc|cfg|conf|overlay|toml|ini|asn1?|proto|icf|sct|cmd|bb|bbappend|bbclass)$/i;
+
+/** Source and text files small enough to fetch. Decided from the name, so a search never downloads images or archives. */
+export function isSearchable(f: IndexedFile): boolean {
+  return f.size > 0 && f.size <= MAX_FILE_BYTES && (languageFor(f.path) !== "text" || SEARCHABLE_EXT.test(f.path));
+}
+
+export type LineHit = { line: number; text: string };
+
+/** Lines containing the text (case-insensitive, literal), 1-based, at most `max`; `total` counts all of them. */
+export function searchLines(content: string, query: string, max = 5): { hits: LineHit[]; total: number } {
+  const q = query.toLowerCase();
+  const hits: LineHit[] = [];
+  let total = 0;
+  if (!q) return { hits, total };
+  splitLines(content).forEach((l, i) => {
+    if (!l.toLowerCase().includes(q)) return;
+    total++;
+    if (hits.length < max) hits.push({ line: i + 1, text: l.trim().slice(0, 200) });
+  });
+  return { hits, total };
+}

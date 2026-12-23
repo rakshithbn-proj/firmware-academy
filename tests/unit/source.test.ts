@@ -24,7 +24,16 @@ import {
   pickReadme,
   readmeExcerpt,
   ThreadSource,
+  excerptsProblem,
+  formatExcerpt,
+  isSearchable,
+  MAX_LESSON_EXCERPTS,
+  newLessonHref,
+  parseExcerpt,
+  parseExcerpts,
+  searchLines,
   validateCitations,
+  validateLessonCitations,
 } from "@/lib/github/source";
 
 describe("input validation", () => {
@@ -84,7 +93,7 @@ describe("lines and ranges", () => {
   });
 
   it("drops the mock's deliberate out-of-range citation", () => {
-    const m = mockSourceLesson({ path: "src/uart.c", start: 9, end: 15 });
+    const m = mockSourceLesson({ excerpts: [{ path: "src/uart.c", startLine: 9, endLine: 15 }] });
     expect(validateCitations(m.citations, { path: "src/uart.c", totalLines: 25 }, { start: 9, end: 15 })).toHaveLength(1);
   });
 });
@@ -109,9 +118,18 @@ describe("misc helpers", () => {
       { name: "a", path: "a" },
       { name: "b", path: "a/b" },
     ]);
-    const p = sourceLessonPrompt({ owner: "o", repo: "r", sha: "s", path: "x.c", language: "c", numbered: "1| int x;" });
+    const p = sourceLessonPrompt({
+      owner: "o",
+      repo: "r",
+      sha: "s",
+      excerpts: [
+        { path: "x.c", language: "c", startLine: 1, endLine: 1, numbered: "1| int x;" },
+        { path: "y.h", language: "c", startLine: 7, endLine: 7, numbered: "7| extern int x;" },
+      ],
+    });
     expect(p).toContain("commit s");
     expect(p).toContain("1| int x;");
+    expect(p).toContain("File: y.h (c), lines 7-7");
   });
 
   it("curated repos have valid names and paths", () => {
@@ -250,5 +268,72 @@ describe("repository index (PW-22)", () => {
     expect(findFiles(paths, "GPIO")).toEqual(["src/gpio.c"]);
     expect(findFiles(paths, "   ")).toEqual([]);
     expect(findFiles(paths, "uart", 2)).toHaveLength(2);
+  });
+});
+
+describe("lessons over several files (PW-22)", () => {
+  const uart = { path: "src/uart.c", startLine: 9, endLine: 15 };
+  const gpio = { path: "src/gpio.c", startLine: 1, endLine: 3 };
+
+  it("round-trips excerpts through the URL and drops what isn't valid", () => {
+    expect(parseExcerpt(formatExcerpt(uart))).toEqual(uart);
+    expect(parseExcerpt("odd:name.c:2-4")).toEqual({ path: "odd:name.c", startLine: 2, endLine: 4 });
+    for (const bad of ["src/uart.c", "../x.c:1-2", "/etc/passwd:1-2", "a.c:9-3", "a.c:0-3", "a.c:1-900", ":1-2"]) expect(parseExcerpt(bad), bad).toBeNull();
+    expect(parseExcerpts(undefined)).toEqual([]);
+    expect(parseExcerpts("src/uart.c:9-15")).toEqual([uart]);
+    expect(parseExcerpts(["src/uart.c:9-15", "nonsense", "src/uart.c:9-15", "src/gpio.c:1-3"])).toEqual([uart, gpio]);
+    expect(parseExcerpts(Array.from({ length: 9 }, (_, i) => `f${i}.c:1-2`))).toHaveLength(MAX_LESSON_EXCERPTS);
+
+    const q = new URL(newLessonHref({ owner: "o", repo: "r", sha: "s" }, [uart, gpio]), "http://x").searchParams;
+    expect(parseExcerpts(q.getAll("x"))).toEqual([uart]);
+    expect([q.get("path"), q.get("start"), q.get("end")]).toEqual(["src/gpio.c", "1", "3"]);
+  });
+
+  it("limits the number of excerpts and the lines in total", () => {
+    const big = (i: number) => ({ path: `f${i}.c`, startLine: 1, endLine: 200 });
+    expect(excerptsProblem([])).toMatch(/Select/);
+    expect(excerptsProblem([big(1), big(2)])).toBeNull();
+    expect(excerptsProblem([big(1), big(2), gpio])).toMatch(/400 lines in total \(now 403\)/);
+    expect(excerptsProblem(Array.from({ length: 5 }, () => gpio))).toMatch(/at most 4/);
+  });
+
+  it("keeps a citation only inside an excerpt of the file it names", () => {
+    const files = [
+      { ...uart, totalLines: 25 },
+      { ...gpio, totalLines: 3 },
+    ];
+    const cite = (path: string | undefined, startLine: number, endLine: number) => ({ path, startLine, endLine });
+    expect(
+      validateLessonCitations(
+        [cite("src/gpio.c", 2, 3), cite("src/uart.c", 10, 12), cite("src/gpio.c", 10, 12), cite("src/uart.c", 1, 3), cite("other.c", 2, 3), cite(undefined, 2, 3)],
+        files,
+      ),
+    ).toEqual([cite("src/uart.c", 10, 12), cite("src/gpio.c", 2, 3)]);
+    // Overlapping excerpts of one file don't repeat a citation; a single excerpt implies the path.
+    expect(validateLessonCitations([cite("src/uart.c", 10, 12)], [files[0], { ...files[0], startLine: 10 }])).toHaveLength(1);
+    expect(validateLessonCitations([cite("uart.c", 10, 12)], [files[0]])).toEqual([cite("src/uart.c", 10, 12)]);
+  });
+});
+
+describe("search inside files (PW-22)", () => {
+  it("only considers source and text files of a sensible size", () => {
+    const ok = (path: string, size = 100) => isSearchable({ path, size });
+    expect(["a/uart.c", "Makefile", "x.dtsi", "notes.txt", "linux_%.bbappend", "Kconfig.debug"].every((p) => ok(p))).toBe(true);
+    expect(["logo.png", "fw.bin", "LICENSE", "lib.a"].some((p) => ok(p))).toBe(false);
+    expect(ok("huge.c", 600 * 1024) || ok("empty.c", 0)).toBe(false);
+  });
+
+  it("finds literal text without regard to case, counting every line", () => {
+    const src = "a\r\n  UART_DR = x;\nuart_dr\n(.*)\n";
+    expect(searchLines(src, "uart_dr")).toEqual({
+      hits: [
+        { line: 2, text: "UART_DR = x;" },
+        { line: 3, text: "uart_dr" },
+      ],
+      total: 2,
+    });
+    expect(searchLines(src, ".*").hits).toEqual([{ line: 4, text: "(.*)" }]);
+    expect(searchLines(src, "uart", 1)).toMatchObject({ total: 2, hits: [{ line: 2 }] });
+    expect(searchLines(src, "")).toEqual({ hits: [], total: 0 });
   });
 });

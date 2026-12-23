@@ -139,8 +139,8 @@ Model & request conventions:
 | `/interview/stories`, `/interview/stories/[story]`, `/interview/stories/practice` | Story bank: own STAR stories, competency coverage, timed practice |
 | `/studio`, `/studio/[session]` | System Design Studio: timed session, autosave, key points, self-assessment, AI review |
 | `/exercises`, `/exercises/[slug]` | C and C++ exercises run in the isolated runner; hints, solution, drafts |
-| `/explore`, `/explore/[owner]/[repo]` | GitHub explorer pinned to a commit; select lines |
-| `/explore/new`, `/explore/lessons/[id]` | Source-grounded lesson (manual or AI) with verified citations |
+| `/explore`, `/explore/[owner]/[repo]` | GitHub explorer pinned to a commit; select lines; search inside a saved repository's files (`?grep=`); `?x=path:a-b` carries lines chosen for a lesson |
+| `/explore/new`, `/explore/lessons/[id]` | Source-grounded lesson (manual or AI) from up to four excerpts, with verified citations |
 | `/library` | Notes, bookmarks, history |
 | `/downloads` | Offline downloads (per track) |
 | `/coverage` | Curriculum coverage matrix |

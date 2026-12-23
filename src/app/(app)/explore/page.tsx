@@ -87,7 +87,8 @@ export default async function ExplorePage() {
               <Link href={`/explore/lessons/${l.id}`} className="flex min-h-14 flex-col justify-center px-4 py-3">
                 <span className="font-medium">{l.title}</span>
                 <span className="truncate text-xs text-muted">
-                  {l.owner}/{l.repo} · {l.path} L{l.startLine}–{l.endLine} · {l.origin === "ai" ? "AI explanation" : "your notes"}
+                  {l.owner}/{l.repo} · {l.path} L{l.startLine}–{l.endLine}
+                  {l.moreExcerpts.length > 0 && ` + ${l.moreExcerpts.length} more excerpt${l.moreExcerpts.length === 1 ? "" : "s"}`} · {l.origin === "ai" ? "AI explanation" : "your notes"}
                 </span>
               </Link>
             </li>

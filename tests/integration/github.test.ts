@@ -2,7 +2,7 @@ import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createSourceLesson, getSourceLesson, listSourceLessons } from "@/lib/db/queries/sources";
 import { createThread, getThread } from "@/lib/db/queries/chat";
-import { findRepoFiles, getSavedRepo, listSavedRepos, removeSavedRepo, saveRepo } from "@/lib/db/queries/repos";
+import { findRepoFiles, getSavedRepo, listSavedRepos, removeSavedRepo, saveRepo, searchRepoContents } from "@/lib/db/queries/repos";
 import { resetEnvCache } from "@/lib/env";
 import { loadThreadExcerpt } from "@/lib/github/excerpt";
 import { clearListingCache, getSourceFile, GitHubError, listPath, repoLicense, resolveRepo } from "@/lib/github/client";
@@ -86,6 +86,19 @@ describe("source lessons", () => {
   });
 });
 
+describe("lessons over several files (PW-22)", () => {
+  it("keeps every excerpt, with the first in the lesson's own columns", async () => {
+    const first = { path: "src/uart.c", startLine: 9, endLine: 15 };
+    const more = [{ path: "src/gpio.c", startLine: 3, endLine: 3 }];
+    const base = { owner: "acme", repo: "firmware", sha: FAKE_SHA, title: "Two files", bodyMd: "", origin: "manual" as const };
+    const id = await createSourceLesson({ ...base, ...first, moreExcerpts: more, citations: [first, ...more] });
+    expect(await getSourceLesson(id)).toMatchObject({ ...first, moreExcerpts: more, citations: [first, ...more] });
+    expect((await listSourceLessons())[0].moreExcerpts).toEqual(more);
+    const single = await createSourceLesson({ ...base, ...first, citations: [first] });
+    expect((await getSourceLesson(single))?.moreExcerpts).toEqual([]);
+  });
+});
+
 describe("repository-grounded tutor threads (PW-18)", () => {
   const src = { owner: "acme", repo: "firmware", sha: FAKE_SHA, path: "src/uart.c", startLine: 9, endLine: 15 };
 
@@ -129,6 +142,45 @@ describe("repository registry (PW-22)", () => {
     await removeSavedRepo(id);
     expect(await getSavedRepo("acme", "firmware")).toBeNull();
     expect(await findRepoFiles(id, "uart")).toEqual([]);
+  });
+
+  it("searches inside files, downloading a limited number per search and covering more each time", async () => {
+    const repo = { id: await saveRepo(v), ...v };
+    // Searchable: README.md (cached while saving), src/gpio.c, src/uart.c. Not LICENSE or blob.bin.
+    const first = await searchRepoContents(repo, "", "UART_dr", 1);
+    expect(first).toMatchObject({ searched: 2, total: 3, files: [], error: null });
+    const second = await searchRepoContents(repo, "", "UART_dr", 1);
+    expect(second).toMatchObject({ searched: 3, total: 3, more: false });
+    expect(second.files).toEqual([
+      {
+        path: "src/uart.c",
+        total: 3,
+        hits: [
+          { line: 5, text: "#define UART_DR   (*(volatile uint32_t *)0x40011004u)" },
+          { line: 14, text: "UART_DR = (uint32_t)c;" },
+          { line: 22, text: "return (int)(UART_DR & 0xFFu);" },
+        ],
+      },
+    ]);
+    // A folder limits the search, and wildcard characters are literal.
+    expect(await searchRepoContents(repo, "src", "fixture repository")).toMatchObject({ searched: 2, total: 2, files: [] });
+    expect((await searchRepoContents(repo, "sr", "uart")).total).toBe(0);
+    expect((await searchRepoContents(repo, "", "u%rt")).files).toEqual([]);
+  });
+
+  it("reports why files could not be fetched, and still searches the cached ones", async () => {
+    const repo = { id: await saveRepo(v), ...v };
+    const raw = process.env.GITHUB_RAW_URL;
+    process.env.GITHUB_RAW_URL = "http://127.0.0.1:9"; // nothing listens here
+    resetEnvCache();
+    try {
+      const r = await searchRepoContents(repo, "", "fixture repository");
+      expect(r).toMatchObject({ searched: 1, total: 3, error: expect.stringMatching(/could not be reached/) });
+      expect(r.files.map((f) => f.path)).toEqual(["README.md"]);
+    } finally {
+      process.env.GITHUB_RAW_URL = raw;
+      resetEnvCache();
+    }
   });
 
   it("fails cleanly when GitHub refuses, saving nothing", async () => {

@@ -10,11 +10,14 @@ export function CodeView({
   newLessonBase,
   tutorBase,
   githubUrl,
+  collecting = false,
 }: {
   lines: string[];
   newLessonBase: string;
   tutorBase: string;
   githubUrl: string;
+  /** Adding lines to a lesson that already has excerpts from other files (PW-22). */
+  collecting?: boolean;
 }) {
   const [start, setStart] = useState<number | null>(null);
   const [end, setEnd] = useState<number | null>(null);
@@ -46,7 +49,7 @@ export function CodeView({
               <span className="text-danger">Max {MAX_EXCERPT_LINES} lines</span>
             ) : (
               <Link href={`${newLessonBase}&start=${lo}&end=${hi}`} className="btn-primary min-h-9 py-1" data-testid="make-lesson">
-                Make a lesson
+                {collecting ? "Add to the lesson" : "Make a lesson"}
               </Link>
             )}
             {count > 0 && count <= MAX_EXCERPT_LINES && (
@@ -70,7 +73,7 @@ export function CodeView({
               const n = i + 1;
               const sel = lo !== null && hi !== null && n >= lo && n <= hi;
               return (
-                <tr key={n} id={`L${n}`} className={sel ? "bg-accent/15" : undefined}>
+                <tr key={n} id={`L${n}`} className={sel ? "bg-accent/15" : "scroll-mt-20 target:bg-accent/15"}>
                   <td className="w-0 align-top select-none">
                     <button
                       type="button"

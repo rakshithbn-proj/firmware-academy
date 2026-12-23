@@ -156,14 +156,20 @@ export function mockDesignReview(rubric: { id: string; section: string }[], answ
 }
 
 /** Mock source walkthrough: cites only real lines of the excerpt, and says it is a mock. */
-export function mockSourceLesson(d: { path: string; start: number; end: number }): SourceLessonOutput {
-  const mid = Math.min(d.end, d.start + 4);
+export function mockSourceLesson(d: { excerpts: { path: string; startLine: number; endLine: number }[] }): SourceLessonOutput {
+  const names = d.excerpts.map((e) => `${e.path.split("/").pop()} lines ${e.startLine}–${e.endLine}`);
+  const last = d.excerpts[d.excerpts.length - 1];
   return {
-    title: `Walkthrough: ${d.path.split("/").pop()} lines ${d.start}–${d.end}`,
+    title: `Walkthrough: ${names.join(", ")}`,
     markdown: `## What this code does\n\n> _Mock explanation generated without calling the AI (AI mock mode)._\n\nRead the cited lines below alongside the full file on GitHub.`,
     citations: [
-      { startLine: d.start, endLine: mid, note: "Start of the excerpt." },
-      { startLine: d.end + 50, endLine: d.end + 60, note: "Out of range: must be dropped by validation." },
+      ...d.excerpts.map((e) => ({
+        path: e.path,
+        startLine: e.startLine,
+        endLine: Math.min(e.endLine, e.startLine + 4),
+        note: "Start of the excerpt.",
+      })),
+      { path: last.path, startLine: last.endLine + 50, endLine: last.endLine + 60, note: "Out of range: must be dropped by validation." },
     ],
   };
 }

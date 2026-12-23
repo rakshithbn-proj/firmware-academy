@@ -11,16 +11,17 @@ import { createSourceLesson, deleteSourceLesson } from "@/lib/db/queries/sources
 import { aiMode } from "@/lib/env";
 import { GitHubError, getSourceFile, resolveRepo } from "@/lib/github/client";
 import {
-  clampRange,
+  Excerpt,
+  excerptLabel,
+  excerptsProblem,
+  formatExcerpt,
   languageFor,
-  MAX_EXCERPT_LINES,
   numberLines,
   OwnerRepo,
   parseRepoInput,
-  RepoPath,
   Sha,
   splitLines,
-  validateCitations,
+  validateLessonCitations,
 } from "@/lib/github/source";
 
 export type FormState = { error?: string; message?: string };
@@ -35,23 +36,34 @@ export async function openRepoAction(_prev: FormState, formData: FormData): Prom
   redirect(`/explore/${parsed.owner}/${parsed.repo}${q.size ? `?${q}` : ""}`);
 }
 
-const Target = z.object({
-  owner: OwnerRepo,
-  repo: OwnerRepo,
-  sha: Sha,
-  path: RepoPath.min(1),
-  start: z.coerce.number().int().positive(),
-  end: z.coerce.number().int().positive(),
-});
+const Target = z.object({ owner: OwnerRepo, repo: OwnerRepo, sha: Sha, excerpts: z.array(Excerpt) });
 
-async function loadExcerpt(formData: FormData) {
-  const t = Target.parse(Object.fromEntries(["owner", "repo", "sha", "path", "start", "end"].map((k) => [k, formData.get(k)])));
-  const file = await getSourceFile(t.owner, t.repo, t.sha, t.path);
-  const lines = splitLines(file.content);
-  const range = clampRange(lines.length, t.start, t.end);
-  if (!range) throw new GitHubError("That line range is outside the file.", 400);
-  if (range.end - range.start + 1 > MAX_EXCERPT_LINES) throw new GitHubError(`Select at most ${MAX_EXCERPT_LINES} lines.`, 400);
-  return { ...t, ...range, lines };
+/** The form's excerpts, checked against the real files at the commit. Throws GitHubError with a readable message. */
+async function loadExcerpts(formData: FormData) {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(String(formData.get("excerpts")));
+  } catch {
+    raw = null;
+  }
+  const parsed = Target.safeParse({ owner: formData.get("owner"), repo: formData.get("repo"), sha: formData.get("sha"), excerpts: raw });
+  if (!parsed.success) throw new GitHubError("That selection isn't valid. Go back and select the lines again.", 400);
+  const t = parsed.data;
+  const problem = excerptsProblem(t.excerpts);
+  if (problem) throw new GitHubError(problem, 400);
+  const excerpts = [];
+  for (const e of t.excerpts) {
+    const lines = splitLines((await getSourceFile(t.owner, t.repo, t.sha, e.path)).content);
+    if (e.endLine > lines.length) throw new GitHubError(`${excerptLabel(e)} is outside the file.`, 400);
+    excerpts.push({ ...e, totalLines: lines.length, lines: lines.slice(e.startLine - 1, e.endLine) });
+  }
+  return { owner: t.owner, repo: t.repo, sha: t.sha, refs: t.excerpts, excerpts };
+}
+
+/** The first excerpt fills the lesson's own columns, the others go into moreExcerpts. */
+function lessonColumns(x: Awaited<ReturnType<typeof loadExcerpts>>) {
+  const [first, ...more] = x.refs;
+  return { owner: x.owner, repo: x.repo, sha: x.sha, ...first, moreExcerpts: more };
 }
 
 export async function createManualLessonAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -64,17 +76,12 @@ export async function createManualLessonAction(_prev: FormState, formData: FormD
     .parse(formData.get("notes") ?? "");
   let id: number;
   try {
-    const x = await loadExcerpt(formData);
+    const x = await loadExcerpts(formData);
     id = await createSourceLesson({
-      owner: x.owner,
-      repo: x.repo,
-      sha: x.sha,
-      path: x.path,
-      startLine: x.start,
-      endLine: x.end,
+      ...lessonColumns(x),
       title: title.data,
       bodyMd: notes,
-      citations: [{ path: x.path, startLine: x.start, endLine: x.end }],
+      citations: x.refs,
       origin: "manual",
     });
   } catch (err) {
@@ -90,33 +97,27 @@ export async function createAiLessonAction(_prev: FormState, formData: FormData)
   if (aiMode() === "off") return { error: "AI is unavailable on this server. Write the lesson yourself below." };
   let id: number;
   try {
-    const x = await loadExcerpt(formData);
-    const excerpt = x.lines.slice(x.start - 1, x.end);
+    const x = await loadExcerpts(formData);
     const out = await explainSource({
       owner: x.owner,
       repo: x.repo,
       sha: x.sha,
-      path: x.path,
-      language: languageFor(x.path),
-      start: x.start,
-      end: x.end,
-      numbered: numberLines(excerpt, x.start),
+      excerpts: x.excerpts.map((e) => ({
+        path: e.path,
+        language: languageFor(e.path),
+        startLine: e.startLine,
+        endLine: e.endLine,
+        numbered: numberLines(e.lines, e.startLine),
+      })),
     });
-    // Only citations that point inside the excerpt survive; the whole excerpt is always cited first.
-    const cited = validateCitations(out.citations, { path: x.path, totalLines: x.lines.length }, { start: x.start, end: x.end });
+    // Only citations that point inside an excerpt survive; the excerpts themselves always come first.
+    const whole = new Set(x.refs.map(formatExcerpt));
+    const cited = validateLessonCitations(out.citations, x.excerpts).filter((c) => !whole.has(formatExcerpt(c)));
     id = await createSourceLesson({
-      owner: x.owner,
-      repo: x.repo,
-      sha: x.sha,
-      path: x.path,
-      startLine: x.start,
-      endLine: x.end,
-      title: out.title.trim().slice(0, 200) || `${x.path} lines ${x.start}–${x.end}`,
+      ...lessonColumns(x),
+      title: out.title.trim().slice(0, 200) || x.refs.map(excerptLabel).join(", ").slice(0, 200),
       bodyMd: out.markdown,
-      citations: [
-        { path: x.path, startLine: x.start, endLine: x.end },
-        ...cited.filter((c) => !(c.startLine === x.start && c.endLine === x.end)),
-      ],
+      citations: [...x.refs, ...cited],
       origin: "ai",
     });
   } catch (err) {

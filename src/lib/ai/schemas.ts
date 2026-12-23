@@ -43,12 +43,13 @@ export const SourceLessonSchema = z.object({
   citations: z
     .array(
       z.object({
+        path: z.string().describe("The file's path, exactly as given"),
         startLine: z.number().int().describe("First line, as numbered in the excerpt"),
         endLine: z.number().int().describe("Last line, inclusive"),
         note: z.string().describe("What these lines do, one sentence"),
       }),
     )
-    .describe("3-8 line ranges inside the excerpt that the explanation relies on"),
+    .describe("3-8 line ranges inside the excerpts that the explanation relies on"),
 });
 
 export const DebugAnalysisSchema = z.object({
