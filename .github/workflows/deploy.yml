@@ -65,7 +65,11 @@ jobs:
           set -euo pipefail
           [ -n "$VPS_SSH_KEY" ] && [ -n "$VPS_KNOWN_HOSTS" ] || { echo "VPS_SSH_KEY / VPS_KNOWN_HOSTS secrets are not set"; exit 1; }
           install -d -m 700 ~/.ssh
-          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          # setup-ci-key.sh prints the key as one base64 line, which survives copying on a phone.
+          printf '%s' "$VPS_SSH_KEY" | tr -d '[:space:]' | base64 -d > ~/.ssh/id_deploy 2>/dev/null || true
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keygen -y -P "" -f ~/.ssh/id_deploy >/dev/null 2>&1 \
+            || { echo "::error::VPS_SSH_KEY is not the line printed by deploy/setup-ci-key.sh. Copy it again, or run the script again for a new key."; exit 1; }
           printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts && chmod 644 ~/.ssh/known_hosts
 
       - name: Deploy on the VPS
@@ -75,10 +79,11 @@ jobs:
           SHA: ${{ steps.commit.outputs.sha }}
         run: |
           set -euo pipefail
+          # On the server the key is limited to deploy/ci-gate.sh, which accepts only "deploy <commit on main>".
           # SHA is validated hex from git rev-parse; host keys are pinned (no StrictHostKeyChecking=no).
           ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 \
             "$VPS_USER@$VPS_HOST" \
-            "set -e; cd /opt/firmware-academy && git fetch --quiet origin && git checkout --quiet --detach $SHA && deploy/deploy.sh"
+            "deploy $SHA"
 
       - name: External health check
         run: |

@@ -555,3 +555,13 @@ Code shown in the source explorer and quoted in source lessons now carries attri
   its one network call is off by default. But it runs on every message and keeps a cost log that a cloud container loses.
 - **The secret scan is a git hook,** so it covers every commit, whoever makes it. A Claude hook would have to guess commits from shell commands.
 - **The finishing check runs once per state of the code.** A failure Claude can't fix is reported once and never loops.
+
+## ADR-053 — The GitHub Actions key can only deploy this app
+- **A forced command, not a shell.** The key's `authorized_keys` line has `restrict` and `command=…`, so sshd runs `ci-gate.sh`
+  whatever the client sends. It accepts only `deploy <40-hex commit>`, and only commits on `main`. A leaked key can redeploy
+  a commit of `main`, including an old one, and nothing else.
+- **Still as root.** Deploying needs Docker, and Docker access is root access, so a separate user would add steps without adding protection.
+- **What it doesn't cover:** `deploy.sh` comes from `main` and runs as root. Whoever can push to `main` and pass CI can change it, so
+  branch protection (PW-05) matters.
+- **The gate is a copy outside the repository,** so a deployed commit doesn't replace it. Changes to it need `setup-ci-key.sh` again.
+- **The key is one base64 line.** The first deploy failed because the multi-line key did not survive being pasted.

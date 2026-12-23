@@ -111,15 +111,16 @@ headers through Traefik). CI runs the same deploy/update/rollback sequence on ev
 workflow); it refuses commits that are not on `main` or have no green CI run, and checks the public
 URL afterwards. One-time owner setup:
 
-1. On the VPS, create a key for this purpose only and allow it for the deploy user:
-   `ssh-keygen -t ed25519 -N '' -f fa_deploy && cat fa_deploy.pub >> ~/.ssh/authorized_keys`
-2. GitHub → Settings → Environments → **production** (optionally add yourself as a required reviewer).
-   Add environment secrets:
-   - `VPS_HOST`: the server's hostname or IP
-   - `VPS_USER`: the deploy user (member of the `docker` group, owns `/opt/firmware-academy`)
-   - `VPS_SSH_KEY`: contents of `fa_deploy` (then delete that file from the server)
-   - `VPS_KNOWN_HOSTS`: output of `ssh-keyscan -t ed25519 <host>` run from a trusted machine
-     (host keys are pinned; the workflow never disables host key checking)
+1. On the VPS, as root:
+   `curl -fsSL https://raw.githubusercontent.com/rakshithbn-proj/firmware-academy/main/deploy/setup-ci-key.sh | sudo bash`
+   It creates a key that can only deploy this app, and prints four values. The private key is not kept on the server.
+2. GitHub → Settings → Environments → **production**: allow only the `main` branch, and add the four values as environment
+   **secrets** (not variables): `VPS_HOST`, `VPS_USER`, `VPS_KNOWN_HOSTS`, `VPS_SSH_KEY`.
+
+What the key can do: sshd always runs `deploy/ci-gate.sh` (installed as `/usr/local/sbin/firmware-academy-deploy`), which accepts
+only `deploy <commit on main>`. No shell, file copy or port forwarding. The code on `main` still runs as root during a deploy, so
+protect that branch. Run the script again to replace the key, or after `ci-gate.sh` changes. To revoke the key, delete the
+line ending in `github-deploy` from `/root/.ssh/authorized_keys`.
 
 ## Backups
 

@@ -51,7 +51,7 @@ be done by the owner (VPS, GitHub settings, API key).
 | PW-33 | Docs drift fix | COMPLETE (2026-12-21) | Track counts, Phase 9 caveat and production wording corrected | P2 | 1 h | — |
 | PW-34 | Dev dependency upgrade (drizzle-kit/esbuild) | PARTIAL | 4 moderate dev-only advisories | P3 | 1 h | Upstream release |
 | PW-35 | Stale branch cleanup | — | 4 merged/superseded remote branches | P3 | 10 min | Owner approval to delete |
-| PW-36 | Configure or retire the CD workflow | PARTIAL | Never run | P3 | 0.5 h | Owner (SSH key — previously declined) |
+| PW-36 | Configure or retire the CD workflow | PARTIAL | Key limited to deploying this app (ADR-053). First run (2026-12-23) failed at login: unreadable key. Left: owner runs `setup-ci-key.sh` and updates the secrets | P3 | 0.5 h | Owner (SSH key — previously declined) |
 | PW-37 | User profile | COMPLETE (2026-12-21) | Study profile in Settings: target role and daily time (with weekly hours), saved on the active plan (role change keeps progress; frozen depth order stays) or starting a plan. Tests: `tests/unit/daily-plan.test.ts`, `tests/integration/daily-plan.test.ts`, `tests/e2e/plan.spec.ts`. Not covered: display name/avatar (not needed for one user) | P3 | 1 d | — |
 
 ## Totals

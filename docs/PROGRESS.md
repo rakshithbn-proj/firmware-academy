@@ -636,6 +636,11 @@ check now waits up to 2 minutes.
 - "Reset study profile" in Settings clears the target role, daily time and 90-day plan after a confirmation, so a new plan starts at
   day 1. All plan rows are removed, so an older plan can't become active again. Lessons, scores, notes and cards are kept.
 
+### 2026-12-23 — Deploy key limited to this app
+- `deploy/setup-ci-key.sh` creates the GitHub Actions key and prints the four secrets. On the server the key can only run
+  `deploy <commit on main>` (`deploy/ci-gate.sh`, ADR-053). The workflow reports an unreadable key before connecting.
+- Not yet proven on the VPS: the first real run failed at login because the saved key was unreadable. Nothing changed there.
+
 ## Next up (backlog)
 
 - A QEMU-based kernel-module lab in the runner (the biggest practical-experience gap).
