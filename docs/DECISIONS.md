@@ -565,3 +565,21 @@ Code shown in the source explorer and quoted in source lessons now carries attri
   branch protection (PW-05) matters.
 - **The gate is a copy outside the repository,** so a deployed commit doesn't replace it. Changes to it need `setup-ci-key.sh` again.
 - **The key is one base64 line.** The first deploy failed because the multi-line key did not survive being pasted.
+
+## ADR-054 — Website design skills, copied like the others, and one MCP server
+- **Same rule as ADR-052:** unmodified copies with their licences, pinned to a commit. The files and every network or process call in their
+  scripts were checked: nothing malicious.
+
+  | Skill | Source | Commit | Licence |
+  |---|---|---|---|
+  | `hallmark` | Nutlope/hallmark, `skills/hallmark` (2.0.0) | `04977e1` | MIT |
+  | `unslop` | heydamir/unslop, `skills/unslop` | `7b01aa9` | CC BY 4.0 (keep the credit) |
+  | `hairline-create`, `hairline-adopt` | lucasmarkes/hairline, `skills/` | `034f4bf` | MIT |
+  | `astryx` | meta/astryx, `plugins/astryx/skills/astryx` | `5e4e8063` | MIT |
+
+- **What the scripts can do:** Hallmark downloads photos from Wikimedia, and generates images only if `TOGETHER_API_KEY` is set (paid; not set).
+  Its `install-hook.mjs` edits Claude settings and is not used. Hairline installs `playwright-core` into a cache folder for its visual check.
+- **Astryx is not a dependency of this app.** The app keeps Tailwind; the skill is for new projects and installs its CLI there.
+- **21st.dev is a remote MCP server,** so its tools can change without a commit here. `.mcp.json` holds only the URL. The API key belongs in the
+  cloud environment's network secrets (header `x-api-key`), never in this public repo.
+- **Skill files are kept out of the app build:** Tailwind, ESLint and Docker ignore them.

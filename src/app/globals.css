@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Skill files contain example markup; without this their classes end up in the app's CSS. */
+@source not "../../.claude";
 
 /* ── Design tokens ─────────────────────────────────────────────────────────── */
 :root {
