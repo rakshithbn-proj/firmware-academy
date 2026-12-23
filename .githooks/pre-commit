@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# This repository is public: stop a commit that contains something that looks like a secret.
+# Enabled by scripts/dev-setup.sh (git config core.hooksPath .githooks).
+exec node scripts/check-secrets.mjs

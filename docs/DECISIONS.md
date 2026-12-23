@@ -540,3 +540,18 @@ Code shown in the source explorer and quoted in source lessons now carries attri
 - **One verification on the combined tree.** Each agent runs only fast checks. `scripts/check-exercises.ts` tests exercises
   without a database.
 - This buys time, not tokens: every agent reads the code for itself.
+
+## ADR-052 — Three copied skills and three small hooks, no plugins
+- **Skills are text files copied into the repo, unmodified and with their licences.** Every cloud session gets them, and they change only
+  through a reviewed commit. Plugins update by themselves and can run code.
+
+  | Skill | Source | Commit | Licence |
+  |---|---|---|---|
+  | `ponytail` | DietrichGebert/ponytail, `skills/ponytail` (5.4.0) | `c018488` | MIT |
+  | `socratic-tutor` | janestreet/agent_skills | `45a7e47` | MIT |
+  | `frontend-design` | anthropics/skills | `719bc4d` | Apache 2.0 |
+
+- **Not the Ponytail plugin.** Its code was read (the cost board and the session importer only searched for network calls): nothing malicious, and
+  its one network call is off by default. But it runs on every message and keeps a cost log that a cloud container loses.
+- **The secret scan is a git hook,** so it covers every commit, whoever makes it. A Claude hook would have to guess commits from shell commands.
+- **The finishing check runs once per state of the code.** A failure Claude can't fix is reported once and never loops.

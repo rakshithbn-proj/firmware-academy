@@ -8,6 +8,7 @@
 # - starts PostgreSQL, creates role + databases (dev + test)
 # - writes .env.local with throwaway secrets (git-ignored) if missing
 # - applies migrations and seeds the curriculum
+# - turns on the git hooks in .githooks (secret scan before every commit)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -17,6 +18,9 @@ DB_NAME="${DB_NAME:-firmware_academy}"
 DB_TEST="${DB_TEST:-firmware_academy_test}"
 
 log() { printf '\033[1;34m[dev-setup]\033[0m %s\n' "$*"; }
+
+# 0. git hooks (the Docker build and tarballs have no .git)
+if [ -e .git ]; then git config core.hooksPath .githooks; fi
 
 # 1. dependencies
 if [ ! -d node_modules ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
