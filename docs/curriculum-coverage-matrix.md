@@ -6,17 +6,17 @@ This matrix tracks the concepts of the curriculum brief (areas A–H) rather tha
 
 **Status is computed, with a demanding bar.** ✅ **Covered**: a hand-written, verified lesson *and* applied practice (a coding exercise run against real gcc, or a timed interview drill with rubric and follow-ups). 🟡 **Partial**: lessons without applied practice, or a known shallowness noted in the row. ❌ **Gap**: no hand-written lesson yet.
 
-**Totals:** 85 concepts — 70 covered, 13 partial, 2 gaps.
-**Practice:** 35 coding exercises · 47 interview drills · 16 Design Studio scenarios.
+**Totals:** 85 concepts — 79 covered, 4 partial, 2 gaps.
+**Practice:** 35 coding exercises · 67 interview drills · 16 Design Studio scenarios.
 
 | Area | Concepts | ✅ | 🟡 | ❌ |
 |---|---|---|---|---|
 | A. Advanced Embedded C and C++ | 14 | 14 | 0 | 0 |
-| B. ARM and Computer Architecture | 10 | 9 | 1 | 0 |
-| C. Embedded Linux and Kernel Development | 14 | 9 | 4 | 1 |
-| D. GPU and Semiconductor Systems | 10 | 7 | 2 | 1 |
-| E. Advanced Debugging and Performance Engineering | 9 | 8 | 1 | 0 |
-| F. Real-Time and Safety-Critical Systems | 12 | 10 | 2 | 0 |
+| B. ARM and Computer Architecture | 10 | 10 | 0 | 0 |
+| C. Embedded Linux and Kernel Development | 14 | 13 | 0 | 1 |
+| D. GPU and Semiconductor Systems | 10 | 9 | 0 | 1 |
+| E. Advanced Debugging and Performance Engineering | 9 | 9 | 0 | 0 |
+| F. Real-Time and Safety-Critical Systems | 12 | 11 | 1 | 0 |
 | G. System Design and Architecture | 9 | 8 | 1 | 0 |
 | H. Engineering Mathematics and Fundamentals | 7 | 5 | 2 | 0 |
 
@@ -46,31 +46,31 @@ This matrix tracks the concepts of the curriculum brief (areas A–H) rather tha
 | Cortex-A/R/M profiles | ✅ | `arm-profiles-a-r-m`, `cortex-m-overview` | `interrupt-latency-budget` |  |
 | Exception levels, TrustZone, secure boot chain | ✅ | `exception-levels-and-trustzone`, `soc-boot-flow`, `firmware-signing-and-security` | `exception-levels-boot` |  |
 | NVIC, priorities, interrupt latency | ✅ | `nvic-and-isrs`, `interrupt-latency` | `priority-grouping`, `interrupt-latency-budget` |  |
-| GIC (distributor, redistributors, LPIs) | ✅ | `gic-interrupt-controller` | `gic-acknowledge-eoi` |  |
+| GIC (distributor, redistributors, LPIs) | ✅ | `gic-interrupt-controller` | `gic-acknowledge-eoi`, `gic-interrupt-wiring` |  |
 | MMU, page tables, TLB; MPU | ✅ | `mmu-and-virtual-memory`, `linux-virtual-memory` | `rtos-stack-overflow` |  |
 | Caches, write-back vs write-through, DMA maintenance | ✅ | `caches-and-coherency`, `dma` | `dma-cache-maintenance` |  |
 | Coherence (MESI), barriers, Arm memory ordering | ✅ | `coherence-and-barriers`, `memory-model-and-atomics` | `flag-handoff-ordering`, `ring-desc-reclaim` |  |
 | Pipelines, branch prediction, out-of-order, speculation | ✅ | `cpu-microarchitecture` | `perf-regression` |  |
-| Interconnects (AMBA), memory map, buses | 🟡 | `amba-interconnect`, `memory-map-and-buses` | — | no applied exercise |
+| Interconnects (AMBA), memory map, buses | ✅ | `amba-interconnect`, `memory-map-and-buses` | `posted-write-surprises` |  |
 | Hardware performance counters | ✅ | `performance-profiling` | `perf-regression` |  |
 
 ## C. Embedded Linux and Kernel Development
 
 | Concept | Status | Lessons | Practice | Notes |
 |---|---|---|---|---|
-| Processes, threads, syscalls, context switch, scheduler | 🟡 | `linux-processes-and-scheduler` | — | no applied drill yet |
-| Virtual memory, page faults, allocators, reclaim | 🟡 | `linux-virtual-memory`, `memory-for-drivers` | — | no applied drill yet |
+| Processes, threads, syscalls, context switch, scheduler | ✅ | `linux-processes-and-scheduler` | `blocking-read-walkthrough` |  |
+| Virtual memory, page faults, allocators, reclaim | ✅ | `linux-virtual-memory`, `memory-for-drivers` | `first-touch-latency`, `contiguous-alloc-fails` |  |
 | Modules, character, platform drivers, driver model | ✅ | `kernel-modules-basics`, `character-device-drivers`, `platform-drivers`, `linux-device-model` | `platform-probe`, `linux-chardev-rw` |  |
 | Device tree, devm resources, probe deferral | ✅ | `device-tree-fundamentals`, `devm-managed-resources` | `platform-probe`, `linux-devm-unwind`, `linux-of-match` |  |
 | Interrupts, threaded IRQs, workqueues, timers | ✅ | `linux-interrupt-handling`, `kernel-timers-and-workqueues` | `threaded-irq-i2c`, `timer-management` |  |
 | DMA API, descriptor rings, NAPI | ✅ | `linux-dma-api`, `pcie-driver-basics` | `rx-ring-driver`, `ring-desc-reclaim` |  |
 | IOMMU / SMMU | ✅ | `iommu-and-dma-remapping` | `dma-use-after-free`, `bitmap-allocator` |  |
 | Kernel locking, atomics, lockdep | ✅ | `kernel-locking`, `concurrency-bug-debugging` | `kernel-oops-null` |  |
-| RCU internals | ✅ | `rcu-in-depth`, `kernel-locking`, `coherence-and-barriers` | `linux-rcu-grace-period` |  |
+| RCU internals | ✅ | `rcu-in-depth`, `kernel-locking`, `coherence-and-barriers` | `linux-rcu-grace-period`, `rcu-lookup-review` |  |
 | Power management (runtime PM, suspend) | ✅ | `linux-power-management` | `platform-probe` |  |
 | Oops analysis, ftrace, KGDB, perf | ✅ | `oops-analysis`, `kernel-debugging-tracing`, `performance-profiling` | `kernel-oops-null`, `perf-regression` |  |
-| Boot flow, Yocto/Buildroot | 🟡 | `embedded-linux-boot-flow`, `yocto-and-buildroot` | — | no applied exercise |
-| ACPI and UEFI | 🟡 | `uefi-acpi-platform-firmware` | — | no applied drill yet (e.g. read a disassembled DSDT/IORT and find the fault) |
+| Boot flow, Yocto/Buildroot | ✅ | `embedded-linux-boot-flow`, `yocto-and-buildroot` | `no-rootfs-after-update` |  |
+| ACPI and UEFI | ✅ | `uefi-acpi-platform-firmware` | `acpi-sensor-missing` |  |
 | Hands-on kernel module labs | ❌ | — | — | needs a QEMU lab environment in the runner; logic-only exercises exist |
 
 ## D. GPU and Semiconductor Systems
@@ -80,11 +80,11 @@ This matrix tracks the concepts of the curriculum brief (areas A–H) rather tha
 | SIMT execution, warps, SMs/CUs | ✅ | `gpu-architecture-overview`, `gpu-simt-and-occupancy` | `gpu-occupancy`, `gpu-occupancy-calc` |  |
 | Occupancy and resource limits | ✅ | `gpu-simt-and-occupancy` | `gpu-occupancy`, `gpu-occupancy-calc` |  |
 | Memory hierarchy, coalescing, bank conflicts, CUDA basics | ✅ | `gpu-memory-hierarchy` | `gpu-coalescing` |  |
-| Roofline, bandwidth, PCIe/NVLink arithmetic, streams | ✅ | `gpu-performance-analysis`, `performance-math` | `gpu-coalescing` |  |
-| Command submission and GPU memory management | ✅ | `gpu-command-submission`, `gpu-memory-management` | `gpu-hang-recovery` |  |
+| Roofline, bandwidth, PCIe/NVLink arithmetic, streams | ✅ | `gpu-performance-analysis`, `performance-math` | `gpu-coalescing`, `gpu-roofline-two-kernels` |  |
+| Command submission and GPU memory management | ✅ | `gpu-command-submission`, `gpu-memory-management` | `gpu-ring-review`, `gpu-unmap-race`, `gpu-hang-recovery` |  |
 | Fences, CPU–GPU synchronisation, hang recovery | ✅ | `gpu-sync-and-recovery` | `gpu-hang-recovery`, `gpu-fence-timeline` |  |
-| GPU microcontrollers and firmware responsibilities | 🟡 | `gpu-microcontrollers`, `gpu-subsystem-architecture` | `gpu-hang-recovery` | scheduling firmware practised only as a Studio scenario |
-| Power and thermal management | 🟡 | `power-thermal-management`, `soc-power-clocks-resets` | — | no applied drill |
+| GPU microcontrollers and firmware responsibilities | ✅ | `gpu-microcontrollers`, `gpu-subsystem-architecture` | `gpu-hang-recovery`, `gpu-scheduler-firmware` |  |
+| Power and thermal management | ✅ | `power-thermal-management`, `soc-power-clocks-resets` | `gpu-power-clock-dive` |  |
 | Pre-silicon, post-silicon bring-up, DFT/fuses | ✅ | `pre-silicon-validation`, `post-silicon-bringup`, `dft-fuses-production` | `intermittent-boot` |  |
 | Running GPU code | ❌ | — | — | no GPU in the build environment: kernels are compiled and checked with ptxas, not executed |
 
@@ -98,7 +98,7 @@ This matrix tracks the concepts of the curriculum brief (areas A–H) rather tha
 | Races and deadlocks (TSan, lockdep) | ✅ | `concurrency-bug-debugging` | `lock-free-queue-review`, `nested-critical-sections`, `fix-isr-races` |  |
 | Profiling, PMU counters, flame graphs | ✅ | `performance-profiling` | `perf-regression` |  |
 | Latency and throughput analysis | ✅ | `performance-math`, `interrupt-latency` | `interrupt-latency-budget` |  |
-| Logic analyser / oscilloscope, HW–SW co-debugging | 🟡 | `hw-sw-co-debugging`, `debugging-methodology` | — | no applied drill or exercise yet (needs captured waveforms to analyse) |
+| Logic analyser / oscilloscope, HW–SW co-debugging | ✅ | `hw-sw-co-debugging`, `debugging-methodology` | `spi-capture-analysis` |  |
 | Boot and watchdog failures | ✅ | `boot-failure-debugging`, `watchdogs`, `debugging-methodology` | `intermittent-boot` |  |
 | Trace (ETM/ITM, CoreSight) | ✅ | `hw-sw-co-debugging` | `itm-trace-decode` |  |
 
@@ -114,7 +114,7 @@ This matrix tracks the concepts of the curriculum brief (areas A–H) rather tha
 | DO-178C | ✅ | `do-178c` | `dal-assignment` |  |
 | ARP4754B / ARP4761A, FDAL/IDAL | ✅ | `arp4754a-arp4761` | `dal-assignment` |  |
 | ISO 26262, ASIL decomposition | ✅ | `iso-26262-fundamentals`, `safety-analysis`, `firmware-safety-mechanisms` | `asil-decomposition` |  |
-| PREEMPT_RT latency | 🟡 | `preempt-rt-latency` | — | no applied drill |
+| PREEMPT_RT latency | ✅ | `preempt-rt-latency` | `cyclictest-tail`, `rt-loop-code-review` |  |
 | DO-254 | ✅ | `do-254-hardware` | `do-254-fpga-review` |  |
 | ISO 21448 (SOTIF) | ✅ | `sotif-iso-21448` | `sotif-aeb-triggering` |  |
 | Automotive SPICE | 🟡 | `system-architecture-method` | — | process context only |
@@ -151,15 +151,15 @@ This matrix tracks the concepts of the curriculum brief (areas A–H) rather tha
 |---|---|---|---|---|---|---|
 | C/C++ coding | 1 | 1 | 2 | 1 | · | 5 |
 | Data structures and algorithms | · | 2 | 2 | 1 | · | 5 |
-| Memory debugging | · | 1 | 1 | 1 | · | 3 |
-| Linux drivers | · | 1 | 1 | 1 | · | 3 |
-| Multithreading and memory ordering | 1 | 1 | · | 1 | · | 3 |
-| CPU and SoC architecture | · | 1 | 1 | 1 | · | 3 |
-| GPU and accelerators | · | 1 | 1 | 1 | · | 3 |
-| Real-time scheduling | · | 1 | 1 | · | 1 | 3 |
-| System design | 1 | 1 | 1 | · | 1 | 4 |
+| Memory debugging | 1 | 1 | 1 | 2 | · | 5 |
+| Linux drivers | 1 | 3 | 2 | 2 | · | 8 |
+| Multithreading and memory ordering | 1 | 2 | 1 | 1 | · | 5 |
+| CPU and SoC architecture | · | 2 | 2 | 1 | · | 5 |
+| GPU and accelerators | 1 | 2 | 2 | 2 | 1 | 8 |
+| Real-time scheduling | · | 2 | 1 | 1 | 1 | 5 |
+| System design | 1 | 1 | 1 | 1 | 1 | 5 |
 | Safety reviews | · | 1 | 2 | 2 | · | 5 |
-| Debugging | · | 2 | 2 | 1 | · | 5 |
+| Debugging | · | 3 | 2 | 1 | · | 6 |
 | Behavioural | · | 1 | 1 | 2 | 1 | 5 |
 
 ## Role weights used by the readiness score

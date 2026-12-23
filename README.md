@@ -39,7 +39,7 @@ GitHub source explorer and an AI tutor (Anthropic API) that is optional.
 - **Remember**: one tap sends a missed question to a spaced-repetition (SM-2) flashcard deck.
   There is also a revision queue (lessons due for review) and a weak-topics list built from quiz
   results.
-- **Rehearse interviews**: 43 interview drills in 12 categories, at five levels from Foundation to
+- **Rehearse interviews**: 67 interview drills in 12 categories, at five levels from Foundation to
   Staff. They cover coding, DSA, memory debugging, Linux drivers, multithreading, architecture, GPU,
   real-time scheduling, system design, safety reviews, debugging and behavioural questions. A
   timed attempt hides two random follow-up questions until you submit the main answer. You then

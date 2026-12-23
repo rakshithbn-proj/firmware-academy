@@ -95,7 +95,7 @@ export const AREAS: Area[] = [
       {
         topic: "GIC (distributor, redistributors, LPIs)",
         lessons: ["gic-interrupt-controller"],
-        practice: ["gic-acknowledge-eoi"],
+        practice: ["gic-acknowledge-eoi", "gic-interrupt-wiring"],
       },
       {
         topic: "MMU, page tables, TLB; MPU",
@@ -120,7 +120,7 @@ export const AREAS: Area[] = [
       {
         topic: "Interconnects (AMBA), memory map, buses",
         lessons: ["amba-interconnect", "memory-map-and-buses"],
-        shallow: "no applied exercise",
+        practice: ["posted-write-surprises"],
       },
       { topic: "Hardware performance counters", lessons: ["performance-profiling"], practice: ["perf-regression"] },
     ],
@@ -132,12 +132,12 @@ export const AREAS: Area[] = [
       {
         topic: "Processes, threads, syscalls, context switch, scheduler",
         lessons: ["linux-processes-and-scheduler"],
-        shallow: "no applied drill yet",
+        practice: ["blocking-read-walkthrough"],
       },
       {
         topic: "Virtual memory, page faults, allocators, reclaim",
         lessons: ["linux-virtual-memory", "memory-for-drivers"],
-        shallow: "no applied drill yet",
+        practice: ["first-touch-latency", "contiguous-alloc-fails"],
       },
       {
         topic: "Modules, character, platform drivers, driver model",
@@ -168,7 +168,7 @@ export const AREAS: Area[] = [
       {
         topic: "RCU internals",
         lessons: ["rcu-in-depth", "kernel-locking", "coherence-and-barriers"],
-        practice: ["linux-rcu-grace-period"],
+        practice: ["linux-rcu-grace-period", "rcu-lookup-review"],
       },
       { topic: "Power management (runtime PM, suspend)", lessons: ["linux-power-management"], practice: ["platform-probe"] },
       {
@@ -176,11 +176,11 @@ export const AREAS: Area[] = [
         lessons: ["oops-analysis", "kernel-debugging-tracing", "performance-profiling"],
         practice: ["kernel-oops-null", "perf-regression"],
       },
-      { topic: "Boot flow, Yocto/Buildroot", lessons: ["embedded-linux-boot-flow", "yocto-and-buildroot"], shallow: "no applied exercise" },
+      { topic: "Boot flow, Yocto/Buildroot", lessons: ["embedded-linux-boot-flow", "yocto-and-buildroot"], practice: ["no-rootfs-after-update"] },
       {
         topic: "ACPI and UEFI",
         lessons: ["uefi-acpi-platform-firmware"],
-        todo: "no applied drill yet (e.g. read a disassembled DSDT/IORT and find the fault)",
+        practice: ["acpi-sensor-missing"],
       },
       { topic: "Hands-on kernel module labs", lessons: [], todo: "needs a QEMU lab environment in the runner; logic-only exercises exist" },
     ],
@@ -203,24 +203,23 @@ export const AREAS: Area[] = [
       {
         topic: "Roofline, bandwidth, PCIe/NVLink arithmetic, streams",
         lessons: ["gpu-performance-analysis", "performance-math"],
-        practice: ["gpu-coalescing"],
+        practice: ["gpu-coalescing", "gpu-roofline-two-kernels"],
       },
       {
         topic: "Command submission and GPU memory management",
         lessons: ["gpu-command-submission", "gpu-memory-management"],
-        practice: ["gpu-hang-recovery"],
+        practice: ["gpu-ring-review", "gpu-unmap-race", "gpu-hang-recovery"],
       },
       { topic: "Fences, CPU–GPU synchronisation, hang recovery", lessons: ["gpu-sync-and-recovery"], practice: ["gpu-hang-recovery", "gpu-fence-timeline"] },
       {
         topic: "GPU microcontrollers and firmware responsibilities",
         lessons: ["gpu-microcontrollers", "gpu-subsystem-architecture"],
-        practice: ["gpu-hang-recovery"],
-        shallow: "scheduling firmware practised only as a Studio scenario",
+        practice: ["gpu-hang-recovery", "gpu-scheduler-firmware"],
       },
       {
         topic: "Power and thermal management",
         lessons: ["power-thermal-management", "soc-power-clocks-resets"],
-        shallow: "no applied drill",
+        practice: ["gpu-power-clock-dive"],
       },
       {
         topic: "Pre-silicon, post-silicon bring-up, DFT/fuses",
@@ -263,7 +262,7 @@ export const AREAS: Area[] = [
       {
         topic: "Logic analyser / oscilloscope, HW–SW co-debugging",
         lessons: ["hw-sw-co-debugging", "debugging-methodology"],
-        todo: "no applied drill or exercise yet (needs captured waveforms to analyse)",
+        practice: ["spi-capture-analysis"],
       },
       {
         topic: "Boot and watchdog failures",
@@ -305,7 +304,7 @@ export const AREAS: Area[] = [
         lessons: ["iso-26262-fundamentals", "safety-analysis", "firmware-safety-mechanisms"],
         practice: ["asil-decomposition"],
       },
-      { topic: "PREEMPT_RT latency", lessons: ["preempt-rt-latency"], shallow: "no applied drill" },
+      { topic: "PREEMPT_RT latency", lessons: ["preempt-rt-latency"], practice: ["cyclictest-tail", "rt-loop-code-review"] },
       { topic: "DO-254", lessons: ["do-254-hardware"], practice: ["do-254-fpga-review"] },
       { topic: "ISO 21448 (SOTIF)", lessons: ["sotif-iso-21448"], practice: ["sotif-aeb-triggering"] },
       { topic: "Automotive SPICE", lessons: ["system-architecture-method"], shallow: "process context only" },

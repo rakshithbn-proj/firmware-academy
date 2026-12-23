@@ -14,21 +14,21 @@ readiness `src/lib/learning/readiness.ts` (pure and unit-tested in `tests/unit/r
 
 | Category | Typical round | Drills |
 |---|---|---|
-| C/C++ coding | live coding, code review | register helpers, integer promotion review, SPSC ring buffer, fixed-point PI controller |
-| Data structures and algorithms | embedded-flavoured DSA | fixed-block pool, timer management, bitmap allocator |
-| Memory debugging | debugging scenario | corrupted global, RTOS stack overflow, DMA use-after-free |
-| Linux drivers | kernel/driver deep dive | platform probe, threaded IRQ for I2C, DMA RX ring |
-| Multithreading and memory ordering | concurrency round | flag hand-off ordering, priority inversion, lock-free queue review |
-| CPU and SoC architecture | architecture round | DMA cache maintenance, exception levels and boot, interrupt latency budget |
-| GPU and accelerators | GPU systems round | coalescing, occupancy calculation, hang recovery design |
-| Real-time scheduling | RT round | RM response-time analysis, blocking and ceiling, multicore interference |
-| System design | design round | battery logger, OTA, fly-by-wire computer |
-| Safety reviews | safety/assessor round | FMEA review, DAL assignment, ASIL decomposition |
-| Debugging | debugging scenario | intermittent boot, kernel oops, performance regression |
-| Behavioural | behavioural/leadership | hardest bug, safety disagreement, influence without authority |
+| C/C++ coding | live coding, code review | register helpers, integer promotion review, SPSC ring buffer, fixed-point PI controller, MISRA review |
+| Data structures and algorithms | embedded-flavoured DSA | fixed-block pool, timer management, bitmap allocator, boot memory map, driver init order |
+| Memory debugging | debugging scenario | corrupted global, RTOS stack overflow, DMA use-after-free, ASan report, contiguous allocation failure |
+| Linux drivers | kernel/driver deep dive | platform probe, threaded IRQ for I2C, DMA RX ring, blocking read, first-touch faults, missing root filesystem, ACPI tables, RCU review |
+| Multithreading and memory ordering | concurrency round | flag hand-off ordering, priority inversion, lock-free queue review, deadlock from backtraces, torn timestamp |
+| CPU and SoC architecture | architecture round | DMA cache maintenance, exception levels and boot, interrupt latency budget, GIC wiring, posted writes |
+| GPU and accelerators | GPU systems round | coalescing, occupancy calculation, hang recovery design, roofline, ring submission review, power and clocks, scheduler firmware, TLB invalidation |
+| Real-time scheduling | RT round | RM response-time analysis, blocking and ceiling, multicore interference, PREEMPT_RT loop review, latency tail |
+| System design | design round | battery logger, OTA, fly-by-wire computer, AUTOSAR integration, Linux and MCU split |
+| Safety reviews | safety/assessor round | FMEA review, DAL assignment, ASIL decomposition, DO-254 plan, SOTIF |
+| Debugging | debugging scenario | intermittent boot, kernel oops, performance regression, CAN bus-off, UDS trace, SPI logic capture |
+| Behavioural | behavioural/leadership | hardest bug, safety disagreement, influence without authority, a mistake, an undefined problem |
 
 **Five levels:** Foundation, Intermediate, Advanced, Senior, Staff/Principal. Every category has at least
-three drills over at least three levels, and at least one drill at Senior or above. The bank holds 37
+five drills over at least three levels, and at least one drill at Senior or above. The bank holds 67
 drills; the per-level matrix is generated in [curriculum-coverage-matrix.md](curriculum-coverage-matrix.md).
 
 **Plus the Design Studio:** 16 scenarios at 5, 15, 45 or 60 minutes, self-assessed against key points with
@@ -147,9 +147,9 @@ is surfaced. Score as a demanding interviewer would. A follow-up you could not a
 ## 7. Limits
 
 - Self-assessment is the measurement instrument. Its validity depends on honesty.
-- 37 drills is enough to cover each category at several levels. It is not enough to stop a determined
+- 67 drills is enough to cover each category at several levels. It is not enough to stop a determined
   learner from eventually seeing every follow-up. The rehearsal cap and decay limit what that buys.
-- Staff-level drills exist in only three categories (real-time, system design, behavioural), so
+- Staff-level drills exist in only four categories (GPU, real-time, system design, behavioural), so
   "staff-ready" cannot yet be claimed for most categories. Readiness verdicts target senior level.
 - The quiz confidence data starts from this release; older attempts carry no confidence and are excluded
   from calibration.

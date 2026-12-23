@@ -60,10 +60,10 @@ describe("drill bank", () => {
     expect(new Set(drills.map((d) => d.slug)).size).toBe(drills.length);
   });
 
-  it("covers all 12 categories with at least three drills and a spread of levels", () => {
+  it("covers all 12 categories with at least five drills and a spread of levels", () => {
     for (const c of CATEGORIES) {
       const inCat = drills.filter((d) => d.category === c);
-      expect(inCat.length, c).toBeGreaterThanOrEqual(3);
+      expect(inCat.length, c).toBeGreaterThanOrEqual(5);
       expect(new Set(inCat.map((d) => d.level)).size, c).toBeGreaterThanOrEqual(3);
     }
     for (const l of LEVELS) expect(drills.some((d) => d.level === l), l).toBe(true);
@@ -224,7 +224,10 @@ describe("role readiness", () => {
     const role = getRole("gpu-firmware");
     const gpuDrills = drills.filter((d) => d.category === "gpu");
     const r = readinessReport(drills, gpuDrills.map((d) => attempt(d.slug, 1)), [], role, NOW);
-    expect(r.categories.find((c) => c.category === "gpu")!.score).toBe(95); // capped at senior
+    const gpuScore = (report: typeof r) => report.categories.find((c) => c.category === "gpu")!.score;
+    expect(gpuScore(r)).toBe(100);
+    const noStaff = gpuDrills.filter((d) => d.level !== "staff");
+    expect(gpuScore(readinessReport(drills, noStaff.map((d) => attempt(d.slug, 1)), [], role, NOW))).toBe(95); // capped at senior
     expect(r.role.score).toBeGreaterThan(0);
     expect(r.role.score).toBeLessThan(30);
     expect(r.role.verdict).toBe("not-yet");
