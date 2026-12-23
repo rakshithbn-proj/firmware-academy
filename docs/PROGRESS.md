@@ -614,6 +614,12 @@ check now waits up to 2 minutes.
 - A saved repository can be searched inside its files, in the folder being viewed. A search downloads at most 80 new files,
   keeps them, and says how many of the folder's files it covered.
 
+### 2026-12-23 — README rewritten for personal use
+- The README is now a study guide for the owner: rules, a 15-minute routine, what to use when, and how to update the site.
+  Outdated counts and file paths are gone. No app changes.
+- Live site checked from outside: `/api/version` reports `b917452`, the same commit as `main`.
+- Direction from the owner: less time, more impact, mostly on a phone. Proposed next: a 10-minute interviewer (not built).
+
 ## Next up (backlog)
 
 - A QEMU-based kernel-module lab in the runner (the biggest practical-experience gap).
