@@ -88,7 +88,7 @@ random dev password (printed once) and `AI_MOCK=1` unless `ANTHROPIC_API_KEY` is
 
 Skills in `.claude/skills/`: `ponytail` (use for every code change), `frontend-design` (new or reshaped screens), `socratic-tutor`
 (only when the owner asks to be taught or quizzed), `parallel-batch`, and the website skills below. All except `parallel-batch` are unmodified
-third-party copies (ADR-052, ADR-054): review the diff before updating one, and don't edit them here.
+third-party copies (ADR-052, ADR-054, ADR-057): review the diff before updating one, and don't edit them here.
 
 Website skills, mainly for **new sites**. In this app `frontend-design` stays the default; use these here only when the owner names them:
 
@@ -98,6 +98,10 @@ Website skills, mainly for **new sites**. In this app `frontend-design` stays th
 | `astryx` | A new React app or dashboard on Meta's Astryx components. Don't run `astryx init` or add its packages in this repo |
 | `hairline-create`, `hairline-adopt` | An interactive isometric line figure, from an idea or from an SVG |
 | `unslop` | A last pass on an existing screen that looks AI-generated |
+| `design-taste-frontend` | Taste Skill: art direction for a new site or dashboard. Needs Node 22+ and Chrome |
+| `impeccable` | `/impeccable audit`, `critique`, `polish` and more on a screen. Its launcher downloads a program on first use (ADR-057). Don't run `hooks on` here |
+| `react-bits` | Finding and adding animated React Bits components. Review the code and its new dependencies first |
+| `gsap-*` (8 skills) | Writing GSAP animations. `gsap` is not a dependency of this app |
 | `21st` MCP server (`.mcp.json`) | Finding ready-made React/Tailwind components. Review the code before using it |
 
 The browser checks in `hallmark` and `hairline-create` need `CHROME_PATH="$PWD/scripts/chromium-root.sh"`; Hallmark also needs `npm i --no-save puppeteer-core`.

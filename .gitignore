@@ -54,5 +54,8 @@ deploy/*.env
 deploy/backups/
 deploy/.deployed
 
+# screenshots and reports from Taste Skill
+.taste-skill/
+
 # worktrees of parallel agents
 /.claude/worktrees/

@@ -666,6 +666,9 @@ check now waits up to 2 minutes.
 - Flatter lists and plainer copy on Learn, Practice, More, Exercises and Studio. Notes ask before deleting. Reduced motion is respected.
 - Saving a bookmark in a lesson no longer jumps back to the last saved reading position.
 
+### 2026-12-28 — More website design skills
+- Added `design-taste-frontend` (Taste Skill), `impeccable`, `react-bits` and eight `gsap-*` skills (ADR-057). No app changes and no new dependencies.
+
 ## Next up (backlog)
 
 - A QEMU-based kernel-module lab in the runner (the biggest practical-experience gap).

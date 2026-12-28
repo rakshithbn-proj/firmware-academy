@@ -605,6 +605,27 @@ Code shown in the source explorer and quoted in source lessons now carries attri
   guesses don't block the reset.
 - **Left out:** a separate "change password" form; a reset with the code does the same job.
 
+## ADR-057 — Four more website skill sets, copied like the others
+- **Same rule as ADR-052 and ADR-054:** unmodified copies with their licences, pinned. Used only when the owner names them, because their
+  descriptions are broad and would compete with `frontend-design`.
+
+  | Skill | Source | Pinned at | Licence |
+  |---|---|---|---|
+  | `design-taste-frontend` | Leonxlnx/taste-skill, compact ZIP of release v2.6.0 | `7de35f0`, ZIP SHA-256 `9b7262eb…e67c02` | MIT |
+  | `impeccable` | pbakaus/impeccable, `.claude/skills/impeccable` (4.13.21) | `4216d6b1` | Apache 2.0 |
+  | `react-bits` | DavidHDev/react-bits, `skills/react-bits` | `7b3b7c29` | MIT + Commons Clause |
+  | `gsap-*` (8 skills) | greensock/gsap-skills, `skills/` | `aed9cfd3` | MIT |
+
+- **Taste Skill is the compact package (1.8 MB), not the full kit.** The full kit is 121 MB, which every cloud session would download, and it
+  adds a Stop hook. The compact package has neither; its scripts run locally and start a browser to check a page.
+- **Impeccable downloads and runs a program.** Its launcher fetches a 25–31 MB binary from the project's GitHub releases on first use and checks it
+  against a SHA-256 in the copied files. The launcher was read; the binary was not audited. It also checks for updates daily
+  (`IMPECCABLE_NO_UPDATE_CHECK=1` stops that, `IMPECCABLE_OFFLINE=1` stops all its requests). Its docs say usage data is sent only after a yes.
+  Its edit hooks are not installed.
+- **React Bits components are not copied here.** The skill fetches them from reactbits.dev when asked. They may be used inside an app, but the
+  licence forbids redistributing them on their own, which matters in a public repo.
+- **No new app dependencies.** Neither `gsap` nor any component was added.
+
 ## ADR-058 — Design audit fixes: unsaved Studio text stays on the device, fewer cards
 - **Studio drafts:** every edit is written to `localStorage` (`fa-studio-<id>`) and removed once the server has it. A failed autosave retries
   every 10 seconds and when the connection returns; leaving the page saves at once. Sign-out clears drafts, as for quizzes and drills.
