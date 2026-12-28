@@ -56,3 +56,38 @@ test("a timed design session autosaves, submits, and is self-assessed and review
   await expect(page.getByTestId("studio-history")).toContainText("Secure OTA updates for a 100k-device IoT fleet");
   await expect(page.getByTestId("studio-history")).toContainText("50%");
 });
+
+test("Studio answers survive losing the connection and leaving the page", async ({ page, context }) => {
+  await page.goto("/studio");
+  await page.getByTestId("start-fleet-ota-updates-15").click();
+  await expect(page).toHaveURL(/\/studio\/\d+$/);
+  const url = page.url();
+  const answer = page.getByTestId("answer-requirements");
+  const state = page.getByTestId("save-state");
+
+  // Offline: says so, keeps the page on a failed submit, and saves by itself once back online.
+  await context.setOffline(true);
+  await answer.fill("typed offline");
+  await expect(state).toContainText("Not saved yet");
+  await page.getByTestId("submit-design").click();
+  await expect(page.getByRole("alert").filter({ hasText: "Couldn't submit" })).toBeVisible();
+  await expect(answer).toHaveValue("typed offline");
+  await answer.fill("typed offline, twice");
+  await expect(state).toContainText("Not saved yet");
+  await context.setOffline(false);
+  await expect(state).toHaveText("Saved");
+
+  // Leaving before the autosave delay still saves.
+  await answer.fill("last edit");
+  await page.getByRole("link", { name: "Learn" }).click();
+  await expect(page).toHaveURL(/\/tracks$/);
+  await expect.poll(() => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("fa-studio-")).length)).toBe(0);
+  await page.goto(url);
+  await expect(answer).toHaveValue("last edit");
+
+  // A reload before the autosave restores the text from this device.
+  await answer.fill("reloaded at once");
+  await page.reload();
+  await expect(answer).toHaveValue("reloaded at once");
+  await expect(state).toHaveText("Saved");
+});

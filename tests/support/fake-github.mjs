@@ -97,7 +97,7 @@ export function createFakeGitHub() {
   });
 }
 
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop())) {
+if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split(/[\\/]/).pop())) {
   const port = Number(process.argv[2] ?? 3190);
   createFakeGitHub().listen(port, "127.0.0.1", () => console.log(`fake GitHub on ${port}`));
 }

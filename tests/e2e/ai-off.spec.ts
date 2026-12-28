@@ -32,7 +32,7 @@ test("the offline tutor answers from real lesson sections with links", async ({ 
 test("planned lessons say so and point to related hand-written material", async ({ page }) => {
   await page.goto(`/lessons/${plannedSlug}`);
   const planned = page.getByTestId("planned-lesson");
-  await expect(planned).toContainText("Planned lesson — outline only");
+  await expect(planned).toContainText("Planned lesson, outline only");
   await expect(page.getByTestId("generate-lesson")).toHaveCount(0);
   await expect(planned.getByRole("link").first()).toBeVisible();
 });

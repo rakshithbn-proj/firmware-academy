@@ -22,13 +22,13 @@ function Routine() {
       <h2 className="font-semibold">Weekly rhythm</h2>
       <ul className="mt-2 flex flex-col gap-2 text-sm">
         {ROUTINE.map((r) => (
-          <li key={r.what} className="flex gap-3">
+          <li key={r.what} className="flex flex-wrap gap-x-3">
             <span className="w-28 shrink-0 text-xs text-muted">
               {r.when}
               <br />
               {r.minutes} min · {r.device === "phone" ? "phone" : "desk"}
             </span>
-            <span>{r.what}</span>
+            <span className="min-w-32 flex-1">{r.what}</span>
           </li>
         ))}
       </ul>

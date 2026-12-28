@@ -6,6 +6,31 @@ import { formatClock, wordCount } from "@/lib/learning/design";
 import { DiagramEditor } from "./diagram-editor";
 import { saveAnswersAction, submitSessionAction } from "../actions";
 
+const DRAFT_PREFIX = "fa-studio-"; // settings/logout-button.tsx clears this prefix on sign-out
+const RETRY_MS = 10_000;
+type Draft = { answers: Record<string, string>; diagram: string };
+
+/** Work the server doesn't hold yet: written on every edit, removed once a save goes through. */
+function readDraft(id: number): Draft | null {
+  try {
+    const d = JSON.parse(localStorage.getItem(`${DRAFT_PREFIX}${id}`) ?? "null") as Draft | null;
+    const valid = d && typeof d.diagram === "string" && d.answers && Object.values(d.answers).every((v) => typeof v === "string");
+    return valid ? d : null;
+  } catch {
+    return null;
+  }
+}
+function writeDraft(id: number, draft: Draft | null) {
+  try {
+    if (draft) localStorage.setItem(`${DRAFT_PREFIX}${id}`, JSON.stringify(draft));
+    else localStorage.removeItem(`${DRAFT_PREFIX}${id}`);
+  } catch {
+    /* storage unavailable: autosave still works while online */
+  }
+}
+
+const SAVE_LABEL = { idle: "", saving: "Saving…", saved: "Saved", error: "Not saved yet. Retrying; your text is kept on this device." };
+
 type Section = { id: string; title: string; minutes: number; prompts: string[] };
 
 export function DesignWorkspace({
@@ -27,10 +52,11 @@ export function DesignWorkspace({
   const [answers, setAnswers] = useState<Record<string, string>>(initial);
   const [diagram, setDiagram] = useState(initialDiagram);
   const [now, setNow] = useState<number | null>(null);
-  const [saved, setSaved] = useState<"idle" | "saving" | "saved">("idle");
+  const [saved, setSaved] = useState<keyof typeof SAVE_LABEL>("idle");
+  const [error, setError] = useState<string | null>(null);
   const [submitting, startSubmit] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const latest = useRef({ answers, diagram });
+  const latest = useRef<Draft>({ answers: initial, diagram: initialDiagram });
 
   useEffect(() => {
     // Set the clock in an effect so server and client renders match.
@@ -40,16 +66,62 @@ export function DesignWorkspace({
     return () => clearInterval(t);
   }, []);
 
-  useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  const save = async () => {
+    timer.current = null;
+    const sent = latest.current;
+    try {
+      const ok = await saveAnswersAction(id, sent.answers, sent.diagram);
+      if (latest.current !== sent) return; // newer text has its own save scheduled
+      if (ok) writeDraft(id, null);
+      setSaved(ok ? "saved" : "error");
+    } catch {
+      setSaved("error");
+      if (mounted.current && !timer.current) timer.current = setTimeout(() => void flush.current(), RETRY_MS);
+    }
+  };
+  const flush = useRef(save);
+  useEffect(() => {
+    flush.current = save;
+  });
+
+  // Restore unsaved work, retry as soon as the connection returns, and save the last edits when leaving.
+  useEffect(() => {
+    const saveNow = () => {
+      if (!timer.current) return;
+      clearTimeout(timer.current);
+      void flush.current();
+    };
+    const draft = readDraft(id);
+    if (draft) {
+      latest.current = draft;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- restore client-only draft once
+      setAnswers(draft.answers);
+      setDiagram(draft.diagram);
+      setSaved("saving");
+      timer.current = setTimeout(() => void flush.current(), 0);
+    }
+    window.addEventListener("online", saveNow);
+    return () => {
+      window.removeEventListener("online", saveNow);
+      saveNow();
+    };
+  }, [id]);
 
   const end = new Date(startedAt).getTime() + durationMin * 60_000;
   const left = now === null ? durationMin * 60_000 : end - now;
   const over = left < 0;
 
   function update(sectionId: string, value: string) {
-    const next = { ...latest.current.answers, [sectionId]: value };
-    latest.current = { ...latest.current, answers: next };
-    setAnswers(next);
+    latest.current = { ...latest.current, answers: { ...latest.current.answers, [sectionId]: value } };
+    setAnswers(latest.current.answers);
     scheduleSave();
   }
 
@@ -60,19 +132,25 @@ export function DesignWorkspace({
   }
 
   function scheduleSave() {
+    writeDraft(id, latest.current);
     setSaved("saving");
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(async () => {
-      await saveAnswersAction(id, latest.current.answers, latest.current.diagram);
-      setSaved("saved");
-    }, 1500);
+    timer.current = setTimeout(() => void flush.current(), 1500);
   }
 
   function submit() {
     if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
     startSubmit(async () => {
-      await submitSessionAction(id, latest.current.answers, latest.current.diagram);
-      router.refresh();
+      try {
+        setError(null);
+        await submitSessionAction(id, latest.current.answers, latest.current.diagram);
+        writeDraft(id, null);
+        router.refresh();
+      } catch {
+        writeDraft(id, latest.current);
+        setError("Couldn't submit. Your answers are kept on this device; check your connection and try again.");
+      }
     });
   }
 
@@ -85,13 +163,19 @@ export function DesignWorkspace({
           {formatClock(left)}
         </span>
         <span className="text-xs text-muted" aria-live="polite" data-testid="save-state">
-          {over ? "Time's up — finish your thought and submit. " : ""}
-          {saved === "saving" ? "Saving…" : saved === "saved" ? "Saved" : ""}
+          {over ? "Time's up: finish your thought and submit. " : ""}
+          {SAVE_LABEL[saved]}
         </span>
         <button type="button" className="btn-primary" onClick={submit} disabled={submitting} data-testid="submit-design">
           {submitting ? "Submitting…" : "Submit"}
         </button>
       </div>
+
+      {error && (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      )}
 
       {sections.map((s, i) => (
         <section key={s.id} className="card flex flex-col gap-2">

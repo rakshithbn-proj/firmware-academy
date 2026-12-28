@@ -4,20 +4,19 @@ import { useState, useTransition } from "react";
 import { Icon } from "@/components/icons";
 import { toggleBookmarkAction } from "./actions";
 
-/** Bookmarks the whole lesson, or (section=true) the section currently at the top of the screen. */
+const FAILED = "Not saved. Check your connection.";
+
+/** Stays in reach while reading: bookmarks the whole lesson, or the section currently at the top of the screen. */
 export function BookmarkButton({
   slug,
   lessonTitle,
   initialLesson,
-  initialSections,
 }: {
   slug: string;
   lessonTitle: string;
   initialLesson: boolean;
-  initialSections: string[];
 }) {
   const [lessonOn, setLessonOn] = useState(initialLesson);
-  const [sections, setSections] = useState(initialSections);
   const [note, setNote] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -31,25 +30,30 @@ export function BookmarkButton({
   };
 
   return (
-    <div className="flex gap-2">
+    <div className="sticky top-0 z-10 -mx-4 mb-4 flex flex-wrap items-center gap-x-2 border-b border-border bg-bg/95 px-4 py-1.5 backdrop-blur lg:-mx-8 lg:px-8">
       <button
         type="button"
-        className={`btn-secondary min-h-9 px-3 text-xs ${lessonOn ? "text-accent" : ""}`}
+        className={`btn-ghost -ml-2 px-2 text-xs ${lessonOn ? "text-accent" : ""}`}
         aria-pressed={lessonOn}
         disabled={pending}
         data-testid="bookmark-lesson"
         onClick={() =>
           start(async () => {
-            setLessonOn(await toggleBookmarkAction(slug, "", lessonTitle));
+            try {
+              setLessonOn(await toggleBookmarkAction(slug, "", lessonTitle));
+              setNote(null);
+            } catch {
+              setNote(FAILED);
+            }
           })
         }
       >
         <Icon name="bookmark" className="size-4" fill={lessonOn ? "currentColor" : "none"} />
-        {lessonOn ? "Bookmarked" : "Bookmark"}
+        {lessonOn ? "Bookmarked" : "Bookmark lesson"}
       </button>
       <button
         type="button"
-        className="btn-secondary min-h-9 px-3 text-xs"
+        className="btn-ghost px-2 text-xs"
         disabled={pending}
         data-testid="bookmark-section"
         onClick={() =>
@@ -59,19 +63,20 @@ export function BookmarkButton({
               setNote("Scroll to a section first.");
               return;
             }
-            const on = await toggleBookmarkAction(slug, h.id, `${lessonTitle} › ${h.textContent ?? ""}`);
-            setSections((s) => (on ? [...s, h.id] : s.filter((x) => x !== h.id)));
-            setNote(on ? `Bookmarked “${h.textContent}”` : `Removed “${h.textContent}”`);
+            try {
+              const on = await toggleBookmarkAction(slug, h.id, `${lessonTitle} › ${h.textContent ?? ""}`);
+              setNote(on ? `Saved “${h.textContent}”` : `Removed “${h.textContent}”`);
+            } catch {
+              setNote(FAILED);
+            }
           })
         }
       >
-        <Icon name="bookmark" className="size-4" /> Section{sections.length ? ` (${sections.length})` : ""}
+        <Icon name="bookmark" className="size-4" /> Bookmark section
       </button>
-      {note && (
-        <span role="status" className="sr-only">
-          {note}
-        </span>
-      )}
+      <span role="status" className="w-full truncate text-xs text-muted">
+        {note}
+      </span>
     </div>
   );
 }

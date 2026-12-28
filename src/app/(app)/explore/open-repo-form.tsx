@@ -14,7 +14,7 @@ export function OpenRepoForm() {
         <input
           id="repo"
           name="repo"
-          className="input flex-1"
+          className="input min-w-0 flex-1"
           placeholder="owner/repo or github.com URL"
           autoCapitalize="off"
           autoCorrect="off"

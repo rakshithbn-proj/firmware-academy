@@ -5,7 +5,7 @@ export function AiStatusBanner({ mode, context = "general" }: { mode: AiMode; co
   if (mode === "live") return null;
   const text =
     mode === "mock"
-      ? "Mock mode — AI responses are deterministic placeholders for development and tests. No API calls are made."
+      ? "Mock mode: AI responses are deterministic placeholders for development and tests. No API calls are made."
       : context === "tutor"
         ? "The AI tutor is offline (no API key configured). You can still ask: answers are links and excerpts from your own lessons."
         : context === "lesson"

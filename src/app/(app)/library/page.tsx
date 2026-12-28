@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ConfirmSubmit } from "@/components/confirm-submit";
 import { Markdown } from "@/components/markdown";
 import { EmptyState, PageHeader } from "@/components/ui";
 import { allBookmarks, allNotes, history } from "@/lib/db/queries/library";
@@ -29,7 +30,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
             key={t.id}
             href={`/library?tab=${t.id}`}
             aria-current={tab === t.id ? "page" : undefined}
-            className={`flex min-h-10 items-center justify-center rounded-lg text-sm font-medium ${tab === t.id ? "bg-surface shadow-sm" : "text-muted"}`}
+            className={`flex min-h-11 items-center justify-center rounded-lg text-sm font-medium ${tab === t.id ? "bg-surface shadow-sm" : "text-muted"}`}
           >
             {t.label}
           </Link>
@@ -74,9 +75,9 @@ async function NotesTab() {
               <form action={removeNote} className="mt-2 flex items-center justify-between text-xs text-muted">
                 <span>{fmt(n.updatedAt)}</span>
                 <input type="hidden" name="id" value={n.id} />
-                <button type="submit" className="min-h-8 px-2 text-danger">
+                <ConfirmSubmit message="Delete this note permanently?" className="min-h-11 px-3 text-danger">
                   Delete
-                </button>
+                </ConfirmSubmit>
               </form>
             </li>
           ))}
@@ -104,7 +105,7 @@ async function BookmarksTab() {
           </Link>
           <form action={removeBookmark}>
             <input type="hidden" name="id" value={b.id} />
-            <button type="submit" className="min-h-10 px-2 text-xs text-danger">
+            <button type="submit" className="min-h-11 px-3 text-xs text-danger">
               Remove
             </button>
           </form>

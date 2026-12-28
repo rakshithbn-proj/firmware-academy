@@ -30,13 +30,11 @@ export default function MorePage() {
   return (
     <>
       <PageHeader title="More" />
-      <ul className="flex flex-col gap-3">
+      <ul className="card divide-y divide-border p-0">
         {LINKS.map((l) => (
           <li key={l.href}>
-            <Link href={l.href} className="card flex items-center gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
-                <Icon name={l.icon} className="size-5" />
-              </span>
+            <Link href={l.href} className="flex items-center gap-3 px-4 py-3">
+              <Icon name={l.icon} className="size-5 shrink-0 text-muted" />
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{l.title}</span>
                 <span className="block text-sm text-muted">{l.body}</span>

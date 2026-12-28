@@ -132,7 +132,7 @@ export function Workspace({
           <span className="font-semibold">Hints</span>
           <button
             type="button"
-            className="btn-ghost min-h-9 px-2 text-xs"
+            className="btn-ghost px-2 text-xs"
             disabled={hintCount >= hints.length}
             onClick={() => setHintCount((n) => n + 1)}
             data-testid="show-hint"
@@ -158,7 +158,7 @@ export function Workspace({
           ) : (
             <button
               type="button"
-              className="btn-ghost min-h-9 px-2 text-xs"
+              className="btn-ghost px-2 text-xs"
               onClick={() => confirm("Reveal the reference solution?") && setShowSolution(true)}
               data-testid="reveal-solution"
             >

@@ -38,7 +38,7 @@ export default async function InterviewPage({ searchParams }: { searchParams: Pr
           <Link
             key={x.slug}
             href={`/interview?role=${x.slug}`}
-            className={`chip shrink-0 ${x.slug === role.slug ? "chip-accent" : ""}`}
+            className={`${x.slug === role.slug ? "chip-accent" : "chip"} min-h-11 shrink-0 px-4`}
             aria-current={x.slug === role.slug ? "page" : undefined}
             data-testid={`role-${x.slug}`}
           >
@@ -48,7 +48,7 @@ export default async function InterviewPage({ searchParams }: { searchParams: Pr
       </nav>
 
       <section className="card mb-4" data-testid="readiness">
-        <p className="text-xs font-semibold tracking-wide text-muted uppercase">{role.title}</p>
+        <p className="text-sm font-semibold">{role.title}</p>
         <p className="text-xs text-muted">{role.examples}</p>
         <div className="mt-3 flex items-end gap-3">
           <p className="text-5xl font-bold tabular-nums" data-testid="readiness-score">
@@ -74,7 +74,7 @@ export default async function InterviewPage({ searchParams }: { searchParams: Pr
         <ul className="mt-1 flex flex-wrap gap-2 text-sm">
           {r.gaps.map((g) => (
             <li key={g.category}>
-              <a href={`#cat-${g.category}`} className="chip">
+              <a href={`#cat-${g.category}`} className="chip min-h-11 px-4">
                 {CATEGORY_TITLES[g.category]} · {g.score}
               </a>
             </li>
@@ -125,7 +125,7 @@ export default async function InterviewPage({ searchParams }: { searchParams: Pr
         </span>
       </Link>
 
-      <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">Areas and drills</h2>
+      <h2 className="mb-2 text-base font-semibold">Areas and drills</h2>
       <div className="mb-6 flex flex-col gap-3">
         {report.categories.map((c) => (
           <details key={c.category} id={`cat-${c.category}`} className="card" data-testid={`category-${c.category}`}>
@@ -185,7 +185,7 @@ export default async function InterviewPage({ searchParams }: { searchParams: Pr
       </div>
 
       <section className="mb-6" data-testid="drill-history">
-        <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">Recent attempts</h2>
+        <h2 className="mb-2 text-base font-semibold">Recent attempts</h2>
         {history.length === 0 ? (
           <p className="text-sm text-muted">No attempts yet. Start with a timed drill in your weakest core area.</p>
         ) : (
@@ -211,7 +211,7 @@ export default async function InterviewPage({ searchParams }: { searchParams: Pr
       </section>
 
       <details className="card mb-6 text-sm" data-testid="scoring-rules">
-        <summary className="cursor-pointer font-semibold">How the score works (and why memorising will not move it)</summary>
+        <summary className="-my-3 cursor-pointer py-3 font-semibold">How the score works (and why memorising will not move it)</summary>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-muted">
           <li>Each attempt draws two follow-up questions at random, hidden until your main answer is in. They are 40 % of the attempt.</li>
           <li>

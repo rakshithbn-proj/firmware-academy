@@ -74,10 +74,10 @@ export default async function DrillAttemptPage({ params }: { params: Promise<{ a
       <>
         {header}
         <details className="card mb-4">
-          <summary className="cursor-pointer font-semibold">Question and your answer</summary>
+          <summary className="-my-3 cursor-pointer py-3 font-semibold">Question and your answer</summary>
           <div className="mt-2 text-sm">
             <Markdown className="text-sm">{d.prompt}</Markdown>
-            <p className="mt-3 text-xs font-semibold tracking-wide text-muted uppercase">You answered</p>
+            <p className="mt-3 text-sm font-semibold">You answered</p>
             {d.code && <Code text={a.code} />}
             <p className="whitespace-pre-wrap">{a.answer || "(blank)"}</p>
           </div>
@@ -196,7 +196,7 @@ export default async function DrillAttemptPage({ params }: { params: Promise<{ a
           <div key={f.id} className="card text-sm">
             <p className="font-medium">{f.question}</p>
             {!study && <p className="mt-2 whitespace-pre-wrap text-muted">{a.followUpAnswers[f.id]?.trim() || "(blank)"}</p>}
-            <p className="mt-3 text-xs font-semibold tracking-wide text-muted uppercase">Key points</p>
+            <p className="mt-3 text-sm font-semibold">Key points</p>
             <ul className="mt-1 list-disc pl-5">
               {f.keyPoints.map((k) => (
                 <li key={k}>{k}</li>
@@ -250,7 +250,6 @@ export default async function DrillAttemptPage({ params }: { params: Promise<{ a
                 fields={{ id: String(a.id) }}
                 label="Get AI feedback"
                 pendingLabel="Reading your answer…"
-                icon="sparkles"
                 testId="request-drill-feedback"
               />
             </>
@@ -283,14 +282,14 @@ export default async function DrillAttemptPage({ params }: { params: Promise<{ a
         <ul className="mt-2 flex flex-col gap-1">
           {d.category === "behavioural" && (
             <li>
-              <Link href="/interview/stories" className="text-accent underline">
+              <Link href="/interview/stories" className="inline-flex min-h-11 items-center text-accent underline">
                 Your story bank
               </Link>
             </li>
           )}
           {d.lessons.map((l) => (
             <li key={l}>
-              <Link href={`/lessons/${l}`} className="text-accent underline">
+              <Link href={`/lessons/${l}`} className="inline-flex min-h-11 items-center text-accent underline">
                 {titles.get(l) ?? l}
               </Link>
             </li>

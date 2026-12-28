@@ -320,7 +320,7 @@ function ScoreRow({
         {SCORE_LABELS.map((label, v) => (
           <label
             key={label}
-            className={`flex min-h-11 cursor-pointer items-center justify-center rounded-lg border text-sm ${
+            className={`choice relative flex min-h-11 cursor-pointer items-center justify-center rounded-lg border text-sm ${
               value === v ? "border-accent bg-accent/10 font-semibold text-accent" : "border-border"
             }`}
           >
@@ -355,7 +355,7 @@ export function DrillSelfScore({
   const [self, setSelf] = useState(initialSelf);
   const [fu, setFu] = useState(initialFollowUps);
   const [pending, start] = useTransition();
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState<{ text: string; failed?: boolean } | null>(null);
   const done = rubric.filter((r) => self[r.id] !== undefined).length + followUps.filter((f) => fu[f.id] !== undefined).length;
   const total = rubric.length + followUps.length;
 
@@ -366,9 +366,13 @@ export function DrillSelfScore({
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
-          const r = await saveDrillScoresAction(id, self, fu);
-          setStatus(r?.overall != null ? "Scores saved." : "Saved. Rate every item to get a score.");
-          router.refresh();
+          try {
+            const r = await saveDrillScoresAction(id, self, fu);
+            setStatus({ text: r?.overall != null ? "Scores saved." : "Saved. Rate every item to get a score." });
+            router.refresh();
+          } catch {
+            setStatus({ text: "Couldn't save your scores. Check your connection and save again.", failed: true });
+          }
         });
       }}
     >
@@ -385,7 +389,7 @@ export function DrillSelfScore({
           Fill in the AI&apos;s suggestions (you still save)
         </button>
       )}
-      <p className="text-xs font-semibold tracking-wide text-muted uppercase">Main answer</p>
+      <p className="text-sm font-semibold">Main answer</p>
       {rubric.map((item) => (
         <ScoreRow
           key={item.id}
@@ -396,7 +400,7 @@ export function DrillSelfScore({
         />
       ))}
       {followUps.length > 0 && (
-        <p className="mt-2 text-xs font-semibold tracking-wide text-muted uppercase">Follow-ups (40 % of the score)</p>
+        <p className="mt-2 text-sm font-semibold">Follow-ups (40 % of the score)</p>
       )}
       {followUps.map((item) => (
         <ScoreRow
@@ -416,8 +420,8 @@ export function DrillSelfScore({
         </button>
       </div>
       {status && (
-        <p role="status" className="text-sm text-accent">
-          {status}
+        <p role={status.failed ? "alert" : "status"} className={`text-sm ${status.failed ? "text-danger" : "text-accent"}`}>
+          {status.text}
         </p>
       )}
     </form>

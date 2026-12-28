@@ -32,12 +32,12 @@ export function Markdown({ children, className = "" }: { children: string; class
           // Wide code scrolls sideways; tabIndex lets keyboard users focus and scroll it (WCAG 2.1.1).
           pre: ({ children }) => <pre tabIndex={0}>{children}</pre>,
           h2: ({ children }) => (
-            <h2 id={slugify(textOf(children))} className="scroll-mt-4">
+            <h2 id={slugify(textOf(children))} className="scroll-mt-20">
               {children}
             </h2>
           ),
           h3: ({ children }) => (
-            <h3 id={slugify(textOf(children))} className="scroll-mt-4">
+            <h3 id={slugify(textOf(children))} className="scroll-mt-20">
               {children}
             </h3>
           ),

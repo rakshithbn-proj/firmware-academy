@@ -36,7 +36,7 @@ export default async function ExercisePage({ params }: Props) {
             {ex.lessonSlug && (
               <>
                 <span aria-hidden>·</span>
-                <Link href={`/lessons/${ex.lessonSlug}`} className="underline">
+                <Link href={`/lessons/${ex.lessonSlug}`} className="inline-flex min-h-11 items-center underline">
                   {ex.lessonTitle}
                 </Link>
               </>
@@ -49,7 +49,7 @@ export default async function ExercisePage({ params }: Props) {
         <section className="card self-start" aria-label="Task">
           <Markdown className="text-sm">{ex.promptMd}</Markdown>
           <details className="mt-4">
-            <summary className="cursor-pointer text-sm font-semibold">Test harness</summary>
+            <summary className="-my-3 cursor-pointer py-3 text-sm font-semibold">Test harness</summary>
             <pre className="mt-2 max-h-80 overflow-auto rounded-lg bg-[var(--code-bg)] p-3 text-xs text-[var(--code-text)]">
               <code>{ex.tests}</code>
             </pre>
@@ -105,7 +105,6 @@ export default async function ExercisePage({ params }: Props) {
               fields={{ slug: ex.slug, submission: String(latest.id) }}
               label={`Review this code${mode === "mock" ? " (mock)" : ""}`}
               pendingLabel="Reviewing…"
-              icon="sparkles"
               testId="request-code-review"
             />
           )}

@@ -48,16 +48,16 @@ export function CodeView({
             {count > MAX_EXCERPT_LINES ? (
               <span className="text-danger">Max {MAX_EXCERPT_LINES} lines</span>
             ) : (
-              <Link href={`${newLessonBase}&start=${lo}&end=${hi}`} className="btn-primary min-h-9 py-1" data-testid="make-lesson">
+              <Link href={`${newLessonBase}&start=${lo}&end=${hi}`} className="btn-primary" data-testid="make-lesson">
                 {collecting ? "Add to the lesson" : "Make a lesson"}
               </Link>
             )}
             {count > 0 && count <= MAX_EXCERPT_LINES && (
-              <Link href={`${tutorBase}&start=${lo}&end=${hi}`} className="btn-secondary min-h-9 py-1" data-testid="ask-tutor-lines">
+              <Link href={`${tutorBase}&start=${lo}&end=${hi}`} className="btn-secondary" data-testid="ask-tutor-lines">
                 Ask the tutor
               </Link>
             )}
-            <button type="button" className="btn-ghost min-h-9 py-1" onClick={() => (setStart(null), setEnd(null))}>
+            <button type="button" className="btn-ghost" onClick={() => (setStart(null), setEnd(null))}>
               Clear
             </button>
           </>

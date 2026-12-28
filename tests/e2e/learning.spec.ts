@@ -71,3 +71,24 @@ test("ask the tutor about a lesson (streamed, persisted)", async ({ page }) => {
   await page.goto("/tutor");
   await expect(page.getByRole("link", { name: /Why keep ISRs short\?/ })).toBeVisible();
 });
+
+test("a card can be reviewed by keyboard, and a failed grade keeps the session", async ({ page, context }) => {
+  await page.goto("/review");
+  await page.getByText("Add your own card").click();
+  await page.getByLabel("Front (question)").fill("Why volatile?");
+  await page.getByLabel("Back (answer, markdown ok)").fill("Hardware changes it.");
+  await page.getByRole("button", { name: "Add card" }).click();
+  await expect(page.getByText(/added/i).first()).toBeVisible();
+  await page.reload();
+
+  await page.getByTestId("show-answer").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("flashcard-back")).toBeFocused();
+  await context.setOffline(true);
+  await page.getByTestId("grade-good").click();
+  await expect(page.getByRole("alert").filter({ hasText: "Couldn't save that grade" })).toBeVisible();
+  await expect(page.getByTestId("flashcard-back")).toBeVisible();
+  await context.setOffline(false);
+  await page.getByTestId("grade-good").click();
+  await expect(page.getByTestId("review-remaining").or(page.getByTestId("review-done"))).toContainText(/1 reviewed/);
+});

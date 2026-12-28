@@ -29,11 +29,21 @@ export function ChatBox({
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const follow = useRef(true);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    if (follow.current && messages.length > 0) endRef.current?.scrollIntoView({ block: "end" });
   }, [messages]);
+
+  // Follow the reply only while the reader is at the bottom; scrolling up stops it.
+  useEffect(() => {
+    const onScroll = () => {
+      follow.current = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 120;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -41,6 +51,7 @@ export function ChatBox({
     const message = text.trim();
     if (!message || streaming) return;
     setError(null);
+    follow.current = true;
     setInput("");
     const assistantId = `a-${Date.now()}`;
     setMessages((m) => [
@@ -99,7 +110,11 @@ export function ChatBox({
         </div>
       )}
 
-      <ol className="flex flex-col gap-3" aria-live="polite">
+      {/* One announcement per reply; a live region on the list would re-read it for every streamed chunk. */}
+      <p role="status" className="sr-only">
+        {streaming ? "The tutor is replying." : messages.length > initialMessages.length ? "Reply finished." : ""}
+      </p>
+      <ol className="flex flex-col gap-3">
         {messages.map((m, i) => (
           <li key={m.id} className={m.role === "user" ? "flex justify-end" : ""}>
             {m.role === "user" ? (
@@ -132,10 +147,9 @@ export function ChatBox({
           e.preventDefault();
           send(input);
         }}
-        style={{ bottom: "calc(3.5rem + env(safe-area-inset-bottom))" }}
-        className="fixed inset-x-0 z-30 border-t border-border bg-bg/95 px-4 py-2 backdrop-blur"
+        className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 border-t border-border bg-bg/95 px-4 py-2 backdrop-blur lg:bottom-0 lg:left-60 lg:px-0"
       >
-        <div className="mx-auto flex max-w-2xl items-end gap-2">
+        <div className="mx-auto flex max-w-2xl items-end gap-2 lg:max-w-4xl lg:px-8">
           <label htmlFor="chat-input" className="sr-only">
             Message the tutor
           </label>
