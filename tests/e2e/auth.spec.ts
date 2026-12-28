@@ -61,3 +61,28 @@ test("a signed-out cookie stays dead, and other devices can be signed out (PW-16
   await expect(page).toHaveURL("/tracks");
   await thief.close();
 });
+
+test("a recovery code resets the password from the sign-in page", async ({ page }) => {
+  await login(page);
+  await page.goto("/settings");
+  await page.getByLabel("Current password").fill(process.env.E2E_PASSWORD!);
+  await page.getByRole("button", { name: /recovery code/ }).click();
+  const code = await page.getByTestId("recovery-code").innerText();
+  await page.getByTestId("logout").click();
+
+  await page.getByRole("link", { name: "Forgot password?" }).click();
+  // Reset to the same password: every spec shares this database and signs in with it.
+  const submit = async (typed: string) => {
+    await page.getByLabel("Recovery code").fill(typed);
+    await page.getByLabel("New password", { exact: true }).fill(process.env.E2E_PASSWORD!);
+    await page.getByLabel("Repeat new password").fill(process.env.E2E_PASSWORD!);
+    await page.getByRole("button", { name: "Reset password" }).click();
+  };
+  await submit("0000-0000");
+  await expect(page.getByRole("alert").filter({ hasText: "Incorrect recovery code." })).toBeVisible();
+  await submit(code);
+  await expect(page).toHaveURL("/settings");
+  await expect(page.getByTestId("password-recovery")).toContainText("No recovery code yet");
+  await page.getByTestId("logout").click();
+  await login(page);
+});

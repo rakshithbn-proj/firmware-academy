@@ -5,8 +5,10 @@ import { usageSummary } from "@/lib/ai/budget";
 import { AiStatusBanner } from "@/components/ai-status";
 import { aiMode, env } from "@/lib/env";
 import { activeSessions } from "@/lib/auth/session";
+import { hasRecoveryCode } from "@/lib/auth/credential";
 import { LogoutButton } from "./logout-button";
 import { OtherDevicesButton } from "./other-devices-button";
+import { RecoveryCodeForm } from "./recovery-code-form";
 import { ResetProfileButton } from "./reset-profile-button";
 import { saveStudyProfileAction } from "./actions";
 import { activePlan } from "@/lib/db/queries/plan";
@@ -44,6 +46,7 @@ export default async function SettingsPage() {
   const usage = await usageSummary();
   const mode = aiMode();
   const { current, sessions } = await activeSessions();
+  const recovery = await hasRecoveryCode();
   const plan = await activePlan();
   const role = plan ? getRole(plan.role) : null;
   const minutes = plan?.dailyMinutes ?? DEFAULT_DAILY_MINUTES;
@@ -146,6 +149,16 @@ export default async function SettingsPage() {
           ))}
         </ul>
         <OtherDevicesButton others={sessions.length - 1} />
+      </section>
+
+      <section className="card" data-testid="password-recovery">
+        <h2 className="mb-1 font-semibold">Password recovery</h2>
+        <p className="mb-3 text-sm text-muted">
+          {recovery
+            ? "A recovery code is active. Creating a new one replaces it."
+            : "No recovery code yet. Create one so you can reset a forgotten password from the sign-in page."}
+        </p>
+        <RecoveryCodeForm exists={recovery} />
       </section>
 
       <section className="card" data-testid="export-data">

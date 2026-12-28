@@ -120,6 +120,13 @@
       "when": 1798031343416,
       "tag": "0016_multi-file-lessons",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798449786077,
+      "tag": "0017_password-reset",
+      "breakpoints": true
     }
   ]
 }

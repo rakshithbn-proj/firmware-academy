@@ -649,6 +649,10 @@ check now waits up to 2 minutes.
 - The Deploy workflow now runs when CI passes on `main` (ADR-055). The manual button stays for older commits. The deploy key from
   ADR-053 works: three manual deploys succeeded today. The first automatic deploy is still to be confirmed.
 
+### 2026-12-28 — Password reset
+- Settings creates a one-time recovery code; "Forgot password?" on the sign-in page uses it to set a new password (ADR-056,
+  migration `0017`).
+
 ## Next up (backlog)
 
 - A QEMU-based kernel-module lab in the runner (the biggest practical-experience gap).

@@ -38,6 +38,7 @@ export const EXCLUDED_TABLES = {
   ai_usage: "operational cost records",
   login_attempt: "security records",
   auth_session: "security records",
+  owner_credential: "password and recovery code hashes",
   client_mutation: "offline replay bookkeeping",
   source_file: "cached repository files",
   repo_file: "cached repository index",

@@ -46,9 +46,11 @@ to skip; AI stays off). Everything else happens on its own:
 the database and redeploys. Keep `deploy/app.env`: the database volume was created with its
 password, so a new file with new secrets cannot open the existing database.
 
-To change the password later, run `docker run --rm -it --entrypoint node firmware-academy:latest`
+To change the password later, create a recovery code in Settings and use "Forgot password?" on the sign-in page.
+Without a code, run `docker run --rm -it --entrypoint node firmware-academy:latest`
 with the snippet under "First deployment (manual)" below, put the new `APP_PASSWORD_HASH` in
-`deploy/app.env`, and paste the install command again.
+`deploy/app.env`, and paste the install command again. A changed `APP_PASSWORD_HASH` always wins over a
+password set in the app, and cancels its recovery code.
 
 ## First deployment (manual)
 

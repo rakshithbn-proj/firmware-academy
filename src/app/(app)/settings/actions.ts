@@ -1,8 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { z } from "zod";
+import { createRecoveryCode } from "@/lib/auth/credential";
+import { clientIp, isLoginBlocked, recordLoginAttempt } from "@/lib/auth/rate-limit";
 import { requireSession } from "@/lib/auth/session";
+import { db } from "@/lib/db/client";
 import { resetStudyProfile, saveStudyProfile } from "@/lib/db/queries/plan";
 import { dailyBudgetSchema } from "@/lib/learning/plan";
 
@@ -24,4 +28,21 @@ export async function resetStudyProfileAction() {
   await requireSession();
   await resetStudyProfile();
   for (const p of PROFILE_PAGES) revalidatePath(p);
+}
+
+export type RecoveryState = { code?: string; error?: string };
+
+export async function createRecoveryCodeAction(_prev: RecoveryState, formData: FormData): Promise<RecoveryState> {
+  await requireSession();
+  const parsed = z.string().min(1).max(512).safeParse(formData.get("password"));
+  if (!parsed.success) return { error: "Enter your current password." };
+
+  const ip = clientIp(await headers());
+  if (await isLoginBlocked(db(), ip)) return { error: "Too many failed attempts. Try again in 15 minutes." };
+  const code = await createRecoveryCode(parsed.data);
+  await recordLoginAttempt(db(), ip, code !== null);
+  if (!code) return { error: "Incorrect password." };
+
+  revalidatePath("/settings");
+  return { code };
 }

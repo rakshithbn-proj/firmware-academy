@@ -41,12 +41,12 @@ export async function revokeSession(db: Database, id: string, now = new Date()) 
   await db.update(authSessions).set({ revokedAt: now }).where(and(eq(authSessions.id, id), isNull(authSessions.revokedAt)));
 }
 
-/** Revokes every live session except `keepId`. Returns how many were revoked. */
-export async function revokeOtherSessions(db: Database, keepId: string, now = new Date()): Promise<number> {
+/** Revokes every live session except `keepId` (null: all of them). Returns how many were revoked. */
+export async function revokeOtherSessions(db: Database, keepId: string | null, now = new Date()): Promise<number> {
   const rows = await db
     .update(authSessions)
     .set({ revokedAt: now })
-    .where(and(ne(authSessions.id, keepId), isNull(authSessions.revokedAt), gt(authSessions.expiresAt, now)))
+    .where(and(keepId === null ? undefined : ne(authSessions.id, keepId), isNull(authSessions.revokedAt), gt(authSessions.expiresAt, now)))
     .returning({ id: authSessions.id });
   return rows.length;
 }
