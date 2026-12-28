@@ -15,7 +15,7 @@ export function PageHeader({
   return (
     <header className="mb-5">
       {back && (
-        <Link href={back.href} className="-ml-1 mb-2 inline-flex min-h-9 items-center gap-1 text-sm text-muted hover:text-text">
+        <Link href={back.href} className="-ml-1 mb-2 inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-text">
           <Icon name="arrowLeft" className="size-4" />
           {back.label}
         </Link>

@@ -604,3 +604,12 @@ Code shown in the source explorer and quoted in source lessons now carries attri
 - **A reset uses up the code and signs out every device.** Attempts are rate-limited per IP, separately from sign-in, so failed password
   guesses don't block the reset.
 - **Left out:** a separate "change password" form; a reset with the code does the same job.
+
+## ADR-058 — Design audit fixes: unsaved Studio text stays on the device, fewer cards
+- **Studio drafts:** every edit is written to `localStorage` (`fa-studio-<id>`) and removed once the server has it. A failed autosave retries
+  every 10 seconds and when the connection returns; leaving the page saves at once. Sign-out clears drafts, as for quizzes and drills.
+- **Limit:** a draft left on one device wins over newer text saved from another device. Acceptable for one user; add a timestamp check if it bites.
+- **Grading a flashcard offline is not queued.** It shows an error and keeps the card. The outbox (ADR-033) covers quizzes, completion and notes.
+- **Lists instead of cards:** Learn, Practice, More, Exercises and Studio use one divided list. Cards are for things you act on. Accent colour
+  means an action, the current selection or "done"; section headings are plain sentence case; AI actions are named, without a sparkles icon.
+- **The bookmark bar in a lesson is sticky,** because "Bookmark section" is only useful at the section being read.

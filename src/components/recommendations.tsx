@@ -6,7 +6,7 @@ export function WeakTopicsCard({ items }: { items: WeakTopic[] }) {
   return (
     <section className="card" aria-labelledby="weak-heading" data-testid="weak-topics">
       <h2 id="weak-heading" className="mb-1 flex items-center gap-2 font-semibold">
-        <Icon name="target" className="size-5 text-accent" /> Weak topics
+        <Icon name="target" className="size-5 text-muted" /> Weak topics
       </h2>
       {items.length === 0 ? (
         <p className="text-sm text-muted">Nothing flagged. Weak topics come from quiz misses, forgotten cards and unsolved exercises.</p>
@@ -30,7 +30,7 @@ export function RevisionCard({ items }: { items: RevisionItem[] }) {
   return (
     <section className="card" aria-labelledby="revision-heading" data-testid="revision">
       <h2 id="revision-heading" className="mb-1 flex items-center gap-2 font-semibold">
-        <Icon name="clock" className="size-5 text-accent" /> Due for revision
+        <Icon name="clock" className="size-5 text-muted" /> Due for revision
       </h2>
       {items.length === 0 ? (
         <p className="text-sm text-muted">Nothing due. Completed lessons come back after 3, 10, 30 and 90 days.</p>

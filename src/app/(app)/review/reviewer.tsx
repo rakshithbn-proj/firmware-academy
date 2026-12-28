@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Icon } from "@/components/icons";
 import { Markdown } from "@/components/markdown";
 import { GRADES, previewInterval, type CardState, type Grade } from "@/lib/learning/srs";
@@ -21,7 +21,16 @@ export function Reviewer({ cards }: { cards: Card[] }) {
   const [queue, setQueue] = useState(cards);
   const [shown, setShown] = useState(false);
   const [reviewed, setReviewed] = useState(0);
+  const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const cardRef = useRef<HTMLDivElement>(null);
+  const backRef = useRef<HTMLDivElement>(null);
+
+  // The button just used disappears, so move focus on: to the answer once shown, to the next card once graded.
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) (shown ? backRef : cardRef).current?.focus({ preventScroll: true });
+  }, [shown, reviewed]);
 
   const card = queue[0];
   if (!card) {
@@ -37,9 +46,20 @@ export function Reviewer({ cards }: { cards: Card[] }) {
     );
   }
 
+  function reveal() {
+    started.current = true;
+    setShown(true);
+  }
+
   function grade(g: Grade) {
     startTransition(async () => {
-      await reviewCardAction(card.id, g);
+      setError(null);
+      try {
+        await reviewCardAction(card.id, g);
+      } catch {
+        setError("Couldn't save that grade. Check your connection and grade the card again.");
+        return;
+      }
       setReviewed((n) => n + 1);
       setShown(false);
       // "Again" cards come back at the end of this session.
@@ -52,23 +72,26 @@ export function Reviewer({ cards }: { cards: Card[] }) {
       <p className="text-sm text-muted" data-testid="review-remaining">
         {queue.length} remaining · {reviewed} reviewed
       </p>
-      <button
-        type="button"
-        onClick={() => setShown(true)}
-        disabled={shown}
-        className="card flex min-h-56 flex-col items-stretch gap-4 text-left disabled:cursor-default"
-        data-testid="flashcard"
-      >
+      {/* Tapping anywhere on the card is a shortcut; "Show answer" is the real control. */}
+      <div ref={cardRef} tabIndex={-1} onClick={shown ? undefined : reveal} className="card flex min-h-56 flex-col gap-4" data-testid="flashcard">
         {card.lessonTitle && <span className="chip self-start">{card.lessonTitle}</span>}
         <Markdown className="text-lg font-semibold">{card.front}</Markdown>
         {shown ? (
-          <div className="border-t border-border pt-4" data-testid="flashcard-back">
+          <div ref={backRef} tabIndex={-1} className="border-t border-border pt-4" data-testid="flashcard-back">
             <Markdown>{card.back}</Markdown>
           </div>
         ) : (
-          <span className="mt-auto text-center text-sm text-muted">Tap to reveal</span>
+          <button type="button" className="btn-secondary mt-auto" data-testid="show-answer">
+            Show answer
+          </button>
         )}
-      </button>
+      </div>
+
+      {error && (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      )}
 
       {shown && (
         <div className="grid grid-cols-4 gap-2">
@@ -95,7 +118,13 @@ export function Reviewer({ cards }: { cards: Card[] }) {
         onClick={() => {
           if (!confirm("Delete this card permanently?")) return;
           startTransition(async () => {
-            await deleteCardAction(card.id);
+            setError(null);
+            try {
+              await deleteCardAction(card.id);
+            } catch {
+              setError("Couldn't delete the card. Check your connection and try again.");
+              return;
+            }
             setShown(false);
             setQueue((q) => q.slice(1));
           });

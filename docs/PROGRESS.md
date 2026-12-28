@@ -659,6 +659,13 @@ check now waits up to 2 minutes.
 - Learn counts its tracks instead of saying "Seven" (there are ten). The Embedded Linux description no longer says "Eight modules" (there are nine).
 - Practice lost its slogan subtitle.
 
+### 2026-12-28 — Design audit fixes (ADR-058)
+- Studio answers survive a lost connection, a reload and leaving the page; failed grades and self-scores show an error instead of crashing.
+- Keyboard: quiz answers are native radios, flashcards keep focus, and self-score options and the plain editor show focus.
+- Plan, interview and debugging pages are in the navigation; tap targets are at least 44px high; no sideways scrolling at 200% text.
+- Flatter lists and plainer copy on Learn, Practice, More, Exercises and Studio. Notes ask before deleting. Reduced motion is respected.
+- Saving a bookmark in a lesson no longer jumps back to the last saved reading position.
+
 ## Next up (backlog)
 
 - A QEMU-based kernel-module lab in the runner (the biggest practical-experience gap).

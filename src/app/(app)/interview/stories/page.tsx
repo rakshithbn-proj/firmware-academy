@@ -41,7 +41,7 @@ export default async function StoriesPage() {
       </div>
 
       <section className="mb-6" data-testid="story-list">
-        <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">Stories</h2>
+        <h2 className="mb-2 text-base font-semibold">Stories</h2>
         {stories.length === 0 ? (
           <p className="text-sm text-muted">No stories yet. Start with the hardest bug you ever tracked down.</p>
         ) : (
@@ -65,7 +65,7 @@ export default async function StoriesPage() {
       </section>
 
       <section className="mb-6">
-        <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">
+        <h2 className="mb-2 text-base font-semibold">
           Competencies <span data-testid="stories-covered">{`${covered}/${cover.length}`}</span> covered
         </h2>
         <ul className="card divide-y divide-border p-0">
@@ -91,7 +91,7 @@ export default async function StoriesPage() {
 
       {history.length > 0 && (
         <section className="mb-6" data-testid="story-history">
-          <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">Recent practice</h2>
+          <h2 className="mb-2 text-base font-semibold">Recent practice</h2>
           <ul className="card divide-y divide-border p-0 text-sm">
             {history.map((h) => (
               <li key={h.id} className="flex items-center justify-between gap-3 px-4 py-3">

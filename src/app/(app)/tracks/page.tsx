@@ -24,13 +24,11 @@ export default async function TracksPage() {
           </div>
         }
       />
-      <ul className="flex flex-col gap-3">
+      <ul className="card divide-y divide-border p-0">
         {tracks.map((t) => (
           <li key={t.id}>
-            <Link href={`/tracks/${t.slug}`} className="card flex gap-3 transition-transform active:scale-[0.99]">
-              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
-                <Icon name={t.icon} className="size-6" />
-              </div>
+            <Link href={`/tracks/${t.slug}`} className="flex gap-3 p-4">
+              <Icon name={t.icon} className="size-6 shrink-0 text-muted" />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{t.title}</p>
                 <p className="mt-0.5 line-clamp-2 text-sm text-muted">{t.description}</p>

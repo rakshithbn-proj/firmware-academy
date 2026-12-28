@@ -30,7 +30,7 @@ export default async function DesignSessionPage({ params }: { params: Promise<{ 
   );
   const brief = (
     <details className="card mb-4" open={s.status === "in_progress"}>
-      <summary className="cursor-pointer font-semibold">Brief and givens</summary>
+      <summary className="-my-3 cursor-pointer py-3 font-semibold">Brief and givens</summary>
       <p className="mt-2 text-sm">{s.scenario.brief}</p>
       <ul className="mt-2 list-disc pl-5 text-sm text-muted">
         {s.scenario.givens.map((g) => (
@@ -104,7 +104,7 @@ export default async function DesignSessionPage({ params }: { params: Promise<{ 
                 </details>
               </div>
             )}
-            <p className="mt-3 text-xs font-semibold tracking-wide text-muted uppercase">A strong answer covers</p>
+            <p className="mt-3 text-sm font-semibold">A strong answer covers</p>
             <ul className="mt-1 list-disc pl-5 text-sm">
               {s.scenario.sections[sid].keyPoints.map((k) => (
                 <li key={k}>{k}</li>
@@ -168,7 +168,6 @@ export default async function DesignSessionPage({ params }: { params: Promise<{ 
               fields={{ id: String(s.id) }}
               label="Review my design"
               pendingLabel="Reviewing…"
-              icon="sparkles"
               testId="request-review"
             />
           </div>

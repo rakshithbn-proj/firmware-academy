@@ -77,14 +77,11 @@ export default async function LessonPage({ params }: Props) {
           </span>
         }
       />
-      <div className="-mt-2 mb-4">
-        <BookmarkButton
+      <BookmarkButton
           slug={lesson.slug}
           lessonTitle={lesson.title}
           initialLesson={marks.some((b) => b.anchor === "")}
-          initialSections={marks.filter((b) => b.anchor !== "").map((b) => b.anchor)}
         />
-      </div>
 
       {lesson.objectives.length > 0 && (
         <section className="card mb-5 bg-surface-2">
@@ -104,7 +101,6 @@ export default async function LessonPage({ params }: Props) {
         </div>
       ) : aiOn ? (
         <div className="card mb-8 flex flex-col items-center gap-3 py-8 text-center">
-          <Icon name="sparkles" className="size-10 text-accent" />
           <p className="font-semibold">This lesson is planned, not yet written</p>
           <p className="max-w-xs text-sm text-muted">
             Claude can write it from the objectives above. It&apos;s saved and labelled AI-written, so you only generate it once.
@@ -114,7 +110,6 @@ export default async function LessonPage({ params }: Props) {
             fields={{ slug: lesson.slug }}
             label="Generate lesson"
             pendingLabel="Writing lesson… (up to a minute)"
-            icon="sparkles"
             variant="primary"
             className="w-full max-w-xs"
             testId="generate-lesson"
@@ -122,7 +117,7 @@ export default async function LessonPage({ params }: Props) {
         </div>
       ) : (
         <div className="card mb-8 flex flex-col gap-3" data-testid="planned-lesson">
-          <p className="font-semibold">Planned lesson — outline only</p>
+          <p className="font-semibold">Planned lesson, outline only</p>
           <p className="text-sm text-muted">
             This lesson&apos;s objectives are defined but its text hasn&apos;t been written yet, and AI generation is unavailable on this
             server. See{" "}
@@ -195,7 +190,6 @@ export default async function LessonPage({ params }: Props) {
                   fields={{ slug: lesson.slug }}
                   label={quizzes.ai ? "New AI quiz" : "AI quiz"}
                   pendingLabel="Writing quiz…"
-                  icon="sparkles"
                   testId="generate-quiz"
                 />
                 <ActionButton
@@ -217,7 +211,7 @@ export default async function LessonPage({ params }: Props) {
           {codeExercises.length > 0 && (
             <div className="card" data-testid="lesson-exercises">
               <h2 className="mb-2 flex items-center gap-2 font-semibold">
-                <Icon name="code" className="size-5 text-accent" /> Practise in code
+                <Icon name="code" className="size-5 text-muted" /> Practise in code
               </h2>
               <ul className="flex flex-col">
                 {codeExercises.map((e) => (
@@ -235,7 +229,7 @@ export default async function LessonPage({ params }: Props) {
           {lessonDrills.length > 0 && (
             <div className="card" data-testid="lesson-drills">
               <h2 className="mb-2 flex items-center gap-2 font-semibold">
-                <Icon name="target" className="size-5 text-accent" /> Practise in an interview drill
+                <Icon name="target" className="size-5 text-muted" /> Practise in an interview drill
               </h2>
               <ul className="flex flex-col gap-3">
                 {lessonDrills.map((d) => (
@@ -244,7 +238,7 @@ export default async function LessonPage({ params }: Props) {
                     <p className="text-xs text-muted">
                       {LEVEL_TITLES[d.level]} · {d.minutes} min + follow-ups
                     </p>
-                    <form action={startDrillAction} className="mt-2 flex gap-2">
+                    <form action={startDrillAction} className="mt-2 flex flex-wrap gap-2">
                       <input type="hidden" name="drill" value={d.slug} />
                       <button type="submit" name="mode" value="timed" className="btn-secondary text-sm">
                         Timed
@@ -271,7 +265,6 @@ export default async function LessonPage({ params }: Props) {
               fields={{ slug: lesson.slug, regenerate: "1" }}
               label="Regenerate lesson"
               pendingLabel="Rewriting…"
-              icon="sparkles"
               className="mt-1"
             />
           )}

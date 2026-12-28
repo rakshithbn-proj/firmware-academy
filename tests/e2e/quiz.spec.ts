@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { shuffleChoices } from "../../src/lib/learning/quiz";
 import { seedQuizzes } from "../../src/lib/db/seed/quizzes-content";
@@ -59,7 +60,7 @@ test("an unfinished quiz resumes after a reload", async ({ page }) => {
   await page.reload();
   await expect(page.getByTestId("quiz-position")).toHaveText(`Question 2 of ${correct.length}`);
   await expect(page.getByTestId("quiz-question")).toHaveAttribute("data-question", String(second));
-  await expect(page.locator(`[data-choice="${correct[second]}"]`)).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator(`[data-choice="${correct[second]}"] input`)).toBeChecked();
   await expect(page.getByTestId("confidence-1")).toHaveAttribute("aria-pressed", "true");
 });
 
@@ -107,4 +108,17 @@ test("a failed quiz explains each answer and can send missed questions to review
   await page.goto("/practice");
   await expect(page.getByTestId("weak-topics")).toContainText("The NVIC and Interrupt Service Routines");
   await expect(page.getByTestId("weak-topics")).toContainText("best quiz score 0%");
+});
+
+test("quiz answers work with the arrow keys and pass axe", async ({ page }) => {
+  await page.goto("/lessons/volatile-and-mmio/quiz");
+  const radios = page.getByRole("radio");
+  await radios.first().focus();
+  await page.keyboard.press("Space");
+  await expect(radios.first()).toBeChecked();
+  await page.keyboard.press("ArrowDown");
+  await expect(radios.nth(1)).toBeChecked();
+  await expect(radios.nth(1)).toBeFocused();
+  const axe = await new AxeBuilder({ page }).include("main").analyze();
+  expect(axe.violations.map((v) => v.id)).toEqual([]);
 });

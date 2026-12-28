@@ -9,7 +9,7 @@ type Item = { id: string; label: string; sectionTitle: string };
 export function SelfAssessment({ id, items, initial }: { id: number; items: Item[]; initial: Record<string, number> }) {
   const [scores, setScores] = useState<Record<string, number>>(initial);
   const [pending, start] = useTransition();
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState<{ text: string; failed?: boolean } | null>(null);
   const done = items.filter((i) => scores[i.id] !== undefined).length;
 
   return (
@@ -18,8 +18,12 @@ export function SelfAssessment({ id, items, initial }: { id: number; items: Item
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
-          await saveScoresAction(id, scores);
-          setStatus("Self-assessment saved.");
+          try {
+            await saveScoresAction(id, scores);
+            setStatus({ text: "Self-assessment saved." });
+          } catch {
+            setStatus({ text: "Couldn't save your ratings. Check your connection and save again.", failed: true });
+          }
         });
       }}
       data-testid="self-assessment"
@@ -28,7 +32,7 @@ export function SelfAssessment({ id, items, initial }: { id: number; items: Item
         const header = i === 0 || items[i - 1].sectionTitle !== item.sectionTitle ? item.sectionTitle : null;
         return (
           <div key={item.id}>
-            {header && <p className="mt-2 mb-1 text-xs font-semibold tracking-wide text-muted uppercase">{header}</p>}
+            {header && <p className="mt-2 mb-1 text-sm font-semibold">{header}</p>}
             <fieldset className="rounded-xl bg-surface-2 p-3">
               <legend className="sr-only">{item.label}</legend>
               <p className="text-sm">{item.label}</p>
@@ -36,7 +40,7 @@ export function SelfAssessment({ id, items, initial }: { id: number; items: Item
                 {SCORE_LABELS.map((label, value) => (
                   <label
                     key={label}
-                    className={`flex min-h-11 cursor-pointer items-center justify-center rounded-lg border text-sm ${
+                    className={`choice relative flex min-h-11 cursor-pointer items-center justify-center rounded-lg border text-sm ${
                       scores[item.id] === value ? "border-accent bg-accent/10 font-semibold text-accent" : "border-border"
                     }`}
                   >
@@ -65,8 +69,8 @@ export function SelfAssessment({ id, items, initial }: { id: number; items: Item
         </button>
       </div>
       {status && (
-        <p role="status" className="text-sm text-accent">
-          {status}
+        <p role={status.failed ? "alert" : "status"} className={`text-sm ${status.failed ? "text-danger" : "text-accent"}`}>
+          {status.text}
         </p>
       )}
     </form>

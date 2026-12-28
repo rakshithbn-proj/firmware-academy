@@ -63,6 +63,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
+  overflow-wrap: break-word; /* long words must not push the page sideways at large text sizes */
 }
 
 /* Safe-area helpers for installed PWA on notched phones */
@@ -93,6 +94,14 @@ body {
 }
 @utility chip-accent {
   @apply chip bg-accent-soft text-accent-strong;
+}
+
+/* A label around a visually hidden radio: shows the radio's keyboard focus. */
+@utility choice {
+  &:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }
 
 /* ── Lesson / chat markdown ────────────────────────────────────────────────── */
@@ -156,3 +165,8 @@ body {
   color: var(--accent);
 }
 @keyframes blink { 50% { opacity: 0; } }
+
+/* Endless animations stop; the static cursor, placeholders and pending labels still show the state. */
+@media (prefers-reduced-motion: reduce) {
+  .typing::after, .animate-pulse { animation: none; }
+}

@@ -1,10 +1,22 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState, useTransition } from "react";
 import { Icon } from "@/components/icons";
-import { Markdown } from "@/components/markdown";
 import { enqueue, looksOffline } from "@/lib/outbox";
 import { addNoteAction, deleteNoteAction } from "./actions";
+
+function PlainText({ children, className = "" }: { children: string; className?: string }) {
+  return <p className={`whitespace-pre-wrap ${className}`}>{children}</p>;
+}
+
+// The markdown renderer is about 90 KB; load it only when there is a note to show. Offline it may not load: show the text as typed.
+const Markdown = dynamic(() =>
+  import("@/components/markdown").then(
+    (m) => m.Markdown,
+    () => PlainText,
+  ),
+);
 
 type Note = { id: number; body: string; updatedAt: string; offline?: boolean };
 
@@ -17,7 +29,7 @@ export function NotesPanel({ slug, initial }: { slug: string; initial: Note[] })
   return (
     <section className="card mt-6" aria-labelledby="notes-heading" data-testid="notes-panel">
       <h2 id="notes-heading" className="mb-3 flex items-center gap-2 font-semibold">
-        <Icon name="note" className="size-5 text-accent" /> My notes
+        <Icon name="note" className="size-5 text-muted" /> My notes
       </h2>
       {notes.length > 0 && (
         <ul className="mb-3 flex flex-col gap-2">
@@ -32,14 +44,20 @@ export function NotesPanel({ slug, initial }: { slug: string; initial: Note[] })
                 {!n.offline && (
                 <button
                   type="button"
-                  className="min-h-8 px-2 text-danger"
+                  className="min-h-11 px-3 text-danger"
                   disabled={pending}
-                  onClick={() =>
+                  onClick={() => {
+                    if (!window.confirm("Delete this note permanently?")) return;
                     start(async () => {
-                      await deleteNoteAction(n.id);
-                      setNotes((xs) => xs.filter((x) => x.id !== n.id));
-                    })
-                  }
+                      try {
+                        await deleteNoteAction(n.id);
+                        setNotes((xs) => xs.filter((x) => x.id !== n.id));
+                        setError(null);
+                      } catch {
+                        setError("Couldn't delete the note. Check your connection.");
+                      }
+                    });
+                  }}
                 >
                   Delete
                 </button>

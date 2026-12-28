@@ -67,7 +67,7 @@ owner_credential  (one row: password set by a reset, recovery code hash, ADR-056
   `quizzes-content.ts` (versioned by content hash, see ADR-010) and AI-generated quizzes validated by
   zod. Questions are JSON; attempts store answers + score. An attempt ≥ `PASS_PERCENT` (80 %)
   completes the lesson. Missed questions can be turned into flashcards. In-progress answers are kept
-  in `localStorage` (`fa-quiz-<id>`, cleared on submit and on sign-out).
+  in `localStorage` (`fa-quiz-<id>`, cleared on submit and on sign-out; unsaved Design Studio text does the same in `fa-studio-<id>`).
 
 ## 4. Authentication (single user)
 

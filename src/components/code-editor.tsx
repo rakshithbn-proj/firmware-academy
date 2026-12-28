@@ -158,7 +158,7 @@ export function CodeEditor({ value, revision, onChange, onRun, label }: Props) {
       <div className="flex justify-end border-b border-border px-3 py-1">
         <button
           type="button"
-          className="btn-ghost min-h-9 py-1 text-xs"
+          className="btn-ghost text-xs"
           onClick={toggle}
           aria-pressed={plain}
           data-testid="editor-plain-toggle"
@@ -179,7 +179,7 @@ export function CodeEditor({ value, revision, onChange, onRun, label }: Props) {
             autoCapitalize="off"
             autoCorrect="off"
             wrap="off"
-            className="block min-h-80 w-full resize-y bg-[var(--code-bg)] p-3 font-mono text-[13px] leading-5 text-[var(--code-text)] outline-none lg:min-h-[28rem]"
+            className="block min-h-80 w-full resize-y bg-[var(--code-bg)] p-3 font-mono text-[13px] leading-5 text-[var(--code-text)] outline-accent focus-visible:outline-2 focus-visible:-outline-offset-2 lg:min-h-[28rem]"
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Tab" && !e.shiftKey) {

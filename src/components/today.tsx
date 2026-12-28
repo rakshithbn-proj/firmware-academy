@@ -36,7 +36,7 @@ export function TodayCard({ today, children }: { today: TodayPlan<ItemView>; chi
                 className="flex min-h-11 items-center gap-3 rounded-xl bg-surface-2 p-3 text-sm"
                 data-testid="today-cards"
               >
-                <Icon name="cards" className="size-4 shrink-0 text-accent" />
+                <Icon name="cards" className="size-4 shrink-0 text-muted" />
                 <span className="min-w-0 flex-1">
                   Review {today.cards.count} due card{today.cards.count === 1 ? "" : "s"}
                 </span>

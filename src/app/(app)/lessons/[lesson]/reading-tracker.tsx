@@ -27,16 +27,19 @@ export function ReadingTracker({ slug, saved }: { slug: string; saved: { pct: nu
   const [pct, setPct] = useState(0);
   const [resumed, setResumed] = useState<string | null>(null);
   const last = useRef<string>("");
+  const restored = useRef<string | null>(null);
 
   useEffect(() => {
     const article = document.getElementById("lesson-body");
     if (!article) return;
 
-    if (!window.location.hash && saved && (saved.anchor || saved.pct > 0.02) && saved.pct < 0.98) {
+    // Once per lesson: saving a bookmark or note refreshes `saved`, which must not move the reader.
+    const first = restored.current !== slug;
+    restored.current = slug;
+    if (first && !window.location.hash && saved && (saved.anchor || saved.pct > 0.02) && saved.pct < 0.98) {
       const target = saved.anchor ? document.getElementById(saved.anchor) : null;
       if (target) target.scrollIntoView({ block: "start" });
       else window.scrollTo({ top: article.offsetTop + saved.pct * (article.offsetHeight - window.innerHeight) });
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time notice after restoring
       setResumed(target?.textContent ?? `${Math.round(saved.pct * 100)}%`);
     }
 
@@ -78,12 +81,12 @@ export function ReadingTracker({ slug, saved }: { slug: string; saved: { pct: nu
         <div
           role="status"
           data-testid="resumed"
-          className="fixed inset-x-4 bottom-20 z-40 mx-auto flex max-w-md items-center gap-3 rounded-xl bg-text px-4 py-3 text-sm text-bg shadow-lg lg:bottom-6"
+          className="fixed inset-x-4 bottom-20 z-40 mx-auto flex max-w-md items-center gap-3 rounded-xl bg-text py-1 pr-1 pl-4 text-sm text-bg shadow-lg lg:bottom-6"
         >
           <span className="min-w-0 flex-1 truncate">Resumed at: {resumed}</span>
           <button
             type="button"
-            className="font-semibold underline"
+            className="min-h-11 shrink-0 font-semibold underline"
             onClick={() => {
               window.scrollTo({ top: 0 });
               setResumed(null);
@@ -91,7 +94,7 @@ export function ReadingTracker({ slug, saved }: { slug: string; saved: { pct: nu
           >
             Start over
           </button>
-          <button type="button" aria-label="Dismiss" onClick={() => setResumed(null)}>
+          <button type="button" className="min-h-11 min-w-11 shrink-0" aria-label="Dismiss" onClick={() => setResumed(null)}>
             ✕
           </button>
         </div>

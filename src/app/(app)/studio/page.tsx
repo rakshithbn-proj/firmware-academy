@@ -19,23 +19,21 @@ export default async function StudioPage() {
         subtitle="Timed embedded system-design practice. Pick a scenario and a length; the sections scale with the time."
         back={{ href: "/practice", label: "Practice" }}
       />
-      <section className="mb-6 grid gap-2 text-sm sm:grid-cols-4" aria-label="Session lengths">
+      <ul className="mb-6 flex flex-col gap-1 text-sm text-muted" aria-label="Session lengths">
         {DURATIONS.map((d) => (
-          <div key={d} className="rounded-xl bg-surface-2 p-3">
-            <p className="font-semibold">
-              {d} min · {SESSION_PLANS[d].label}
-            </p>
-            <p className="text-muted">{SESSION_PLANS[d].sections.length} sections</p>
-          </div>
+          <li key={d}>
+            <span className="font-semibold text-text">{d} min</span> {SESSION_PLANS[d].label}, {SESSION_PLANS[d].sections.length} sections
+          </li>
         ))}
-      </section>
+      </ul>
 
-      <ul className="flex flex-col gap-3">
+      <ul className="card divide-y divide-border p-0">
         {scenarios.map((s) => (
-          <li key={s.slug} className="card" data-testid="scenario">
-            <p className="text-xs font-semibold tracking-wide text-muted uppercase">{LEVEL[s.level]}</p>
-            <h2 className="mt-1 text-lg font-semibold">{s.title}</h2>
-            <p className="mt-1 text-sm text-muted">{s.brief}</p>
+          <li key={s.slug} className="p-4" data-testid="scenario">
+            <h2 className="text-lg font-semibold text-balance">{s.title}</h2>
+            <p className="mt-1 text-sm text-muted">
+              {LEVEL[s.level]}. {s.brief}
+            </p>
             <form action={startSessionAction} className="mt-3 flex flex-wrap gap-2">
               <input type="hidden" name="scenario" value={s.slug} />
               {DURATIONS.map((d) => (
@@ -49,7 +47,7 @@ export default async function StudioPage() {
       </ul>
 
       <section className="mt-8" data-testid="studio-history">
-        <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">Your sessions</h2>
+        <h2 className="mb-2 text-base font-semibold">Your sessions</h2>
         {history.length === 0 ? (
           <p className="text-sm text-muted">No sessions yet.</p>
         ) : (

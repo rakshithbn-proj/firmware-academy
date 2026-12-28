@@ -43,7 +43,7 @@ export default async function DashboardPage() {
       ) : (
         !today && (
           <Link href="/plan" className="card flex items-center gap-3" data-testid="today-start-plan">
-            <Icon name="target" className="size-5 shrink-0 text-accent" />
+            <Icon name="target" className="size-5 shrink-0 text-muted" />
             <span className="min-w-0 flex-1 text-sm">
               <span className="block font-semibold">Get a daily list</span>
               <span className="block text-muted">Start the 90-day interview plan to see what to do today within your time budget.</span>
@@ -85,7 +85,7 @@ export default async function DashboardPage() {
       </Link>
 
       {(weak.length > 0 || revision.length > 0) && (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className={`grid gap-4 ${weak.length > 0 && revision.length > 0 ? "lg:grid-cols-2" : ""}`}>
           {weak.length > 0 && <WeakTopicsCard items={weak} />}
           {revision.length > 0 && <RevisionCard items={revision} />}
         </div>
@@ -108,7 +108,7 @@ export default async function DashboardPage() {
           <h2 className="font-semibold">This week</h2>
           <span className="text-muted">{activity.todayXp} XP today</span>
         </div>
-        <div className="flex h-20 items-end gap-2" aria-label="XP per day, last 7 days">
+        <div className="flex h-20 items-end gap-2" role="img" aria-label={`XP per day, last 7 days: ${activity.week.map((d) => d.xp).join(", ")}`}>
           {activity.week.map((d) => (
             <div key={d.day} className="flex flex-1 flex-col items-center gap-1">
               <div

@@ -19,7 +19,7 @@ export function OfflineLibrary({ emptyText }: { emptyText: string }) {
     <div className="flex w-full flex-col gap-4 text-left" data-testid="offline-library">
       {tracks.map((t) => (
         <section key={t.slug}>
-          <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">{t.title}</h2>
+          <h2 className="mb-2 text-base font-semibold">{t.title}</h2>
           <ul className="card divide-y divide-border p-0">
             {t.pages.map((p) => (
               <li key={p.url}>

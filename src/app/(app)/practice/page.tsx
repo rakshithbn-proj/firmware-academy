@@ -13,8 +13,7 @@ export const metadata: Metadata = { title: "Practice" };
 
 export default async function PracticePage() {
   const [due, stats, ex] = await Promise.all([dueCount(), lessonStats(), exerciseSummary()]);
-  const tiles = [
-    { href: "/review", icon: "cards", title: "Review cards", body: due ? `${due} due now` : "Nothing due", testId: "practice-review" },
+  const links = [
     { href: "/exercises", icon: "code", title: "Coding exercises", body: `${ex.solved}/${ex.total} solved`, testId: "practice-exercises" },
     { href: "/studio", icon: "clock", title: "Design Studio", body: "5 · 15 · 45 · 60 min sessions", testId: "practice-studio" },
     { href: "/plan", icon: "flame", title: "90-day plan", body: "Your week's lessons, drills and loops", testId: "practice-plan" },
@@ -23,17 +22,23 @@ export default async function PracticePage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Practice" />
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {tiles.map((t) => (
+      <Link href="/review" className="card flex items-center justify-between gap-3" data-testid="practice-review">
+        <span>
+          <span className="block text-lg font-semibold">{due ? `${due} card${due === 1 ? "" : "s"} due` : "No cards due"}</span>
+          <span className="block text-sm text-muted">Review cards</span>
+        </span>
+        <span className={due ? "btn-primary" : "btn-secondary"}>{due ? "Start review" : "Open"}</span>
+      </Link>
+      <ul className="card divide-y divide-border p-0">
+        {links.map((t) => (
           <li key={t.href}>
-            <Link href={t.href} className="card flex h-full items-center gap-3 sm:flex-col sm:items-start" data-testid={t.testId}>
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
-                <Icon name={t.icon} className="size-5" />
-              </span>
-              <span>
+            <Link href={t.href} className="flex items-center gap-3 px-4 py-3" data-testid={t.testId}>
+              <Icon name={t.icon} className="size-5 shrink-0 text-muted" />
+              <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{t.title}</span>
                 <span className="block text-sm text-muted">{t.body}</span>
               </span>
+              <Icon name="arrowRight" className="size-4 shrink-0 text-muted" />
             </Link>
           </li>
         ))}

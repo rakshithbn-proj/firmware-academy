@@ -40,7 +40,7 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
       <div className="flex flex-col gap-6">
         {track.modules.map((m, mi) => (
           <section key={m.id}>
-            <h2 className="text-xs font-semibold tracking-wide text-muted uppercase">
+            <h2 className="text-base font-semibold">
               Module {mi + 1} · {m.title}
             </h2>
             <p className="mt-0.5 mb-2 text-sm text-muted">{m.summary}</p>
@@ -66,7 +66,7 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
                         )}
                         {!l.hasContent && (
                           <span className="inline-flex items-center gap-0.5">
-                            <Icon name="sparkles" className="size-3" /> {aiOn ? "Planned · AI can write it" : "Planned · outline only"}
+                            {aiOn ? "Planned · AI can write it" : "Planned · outline only"}
                           </span>
                         )}
                       </p>

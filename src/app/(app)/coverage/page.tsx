@@ -62,14 +62,14 @@ export default async function CoveragePage() {
             <div className="border-t border-border px-4 py-3">
               {t.modules.map((m) => (
                 <div key={m.slug} className="mb-3 last:mb-0">
-                  <p className="mb-1 flex items-center gap-2 text-xs font-semibold tracking-wide text-muted uppercase">
+                  <p className="mb-1 flex items-center gap-2 text-sm font-semibold">
                     <span className="flex-1">{m.title}</span>
                     <Pill status={m.status} />
                   </p>
                   <ul className="flex flex-col">
                     {m.lessons.map((l) => (
                       <li key={l.slug}>
-                        <Link href={`/lessons/${l.slug}`} className="flex min-h-10 items-center gap-2 text-sm">
+                        <Link href={`/lessons/${l.slug}`} className="flex min-h-11 items-center gap-2 text-sm">
                           <span className="min-w-0 flex-1">{l.title}</span>
                           {l.exercises > 0 && <span className="text-[11px] text-muted">{l.exercises} ex</span>}
                           {aiWritten.has(l.slug) && <span className="text-[11px] text-muted">AI-written</span>}

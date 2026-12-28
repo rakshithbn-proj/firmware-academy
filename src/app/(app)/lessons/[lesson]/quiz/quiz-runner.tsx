@@ -177,7 +177,7 @@ export function QuizRunner({
         </p>
         <Markdown className="font-semibold">{q.question}</Markdown>
       </div>
-      <ul className="flex flex-col gap-2" role="radiogroup" aria-label="Answer choices">
+      <div key={qi} className="flex flex-col gap-2" role="radiogroup" aria-label="Answer choices">
         {choiceOrder[qi].map((ci, di) => {
           const choice = q.choices[ci];
           const isChosen = chosen === ci;
@@ -187,24 +187,19 @@ export function QuizRunner({
           else if (revealed && isChosen) style = "border-danger bg-danger/10";
           else if (isChosen) style = "border-accent bg-accent-soft";
           return (
-            <li key={ci}>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={isChosen}
-                disabled={revealed}
-                onClick={() => setChoice(ci)}
-                data-choice={ci}
-                className={`flex min-h-12 w-full items-start gap-3 rounded-xl border p-3 text-left text-sm ${style}`}
-              >
-                <span className="mt-0.5 font-mono text-xs text-muted">{String.fromCharCode(65 + di)}</span>
-                <Markdown className="min-w-0 flex-1 text-sm">{choice}</Markdown>
-                {revealed && isAnswer && <Icon name="check" className="size-4 shrink-0 text-accent" />}
-              </button>
-            </li>
+            <label
+              key={ci}
+              data-choice={ci}
+              className={`choice relative flex min-h-12 items-start gap-3 rounded-xl border p-3 text-sm ${revealed ? "" : "cursor-pointer"} ${style}`}
+            >
+              <input type="radio" className="sr-only" name="choice" checked={isChosen} disabled={revealed} onChange={() => setChoice(ci)} />
+              <span className="mt-0.5 font-mono text-xs text-muted">{String.fromCharCode(65 + di)}</span>
+              <Markdown className="min-w-0 flex-1 text-sm">{choice}</Markdown>
+              {revealed && isAnswer && <Icon name="check" className="size-4 shrink-0 text-accent" />}
+            </label>
           );
         })}
-      </ul>
+      </div>
       {!revealed && (
         <div className="flex flex-col gap-2" data-testid="confidence">
           <p className="text-xs text-muted">How sure are you? Confident wrong answers count against your readiness score.</p>

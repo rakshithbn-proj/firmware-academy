@@ -22,7 +22,7 @@ export function DebugForm({ aiEnabled, mock }: { aiEnabled: boolean; mock: boole
             <button
               key={id}
               type="button"
-              className="btn-ghost min-h-9 py-1 text-sm"
+              className="btn-ghost text-sm"
               data-testid={`sample-${id}`}
               onClick={() => setText(CRASH_SAMPLES[id].text)}
             >

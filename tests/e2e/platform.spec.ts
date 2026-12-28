@@ -139,3 +139,32 @@ test("hints and the reference solution are revealed on request", async ({ page }
   await page.getByTestId("reveal-solution").click();
   await expect(page.getByTestId("solution")).toContainText("0x07u");
 });
+
+test("a note is deleted only after a confirmation, and any section can be bookmarked while reading", async ({ page }) => {
+  await page.goto("/lessons/dma");
+  await page.getByLabel("New note").fill("Delete me");
+  await page.getByTestId("save-note").click();
+  await expect(page.getByTestId("note")).toHaveCount(1);
+  page.once("dialog", (d) => d.dismiss());
+  await page.getByTestId("note").getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByTestId("note")).toHaveCount(1);
+  page.once("dialog", (d) => d.accept());
+  await page.getByTestId("note").getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByTestId("note")).toHaveCount(0);
+
+  await page.getByRole("heading", { name: "When things go wrong" }).evaluate((h) => h.scrollIntoView());
+  await expect(page.getByTestId("bookmark-section")).toBeInViewport();
+  // Wait for the position to be saved: the refresh after bookmarking then carries it, and must not restore it again.
+  await (await page.waitForRequest((r) => r.url().endsWith("/api/reading") && r.method() === "POST")).response();
+  await page.getByTestId("bookmark-section").click();
+  await expect(page.getByText("Saved “When things go wrong”")).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(page.getByTestId("resumed")).toHaveCount(0);
+});
+
+test("Practice stays the active tab on the plan and interview pages", async ({ page }) => {
+  for (const path of ["/plan", "/interview"]) {
+    await page.goto(path);
+    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Practice" })).toHaveAttribute("aria-current", "page");
+  }
+});

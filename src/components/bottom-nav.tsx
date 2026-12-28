@@ -19,14 +19,14 @@ const PRIMARY: Item[] = [
     href: "/practice",
     label: "Practice",
     icon: "target",
-    match: (p) => ["/practice", "/review", "/exercises", "/studio"].some((x) => p.startsWith(x)),
+    match: (p) => ["/practice", "/review", "/exercises", "/studio", "/plan", "/interview"].some((x) => p.startsWith(x)),
   },
   { href: "/tutor", label: "Tutor", icon: "chat", match: (p) => p.startsWith("/tutor") },
   {
     href: "/more",
     label: "More",
     icon: "layers",
-    match: (p) => ["/more", "/library", "/explore", "/settings", "/downloads"].some((x) => p.startsWith(x)),
+    match: (p) => ["/more", "/library", "/explore", "/settings", "/downloads", "/debug"].some((x) => p.startsWith(x)),
   },
 ];
 
@@ -34,10 +34,14 @@ const DESKTOP: Item[] = [
   PRIMARY[0],
   PRIMARY[1],
   { href: "/search", label: "Search", icon: "search", match: (p) => p.startsWith("/search") },
+  { href: "/practice", label: "Practice", icon: "target", match: (p) => p === "/practice" },
+  { href: "/plan", label: "90-day plan", icon: "flame", match: (p) => p.startsWith("/plan") },
+  { href: "/interview", label: "Interview readiness", icon: "briefcase", match: (p) => p.startsWith("/interview") },
   { href: "/review", label: "Review cards", icon: "cards", match: (p) => p.startsWith("/review") },
   { href: "/exercises", label: "Coding exercises", icon: "code", match: (p) => p.startsWith("/exercises") },
   { href: "/studio", label: "Design Studio", icon: "clock", match: (p) => p.startsWith("/studio") },
   PRIMARY[3],
+  { href: "/debug", label: "Debugging assistant", icon: "bug", match: (p) => p.startsWith("/debug") },
   { href: "/library", label: "Notes & history", icon: "note", match: (p) => p.startsWith("/library") },
   { href: "/explore", label: "Source explorer", icon: "github", match: (p) => p.startsWith("/explore") },
   { href: "/downloads", label: "Offline", icon: "download", match: (p) => p.startsWith("/downloads") },
@@ -88,7 +92,7 @@ export function BottomNav({ dueCount = 0 }: { dueCount?: number }) {
       </nav>
       <nav
         aria-label="Sidebar"
-        className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-border bg-surface px-3 py-5 lg:flex"
+        className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col overflow-y-auto border-r border-border bg-surface px-3 py-5 lg:flex"
       >
         <p className="mb-4 px-3 text-sm font-bold">Firmware Academy</p>
         <ul className="flex flex-col gap-0.5">
@@ -99,7 +103,7 @@ export function BottomNav({ dueCount = 0 }: { dueCount?: number }) {
                 <Link
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm ${
+                  className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm ${
                     active ? "bg-accent-soft font-semibold text-accent" : "text-muted hover:bg-surface-2 hover:text-text"
                   }`}
                 >

@@ -25,13 +25,13 @@ export default async function ExplorePage() {
 
       {saved.length > 0 && (
         <>
-          <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">Your repositories</h2>
+          <h2 className="mb-2 text-base font-semibold">Your repositories</h2>
           <ul className="mb-8 flex flex-col gap-3" data-testid="saved-repos">
             {saved.map((r) => (
               <li key={r.id} className="card flex flex-col gap-1" data-testid="saved-repo">
                 <Link
                   href={`/explore/${r.owner}/${r.repo}?${new URLSearchParams({ sha: r.sha, ref: r.ref })}`}
-                  className="flex items-center gap-2 font-semibold"
+                  className="flex min-h-11 items-center gap-2 font-semibold wrap-anywhere"
                 >
                   <Icon name="github" className="size-4" />
                   {r.owner}/{r.repo}
@@ -55,11 +55,11 @@ export default async function ExplorePage() {
         </>
       )}
 
-      <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">Recommended code bases</h2>
+      <h2 className="mb-2 text-base font-semibold">Recommended code bases</h2>
       <ul className="mb-8 flex flex-col gap-3">
         {curatedRepos.map((r) => (
           <li key={`${r.owner}/${r.repo}`} className="card" data-testid="curated-repo">
-            <Link href={`/explore/${r.owner}/${r.repo}`} className="flex items-center gap-2 font-semibold">
+            <Link href={`/explore/${r.owner}/${r.repo}`} className="flex min-h-11 items-center gap-2 font-semibold wrap-anywhere">
               <Icon name="github" className="size-4" />
               {r.owner}/{r.repo}
             </Link>
@@ -67,7 +67,7 @@ export default async function ExplorePage() {
             <ul className="mt-2 flex flex-wrap gap-2">
               {r.start.map((s) => (
                 <li key={s.path}>
-                  <Link href={`/explore/${r.owner}/${r.repo}?path=${encodeURIComponent(s.path)}`} className="chip">
+                  <Link href={`/explore/${r.owner}/${r.repo}?path=${encodeURIComponent(s.path)}`} className="chip min-h-11 px-4">
                     {s.label}
                   </Link>
                 </li>
@@ -77,7 +77,7 @@ export default async function ExplorePage() {
         ))}
       </ul>
 
-      <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">Your source lessons</h2>
+      <h2 className="mb-2 text-base font-semibold">Your source lessons</h2>
       {lessons.length === 0 ? (
         <p className="text-sm text-muted">None yet. Open a file, select lines and create one.</p>
       ) : (

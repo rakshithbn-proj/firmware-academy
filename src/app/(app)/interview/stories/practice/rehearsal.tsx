@@ -81,7 +81,7 @@ export function Rehearsal({ question, stories }: { question: { id: string; text:
                 <dl className="text-sm">
                   {PARTS.filter((p) => story.parts[p.id].trim()).map((p) => (
                     <div key={p.id} className="mb-3">
-                      <dt className="text-xs font-semibold tracking-wide text-muted uppercase">{p.title}</dt>
+                      <dt className="text-sm font-semibold">{p.title}</dt>
                       <dd className="whitespace-pre-wrap">{story.parts[p.id]}</dd>
                     </div>
                   ))}

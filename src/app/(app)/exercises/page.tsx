@@ -11,7 +11,7 @@ export default async function ExercisesPage() {
   const solved = rows.filter((r) => r.solved).length;
   const groups = new Map<string, typeof rows>();
   for (const r of rows) {
-    const key = r.lessonTitle ?? "General";
+    const key = r.trackTitle ?? "General";
     groups.set(key, [...(groups.get(key) ?? []), r]);
   }
   return (
@@ -29,11 +29,10 @@ export default async function ExercisesPage() {
       )}
       <p className="mb-4 hidden text-sm text-muted lg:block">Tip: Tab indents in the editor; Ctrl/⌘+Enter runs the tests.</p>
       <div className="flex flex-col gap-5">
-        {[...groups.entries()].map(([lesson, items]) => (
-          <section key={lesson}>
-            <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">
-              {items[0].trackTitle ? `${items[0].trackTitle} · ` : ""}
-              {lesson}
+        {[...groups.entries()].map(([track, items]) => (
+          <section key={track}>
+            <h2 className="mb-2 text-base font-semibold">
+              {track}
             </h2>
             <ul className="card divide-y divide-border p-0">
               {items.map((e) => (
@@ -47,6 +46,7 @@ export default async function ExercisesPage() {
                     <span className="min-w-0 flex-1">
                       <span className="block font-medium">{e.title}</span>
                       <span className="block text-xs text-muted">
+                        {e.lessonTitle ? `${e.lessonTitle} · ` : ""}
                         {e.language === "cpp" ? "C++ · " : ""}
                         {e.difficulty === "stretch" ? "Stretch" : "Core"}
                         {e.attempts ? ` · ${e.attempts} run${e.attempts === 1 ? "" : "s"}` : ""}

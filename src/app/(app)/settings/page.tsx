@@ -56,7 +56,7 @@ export default async function SettingsPage() {
 
       <section className="card" data-testid="study-profile">
         <h2 className="mb-1 flex items-center gap-2 font-semibold">
-          <Icon name="target" className="size-5 text-accent" /> Study profile
+          <Icon name="target" className="size-5 text-muted" /> Study profile
         </h2>
         <p className="mb-3 text-sm text-muted" data-testid="study-profile-summary">
           {role
@@ -93,7 +93,7 @@ export default async function SettingsPage() {
 
       <section className="card">
         <h2 className="mb-3 flex items-center gap-2 font-semibold">
-          <Icon name="sparkles" className="size-5 text-accent" /> AI usage this month
+          AI usage this month
         </h2>
         <AiStatusBanner mode={mode} />
         <div className="mb-2 flex items-baseline justify-between">
@@ -163,7 +163,7 @@ export default async function SettingsPage() {
 
       <section className="card" data-testid="export-data">
         <h2 className="mb-1 flex items-center gap-2 font-semibold">
-          <Icon name="download" className="size-5 text-accent" /> Download my data
+          <Icon name="download" className="size-5 text-muted" /> Download my data
         </h2>
         <p className="mb-3 text-sm text-muted">
           One JSON file with your progress, notes, flashcards, chats, code, interview practice and plans. It is a copy to keep, not a
