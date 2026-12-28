@@ -31,19 +31,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <header className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-muted">Firmware Academy</p>
-          <h1 className="text-2xl font-bold">Keep building</h1>
-        </div>
-        <div
-          className="flex items-center gap-1 rounded-full bg-surface px-3 py-1.5 text-sm font-semibold shadow-sm ring-1 ring-border"
-          title="Day streak"
-        >
-          <Icon name="flame" className={`size-5 ${activity.streak > 0 ? "text-orange-500" : "text-muted"}`} />
-          <span data-testid="streak">{activity.streak}</span>
-        </div>
-      </header>
+      <h1 className="text-2xl font-bold">Firmware Academy</h1>
 
       {today && today.day <= PLAN_DAYS ? (
         <TodayCard today={today}>
@@ -68,12 +56,10 @@ export default async function DashboardPage() {
       {next ? (
         <Link
           href={`/lessons/${next.slug}`}
-          className="card block bg-gradient-to-br from-accent-soft to-surface transition-transform active:scale-[0.99]"
+          className="card block transition-transform active:scale-[0.99]"
         >
-          <p className="text-xs font-semibold tracking-wide text-accent uppercase">
-            {next.status === "in_progress" ? "Continue" : "Up next"}
-          </p>
-          <p className="mt-1 text-lg font-bold">{next.title}</p>
+          <p className="text-sm text-muted">{next.status === "in_progress" ? "Continue" : "Up next"}</p>
+          <p className="mt-1 text-xl leading-snug font-bold">{next.title}</p>
           <p className="mt-0.5 text-sm text-muted">
             {next.trackTitle} · {next.moduleTitle}
           </p>
@@ -83,33 +69,20 @@ export default async function DashboardPage() {
           </span>
         </Link>
       ) : (
-        <div className="card text-center">
-          <p className="text-lg font-bold">Curriculum complete 🎉</p>
-          <p className="text-sm text-muted">Keep reviewing cards and asking the tutor.</p>
+        <div className="card">
+          <p className="text-lg font-bold">All {progress.total} lessons completed</p>
+          <p className="text-sm text-muted">Due cards and lessons due for revision still show up here.</p>
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
-        <Link href="/review" className="card block" data-testid="dashboard-review">
-          <div className="flex items-center gap-2 text-muted">
-            <Icon name="cards" className="size-5" />
-            <span className="text-sm">Due cards</span>
-          </div>
-          <p className="mt-1 text-3xl font-bold" data-testid="due-count">
-            {due}
-          </p>
-        </Link>
-        <div className="card">
-          <div className="flex items-center gap-2 text-muted">
-            <Icon name="book" className="size-5" />
-            <span className="text-sm">Lessons</span>
-          </div>
-          <p className="mt-1 text-3xl font-bold">
-            {progress.completed}
-            <span className="text-base font-medium text-muted">/{progress.total}</span>
-          </p>
-        </div>
-      </div>
+      <Link href="/review" className="card flex min-h-14 items-center gap-3" data-testid="dashboard-review">
+        <Icon name="cards" className="size-5 shrink-0 text-muted" />
+        <span className="flex-1 font-semibold">Due cards</span>
+        <span className="font-semibold tabular-nums" data-testid="due-count">
+          {due}
+        </span>
+        <Icon name="arrowRight" className="size-4 text-muted" />
+      </Link>
 
       {(weak.length > 0 || revision.length > 0) && (
         <div className="grid gap-4 lg:grid-cols-2">
@@ -118,20 +91,22 @@ export default async function DashboardPage() {
         </div>
       )}
 
-      <div className="card">
-        <div className="mb-2 flex items-center justify-between text-sm">
-          <span className="font-semibold">Overall progress</span>
-          <span className="text-muted">{progress.total ? Math.round((progress.completed / progress.total) * 100) : 0}%</span>
+      {next && (
+        <div className="card">
+          <div className="mb-2 flex items-center justify-between text-sm">
+            <h2 className="font-semibold">Lessons completed</h2>
+            <span className="text-muted tabular-nums">
+              {progress.completed} of {progress.total}
+            </span>
+          </div>
+          <ProgressBar value={progress.completed} max={progress.total} label="Lessons completed" />
         </div>
-        <ProgressBar value={progress.completed} max={progress.total} label="Overall progress" />
-      </div>
+      )}
 
       <div className="card">
-        <div className="mb-3 flex items-center justify-between text-sm">
-          <span className="font-semibold">This week</span>
-          <span className="text-muted">
-            {activity.todayXp} XP today · best streak {activity.longest}
-          </span>
+        <div className="mb-3 flex items-baseline justify-between gap-3 text-sm">
+          <h2 className="font-semibold">This week</h2>
+          <span className="text-muted">{activity.todayXp} XP today</span>
         </div>
         <div className="flex h-20 items-end gap-2" aria-label="XP per day, last 7 days">
           {activity.week.map((d) => (
@@ -147,13 +122,13 @@ export default async function DashboardPage() {
             </div>
           ))}
         </div>
+        <p className="mt-3 text-sm text-muted">
+          Day streak: <span data-testid="streak">{activity.streak}</span>, best {activity.longest}
+        </p>
       </div>
 
       <Link href="/settings" className="card flex items-center justify-between text-sm">
-        <span className="flex items-center gap-2">
-          <Icon name="sparkles" className="size-5 text-accent" />
-          AI spend this month
-        </span>
+        <span>AI spend this month</span>
         <span className="font-semibold">
           {mode !== "live" ? (
             <span className="chip">{mode === "mock" ? "mock mode" : "AI off"}</span>

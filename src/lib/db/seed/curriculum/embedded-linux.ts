@@ -3,7 +3,7 @@ import type { SeedTrack } from "./types";
 export const embeddedLinux: SeedTrack = {
   slug: "embedded-linux",
   title: "Advanced Embedded Linux and Device Drivers",
-  description: "Eight modules from boot and board support to kernel drivers, concurrency, DMA, PCIe, debugging and real-time Linux.",
+  description: "Boot and board support, kernel drivers, concurrency, DMA, PCIe, debugging, real-time Linux and kernel core internals.",
   icon: "terminal",
   modules: [
     {
