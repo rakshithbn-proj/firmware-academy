@@ -49,6 +49,7 @@ async function fill() {
   await d.insert(s.sourceFiles).values({ ...pinned, path: "a.c", content: "LEAK-file", size: 9 });
   await d.insert(s.aiUsage).values({ feature: "LEAK-usage", model: "LEAK-model" });
   await d.insert(s.loginAttempts).values({ ip: "LEAK-ip", success: true });
+  await d.insert(s.ownerCredential).values({ id: 1, passwordHash: "LEAK-password", recoveryHash: "LEAK-recovery", envHash: "LEAK-env" });
   await d.insert(s.clientMutations).values({ id: "LEAK-mutation", kind: "note", occurredAt: new Date() });
   return { lesson, exercise, quiz, story, simulation };
 }

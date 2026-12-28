@@ -48,11 +48,13 @@ async function horizontalOverflow(page: Page) {
   return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 }
 
-test("the sign-in page fits and has no serious accessibility violations", async ({ page }) => {
-  await page.goto("/login");
-  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
-  expect(await seriousViolations(page)).toEqual([]);
-});
+for (const path of ["/login", "/login?reset=1"]) {
+  test(`${path} fits and has no serious accessibility violations`, async ({ page }) => {
+    await page.goto(path);
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+}
 
 test.describe("signed in", () => {
   test.beforeEach(async ({ page }) => login(page));

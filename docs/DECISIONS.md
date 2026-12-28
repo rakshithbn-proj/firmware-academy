@@ -593,3 +593,14 @@ Code shown in the source explorer and quoted in source lessons now carries attri
 - **Protection is unchanged:** preflight, database backup, health check and automatic rollback. A rollback doesn't undo migrations;
   that needs the backup.
 - **Risk:** whoever can push to `main` can now change production without another step, and `main` is not a protected branch (PW-05).
+
+## ADR-056 — Password reset with a recovery code
+- **Why not email:** the app has no mail service, and one user doesn't justify adding one. Settings creates a 128-bit recovery code,
+  shown once; the sign-in page exchanges it for a new password. Creating a code needs the current password, so a stolen session can't
+  take over the account.
+- **Storage:** only scrypt hashes, in the one-row table `owner_credential`. The app can't write `app.env`, so a password set by a reset
+  lives there and replaces `APP_PASSWORD_HASH`.
+- **`app.env` stays the emergency route.** The row remembers which `APP_PASSWORD_HASH` it replaced and is ignored once that value changes.
+- **A reset uses up the code and signs out every device.** Attempts are rate-limited per IP, separately from sign-in, so failed password
+  guesses don't block the reset.
+- **Left out:** a separate "change password" form; a reset with the code does the same job.

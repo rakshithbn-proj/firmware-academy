@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { login, type LoginState } from "./actions";
 
@@ -28,6 +29,9 @@ export function LoginForm({ next }: { next?: string }) {
       <button type="submit" className="btn-primary mt-2" disabled={pending}>
         {pending ? "Signing in…" : "Sign in"}
       </button>
+      <Link href="/login?reset=1" className="inline-flex min-h-11 items-center justify-center text-sm text-accent">
+        Forgot password?
+      </Link>
     </form>
   );
 }

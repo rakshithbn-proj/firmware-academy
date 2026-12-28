@@ -51,6 +51,7 @@ ai_usage          (every Anthropic call: feature, model, tokens, cost)
 activity_day      (per-day XP / counts → streaks & chart)
 login_attempt     (rate limiting)
 auth_session      (server-side sessions: sign-out and "sign out other devices" revoke them, ADR-031)
+owner_credential  (one row: password set by a reset, recovery code hash, ADR-056)
 ```
 
 - **Curriculum** (`track`, `module`, `lesson`) is seeded from `src/lib/db/seed/curriculum.ts`
@@ -84,6 +85,9 @@ auth_session      (server-side sessions: sign-out and "sign out other devices" r
   sign out all others.
 - Brute-force protection: >5 failed attempts per IP in 15 min → login refused for that window
   (`login_attempt` table). Constant-time compare; generic error message.
+- Password reset (ADR-056): Settings creates a one-time recovery code (needs the current password); `/login?reset=1`
+  exchanges it for a new password, stored as a hash in `owner_credential`, and signs out every device. Changing
+  `APP_PASSWORD_HASH` overrides that row.
 - Rotating `SESSION_SECRET` invalidates all sessions.
 
 ## 5. AI subsystem

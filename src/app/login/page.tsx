@@ -4,11 +4,12 @@ import { Icon } from "@/components/icons";
 import { hasValidSession } from "@/lib/auth/session";
 import { safeNext } from "@/lib/auth/redirect";
 import { LoginForm } from "./login-form";
+import { ResetForm } from "./reset-form";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const { next } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; reset?: string }> }) {
+  const { next, reset } = await searchParams;
   if (await hasValidSession()) redirect(safeNext(typeof next === "string" ? next : undefined));
   return (
     <main className="pt-safe flex min-h-dvh items-center justify-center px-5">
@@ -21,7 +22,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <p className="text-sm text-muted">Private learning space</p>
         </div>
         <div className="card">
-          <LoginForm next={typeof next === "string" ? next : undefined} />
+          {reset ? <ResetForm /> : <LoginForm next={typeof next === "string" ? next : undefined} />}
         </div>
       </div>
     </main>

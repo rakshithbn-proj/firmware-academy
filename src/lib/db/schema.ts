@@ -255,6 +255,17 @@ export const authSessions = pgTable(
 );
 
 /**
+ * One row (id 1) once a recovery code exists. `passwordHash` replaces APP_PASSWORD_HASH after a reset. The row
+ * counts only while `envHash` equals the current APP_PASSWORD_HASH (ADR-056).
+ */
+export const ownerCredential = pgTable("owner_credential", {
+  id: integer("id").primaryKey(),
+  passwordHash: text("password_hash"),
+  recoveryHash: text("recovery_hash"),
+  envHash: text("env_hash").notNull(),
+});
+
+/**
  * Changes made offline are replayed from the device's outbox with a client-generated id. Recording the
  * id in the same transaction as the change makes a replay after a lost response a no-op (ADR-033).
  */
