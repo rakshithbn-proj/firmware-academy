@@ -653,6 +653,12 @@ check now waits up to 2 minutes.
 - Settings creates a one-time recovery code; "Forgot password?" on the sign-in page uses it to set a new password (ADR-056,
   migration `0017`).
 
+### 2026-12-28 — Plainer Home screen and two wrong counts
+- Home: removed the "Keep building" headline, the gradient card, the streak pill and the second copy of lesson progress. Streak and best streak
+  are now in "This week". No data was removed except the progress percentage, which is now shown as "x of y".
+- Learn counts its tracks instead of saying "Seven" (there are ten). The Embedded Linux description no longer says "Eight modules" (there are nine).
+- Practice lost its slogan subtitle.
+
 ## Next up (backlog)
 
 - A QEMU-based kernel-module lab in the runner (the biggest practical-experience gap).

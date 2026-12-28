@@ -22,7 +22,7 @@ export default async function PracticePage() {
   ];
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title="Practice" subtitle="Recall, code and design — the work that makes it stick." />
+      <PageHeader title="Practice" />
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {tiles.map((t) => (
           <li key={t.href}>

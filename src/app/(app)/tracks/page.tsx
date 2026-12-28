@@ -12,7 +12,7 @@ export default async function TracksPage() {
     <>
       <PageHeader
         title="Learn"
-        subtitle="Seven tracks, from embedded C to senior interviews."
+        subtitle={`${tracks.length} tracks, from embedded C to senior interviews`}
         action={
           <div className="flex shrink-0 gap-1">
             <Link href="/search" className="btn-ghost text-sm" aria-label="Search lessons" data-testid="search-link">
