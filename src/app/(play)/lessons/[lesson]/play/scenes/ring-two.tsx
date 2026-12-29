@@ -58,8 +58,6 @@ export function TwoHandlers() {
         ))}
       </div>
 
-      <Slots ring={end?.ring ?? usedRing} />
-
       <div role="status" className="min-h-32" data-testid="two-result">
         {end ? (
           <>
@@ -76,6 +74,8 @@ export function TwoHandlers() {
           </p>
         )}
       </div>
+      {/* Below the result: the explanation has to stay in view on a phone. */}
+      <Slots ring={end?.ring ?? usedRing} />
       <button
         type="button"
         className="btn-secondary self-start"

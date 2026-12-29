@@ -129,7 +129,7 @@ export const barriers: PlayLesson = {
           why: "On Arm, an `if` doesn't put two **reads** in order. The core may load `copied` before it knows the answer to the `if`.",
         },
         {
-          md: "Only change the check: `if (READ_ONCE(job->status) == 1)`",
+          md: "Only put `READ_ONCE()` around `job->status`",
           verdict: "No promise",
           right: false,
           why: "`READ_ONCE()` makes the compiler read `status` exactly once. It promises nothing about `copied`. In a normal Arm build both are still plain reads, and the second may run early.",
