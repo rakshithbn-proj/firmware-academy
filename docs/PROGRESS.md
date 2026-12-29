@@ -679,6 +679,11 @@ check now waits up to 2 minutes.
   until the pointer is copied to a plain one.
 - Added the `animaxxing` and `gsap-nextjs` skills (ADR-059).
 
+### 2026-12-29 — Interactive lessons for week 2
+- All five week 2 lessons can now be played: "The flag that arrived first" (one message), "Four slots, no lock" (one ring), "The doorbell that
+  rang too early" (one GPU job), "The urgent task that had to wait" (three tasks) and "The bug that hid when you looked" (one buffer pool).
+  Outlines and checked facts: `docs/superpowers/specs/2026-12-29-week-2-lesson-scripts.md`. No change to the player itself.
+
 ## Next up (backlog)
 
 - A QEMU-based kernel-module lab in the runner (the biggest practical-experience gap).
