@@ -669,6 +669,13 @@ check now waits up to 2 minutes.
 ### 2026-12-28 — More website design skills
 - Added `design-taste-frontend` (Taste Skill), `impeccable`, `react-bits` and eight `gsap-*` skills (ADR-057). No app changes and no new dependencies.
 
+### 2026-12-29 — Interactive lesson scripts, player design and two animation skills
+- Scripts for the four week 1 lessons, set in GPU firmware and Linux drivers: `docs/superpowers/specs/2026-12-29-week-1-lesson-scripts.md`.
+- Lesson player with lesson 1, "The address that jumped" (ADR-060), opened from the plan, Today and the lesson page. Lessons 2–4 follow after
+  the owner has tried the first one. After the first trial: one example (our image) runs through the whole lesson,
+  films wait for Next, key terms are green and numbers are in hex.
+- Added the `animaxxing` and `gsap-nextjs` skills (ADR-059).
+
 ## Next up (backlog)
 
 - A QEMU-based kernel-module lab in the runner (the biggest practical-experience gap).

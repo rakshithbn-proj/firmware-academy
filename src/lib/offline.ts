@@ -2,6 +2,8 @@
 // the Cache API; the service worker serves any cached copy when the network is unavailable.
 // No server-only imports: used by client components.
 
+import { getPlayLesson } from "./play";
+
 export const DOWNLOAD_CACHE = "fa-downloads-v1";
 export const STATIC_CACHE = "fa-static-v1";
 export const INDEX_KEY = "fa-downloads";
@@ -97,12 +99,18 @@ export async function clearOfflineData() {
   }
 }
 
-/** The pages worth saving for a track: its overview plus every written lesson. */
+/** The pages worth saving for a track: its overview plus every written lesson, with its player if it has one. */
 export function trackOfflinePages(
   track: { slug: string; title: string },
   lessons: { slug: string; title: string; hasContent: boolean }[],
 ): DownloadedPage[] {
   const written = lessons.filter((l) => l.hasContent);
   if (!written.length) return [];
-  return [{ url: `/tracks/${track.slug}`, title: `${track.title} — overview` }, ...written.map((l) => ({ url: `/lessons/${l.slug}`, title: l.title }))];
+  return [
+    { url: `/tracks/${track.slug}`, title: `${track.title} — overview` },
+    ...written.flatMap((l) => [
+      { url: `/lessons/${l.slug}`, title: l.title },
+      ...(getPlayLesson(l.slug) ? [{ url: `/lessons/${l.slug}/play`, title: `${l.title} (play)` }] : []),
+    ]),
+  ];
 }

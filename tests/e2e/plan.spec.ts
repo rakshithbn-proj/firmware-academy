@@ -28,6 +28,8 @@ test("the daily plan fits the time budget on /plan and the dashboard (PW-14)", a
   await expect(page.getByTestId("today-minutes")).toContainText("of 45 min");
   // Every week-1 item takes 20-30 min and cards take at most 15, so the first undone item fits.
   await expect(today.getByTestId("today-item").first()).toBeVisible();
+  // A lesson with a script opens in the player (ADR-060).
+  await expect(today.getByRole("link", { name: /Integer Promotion/ })).toHaveAttribute("href", "/lessons/integer-types-and-promotion/play");
   await expect(page.getByTestId("budget-45")).toHaveAttribute("aria-pressed", "true");
 
   // 15 minutes: no week-1 item fits, and the card says what is next instead of overrunning.

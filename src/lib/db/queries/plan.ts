@@ -5,6 +5,7 @@ import { drills, getDrill } from "@/lib/learning/drill-bank";
 import { getScenario } from "@/lib/learning/design-scenarios";
 import { type DailyBudget, DEPTH_START_WEEK, orderDepth, planDay, type PlanItem, schedule, todayPlan, weekOf } from "@/lib/learning/plan";
 import { getRole, readinessReport } from "@/lib/learning/readiness";
+import { lessonHref } from "@/lib/play";
 import { isoDay } from "@/lib/learning/streak";
 import { db } from "../client";
 import {
@@ -103,7 +104,8 @@ export async function planView(now = new Date()) {
     switch (item.kind) {
       case "lesson": {
         const l = lessonInfo.get(item.slug);
-        return [{ ...item, title: l?.title ?? item.slug, href: `/lessons/${item.slug}`, done: l?.status === "completed" }];
+        const done = l?.status === "completed";
+        return [{ ...item, title: l?.title ?? item.slug, href: lessonHref(item.slug, done), done }];
       }
       case "exercise":
         return [

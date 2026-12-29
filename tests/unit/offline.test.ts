@@ -21,4 +21,13 @@ describe("offline helpers", () => {
       { url: "/lessons/a", title: "A" },
     ]);
   });
+
+  it("saves the player page of a lesson that has one", () => {
+    const slug = "integer-types-and-promotion";
+    expect(trackOfflinePages({ slug: "t", title: "T" }, [{ slug, title: "I", hasContent: true }]).map((p) => p.url)).toEqual([
+      "/tracks/t",
+      `/lessons/${slug}`,
+      `/lessons/${slug}/play`,
+    ]);
+  });
 });

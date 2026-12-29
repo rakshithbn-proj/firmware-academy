@@ -13,6 +13,7 @@ import { exercisesForLesson } from "@/lib/db/queries/exercises";
 import { PASS_PERCENT } from "@/lib/learning/quiz";
 import { searchCorpus } from "@/lib/db/queries/lessons";
 import { bookmarksForLesson, notesForLesson, readingPosition } from "@/lib/db/queries/library";
+import { getPlayLesson } from "@/lib/play";
 import { BookmarkButton } from "./bookmark-button";
 import { NotesPanel } from "./notes-panel";
 import { ReadingTracker } from "./reading-tracker";
@@ -47,6 +48,7 @@ export default async function LessonPage({ params }: Props) {
     exercisesForLesson(lesson.id),
   ]);
   const completed = lesson.status === "completed";
+  const play = getPlayLesson(lesson.slug);
   const mode = aiMode();
   const aiOn = mode !== "off";
   // A planned lesson with AI off: point at the closest hand-written material instead of a dead end.
@@ -82,6 +84,12 @@ export default async function LessonPage({ params }: Props) {
           lessonTitle={lesson.title}
           initialLesson={marks.some((b) => b.anchor === "")}
         />
+
+      {play && (
+        <Link href={`/lessons/${lesson.slug}/play`} className="btn-primary mb-5 w-full" data-testid="play-lesson">
+          <Icon name="play" className="size-4" /> Play this lesson ({play.minutes} min)
+        </Link>
+      )}
 
       {lesson.objectives.length > 0 && (
         <section className="card mb-5 bg-surface-2">
