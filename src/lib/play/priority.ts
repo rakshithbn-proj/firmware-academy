@@ -72,10 +72,10 @@ export const priorityInversion: PlayLesson = {
           why: "Copy can still wake up while Log has the lock. It happens less often, but then Guard waits for all of Copy's 12 ms again.",
         },
         {
-          md: "Use a **mutex** with **priority inheritance**",
+          md: "Use a mutex with priority inheritance: whoever has the lock borrows the priority of the task that waits for it",
           verdict: "In time: 2 ms",
           right: true,
-          why: "A mutex is a lock that knows who has it. While Guard waits, it lends Guard's priority to Log, so Copy can't interrupt. In FreeRTOS, a small system for running tasks, `xSemaphoreCreateMutex()` makes one. Pathfinder's lock was a mutex too, but with inheritance **switched off**.",
+          why: "A **mutex** is a lock that knows who has it. With **priority inheritance**, Log counts as high while Guard waits, so Copy can't interrupt. In FreeRTOS, a small system for running tasks, `xSemaphoreCreateMutex()` makes one. Pathfinder's lock was a mutex too, but with inheritance **switched off**.",
         },
       ],
     },

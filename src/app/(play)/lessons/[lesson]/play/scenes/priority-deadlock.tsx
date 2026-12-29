@@ -3,7 +3,7 @@ import { Film, type Build } from "../film";
 
 const CAPTIONS = [
   "Guard gets the bus lock in time now. But there's a second lock, for **flash**: memory that keeps its data without power. Log takes the flash lock first.",
-  "Guard wakes and interrupts Log. It takes the bus lock and reads the sensor. It wants to save the value in flash, so it waits for Log.",
+  "Guard wakes, interrupts Log and takes the bus lock. It **keeps** that one and asks for the flash lock too, to save its reading. Log has it, so Guard waits.",
   "Log runs again. Before it can finish, it needs the sensor, so it wants the bus lock. Guard has that one, so Log waits too.",
   "Each one holds the lock the other needs, so neither can go on and give it back. That's a **deadlock**. Copy still runs, but these two are stuck.",
 ];
