@@ -1,10 +1,27 @@
+import { barriers } from "./doorbell";
+import { memoryModel } from "./flag";
 import { integerTypes } from "./integer-types";
 import { memoryLayout } from "./layout";
 import { volatileMmio } from "./mmio";
+import { priorityInversion } from "./priority";
+import { raceDebugging } from "./race";
+import { lockFree } from "./ring";
 import type { PlayLesson } from "./types";
 import { undefinedBehaviour } from "./ub";
 
-export const playLessons: PlayLesson[] = [integerTypes, undefinedBehaviour, volatileMmio, memoryLayout];
+export const playLessons: PlayLesson[] = [
+  // Week 1
+  integerTypes,
+  undefinedBehaviour,
+  volatileMmio,
+  memoryLayout,
+  // Week 2
+  memoryModel,
+  lockFree,
+  barriers,
+  priorityInversion,
+  raceDebugging,
+];
 
 export function getPlayLesson(slug: string): PlayLesson | null {
   return playLessons.find((l) => l.slug === slug) ?? null;
