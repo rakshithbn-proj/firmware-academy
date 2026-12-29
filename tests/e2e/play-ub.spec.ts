@@ -7,10 +7,6 @@ const next = (page: Page) => page.getByRole("button", { name: "Next", exact: tru
 const caption = (page: Page) => page.getByTestId("film-caption");
 const step = (page: Page) => page.getByTestId("step");
 
-/** Keep or delete the check on screen in one of the two builds. */
-const pick = (page: Page, build: "Firmware" | "Linux kernel", answer: "Keep" | "Delete") =>
-  page.getByRole("group", { name: `${build} build` }).getByRole("button", { name: answer }).click();
-
 test.beforeEach(async ({ page }) => login(page));
 
 test("play lesson 2 from context to the lesson check", async ({ page }) => {
@@ -22,29 +18,6 @@ test("play lesson 2 from context to the lesson check", async ({ page }) => {
   await expect(title(page)).toHaveText("It passed review");
   for (const text of ["It takes our job", "Our job joins the right queue", "approves", "with NULL", "crashes. Why?"]) {
     await expect(caption(page)).toContainText(text);
-    await next(page).click();
-  }
-
-  // Nothing is judged until both builds have an answer, and a wrong answer can be changed.
-  await expect(title(page)).toHaveText("Be the compiler");
-  const result = page.getByTestId("compiler-result");
-  await pick(page, "Firmware", "Keep");
-  await expect(result).toHaveCount(0);
-  await pick(page, "Linux kernel", "Keep");
-  await expect(result).toContainText("Wrong: deleted in the firmware.");
-  await expect(result).toContainText("Right: kept in the kernel.");
-  await pick(page, "Firmware", "Delete");
-  await expect(result).toContainText("Right: deleted in the firmware.");
-  await next(page).click();
-  for (const [round, flag] of [
-    ["Round 2 of 3", "-fno-strict-overflow"],
-    ["Round 3 of 3", "-fno-strict-aliasing"],
-  ]) {
-    await expect(page.getByText(round)).toBeVisible();
-    await expect(result).toHaveCount(0);
-    await pick(page, "Firmware", "Delete");
-    await pick(page, "Linux kernel", "Keep");
-    await expect(result).toContainText(flag);
     await next(page).click();
   }
 
@@ -66,6 +39,23 @@ test("play lesson 2 from context to the lesson check", async ({ page }) => {
   await expect(page.getByTestId("choice-result")).toContainText("before it reads anything");
   await next(page).click();
 
+  await expect(title(page)).toHaveText("Another check that vanishes");
+  for (const text of ["already there", "wraps round", "deletes the check"]) {
+    await expect(step(page)).toContainText(text);
+    await next(page).click();
+  }
+  await expect(step(page)).toContainText("-fno-strict-overflow");
+  await next(page).click();
+
+  await expect(title(page)).toHaveText("Pick the check that stays");
+  await page.getByTestId("choice-wrong").first().click();
+  await expect(page.getByTestId("choice-result")).toContainText("Deleted");
+  await page.getByTestId("choice-wrong").last().click();
+  await expect(page.getByTestId("choice-result")).toContainText("Misses our job");
+  await page.getByTestId("choice-right").click();
+  await expect(page.getByTestId("choice-result")).toContainText("Works in both");
+  await next(page).click();
+
   await expect(title(page)).toHaveText("Same job, one more trap");
   for (const text of ["stack", "interrupt handler", "gives up and returns", "its own data", "writes done there", "nothing wrong"]) {
     await expect(caption(page)).toContainText(text);
@@ -76,7 +66,7 @@ test("play lesson 2 from context to the lesson check", async ({ page }) => {
   await page.getByTestId("choice-wrong").first().click();
   await expect(page.getByTestId("choice-result")).toContainText("Rarer, not fixed");
   await page.getByTestId("choice-wrong").last().click();
-  await expect(page.getByTestId("choice-result")).toContainText("New bug");
+  await expect(page.getByTestId("choice-result")).toContainText("Still written late");
   await page.getByTestId("choice-right").click();
   await expect(page.getByTestId("choice-result")).toContainText("finds no job and writes nothing");
   await next(page).click();

@@ -70,6 +70,13 @@ test("play week 2 lesson 5 from context to the lesson check", async ({ page }) =
   await expect(page.getByText("the bug doesn't have to happen")).toBeVisible();
   await next(page).click();
 
+  await expect(title(page)).toHaveText("One thread at a time");
+  await next(page).click();
+  await expect(page.getByTestId("step")).toContainText("So B waits here");
+  await tapNext(page, 3);
+  await expect(page.getByTestId("step")).toContainText("B goes on to buffer 3");
+  await next(page).click();
+
   await expect(title(page)).toHaveText("Close the window");
   await page.getByTestId("choice-wrong").first().click();
   await expect(page.getByTestId("choice-result")).toContainText("Still broken");

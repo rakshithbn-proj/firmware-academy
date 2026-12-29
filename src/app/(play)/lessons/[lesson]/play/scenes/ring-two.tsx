@@ -63,9 +63,9 @@ const buildClaim: Build = (tl) => {
   tl.addLabel("s2").to(".urgent, .ours .paused", off).to(".ours .at", { y: ROW }).to(".fails", on);
 
   tl.addLabel("s3").to(".fails, .ours .v0", off).to(".ours .at", { y: 0 }).to(".again", on);
-  tl.to(".ours .at", { y: ROW }, ">0.3").to(".head", { x: SLOT * 3 }).to(".ours .v1", on, "<");
+  tl.to(".ours .at", { y: ROW }, ">0.3").to(".head", { x: SLOT * 3 }).to(".free2", off, "<").to(".mine, .ours .v1", on, "<");
 
-  tl.addLabel("s4").to(".ours .at", { y: ROW * 2 }).to(".free2", off).to(".a6at2, .wait2, .edge2, .ours .v2", on, "<").to(".verdict", on);
+  tl.addLabel("s4").to(".ours .at", { y: ROW * 2 }).to(".mine", off).to(".a6at2, .wait2, .edge2, .ours .v2", on, "<").to(".verdict", on);
 };
 
 /** The same bad moment, but both handlers claim a slot before they fill it. */
@@ -73,6 +73,9 @@ export function ClaimFirst({ beats }: SceneProps) {
   return (
     <Film beats={beats} captions={CLAIM} build={buildClaim} viewBox="0 0 340 252" label="The same ring and two handlers. Each one now claims its slot before it fills it.">
       <Ring from={1} />
+      <text x={8 + SLOT * 2 + 36} y="53" textAnchor="middle" className="mine fill-accent text-[13px] font-semibold opacity-0">
+        claimed
+      </text>
       <Handler name="ours" title="Our handler" x={8} steps={[["1 look", "slot 1"], ["2 claim", "slot 2"], ["3 fill", "0xA6"]]}>
         <text x="150" y="154" textAnchor="end" className="again fill-text text-[13px] font-semibold opacity-0">
           slot 2

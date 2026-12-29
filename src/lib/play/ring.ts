@@ -32,7 +32,7 @@ export const lockFree: PlayLesson = {
     {
       kind: "steps",
       title: "Run it, then free it",
-      md: "The worker freed slot 0 before it ran `0xA1`. Here's the full ring again, with the worker's lines in the **right order**.",
+      md: "The worker freed slot 0 before it ran `0xA1`. Here's the full ring again, with the worker's lines in the **right order**. `load_acquire` reads a counter and `store_release` writes one. You'll see why they have special names.",
       code: "u32 t = tail;\nif (t != load_acquire(&head)) {\n    run(&slot[t & 3]);\n    store_release(&tail, t + 1);\n}",
       steps: [
         { md: "No job is finished yet, so `tail` is 0. The next job to run is in slot 0.", line: 1, type: "tail", hex: "00000000" },
@@ -135,7 +135,7 @@ export const lockFree: PlayLesson = {
     },
     {
       kind: "aloud",
-      question: "Design a queue between an interrupt handler and a task, without a lock.",
+      question: "Design a queue (our ring) between an interrupt handler and a task (our worker), without a lock.",
       answer:
         "A handler can't wait for a lock: the task holding it can't run until the handler returns. So I'd use a **ring** with two counters. Only the handler writes `head`, and only the task writes `tail`. Full is `head - tail == 4`, empty is `head == tail`. A full ring refuses the job.\n\nThe handler fills the slot, then stores `head` with **release**. The task runs the job, and only then stores `tail` with release. Each reads the other's counter with **acquire**.\n\nIf two handlers add jobs, I'd give each its own ring, or block interrupts for those few lines. Or I'd **claim** the slot first with **compare-and-swap**, and only then fill it. If the claim fails, I look again, and check again that the ring isn't full.\n\nThat's enough on one core. With several, each slot also needs its own \"filled\" mark.",
       left: "a compare-and-swap loop in C, false sharing, the ABA problem, and a queue for many producers and consumers",

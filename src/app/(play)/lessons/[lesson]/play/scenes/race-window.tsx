@@ -13,7 +13,7 @@ const CHOICES = [
     name: "sched_yield()",
     rate: "47 to 272",
     failed: 272,
-    why: "`sched_yield()` tells the system: let the other thread go first. More often now, it gets there in time.",
+    why: "The other thread goes first more often now, so it gets there in time more often.",
   },
   {
     name: "100 µs delay",

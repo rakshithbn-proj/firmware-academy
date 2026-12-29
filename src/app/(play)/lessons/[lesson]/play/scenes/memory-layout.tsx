@@ -185,56 +185,38 @@ function DriverMap() {
 }
 
 const PLACED: Record<string, string> = {
-  cmd: `It reads \`${valueOf(FIRMWARE, "cmd")}\`: copy. That's correct, which makes the bug harder to spot.`,
-  addr: "It reads the `??` boxes. The driver skipped those, so the firmware copies from a place nobody chose.",
+  addr: "`cmd` is right, so nothing looks wrong yet. But `addr` reads the `??` boxes, which the driver skipped. Now find `len`.",
   len: `It reads \`${valueOf(FIRMWARE, "len")}\`. That's really the lower half of our image's address.`,
 };
 
-/** Pick up a field, then tap the row where the 32-bit firmware looks for it. */
+/** `cmd` and `addr` are placed as examples. Tap the row where the 32-bit firmware looks for `len`. */
 function FirmwareMap() {
-  const [placed, setPlaced] = useState<string[]>([]);
-  const [held, setHeld] = useState<string | undefined>("cmd");
-  const [note, setNote] = useState("");
-  const names = FIRMWARE.fields.map((f) => f.name);
+  const [found, setFound] = useState(false);
+  const [note, setNote] = useState(PLACED.addr);
+  const placed = (name: string) => found || name !== "len";
 
   const drop = (row: number) => {
-    if (!held) return;
-    const i = names.indexOf(held);
-    if (FIRMWARE.fields[i].at !== row) {
-      const driverSpot = DRIVER.fields[i].at === row ? "That's where the driver put it. " : "";
-      setNote(
-        i === 0
-          ? "Not there. `cmd` is the first field, so it starts at offset 0."
-          : `Not there. ${driverSpot}No field is 8 bytes here, so there are no gaps. \`${held}\` comes straight after \`${names[i - 1]}\`.`,
-      );
-      return;
-    }
-    const now = [...placed, held];
-    setPlaced(now);
-    setHeld(names.find((n) => !now.includes(n)));
-    setNote(PLACED[held]);
+    if (found) return;
+    const right = FIRMWARE.fields.find((f) => f.name === "len")!.at === row;
+    setFound(right);
+    if (right) setNote(PLACED.len);
+    else if (row === 16) setNote("Not there. That's where the **driver** put it. Here, `addr` is only 4 boxes, and `len` comes straight after it.");
+    else setNote("Not there. The fields come one after another with no gaps, so `len` starts right after `addr`.");
   };
 
   return (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-3 gap-2" role="group" aria-label="The firmware's fields, 4 bytes each">
         {FIRMWARE.fields.map((f) => (
-          <button
-            key={f.name}
-            type="button"
-            aria-pressed={held === f.name}
-            disabled={placed.includes(f.name)}
-            className={pieceClass(held === f.name)}
-            onClick={() => setHeld(f.name)}
-          >
-            <span className="text-[13px] text-muted">{placed.includes(f.name) ? "placed ✓" : f.type}</span>
+          <div key={f.name} className={pieceClass(!placed(f.name))}>
+            <span className="text-[13px] text-muted">{placed(f.name) ? "placed ✓" : "where?"}</span>
             <span className="font-mono font-semibold">{f.name}</span>
-          </button>
+          </div>
         ))}
       </div>
       <div role="group" aria-label="The message">
         {ROWS.map((row) => {
-          const f = FIRMWARE.fields.find((x) => x.at === row && placed.includes(x.name));
+          const f = FIRMWARE.fields.find((x) => x.at === row && placed(x.name));
           return (
             <button
               key={row}
@@ -258,7 +240,7 @@ function FirmwareMap() {
         <p>
           <Inline>{note}</Inline>
         </p>
-        {!held && <p className="mt-1 font-semibold">Same struct, same bytes, two different maps.</p>}
+        {found && <p className="mt-1 font-semibold">Same struct, same bytes, two different maps.</p>}
       </div>
     </div>
   );
@@ -275,30 +257,27 @@ struct msg {
 static_assert(sizeof(struct msg) == 24);
 \`\`\``;
 
-function sayMap(u64: boolean, named: boolean, check: boolean, firmwareSize: number): string {
-  if (check && firmwareSize !== DRIVER.size)
-    return `The firmware's build stops: its struct is ${firmwareSize} bytes, not ${DRIVER.size}. The bug is caught before it runs, but \`unsigned long\` still needs fixing.`;
-  if (!u64 && named) return "Both sides have the pads now, but `unsigned long` is still 8 bytes for one and 4 for the other. So `len` still moves.";
-  if (!u64) return "The struct says `unsigned long addr`: 8 bytes for the driver, 4 for the firmware.";
-  if (!named) return "A `u64` is 8 bytes on both sides, so the maps match. But each compiler still picks its own gaps. On 32-bit x86, `addr` would start at 4.";
-  if (!check) return "Every box has a name, so no compiler needs to add a gap. The driver sets both pads to 0.";
-  return "If a later change makes the struct any size but 24 bytes, the build stops. Scroll down to see your finished struct.";
-}
+/** What to say after each change. */
+const SAID = [
+  "`addr` is an `unsigned long`: 8 boxes for the driver, 4 for the firmware. That moves everything after it.",
+  "`addr` takes 8 boxes on both sides now, so the maps match. But each compiler still picks its own gaps. Some other 32-bit chips let 8 boxes start at 4, so there `addr` would move again.",
+  "Every box has a name, so no compiler needs to add a gap. The driver sets both pads to 0.",
+  "If a later change makes the struct any size but 24 bytes, the build stops. Scroll down to see your finished struct.",
+];
+const CHANGES = [
+  "Make `addr` a `u64`: 8 boxes on every chip",
+  "Name the gaps `pad` and `pad2`, so no compiler picks its own",
+  "Check the size in every build, so nobody breaks it later",
+];
 
-/** Three changes to the struct, in any order, and what each side then finds in the message. */
+/** Three changes to the struct, one after another, and what each side then finds in the message. */
 function OneMap() {
-  const [u64, setU64] = useState(false);
-  const [named, setNamed] = useState(false);
-  const [check, setCheck] = useState(false);
-  const fields = structOf({ u64, named });
+  const [done, setDone] = useState(0);
+  const named = done > 1;
+  const fields = structOf({ u64: done > 0, named });
   const driver = layOut(fields, 8);
   const firmware = layOut(fields, 4);
   const bytes = named ? BYTES.map((b) => (b === "??" ? "00" : b)) : BYTES;
-  const changes = [
-    { md: "Make `addr` a `u64`", on: u64, set: setU64 },
-    { md: "Name the gaps `pad` and `pad2`", on: named, set: setNamed },
-    { md: "Check the size in every build", on: check, set: setCheck },
-  ];
   return (
     <div className="flex flex-col gap-3">
       <table className="self-center text-[13px]" data-testid="both-maps">
@@ -325,34 +304,35 @@ function OneMap() {
                   <span className="sr-only">{label(row, bytes)}</span>
                   <RowPicture row={row} bytes={bytes} tone={d === f ? "good" : "plain"} />
                 </td>
-                <td className={`w-14 font-mono font-semibold ${d === f ? "" : "text-danger"}`}>{f ?? "end"}</td>
+                <td className={`w-14 font-mono font-semibold ${d === f ? "" : "text-danger"}`}>{f ?? "unused"}</td>
               </tr>
             );
           })}
         </tbody>
       </table>
       <div className="flex flex-col gap-2">
-        {changes.map((c) => (
+        {/* The next change shows up when the one before is made; tapping a made change takes it back. */}
+        {CHANGES.slice(0, done + 1).map((md, i) => (
           <button
-            key={c.md}
+            key={md}
             type="button"
-            aria-pressed={c.on}
-            className={`flex min-h-11 items-center gap-2 rounded-xl border-2 bg-surface px-3 text-left ${c.on ? "border-accent" : "border-border"}`}
-            onClick={() => c.set(!c.on)}
+            aria-pressed={i < done}
+            className={`flex min-h-11 items-center gap-2 rounded-xl border-2 bg-surface px-3 py-1 text-left ${i < done ? "border-accent" : "border-border"}`}
+            onClick={() => setDone(i < done ? i : i + 1)}
           >
             <span className="w-4 shrink-0 font-semibold text-accent" aria-hidden>
-              {c.on ? "✓" : "+"}
+              {i < done ? "✓" : "+"}
             </span>
             <span>
-              <Inline>{c.md}</Inline>
+              <Inline>{md}</Inline>
             </span>
           </button>
         ))}
       </div>
       <p role="status" className="min-h-24" data-testid="map-note">
-        <Inline>{sayMap(u64, named, check, firmware.size)}</Inline>
+        <Inline>{SAID[done]}</Inline>
       </p>
-      {u64 && named && check && <Markdown>{FINISHED}</Markdown>}
+      {done === CHANGES.length && <Markdown>{FINISHED}</Markdown>}
     </div>
   );
 }

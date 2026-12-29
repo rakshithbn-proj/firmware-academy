@@ -28,7 +28,7 @@ export const priorityInversion: PlayLesson = {
     {
       kind: "scene",
       title: "Be the scheduler",
-      md: "Our three tasks need someone to pick who runs. That's you, the **scheduler**. One rule: tap the most urgent task that's **ready**. A task that's asleep or waiting isn't.",
+      md: "Our three tasks need someone to pick who runs. That's you, the **scheduler**. One rule: the most urgent task that's **ready** runs. A task that's asleep or waiting isn't ready. The first turn, Log's, is done for you.",
       scene: "priority-schedule",
     },
     {
@@ -54,10 +54,11 @@ export const priorityInversion: PlayLesson = {
       ],
       end: "It really happened: in 1997 it kept resetting the Mars Pathfinder lander.",
     },
+    { kind: "scene", title: "Lend it the priority", scene: "priority-lend" },
     {
       kind: "fix",
       title: "Get Guard the lock in time",
-      md: "Guard was late because Copy could interrupt Log while Log had the lock. Which change stops that?",
+      md: "With the old lock, Copy could interrupt Log and make Guard late. A colleague asks what to change. What do you say?",
       choices: [
         {
           md: "Raise Guard's priority",
@@ -72,14 +73,13 @@ export const priorityInversion: PlayLesson = {
           why: "Copy can still wake up while Log has the lock. It happens less often, but then Guard waits for all of Copy's 12 ms again.",
         },
         {
-          md: "Use a mutex with priority inheritance: whoever has the lock borrows the priority of the task that waits for it",
+          md: "Use a mutex with priority inheritance",
           verdict: "In time: 2 ms",
           right: true,
-          why: "A **mutex** is a lock that knows who has it. With **priority inheritance**, Log counts as high while Guard waits, so Copy can't interrupt. In FreeRTOS, a small system for running tasks, `xSemaphoreCreateMutex()` makes one. Pathfinder's lock was a mutex too, but with inheritance **switched off**.",
+          why: "Log counts as high while Guard waits, so Copy can't interrupt it. In FreeRTOS, a small system for running tasks, `xSemaphoreCreateMutex()` makes one. Pathfinder's lock was a mutex too, but with inheritance **switched off**.",
         },
       ],
     },
-    { kind: "scene", title: "Lend it the priority", scene: "priority-lend" },
     { kind: "scene", title: "Same tasks, one more trap", scene: "priority-deadlock" },
     {
       kind: "fix",

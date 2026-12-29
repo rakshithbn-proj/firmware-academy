@@ -19,20 +19,20 @@ export const barriers: PlayLesson = {
         { term: "Doorbell", meaning: "a register in the GPU. The driver writes 1 to it to say: there's work, go and read the job." },
         { term: "Cache", meaning: "fast memory beside each core, holding copies. Ours is coherent: the hardware keeps the copies in agreement, and the GPU sees them too." },
       ],
-      why: "Every driver hands work to hardware this way. Two cores can trip over the same thing, as in \"The flag that arrived first\". What's new here: the other reader is a **device**, so the fix is a different one.",
+      why: "Every driver hands work to hardware this way. Here the other reader is a **device**, not another core. Get the order wrong, and it does old work.",
       watch: "which of the two writes the GPU sees first.",
     },
     { kind: "scene", title: "The doorbell overtook the job", scene: "doorbell-early" },
     {
       kind: "scene",
       title: "Don't the caches agree?",
-      md: "The GPU read an old `len`. Shouldn't the caches prevent that? Below is the **cache line** that holds our job, the small block that caches copy, as two cores see it. Try to catch an old value: Core 0 reads, Core 1 reads, Core 0 writes, Core 1 reads.",
+      md: "The GPU read an old `len`. Shouldn't the caches prevent that? Below is the **cache line** that holds our job, the small block that caches copy, as two cores see it. Tap these four in order and look for an old value: Core 0 reads, Core 1 reads, Core 0 writes, Core 1 reads.",
       scene: "doorbell-copies",
     },
     {
       kind: "steps",
       title: "Put a barrier between",
-      md: "The caches agree, but our new `len` hadn't reached a cache when the doorbell rang. We need the two writes to **stay in order**. In Linux, `writel()` does that. Lines 1 and 2 are the C. Below them is what the Arm core runs, shortened.",
+      md: "The caches agree, but our new `len` hadn't reached a cache when the doorbell rang. The two writes must **stay in order**. A **barrier** does that: what's above it must be seen before what's below it. Lines 1 and 2 are the C. Below them is what the Arm core runs, shortened.",
       code: "job->len = 0x1000;\nwritel(1, doorbell);\n\nstr  w2, [x0]   /* len */\ndmb  oshst\nstr  w0, [x1]   /* doorbell */",
       steps: [
         {
@@ -43,11 +43,11 @@ export const barriers: PlayLesson = {
           hot: 8,
         },
         {
-          md: "`writel()` is how the kernel writes a register. On Arm it's two things: a **barrier**, then the write.",
+          md: "`writel()` is how the kernel writes a register. On Arm it's two things: a **barrier**, then the write. An x86 processor keeps this order by itself, so there it's just the write.",
           line: 2,
         },
         {
-          md: "`dmb` is the barrier. Writes above this line must be seen before writes below it. In `oshst`, `st` means writes only, and `osh` means the order holds for **devices** too, not just for cores.",
+          md: "`dmb` is the barrier. In `oshst`, `st` means writes only, and `osh` means the order holds for **devices** too, not just for cores.",
           line: 5,
         },
         {
@@ -62,25 +62,25 @@ export const barriers: PlayLesson = {
     {
       kind: "fix",
       title: "Pick the fix",
-      md: "Our driver rang the doorbell with `writel_relaxed(1, doorbell)`. That writes the register and promises **no order** with normal memory.\n\nWhich change makes the GPU read our new `len`?",
+      md: "Our driver rang the doorbell with no barrier at all. In a review, colleagues say where they'd put one. Which order makes the GPU read our new `len`?",
       choices: [
         {
-          md: "Put `barrier();` before `writel_relaxed(1, doorbell);`",
+          md: "Write `len`, ring the doorbell, then the **barrier**",
           verdict: "Still too early",
           right: false,
-          why: "`barrier()` only stops the **compiler** from moving lines. It adds no instruction, so the core may still let the doorbell overtake `len`.",
+          why: "A barrier keeps apart what's above it and what's below it. Both writes are above this one, so the doorbell can still overtake `len`.",
         },
         {
-          md: "Keep `writel_relaxed(1, doorbell);` then `readl(doorbell);`",
-          verdict: "Too late",
-          right: false,
-          why: "Reading the doorbell back makes sure that it has rung. By then the GPU may already have read `0x0200`.",
-        },
-        {
-          md: "Use `writel(1, doorbell);`",
+          md: "Write `len`, then the **barrier**, then ring the doorbell",
           verdict: "In order",
           right: true,
-          why: "Its barrier sits between our two writes. When the doorbell rings, the GPU can see the new `len` and copies all `0x1000` bytes.",
+          why: "That's what `writel()` does for you. There's also a `writel_relaxed()`, which leaves the barrier out. Use that one here, and our bug is back.",
+        },
+        {
+          md: "Ring the doorbell, then the **barrier**, then write `len`",
+          verdict: "Too late",
+          right: false,
+          why: "Now the order is certain, and it's the wrong one. The GPU is told to look before `len` is written.",
         },
       ],
     },
@@ -108,7 +108,7 @@ export const barriers: PlayLesson = {
           hex: "00001000",
         },
         {
-          md: "Then `status` reaches the core, and it's 1. The guess was right, so the core **keeps** the `copied` it loaded before.",
+          md: "Then `status` reaches the core, and it's 1. The guess about the `if` was right, so the core **keeps** its `copied`. But it loaded that one too soon.",
           line: 7,
           type: "got",
           hex: "00000200",
@@ -118,9 +118,24 @@ export const barriers: PlayLesson = {
       end: "The GPU wrote in order. The driver read out of order.",
     },
     {
+      kind: "steps",
+      title: "A barrier for reads",
+      md: "The driver used a `copied` that it had read too soon. For our writes, a barrier kept the order. For reads there's one too: **`dma_rmb()`**.",
+      code: "if (job->status == 1) {\n    dma_rmb();\n    got = job->copied;\n}",
+      steps: [
+        { md: "The GPU has finished. The driver reads `status`, and it's 1.", line: 1 },
+        {
+          md: "`dma_rmb()` is the **read barrier**. Reads below it count only if they happen after the reads above it. A `copied` from before is no good any more.",
+          line: 2,
+        },
+        { md: "So the core reads `copied` **now**. The GPU wrote it before `status`, so it must be the new one.", line: 3, type: "got", hex: "00001000" },
+      ],
+      end: "Going out: job, barrier, doorbell. Coming back: status, barrier, result.",
+    },
+    {
       kind: "fix",
       title: "Read it in order",
-      md: "The driver got the old `copied`, although the GPU had said that our job was done. What makes the two **reads** stay in order?",
+      md: "Another driver has the same bug: it reads `status`, then `copied`, with nothing between them. What do you tell its author?",
       choices: [
         {
           md: "Nothing to add: the `if` already orders them",
@@ -129,16 +144,16 @@ export const barriers: PlayLesson = {
           why: "On Arm, an `if` doesn't put two **reads** in order. The core may load `copied` before it knows the answer to the `if`.",
         },
         {
-          md: "Only put `READ_ONCE()` around `job->status`",
-          verdict: "No promise",
+          md: "Put `dma_rmb();` before both reads",
+          verdict: "Still old, sometimes",
           right: false,
-          why: "`READ_ONCE()` makes the compiler read `status` exactly once. It promises nothing about `copied`. In a normal Arm build both are still plain reads, and the second may run early.",
+          why: "Both reads are below the barrier then, and it doesn't order them with each other. `copied` can still be loaded first.",
         },
         {
           md: "Put `dma_rmb();` between the two reads",
           verdict: "In order",
           right: true,
-          why: "It's a barrier for **reads** of memory shared with a device. `copied` is now read after `status`, so when `status` is 1, the driver gets `0x1000`.",
+          why: "`copied` is now read after `status`. So when `status` is 1, the driver gets `0x1000`.",
         },
       ],
     },

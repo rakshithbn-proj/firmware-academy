@@ -110,7 +110,7 @@ test("play the lock-free lesson from context to the lesson check", async ({ page
   await next(page).click();
 
   await expect(title(page)).toHaveText("Say it aloud");
-  await expect(page.getByRole("main")).toContainText("Design a queue between an interrupt handler and a task");
+  await expect(page.getByRole("main")).toContainText("Design a queue (our ring) between an interrupt handler and a task (our worker)");
   await page.getByRole("button", { name: "Show an answer" }).click();
   await expect(page.getByTestId("play-answer")).toContainText("check again that the ring isn't full");
   await page.getByTestId("play-quiz").click();

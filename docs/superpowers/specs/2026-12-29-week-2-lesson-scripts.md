@@ -15,6 +15,17 @@ Mars Pathfinder in lesson 4, which is real.
 | 4 | Priority inversion | The urgent task that had to wait | Three tasks and one lock | A second lock, and two tasks wait forever |
 | 5 | Concurrency bug debugging | The bug that hid when you looked | Two threads and one pool of buffers | The fix adds a lock, and the program hangs |
 
+## Changed by the cold read (2026-12-29, ADR-061)
+
+The owner got lost at the second trap of lesson 2. Every question now comes after a screen that shows its idea working. The outlines below are
+the first versions:
+
+- Lesson 2: the activity "Same ring, one more trap" is now a film of the lost job. "One step later" asks about the second gap, the film "Claim it
+  first" shows the fix, and "Pick the order" asks only for the order of three known steps.
+- Lesson 3: "Pick the fix" asks where the barrier goes, and "A barrier for reads" comes before "Read it in order".
+- Lesson 4: the scheduler's first turn is shown, and the film "Lend it the priority" comes before its question.
+- Lesson 5: "One thread at a time" shows a lock working before "Close the window".
+
 ## 1. The flag that arrived first (`memory-model-and-atomics`)
 
 **Example:** a program on a computer with an Arm processor. Thread A, on core 0, has copied our image and writes a message for

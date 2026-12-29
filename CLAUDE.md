@@ -88,7 +88,8 @@ random dev password (printed once) and `AI_MOCK=1` unless `ANTHROPIC_API_KEY` is
 - **Before finishing** (`.claude/hooks/stop-check.sh`): lint and typecheck, when code changed since the last check.
 
 Skills in `.claude/skills/`: `ponytail` (use for every code change), `frontend-design` (new or reshaped screens), `socratic-tutor`
-(only when the owner asks to be taught or quizzed), `parallel-batch`, and the website skills below. All except `parallel-batch` are unmodified
+(only when the owner asks to be taught or quizzed), `parallel-batch`, `cold-read` (**required** before a PR that adds or changes an interactive lesson: no
+`lost` screens, ADR-061), and the website skills below. All except `parallel-batch` and `cold-read` are unmodified
 third-party copies (ADR-052, ADR-054, ADR-057, ADR-059): review the diff before updating one, and don't edit them here.
 
 Website skills, mainly for **new sites**. In this app `frontend-design` stays the default; use these here only when the owner names them:
@@ -143,6 +144,7 @@ The browser checks in `hallmark` and `hairline-create` need `CHROME_PATH="$PWD/s
   with model output.
 - Schema change → edit `schema.ts` → `npm run db:generate` → commit the SQL in `drizzle/`.
 - Content: never present outlines or AI text as complete; "Complete" = hand-written lesson + check.
+  Interactive lessons (`src/lib/play/`): show an idea working before asking about it, and pass a cold read before the PR.
   Add a lesson as `content/lessons/<slug>.md` plus a check in `src/lib/db/seed/quizzes/<track>.ts`.
 - Commit messages: imperative, prefixed by phase/area, e.g. `feat(ai): stream tutor replies`.
 

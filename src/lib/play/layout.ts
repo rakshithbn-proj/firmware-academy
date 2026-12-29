@@ -31,19 +31,34 @@ export const memoryLayout: PlayLesson = {
     {
       kind: "scene",
       title: "The firmware's map",
-      md: "Now read the same boxes as the firmware. It has the same struct, but on its **32-bit** chip an `unsigned long` is only 4 bytes. Tap a field, then the row where it starts.",
+      md: "Now read the same boxes as the firmware. On its **32-bit** chip, an `unsigned long` is only **4 boxes**. So `addr` needs no gap and starts right after `cmd`. Tap the row where the firmware looks for `len`.",
       scene: "firmware-map",
     },
     {
       kind: "scene",
       title: "One map for both",
-      md: "The two maps only agree on `cmd`. Fix the struct with these three changes.",
+      md: "The two maps only agree on `cmd`. Fix the struct, one change at a time.",
       scene: "one-map",
+    },
+    {
+      kind: "steps",
+      title: "Why not squeeze the gaps out?",
+      md: "Your struct needs two extra lines for the gaps. A teammate would rather write `packed`, which tells the compiler to leave **no gaps**. Here's our message that way.",
+      code: ["/* u64 addr, packed */", " 0:  07 00 00 00   cmd", " 4:  00 60 45 23   addr", " 8:  01 00 00 00   addr", "12:  00 10 00 00   len"].join("\n"),
+      steps: [
+        { md: "The gaps are gone. The message is 16 boxes now, not 24.", line: 1 },
+        { md: "`addr` moved up to 4, straight after `cmd`. It's a `u64`, so both sides look there, and both read the **right number**.", line: 3 },
+        {
+          md: "But 4 isn't a multiple of 8. Some chips can't read 8 boxes from there in one go. On 32-bit RISC-V, the compiler reads them **one at a time**.",
+          line: 3,
+        },
+      ],
+      end: "packed gives the right number, but it can make every read slower.",
     },
     {
       kind: "fix",
       title: "Pick the one you'd ship",
-      md: "Your struct needs two extra lines for the gaps. A teammate suggests `packed`, which tells the compiler to leave **no gaps**. Which version would you ship?",
+      md: "Here are three versions of our struct. Which one would you ship?",
       choices: [
         {
           md: "Keep `unsigned long`, add `packed`",
@@ -63,7 +78,7 @@ export const memoryLayout: PlayLesson = {
           verdict: "Right number, slow read",
           result: "firmware's len: 0x1000",
           right: false,
-          why: "The maps match, but `addr` now starts at 4, and some chips can't read 8 bytes from there in one go. On 32-bit RISC-V, the compiler reads it one byte at a time.",
+          why: "The maps match, but `addr` starts at 4, so some chips read it one byte at a time.",
         },
       ],
     },
@@ -81,7 +96,7 @@ export const memoryLayout: PlayLesson = {
         "20:  ?? ?? ?? ??   gap",
       ].join("\n"),
       steps: [
-        { md: "`copy_to_user` copies kernel memory to an app. Here it sends the whole message, all 24 bytes.", line: 1 },
+        { md: "The **kernel** is the core of Linux, and our driver runs in it. `copy_to_user` copies kernel memory to an app. Here it sends all 24 bytes of the message.", line: 1 },
         { md: "The driver filled in `cmd`, `addr` and `len` itself. The app may see those.", line: 2, type: "cmd", hex: "00000007" },
         {
           md: "It never wrote to the gap at 4. Those boxes can still hold **old data** from whatever used that memory before.",

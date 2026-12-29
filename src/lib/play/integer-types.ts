@@ -34,14 +34,14 @@ export const integerTypes: PlayLesson = {
       md: "This is the line in the driver that joins the bytes. The top byte, `b[3]`, is the one that broke it, so follow that.",
       code: "u64 addr = b[0] | b[1] << 8 | b[2] << 16\n         | b[3] << 24;",
       steps: [
-        { md: "`b[3]` is `0x80`. It's a `u8`: one byte that can't be negative.", type: "u8", hex: "80" },
+        { md: "`b[3]` is `0x80`, which is `1000 0000` in ones and zeros. It's a `u8`: one byte that can't be negative.", type: "u8", hex: "80" },
         {
-          md: "Before C does maths on a byte, it turns it into an `int`. This is **integer promotion**. An `int` can be negative: its highest bit is the **minus sign**.",
+          md: "Before C does maths on a byte, it turns it into an `int`. This is **integer promotion**. An `int` can be negative: its **highest bit**, the first of its 32 ones and zeros, is the minus sign.",
           type: "int",
           hex: "00000080",
         },
         {
-          md: "`<< 24` moves `80` to the top. Its highest bit lands on the **minus sign**, so the number is now negative.",
+          md: "`<< 24` moves `80` to the top. The 1 at its front lands on the **minus sign**, so the number is now negative.",
           type: "int",
           hex: "80000000",
           hot: 1,
@@ -62,9 +62,27 @@ export const integerTypes: PlayLesson = {
       end: "The byte couldn't be negative. Neither can the u64. The int in the middle could.",
     },
     {
+      kind: "steps",
+      title: "A middle that can't be negative",
+      md: "The `int` in the middle caused the Fs. Here's the same line again with one change: `(u32)` in front of `b[3]`.",
+      code: "u64 addr = b[0] | b[1] << 8 | b[2] << 16\n         | (u32)b[3] << 24;",
+      steps: [
+        {
+          md: "A type in brackets **converts** the value. A `u32` is as wide as an `int`, but it can't be negative: its highest bit is a normal digit.",
+          line: 2,
+          type: "u32",
+          hex: "00000080",
+        },
+        { md: "`<< 24` moves `80` to the top, as before. This time there's **no minus sign** to land on.", line: 2, type: "u32", hex: "80000000" },
+        { md: "The other three bytes join in, and the result stays a `u32`.", line: 1, type: "u32", hex: "80001000" },
+        { md: "The number isn't negative, so C fills the new space in `addr` with **zeros**. The driver finds our image.", line: 1, type: "u64", hex: "0000000080001000" },
+      ],
+      end: "Convert the byte before it moves, and no step in the middle can go negative.",
+    },
+    {
       kind: "fix",
       title: "Pick the fix",
-      md: "The `int` in the middle caused the Fs. Which change gets the driver back to our image?",
+      md: "Colleagues suggest three changes to that line. Which one gets the driver back to our image?",
       choices: [
         {
           md: "`(u64)(b[0] | … | b[3] << 24)`",
@@ -73,23 +91,23 @@ export const integerTypes: PlayLesson = {
           why: "Too late. The number was already negative when you widened it.",
         },
         {
-          md: "`(b[3] & 0xFF) << 24`",
+          md: "`(int)b[3] << 24`",
           result: "0xFFFFFFFF80001000",
           right: false,
-          why: "`b[3]` was already one byte. It still becomes an `int`.",
+          why: "C already turned `b[3]` into an `int` by itself. This only writes it down.",
         },
         {
           md: "`(u32)b[3] << 24`",
           result: "0x0000000080001000",
           right: true,
-          why: "A `u32` can't be negative, so there's no minus sign to land on. The driver finds our image.",
+          why: "The byte becomes a `u32` before it moves, so there's no minus sign to land on.",
         },
       ],
     },
     {
       kind: "steps",
       title: "Same image, one more trap",
-      md: "The driver can find our image now. Next, an app asks to read it. The driver must first check that the read **ends inside the GPU's memory**. The last address there is `0xFFFFFFFF`.",
+      md: "The driver can find our image now. Next, an app asks to read it. The driver must first check that the read **ends inside the GPU's memory**. The last address there is `0xFFFFFFFF`, so a read may end at `0x100000000`, just after it.",
       code: "u32 start, len;  /* from the app */\n\nu64 end = start + len;\nif (end > 0x100000000)\n    return -EINVAL;  /* refuse */",
       steps: [
         { md: "The read **starts** at our image. That's the address you just fixed.", type: "u32", hex: "80001000" },

@@ -1,7 +1,7 @@
 import type { PlayLesson } from "./types";
 
 // Outline approved in docs/superpowers/specs/2026-12-29-week-1-lesson-scripts.md. `start()` and its fixes, and the
-// three checks in scenes/ub-compiler.tsx, were compiled with GCC 13.3 for x86-64 and 32-bit RISC-V.
+// `size` checks, were compiled with GCC 13.3 for x86-64 and 32-bit RISC-V.
 export const undefinedBehaviour: PlayLesson = {
   slug: "ub-aliasing-lifetime",
   title: "The check that arrived too late",
@@ -23,11 +23,10 @@ export const undefinedBehaviour: PlayLesson = {
       watch: "the order of the lines.",
     },
     { kind: "scene", title: "It passed review", scene: "job-review" },
-    { kind: "scene", title: "Be the compiler", scene: "be-the-compiler" },
     {
       kind: "steps",
       title: "Where the check went",
-      md: "All three rounds had code that can break a rule of C. That's called **undefined behaviour**: C promises nothing about the result, and the compiler assumes it never happens. Here's round 1 again, line by line.",
+      md: "Our check didn't help, because of a rule of C. Breaking one is called **undefined behaviour**: C promises nothing about the result, and the compiler assumes it never happens. Here's `start()`, line by line.",
       code: "int start(struct job *job)\n{\n    int ring = job->ring;\n    if (!job)\n        return -EINVAL;\n    return ring;\n}",
       steps: [
         {
@@ -35,12 +34,12 @@ export const undefinedBehaviour: PlayLesson = {
           line: 3,
         },
         {
-          md: "In the firmware build, plain `-O2`, that means the check can never be true. The compiler **deletes** it.",
+          md: "The same C is built two ways: for the firmware, and for the Linux kernel, which our driver is part of. The firmware is built with `-O2`, which asks for fast code. There, the check can never be true now. The compiler **deletes** it.",
           line: 4,
           gone: [4, 5],
         },
         {
-          md: "The kernel is built with `-fno-delete-null-pointer-checks`. That **flag**, a build setting, keeps the check.",
+          md: "The kernel build uses `-fno-delete-null-pointer-checks`. That **flag**, a build setting, keeps the check.",
           line: 4,
         },
         {
@@ -80,6 +79,54 @@ export const undefinedBehaviour: PlayLesson = {
         },
       ],
     },
+    {
+      kind: "steps",
+      title: "Another check that vanishes",
+      md: "NULL isn't the only case. Before the firmware adds 1 to our job's `size`, it checks if there's still room.",
+      code: "/* no room to add 1? */\nif (job->size + 1 < job->size)\n    return -EINVAL;",
+      steps: [
+        { md: "`size` is an `int`. It can't go higher than `0x7FFFFFFF`. Say our job's `size` is already there.", line: 2, type: "int", hex: "7FFFFFFF" },
+        {
+          md: "Add 1, and on most chips the number **wraps round**: these bits mean -2,147,483,648. That's smaller, so the check seems to work.",
+          line: 2,
+          type: "int",
+          hex: "80000000",
+          hot: 1,
+        },
+        {
+          md: "But in C, an `int` must never go past its top. That's **undefined behaviour** too. So the firmware build assumes that `size + 1` is always bigger, and **deletes** the check.",
+          line: 1,
+          gone: [2, 3],
+        },
+        { md: "The kernel has a flag for this as well, `-fno-strict-overflow`. It says that numbers do wrap round, so there the check stays.", line: 2 },
+      ],
+      end: "A check mustn't break the rule that it's checking.",
+    },
+    {
+      kind: "fix",
+      title: "Pick the check that stays",
+      md: "The firmware must refuse our job when its `size` is at the top, `0x7FFFFFFF`. Which check works in **both** builds?",
+      choices: [
+        {
+          md: "`if (job->size + 1 <= job->size)`",
+          verdict: "Deleted",
+          right: false,
+          why: "It still adds first. The firmware build assumes the sum is always bigger, so this can never be true.",
+        },
+        {
+          md: "`if (job->size + 1 < 0)`",
+          verdict: "Misses our job",
+          right: false,
+          why: "It still adds first. The firmware build assumes the sum doesn't wrap round, so at the top it doesn't count as negative.",
+        },
+        {
+          md: "`if (job->size == 0x7FFFFFFF)`",
+          verdict: "Works in both",
+          right: true,
+          why: "It only compares. Nothing goes past the top, so no rule is broken and there's nothing to delete.",
+        },
+      ],
+    },
     { kind: "scene", title: "Same job, one more trap", scene: "late-reply" },
     {
       kind: "fix",
@@ -93,10 +140,10 @@ export const undefinedBehaviour: PlayLesson = {
           why: "One answer that takes longer than 10 seconds, and it's back.",
         },
         {
-          md: "Make the job `static`, so its memory is never reused",
-          verdict: "New bug",
+          md: "Mark the job as done yourself, just before returning",
+          verdict: "Still written late",
           right: false,
-          why: "Now every call shares one job. A late answer to our job can mark the **next** one as done.",
+          why: "The handler doesn't look at that. It still has the old address, so a late answer still writes there.",
         },
         {
           md: "Before returning, take the job's address away from the handler",
@@ -109,8 +156,8 @@ export const undefinedBehaviour: PlayLesson = {
       kind: "aloud",
       question: "What is undefined behaviour, and why does it matter in a driver?",
       answer:
-        "It's code the C standard makes no promises about, such as signed overflow or reading through a NULL pointer. The compiler **assumes it never happens**, so it can delete a NULL check that comes after the pointer was used.\n\nThe Linux kernel turns some of that off with flags such as `-fno-delete-null-pointer-checks`. The early read can still crash, so I **check before I read**.\n\nUsing memory after its **lifetime** is undefined too. Say a job is on the driver's stack and the wait for it times out. Before the function returns, I take the job away from the interrupt handler, under the same lock. Otherwise a late interrupt writes into memory that something else now uses.",
-      left: "how this differs from implementation-defined behaviour, `memcpy` for reading types, and tools that find these bugs",
+        "It's code the C standard makes no promises about, such as an `int` going past its top (**signed overflow**) or reading through a NULL pointer. The compiler **assumes it never happens**, so it can delete a NULL check that comes after the pointer was used.\n\nThe Linux kernel turns some of that off with flags such as `-fno-delete-null-pointer-checks`. The early read can still crash, so I **check before I read**.\n\nUsing memory after its **lifetime** is undefined too. Say a job is on the driver's stack and the wait for it times out. Before the function returns, I take the job away from the interrupt handler, under the same lock. Otherwise a late interrupt writes into memory that something else now uses.",
+      left: "reading memory as the wrong type, how this differs from implementation-defined behaviour, `memcpy` for reading types, and tools that find these bugs",
     },
   ],
 };

@@ -66,9 +66,25 @@ export const volatileMmio: PlayLesson = {
       end: "The compiler saw nothing in the loop that changes the status, so it saw no reason to read it twice.",
     },
     {
+      kind: "steps",
+      title: "Tell it to look every time",
+      md: "The compiler doesn't know that our engine changes its own register. One word tells it: **volatile**. Here's the same loop with that word, and what the compiler makes now.",
+      code: "volatile u32 *status;\nwhile (*status & BUSY) { }\n\nloop: lw   a5,0(a0)\n      andi a5,a5,1\n      bne  a5,zero,loop\n      ret",
+      steps: [
+        {
+          md: "**volatile** says: something outside this code can change this, so do every read and write I wrote. It stands **before** the star, so it's about what `status` points at: our engine's register.",
+          line: 1,
+        },
+        { md: "`lw` still reads the register. But now it's **inside** the loop. Our engine is busy.", line: 4, type: "a5", hex: "00000001" },
+        { md: "`bne` goes back to `loop` while the busy bit is 1. So the code **looks again**.", line: 6, type: "a5", hex: "00000001" },
+        { md: "Our engine finishes, and the next `lw` sees it. The busy bit is 0, so the loop ends.", line: 4, type: "a5", hex: "00000000" },
+      ],
+      end: "Before the star, volatile is about the register. After the star, it's only about the pointer.",
+    },
+    {
       kind: "fix",
       title: "Make it look every time",
-      md: "The compiler doesn't know that our engine changes its own register. **volatile** tells it: something outside this code can change this, so do every read and write I wrote.\n\nWhich line says that about the **register**?",
+      md: "Colleagues write that line in three ways. Which one tells the compiler that our engine's **register** can change by itself?",
       choices: [
         {
           md: "`u32 *volatile status;`",
@@ -80,7 +96,7 @@ export const volatileMmio: PlayLesson = {
           md: "`volatile u32 *status;`",
           verdict: "Looks every time",
           right: true,
-          why: "`status` now points at a **volatile** `u32`: our engine's register. The `lw` moves inside the loop, so the code sees the engine finish.",
+          why: "`status` now points at a **volatile** `u32`: our engine's register. The `lw` stays inside the loop, so the code sees the engine finish.",
         },
         {
           md: "`volatile u32 note = *status;` then loop on `note`",
@@ -97,7 +113,7 @@ export const volatileMmio: PlayLesson = {
       code: "while (readl(status) & BUSY)\n    cpu_relax();  /* tiny pause */",
       steps: [
         {
-          md: "**`readl()`** is how the kernel reads a register. It looks every time, like `volatile`, and also keeps reads and writes in the order drivers need. Our engine is busy.",
+          md: "**`readl()`** is how the kernel, the core of Linux, reads a register. It looks every time, like `volatile`. Our engine is busy.",
           line: 1,
           type: "u32",
           hex: "00000001",
@@ -122,40 +138,46 @@ export const volatileMmio: PlayLesson = {
           hex: "FFFFFFFF",
           hot: 8,
         },
+        {
+          md: "It can hang in another way too. Say the GPU still answers, but our engine is **stuck**. Then the busy bit really is 1, look after look.",
+          line: 1,
+          type: "u32",
+          hex: "00000001",
+        },
       ],
       end: "This loop does look every time. It still needs a way to give up.",
     },
     {
       kind: "fix",
       title: "Pick the loop you'd ship",
-      md: "The driver needs a way to give up on our engine. The kernel's `readl_poll_timeout()` reads a register into `val` until a test passes or **time runs out**. Which would you ship?",
+      md: "The driver needs a way to **give up** on our engine. Which loop would you ship?",
       choices: [
         {
-          md: "`while (readl(status) & BUSY) cpu_relax();`",
+          md: "Keep the loop: look until the busy bit is 0",
           verdict: "Hangs",
           right: false,
           why: "It looks every time, and a GPU that's gone gives it the same answer every time.",
         },
         {
-          md: "The same loop, but stop at `0xFFFFFFFF`",
+          md: "Look until the busy bit is 0, or until you read `0xFFFFFFFF`",
           verdict: "Can still hang",
           right: false,
           why: "It notices a GPU that's gone. But if the GPU is there and our engine is **stuck**, the busy bit stays 1 and the wait never ends.",
         },
         {
-          md: "`readl_poll_timeout(status, val, !(val & BUSY), 10, 100000)` then check `val` for `0xFFFFFFFF`",
+          md: "Look until the busy bit is 0, or until 100 ms have passed",
           verdict: "Gives up in time",
           right: true,
-          why: "It looks about every 10 µs (microseconds) and gives up after about 100 ms with the error `-ETIMEDOUT`. Then `val` tells you why: all ones usually means the GPU is **gone**, anything else that the engine is slow or stuck.",
+          why: "Whatever went wrong, the wait **ends**. Then the last value tells you why: all ones usually means the GPU is gone, anything else that the engine is slow or stuck. The kernel has this loop ready-made: `readl_poll_timeout()`.",
         },
       ],
     },
     { kind: "scene", title: "Resetting the engine", scene: "short-reset" },
     {
       kind: "aloud",
-      question: "What does volatile do, and why do kernel drivers use readl() instead?",
+      question: "What does volatile do, and what else do you need when you wait for hardware?",
       answer:
-        "`volatile` makes the compiler do every read and write I wrote, so a loop that waits on a **busy bit** really looks at the register each time. It doesn't keep other memory accesses in order around it, so it isn't a **barrier**.\n\nIn bare-metal firmware I use it for registers. In the Linux kernel I use `readl()` and `writel()`, because they add the **ordering** drivers need.\n\nI never wait without a **timeout**, since a PCIe device that's gone usually reads as all ones. And PCIe writes are **posted**: before a delay that depends on a write, I read back a register that still answers during the reset.",
+        "`volatile` makes the compiler do every read and write I wrote, so a loop that waits on a **busy bit** really looks at the register each time. It has to stand before the star, so it's about the register and not the pointer.\n\nI never wait without a **timeout**. A PCIe device that's gone usually reads as all ones, and an engine can be stuck.\n\nPCIe writes are **posted**: they may arrive later. Before a delay that depends on a write, I read back a register that still answers during the reset.\n\nIn the Linux kernel I use `readl()` and `writel()`. They look every time too, and they also keep my accesses in the **order** drivers need, which `volatile` alone doesn't.",
       left: "register structs, `volatile` with interrupts, and registers that clear when you read them",
     },
   ],

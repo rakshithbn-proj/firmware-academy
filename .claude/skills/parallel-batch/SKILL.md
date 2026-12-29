@@ -23,6 +23,7 @@ acceptance check is mechanical (an exercise whose solution must pass and whose s
   `ln -s /home/user/firmware-academy/node_modules node_modules`;
 - its own scratch folder, made with `mktemp -d`: the session scratchpad is shared and agents overwrite each other's files there;
 - the exact files it may create or edit, and one existing file to copy the style from;
+- for an interactive lesson: the rules under "Write it so it passes" in `.claude/skills/cold-read/SKILL.md`;
 - the acceptance check it must run, and what to report: what ran, what failed, what is unsure;
 - the limits: commit locally on its own branch, no push, no PR, no docs, no database tests, no build, no Playwright, no secrets, no
   model names in files, AI only through `src/lib/ai/client.ts`.
@@ -35,7 +36,8 @@ Fast checks that are safe side by side: `npx tsc --noEmit`, `npx eslint <files>`
 2. Cherry-pick the commits onto the work branch, then remove the worktrees and their branches.
 3. Run `npm run verify` and, for UI changes, Playwright, **once on the combined tree**. Database code
    written by an agent has not run before this point.
-4. Update the docs, then open one PR for the batch. Related small batches share a PR, because each PR waits 10 to 20 minutes for CI.
+4. For interactive lessons, run the `cold-read` skill on the combined tree. No PR while a screen is `lost`.
+5. Update the docs, then open one PR for the batch. Related small batches share a PR, because each PR waits 10 to 20 minutes for CI.
 
 ## 4. Report
 Give the owner the elapsed time and the tokens each agent used, next to what was built. Suggest a new session for the next unrelated batch:

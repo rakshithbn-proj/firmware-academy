@@ -11,10 +11,11 @@ const at = (ms: number) => `${(ms / END) * 100}%`;
 const PRIORITY: Record<Task, string> = { Guard: "high", Copy: "medium", Log: "low" };
 const STATE = { asleep: "Asleep", ready: "Ready", waiting: "Waits for the lock", done: "Finished" };
 
-/** What to say after each right tap. */
+/** The first turn is shown, so the rule has been seen once before the first tap. */
+const SHOWN = run(START, "Log");
+/** What to say at the start and after each right tap. */
 const SAID = [
-  "Only Log is awake. Tap the task that should run.",
-  "Log takes the lock and runs for 1 ms. Then **Guard wakes up**. Who runs now?",
+  "At 0 ms only Log was awake, so Log ran. It took the lock. Now it's 1 ms, and **Guard wakes up**. Tap the task that runs now.",
   "Guard asks for the lock, but Log has it. So Guard **waits**. Who runs now?",
   "Log runs for 1 ms more. Then **Copy wakes up**. Who runs now?",
   "Copy runs for all of its 12 ms. Log still has the lock, and Guard still waits. Who runs now?",
@@ -23,7 +24,7 @@ const SAID = [
 /** Tap the task that runs, one moment after another. Following the rule exactly still makes Guard late. */
 export function BeTheScheduler() {
   const [taps, setTaps] = useState(0);
-  const [m, setM] = useState(START);
+  const [m, setM] = useState(SHOWN);
   const [wrong, setWrong] = useState<Task | null>(null);
   const over = m.got !== undefined;
 
@@ -39,7 +40,7 @@ export function BeTheScheduler() {
   };
   const restart = () => {
     setTaps(0);
-    setM(START);
+    setM(SHOWN);
     setWrong(null);
   };
 
@@ -48,7 +49,7 @@ export function BeTheScheduler() {
       <div className="flex min-h-11 items-center justify-between gap-2">
         <p>
           <strong>{m.now} ms</strong>
-          <span className="text-muted"> · Lock: {over ? "Guard has it" : taps ? "Log has it" : "free"}</span>
+          <span className="text-muted"> · Lock: {over ? "Guard has it" : "Log has it"}</span>
         </p>
         <button type="button" className="btn-ghost" onClick={restart} data-testid="schedule-again">
           Start over

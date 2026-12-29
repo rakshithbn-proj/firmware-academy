@@ -18,19 +18,18 @@ export async function takeLessonShots(page: Page) {
   let count = 0;
   let last = "";
   const shoot = async () => {
+    if (page.isClosed()) return; // the worker's next test signs in before it wraps click again
     const lesson = /\/lessons\/([^/]+)\/play/.exec(page.url())?.[1];
     if (!lesson) return;
     await page.waitForTimeout((await page.getByTestId("film").count()) ? 4000 : 400);
-    const top = await page.evaluate(() => {
-      scrollTo(0, 0);
-      return document.documentElement.scrollHeight > innerHeight + 8;
-    });
+    const at = await page.evaluate(() => scrollY);
+    const more = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight - scrollY > 8);
     const image = await page.screenshot({ scale: "css" });
     let below: Buffer | null = null;
-    if (top) {
+    if (more) {
       await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
       below = await page.screenshot({ scale: "css" });
-      await page.evaluate(() => scrollTo(0, 0));
+      await page.evaluate((y) => scrollTo(0, y), at);
     }
     const key = image.toString("base64") + (below?.toString("base64") ?? "");
     if (key === last) return;

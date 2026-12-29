@@ -6,6 +6,7 @@ import { Markdown } from "@/components/markdown";
 import type { Choice, ContextScreen, PlayLesson, Screen, Step, Value as StepValue } from "@/lib/play/types";
 import { useBeats, type Beats } from "./beats";
 import { Inline } from "./inline";
+import { IntoView } from "./into-view";
 import { scenes } from "./scenes";
 
 type Of<K extends Screen["kind"]> = Extract<Screen, { kind: K }>;
@@ -126,7 +127,11 @@ function Steps({ screen, beats }: { screen: Of<"steps">; beats: Ref<Beats> }) {
           ))}
         </ol>
       )}
-      {n === total - 1 && <p className="rounded-xl bg-accent-soft p-3 font-semibold">{screen.end}</p>}
+      {n === total - 1 && (
+        <IntoView>
+          <p className="rounded-xl bg-accent-soft p-3 font-semibold">{screen.end}</p>
+        </IntoView>
+      )}
     </div>
   );
 }
@@ -190,13 +195,15 @@ function Fix({ screen }: { screen: Of<"fix"> }) {
       </div>
       <div role="status" className="min-h-32">
         {picked && (
-          <div className="flex flex-col gap-2 rounded-xl bg-surface-2 p-3" data-testid="choice-result">
-            <p className={`font-semibold ${picked.right ? "text-accent" : "text-danger"}`}>{picked.verdict ?? (picked.right ? "Fixed" : "Still broken")}</p>
-            {picked.result && <p className="font-mono">{picked.result}</p>}
-            <p>
-              <Inline>{picked.why}</Inline>
-            </p>
-          </div>
+          <IntoView key={picked.md}>
+            <div className="flex flex-col gap-2 rounded-xl bg-surface-2 p-3" data-testid="choice-result">
+              <p className={`font-semibold ${picked.right ? "text-accent" : "text-danger"}`}>{picked.verdict ?? (picked.right ? "Fixed" : "Still broken")}</p>
+              {picked.result && <p className="font-mono">{picked.result}</p>}
+              <p>
+                <Inline>{picked.why}</Inline>
+              </p>
+            </div>
+          </IntoView>
         )}
       </div>
     </div>

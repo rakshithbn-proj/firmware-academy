@@ -1,7 +1,6 @@
 import type { ComponentType } from "react";
 import type { SceneProps } from "../beats";
 import { Film, type Build } from "../film";
-import { BeTheCompiler } from "./ub-compiler";
 
 const REVIEW = [
   "`start()` is a small function in the driver. It takes our **job** and returns its **ring**, the GPU queue it should join.",
@@ -256,6 +255,5 @@ function LateReply({ beats }: SceneProps) {
 
 export const ubScenes: Record<string, ComponentType<SceneProps>> = {
   "job-review": JobReview,
-  "be-the-compiler": BeTheCompiler,
   "late-reply": LateReply,
 };
