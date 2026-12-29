@@ -91,8 +91,8 @@ export function LendPriority({ beats }: SceneProps) {
         <text x="12" y="261" className="fill-text text-[13px]">
           Now
         </text>
-        <rect x="66" y="225" height="16" className="before fill-danger" />
-        <rect x="66" y="249" height="16" className="now fill-accent" />
+        <rect x="66" y="225" width="0" height="16" className="before fill-danger" />
+        <rect x="66" y="249" width="0" height="16" className="now fill-accent" />
         <path d="M206 220 V268" strokeWidth="2" strokeDasharray="4 3" className="stroke-text" />
         <text x="206" y="215" textAnchor="middle" className="fill-text text-[13px]">
           limit 10 ms
@@ -127,7 +127,7 @@ type BarProps = { name: string; x: number; y: number; text: string; textX: numbe
 function Bar({ name, x, y, text, textX }: BarProps) {
   return (
     <>
-      <rect x={x} y={y} height="22" className={`${name} fill-accent opacity-0`} />
+      <rect x={x} y={y} width="0" height="22" className={`${name} fill-accent opacity-0`} />
       <text x={textX} y={y + 16} textAnchor="middle" className={`${name}-text fill-bg text-[13px] font-semibold opacity-0`}>
         {text}
       </text>
@@ -138,7 +138,7 @@ function Bar({ name, x, y, text, textX }: BarProps) {
 function Waiting({ name, x, y, text, textX }: BarProps) {
   return (
     <>
-      <rect x={x} y={y} height="22" strokeWidth="2" strokeDasharray="5 4" className={`${name} fill-surface stroke-muted opacity-0`} />
+      <rect x={x} y={y} width="0" height="22" strokeWidth="2" strokeDasharray="5 4" className={`${name} fill-surface stroke-muted opacity-0`} />
       <text x={textX} y={y + 16} textAnchor="middle" className={`${name}-text fill-text text-[13px] opacity-0`}>
         {text}
       </text>

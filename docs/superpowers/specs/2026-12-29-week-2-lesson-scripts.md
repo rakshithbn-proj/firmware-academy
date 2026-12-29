@@ -1,10 +1,10 @@
 # Week 2 lesson scripts: memory model and concurrency
 
-Status: **approved by the owner on 2026-12-29** (titles, the one example, and the second trap of each lesson). Player and
-screen kinds: `2026-12-29-lesson-player-design.md`. The owner's rules at the top of `2026-12-29-week-1-lesson-scripts.md` apply
+Status: **approved by the owner on 2026-12-29** (titles, the one example, and the second trap of each lesson). **All five are
+built.** Player and screen kinds: `2026-12-29-lesson-player-design.md`. The owner's rules at the top of `2026-12-29-week-1-lesson-scripts.md` apply
 to every lesson here.
 
-These are outlines. Once built, the scripts in `src/lib/play/` are the wording. The incidents are invented for teaching, except
+These are outlines. The scripts in `src/lib/play/` are the current wording. The incidents are invented for teaching, except
 Mars Pathfinder in lesson 4, which is real.
 
 | # | Lesson | Story | The one example | Second trap, same example |
@@ -18,8 +18,8 @@ Mars Pathfinder in lesson 4, which is real.
 ## 1. The flag that arrived first (`memory-model-and-atomics`)
 
 **Example:** a program on a computer with an Arm processor. Thread A, on core 0, has copied our image and writes a message for
-thread B, on core 1: `len = 0x1000`, then `ready = 1`. The old `len`, from the last image, is `0x0200`. Thread B waits for `ready`,
-then reads `len`.
+thread B, on core 1: `len = 0x1000`, then `ready = 1`. The old `len`, from the last image, is `0x0200`. Thread B checks `ready` now and
+then, and reads `len` once it's 1. (Never show B looping on a plain `ready`: GCC checks it once and loops forever.)
 
 1. Context. Words: core, thread, flag.
 2. Film, "The flag won the race": two cores with memory between them. A writes `len`, then `ready`. `ready` becomes visible first. B sees 1,
