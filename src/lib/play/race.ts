@@ -1,12 +1,13 @@
 import type { PlayLesson } from "./types";
 
 // Screen order from docs/superpowers/specs/2026-12-29-week-2-lesson-scripts.md, lesson 5. claim() and clear() compiled with
-// GCC 13.3 at -O2. The report was reproduced in a run where the threads got buffers 2 and 3; its numbers are the written lesson's.
+// GCC 13.3 at -O2. The report was reproduced in a run where the threads got buffers 2 and 3; line numbers and address are the
+// written lesson's, except the last digit: an int array of 16 bytes starts at ...0, so used[2] is at ...8.
 export const raceDebugging: PlayLesson = {
   slug: "concurrency-bug-debugging",
   title: "The bug that hid when you looked",
   minutes: 5,
-  thread: { name: "buffer 2", md: "free, and both threads want it" },
+  thread: { name: "buffer 2", md: "the one both threads want" },
   screens: [
     {
       kind: "context",
@@ -37,7 +38,7 @@ export const raceDebugging: PlayLesson = {
       kind: "steps",
       title: "Let a tool find it",
       md: "The delay worked because you guessed the right place. **ThreadSanitizer** is a tool you build into the program with `-fsanitize=thread`, and it doesn't need a guess. This is its report on `claim()`, shortened.",
-      code: "ThreadSanitizer: data race\n Read of size 4\n  at 0x559072210130 by thread T1:\n  #0 claim  pool.c:17\n Previous write of size 4\n  at 0x559072210130 by thread T2:\n  #0 claim  pool.c:20",
+      code: "ThreadSanitizer: data race\n Read of size 4\n  at 0x559072210138 by thread T1:\n  #0 claim  pool.c:17\n Previous write of size 4\n  at 0x559072210138 by thread T2:\n  #0 claim  pool.c:20",
       steps: [
         {
           md: "A **data race**: two threads use the same memory, at least one of them writes, and nothing decides who goes first.",
@@ -47,13 +48,13 @@ export const raceDebugging: PlayLesson = {
           md: "`T1` is our thread A. It **read** at line 17 of `pool.c`. That's the check, `if (!used[i])`.",
           line: 4,
           type: "addr",
-          hex: "559072210130",
+          hex: "559072210138",
         },
         {
           md: "`T2` is thread B. Before that, it **wrote** at line 20. That's the mark, `used[i] = 1`. The address is the same: it's `used[2]`, the mark for buffer 2.",
           line: 7,
           type: "addr",
-          hex: "559072210130",
+          hex: "559072210138",
         },
         {
           md: "In this run the images came out **right**. B marked buffer 2 first, so A saw that and took buffer 3. The tool can still report the race, because it looks for something that puts the two lines **in order**. Here, nothing does.",
@@ -65,7 +66,7 @@ export const raceDebugging: PlayLesson = {
     {
       kind: "fix",
       title: "Close the window",
-      md: "The report names the two lines: check and mark. A **lock** lets one thread in at a time. The others wait until it's released.\n\nWhich change stops both threads from getting buffer 2?",
+      md: "The report names the two lines: check and mark. A **lock** lets one thread in at a time. The others wait until it's released.\n\nWhich change makes sure only **one** thread gets buffer 2?",
       choices: [
         {
           md: "Take the lock after the check, just for the mark",
@@ -77,7 +78,7 @@ export const raceDebugging: PlayLesson = {
           md: "Take the lock before the check, release it after the mark",
           verdict: "One owner each",
           right: true,
-          why: "Check and mark now happen as **one step**. The second thread can't check until the first has marked buffer 2, so it takes buffer 3.",
+          why: "Check and mark now happen as **one step**. The second thread can't check until the first has marked buffer 2, so it takes buffer 3. Even with the delay still in, it stops failing.",
         },
         {
           md: "Leave the print in, since the bug is gone",

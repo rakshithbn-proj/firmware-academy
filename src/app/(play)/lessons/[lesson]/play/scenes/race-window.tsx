@@ -66,7 +66,7 @@ export function WidenWindow() {
 
       <Tries failed={picked?.failed ?? 0} />
       <p className="text-sm text-muted">
-        Each square is one try, and red ones failed. We measured each choice twice; this is the worse run.
+        Each square is one try, and red ones failed. Rings mark the odd few out. We measured each choice twice; this is the worse run.
       </p>
       <p className="rounded-xl bg-accent-soft p-3">
         If a delay doesn&apos;t raise the rate, you guessed the <strong>wrong place</strong>.
