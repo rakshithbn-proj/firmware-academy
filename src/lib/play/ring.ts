@@ -1,11 +1,11 @@
 import type { PlayLesson } from "./types";
 
-// Outline approved in docs/superpowers/specs/2026-12-29-week-2-lesson-scripts.md. Both orders of the worker's lines, the
-// handler's three lines and the final claim loop were compiled with GCC 13.3 at -O2 for 32-bit RISC-V and arm64.
+// Outline: docs/superpowers/specs/2026-12-29-week-2-lesson-scripts.md. Both orders of the worker's lines were compiled with
+// GCC 13.3 at -O2 for 32-bit RISC-V and arm64.
 export const lockFree: PlayLesson = {
   slug: "lock-free-programming",
   title: "Four slots, no lock",
-  minutes: 5,
+  minutes: 6,
   thread: { name: "ring", md: "4 slots, the next is `head & 3`" },
   screens: [
     {
@@ -81,34 +81,55 @@ export const lockFree: PlayLesson = {
         },
       ],
     },
-    {
-      kind: "scene",
-      title: "Same ring, one more trap",
-      md: "The worker's order is fixed. Now a **second, more urgent handler** can interrupt the first one while it adds `0xA6` to our ring. The second adds `0xA7`. Find the two spots that **lose a job**.",
-      scene: "ring-two",
-    },
+    { kind: "scene", title: "Same ring, one more trap", scene: "ring-two" },
     {
       kind: "fix",
-      title: "Two handlers, one slot",
-      md: "In both gaps, the two handlers used slot 1. **Compare-and-swap** can prevent that: it stores `h + 1` in `head` only if `head` still equals `h`. If not, it fails and gives you the new `head`, so you can try again.\n\nWhich order keeps every job?",
+      title: "One step later",
+      md: "The same two handlers. This time ours gets further before the urgent one interrupts. It has **looked** and **filled**, but it hasn't moved `head` yet:\n\n```text\nslot 1 holds  0xA6\nhead says     slot 1 is next\n```\n\nThe urgent handler wants to add `0xA7`. Which slot does it pick?",
       choices: [
         {
-          md: "In a loop: check for room, fill the slot, compare-and-swap `head`",
-          verdict: "Still loses a job",
+          md: "Slot 2, because slot 1 has a job in it",
+          verdict: "It doesn't know that",
           right: false,
-          why: "The second handler can land just before the first fills slot 1. It puts `0xA7` there, and the first writes `0xA6` over it. The swap then fails, but `0xA7` is already gone.",
+          why: "A handler doesn't check what's in a slot. It only looks at `head`, and `head` still says slot 1.",
         },
         {
-          md: "In a loop: check for room, compare-and-swap `head`. After the loop: fill the slot",
+          md: "Slot 1, because `head` still says so",
+          verdict: "Right, and 0xA6 is lost",
+          right: true,
+          why: "It writes `0xA7` over `0xA6`. So until `head` moves, the slot isn't safe, whether it's filled or not.",
+        },
+        {
+          md: "None. It waits until our handler is done",
+          verdict: "It can't wait",
+          right: false,
+          why: "Our handler is paused until the urgent one returns. If the urgent one waited, both would be stuck.",
+        },
+      ],
+    },
+    { kind: "scene", title: "Claim it first", scene: "ring-claim" },
+    {
+      kind: "fix",
+      title: "Pick the order",
+      md: "Our two handlers are safe now. In a review, colleagues suggest other orders for the three steps. Which one keeps **both** jobs?",
+      choices: [
+        {
+          md: "Look, **fill**, then move `head`",
+          verdict: "Loses a job",
+          right: false,
+          why: "That's where we started. Until `head` moves, the urgent handler picks the same slot.",
+        },
+        {
+          md: "Look, **claim** with compare-and-swap, then fill",
           verdict: "Both jobs are kept",
           right: true,
-          why: "Now you **claim** the slot before you write to it. `head` moves before the slot is filled, but the worker can't see that: it can't run until both handlers return. With several cores it could, so each slot would also need its own \"filled\" mark.",
+          why: "A failed claim costs nothing: look again, and check again that the ring isn't full. The worker never sees a claimed slot that's still empty, because it can't run until both handlers return.",
         },
         {
-          md: "Check for room once. In a loop: compare-and-swap `head`. After the loop: fill the slot",
-          verdict: "Breaks when almost full",
+          md: "Look, **fill**, then claim with compare-and-swap",
+          verdict: "Loses a job",
           right: false,
-          why: "Say one slot is free, and the second handler takes it. The first one's swap fails, and it tries again without checking. It claims a slot that's still in use and overwrites that job.",
+          why: "If the urgent handler used slot 1 in between, our claim fails. But we've already written over its `0xA7`.",
         },
       ],
     },
@@ -116,8 +137,8 @@ export const lockFree: PlayLesson = {
       kind: "aloud",
       question: "Design a queue between an interrupt handler and a task, without a lock.",
       answer:
-        "A handler can't wait for a lock: the task holding it can't run until the handler returns. So I'd use a **ring** with two counters. Only the handler writes `head`, and only the task writes `tail`. Full is `head - tail == 4`, empty is `head == tail`. A full ring refuses the job.\n\nThe handler fills the slot, then stores `head` with **release**. The task runs the job, and only then stores `tail` with release. Each reads the other's counter with **acquire**.\n\nIf two handlers add jobs, I'd give each its own ring, or block interrupts for those few lines. Or I'd claim the slot with **compare-and-swap** and then fill it, with the full check inside the loop:\n\n```c\nu32 h = head;\ndo {\n    if (h - tail == 4)\n        return false; /* full */\n} while (!\n    atomic_compare_exchange_weak(\n        &head, &h, h + 1));\nslot[h & 3] = *job;\nreturn true;\n```\n\nThat's enough on one core. With several, each slot also needs its own \"filled\" mark.",
-      left: "false sharing, the ABA problem, and a queue for many producers and consumers",
+        "A handler can't wait for a lock: the task holding it can't run until the handler returns. So I'd use a **ring** with two counters. Only the handler writes `head`, and only the task writes `tail`. Full is `head - tail == 4`, empty is `head == tail`. A full ring refuses the job.\n\nThe handler fills the slot, then stores `head` with **release**. The task runs the job, and only then stores `tail` with release. Each reads the other's counter with **acquire**.\n\nIf two handlers add jobs, I'd give each its own ring, or block interrupts for those few lines. Or I'd **claim** the slot first with **compare-and-swap**, and only then fill it. If the claim fails, I look again, and check again that the ring isn't full.\n\nThat's enough on one core. With several, each slot also needs its own \"filled\" mark.",
+      left: "a compare-and-swap loop in C, false sharing, the ABA problem, and a queue for many producers and consumers",
     },
   ],
 };

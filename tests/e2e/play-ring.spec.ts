@@ -71,30 +71,40 @@ test("play the lock-free lesson from context to the lesson check", async ({ page
   await expect(page.getByTestId("choice-result")).toContainText("Every job is safe");
   await next(page).click();
 
-  // Both gaps lose a job; before and after the three lines are fine.
+  // The urgent handler lands after our look, and ours writes over its job.
+  const caption = page.getByTestId("film-caption");
   await expect(title(page)).toHaveText("Same ring, one more trap");
-  const two = page.getByTestId("two-result");
-  await page.getByTestId("spot-0").click();
-  await expect(two).toContainText("Both jobs are kept. head is now 0x7.");
-  await page.getByTestId("spot-1").click();
-  await expect(page.getByTestId("spot-1")).toHaveAttribute("aria-pressed", "true");
-  await expect(two).toContainText("0xA7 is lost. head is now 0x6.");
-  await expect(slot(1)).toContainText("0xA6");
-  await page.getByTestId("spot-2").click();
-  await expect(two).toContainText("0xA6 is lost. head is now 0x6.");
-  await expect(two).toContainText("You've found both gaps.");
-  await expect(slot(1)).toContainText("0xA7");
-  await page.getByTestId("spot-3").click();
-  await expect(two).toContainText("Both jobs are kept.");
-  await page.getByRole("button", { name: "Start again" }).click();
-  await expect(two).toContainText("Tap where the second handler lands.");
+  await expect(page.getByText("Picture 1 of 5")).toBeVisible();
+  await tapNext(page, 3);
+  await expect(caption).toContainText("over 0xA7");
+  await expect(page.locator("svg .a6at1")).toHaveCSS("opacity", "1");
+  await expect(page.locator("svg .a7")).toHaveCSS("opacity", "0");
+  await tapNext(page, 2);
+
+  await expect(title(page)).toHaveText("One step later");
+  await page.getByTestId("choice-wrong").first().click();
+  await expect(page.getByTestId("choice-result")).toContainText("It doesn't know that");
+  await page.getByTestId("choice-wrong").last().click();
+  await expect(page.getByTestId("choice-result")).toContainText("It can't wait");
+  await page.getByTestId("choice-right").click();
+  await expect(page.getByTestId("choice-result")).toContainText("0xA6 is lost");
   await next(page).click();
 
-  await expect(title(page)).toHaveText("Two handlers, one slot");
+  await expect(title(page)).toHaveText("Claim it first");
+  await tapNext(page, 2);
+  await expect(caption).toContainText("the claim fails");
+  await expect(page.locator("svg .fails")).toHaveCSS("opacity", "1");
+  await tapNext(page, 2);
+  await expect(caption).toContainText("Both jobs are kept");
+  await expect(page.locator("svg .a6at2")).toHaveCSS("opacity", "1");
+  await expect(page.locator("svg .a7")).toHaveCSS("opacity", "1");
+  await next(page).click();
+
+  await expect(title(page)).toHaveText("Pick the order");
   await page.getByTestId("choice-wrong").first().click();
-  await expect(page.getByTestId("choice-result")).toContainText("Still loses a job");
+  await expect(page.getByTestId("choice-result")).toContainText("where we started");
   await page.getByTestId("choice-wrong").last().click();
-  await expect(page.getByTestId("choice-result")).toContainText("Breaks when almost full");
+  await expect(page.getByTestId("choice-result")).toContainText("our claim fails");
   await page.getByTestId("choice-right").click();
   await expect(page.getByTestId("choice-result")).toContainText("Both jobs are kept");
   await next(page).click();
@@ -102,7 +112,7 @@ test("play the lock-free lesson from context to the lesson check", async ({ page
   await expect(title(page)).toHaveText("Say it aloud");
   await expect(page.getByRole("main")).toContainText("Design a queue between an interrupt handler and a task");
   await page.getByRole("button", { name: "Show an answer" }).click();
-  await expect(page.getByTestId("play-answer")).toContainText("full check inside the loop");
+  await expect(page.getByTestId("play-answer")).toContainText("check again that the ring isn't full");
   await page.getByTestId("play-quiz").click();
   await expect(page.getByRole("heading", { level: 1, name: "Lesson check" })).toBeVisible();
 });
