@@ -166,11 +166,11 @@ function DriverMap() {
               key={row}
               type="button"
               aria-pressed={on}
-              aria-label={label(row)}
               data-testid={`row-${row}`}
               className="flex min-h-11 w-full items-center gap-3 rounded-lg"
               onClick={() => setPicked(at(row))}
             >
+              <span className="sr-only">{label(row)}</span>
               <RowPicture row={row} tone={on ? "good" : "plain"} />
               {on && <span className="font-mono text-[13px] font-semibold text-accent">{nameAt(DRIVER, row)}</span>}
             </button>
@@ -239,11 +239,11 @@ function FirmwareMap() {
             <button
               key={row}
               type="button"
-              aria-label={label(row) + (f ? `. The firmware's ${f.name}` : "")}
               data-testid={`row-${row}`}
               className="flex min-h-11 w-full items-center gap-3 rounded-lg"
               onClick={() => drop(row)}
             >
+              <span className="sr-only">{label(row)}</span>
               <RowPicture row={row} tone={!f ? "plain" : f.name === "cmd" ? "good" : "bad"} />
               {f && (
                 <span className={`font-mono text-[13px] font-semibold ${f.name === "cmd" ? "text-accent" : "text-danger"}`}>
