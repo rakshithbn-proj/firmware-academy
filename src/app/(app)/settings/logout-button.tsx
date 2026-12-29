@@ -22,7 +22,7 @@ export function LogoutButton() {
         void clearOfflineData();
         try {
           Object.keys(localStorage)
-            .filter((k) => k.startsWith("fa-quiz-") || k.startsWith("fa-drill-") || k.startsWith("fa-studio-") || k === OUTBOX_KEY)
+            .filter((k) => k.startsWith("fa-quiz-") || k.startsWith("fa-drill-") || k.startsWith("fa-studio-") || k.startsWith("fa-play-") || k === OUTBOX_KEY)
             .forEach((k) => localStorage.removeItem(k));
         } catch {
           /* storage unavailable */

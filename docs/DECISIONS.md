@@ -634,3 +634,29 @@ Code shown in the source explorer and quoted in source lessons now carries attri
 - **Lists instead of cards:** Learn, Practice, More, Exercises and Studio use one divided list. Cards are for things you act on. Accent colour
   means an action, the current selection or "done"; section headings are plain sentence case; AI actions are named, without a sparkles icon.
 - **The bookmark bar in a lesson is sticky,** because "Bookmark section" is only useful at the section being read.
+
+## ADR-059 — Two Animaxxing skills for the interactive lessons
+- **Same rule as ADR-057:** unmodified copies with their licence, pinned. Used when the owner names them, or for the interactive lessons.
+
+  | Skill | Source | Pinned at | Licence |
+  |---|---|---|---|
+  | `animaxxing`, `gsap-nextjs` | johnpolacek/animaxxing-skills 0.39.0, `skills/` | `a2f86c9b` | MIT |
+
+- **Why these two:** `animaxxing` has tested recipes for dragging, sorting, press feedback and counters, which the lessons need, and it keeps the
+  app's own look. It relies on `gsap-nextjs` for start-up and clean-up. They are Markdown and YAML only: no scripts or hooks.
+- **Single effects only.** Its "full treatment" animates everything on screen. In a lesson, motion must explain the idea.
+- **Not added:** the other eight Animaxxing skills (other frameworks, WebGL, its own monochrome style); `iart-ai/web-animation-skills` (mostly
+  repeats the GSAP skills); Remotion (renders video, while the lessons respond to taps and drags).
+- **No new app dependencies** from the skills themselves; the lesson player adds `gsap` (ADR-060).
+
+## ADR-060 — Interactive lesson player
+- **One player, lessons as typed data** (`src/lib/play/`), at `/lessons/<slug>/play`. Films and memory pictures are drawn per lesson. Design:
+  `docs/superpowers/specs/2026-12-29-lesson-player-design.md`.
+- **The plan and Today open the player** while a scripted lesson is still to do. Completion is unchanged: only the lesson check or the manual
+  button completes a lesson.
+- **Own route group, `(play)`:** full screen without the tab bar, still behind `requireSession()`.
+- **The place is kept in `localStorage`** (`fa-play-<slug>`, cleared on sign-out). Limit: it doesn't follow you to another device.
+- **`gsap` 3.15.1 is a dependency,** imported only by the player's films. It is under GSAP's standard no-charge licence, not an open-source one.
+  It is bundled because the content security policy blocks CDNs.
+- **Reduced motion:** films become pictures you step through.
+- **Files in `play/scenes/` can't use Next.js route file names** such as `layout.tsx` or `page.tsx`: `next build` treats them as routes.

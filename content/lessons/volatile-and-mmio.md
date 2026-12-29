@@ -100,8 +100,10 @@ uint32_t *volatile p1;          // volatile pointer to plain uint32_t: the point
 volatile uint32_t *volatile p3; // both: a pointer an ISR may change, to a register.
 ```
 
-A driver that stores `uint32_t *volatile base` compiles and works at `-O0`, then breaks at `-O2`
-exactly as `wait_bad` did, because the register accesses through it are plain. The cast inside a macro is
+A driver that stores `uint32_t *volatile base` can work even at `-O2`, but only by luck. The compiler must
+fetch the pointer again each time round a loop, so it happens to read the register again too. The register
+accesses are still plain: copy `base` to an ordinary `uint32_t *` first, and the loop hangs exactly as
+`wait_bad` did. The cast inside a macro is
 the same rule: `(*(volatile uint32_t *)ADDR)` makes the object volatile; `(volatile)` applied after a
 dereference does nothing useful.
 
@@ -160,8 +162,8 @@ pattern is in [The C/C++ Memory Model and Atomics](/lessons/memory-model-and-ato
    hang that appears only with optimisation points first at a missing qualifier.
 2. **Read the disassembly of the wait loop** (`arm-none-eabi-objdump -d --disassemble=uart_flush`). A
    loop with no load inside it, or with an `ldrb` where the register needs `ldr`, is the bug.
-3. **Check the declaration, not just the macro.** The usual cause is `uint32_t *volatile` instead of
-   `volatile uint32_t *`, or a register pointer stored in a plain `uint32_t *` field of a driver struct.
+3. **Check the declaration, not just the macro.** The usual cause is a register pointer stored in a plain
+   `uint32_t *` field of a driver struct. `uint32_t *volatile` is wrong too: it hangs once it is copied to a plain pointer.
 4. **"Returns too early" is the other symptom.** If the compiler proved the flag was set on the first read
    (because it hoisted that read above the write that starts the transfer), the loop runs zero times.
 5. **Fix and verify:** qualify the pointed-to type, rebuild, and confirm a full-width load inside the
