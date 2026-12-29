@@ -659,3 +659,4 @@ Code shown in the source explorer and quoted in source lessons now carries attri
 - **`gsap` 3.15.1 is a dependency,** imported only by the player's films. It is under GSAP's standard no-charge licence, not an open-source one.
   It is bundled because the content security policy blocks CDNs.
 - **Reduced motion:** films become pictures you step through.
+- **Files in `play/scenes/` can't use Next.js route file names** such as `layout.tsx` or `page.tsx`: `next build` treats them as routes.

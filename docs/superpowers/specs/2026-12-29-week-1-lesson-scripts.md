@@ -1,6 +1,7 @@
 # Week 1 lesson scripts: GPU firmware and Linux kernel drivers
 
-Status: **approved by the owner on 2026-12-29.** Nothing here is built yet; see `2026-12-29-lesson-player-design.md`.
+Status: **approved by the owner on 2026-12-29.** All four are built (`src/lib/play/`), and the built
+scripts are the current wording. Player: `2026-12-29-lesson-player-design.md`.
 
 These are the words, movement and taps for the four week 1 lessons, in plan order. The full written lessons stay one
 tap away. The incidents are invented for teaching, except the 2009 Linux bug in lesson 2, which is real.
@@ -296,7 +297,8 @@ stuck:
 ```
 
 - **You do:** drag `volatile` onto the declaration: `volatile u32 *status`. The `lw` moves inside the loop.
-- **If you drop it after the star (`u32 *volatile status`):** "Now the *pointer* is volatile, not the register. Still stuck."
+- **If you drop it after the star (`u32 *volatile status`):** "Now the *pointer* is volatile, not the register. Works by luck."
+  (Corrected while building: GCC reloads the pointer and so the register too. Copied to a plain `u32 *`, it is stuck again.)
 - **Name it:** "**`volatile` means: do every read and write I wrote, because something outside this code can see or change
   it.**"
 
