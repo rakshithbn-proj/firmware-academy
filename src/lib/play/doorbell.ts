@@ -26,7 +26,7 @@ export const barriers: PlayLesson = {
     {
       kind: "scene",
       title: "Don't the caches agree?",
-      md: "The GPU read an old `len`. Shouldn't the caches prevent that? Below is the **cache line** that holds our job, the small block that caches copy, as two cores see it. Try to catch an old value: write on one core, then read on the other.",
+      md: "The GPU read an old `len`. Shouldn't the caches prevent that? Below is the **cache line** that holds our job, the small block that caches copy, as two cores see it. Try to catch an old value: Core 0 reads, Core 1 reads, Core 0 writes, Core 1 reads.",
       scene: "doorbell-copies",
     },
     {

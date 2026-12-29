@@ -14,12 +14,11 @@ const STATES: Record<State, { words: string; name: string }> = {
   S: { words: "Others may have it too", name: "Shared (S)" },
   I: { words: "No copy", name: "Invalid (I)" },
 };
-const FIRST = "Start with this: Core 0 reads, Core 1 reads, Core 0 writes, Core 1 reads.";
 
 /** Two cores and the one cache line that holds our job. Reads and writes always leave them in agreement. */
 export function CacheCopies() {
   const [line, setLine] = useState(START);
-  const [said, setSaid] = useState(FIRST);
+  const [said, setSaid] = useState("");
   const [tried, setTried] = useState(false); // one core has read what the other wrote
 
   const tap = (core: 0 | 1, op: Op) => {
@@ -30,7 +29,7 @@ export function CacheCopies() {
   };
   const reset = () => {
     setLine(START);
-    setSaid(FIRST);
+    setSaid("");
     setTried(false);
   };
 
@@ -60,16 +59,17 @@ export function CacheCopies() {
         })}
       </div>
 
-      <p role="status" className="min-h-18" data-testid="copies-result">
-        <Inline>{said}</Inline>
-      </p>
-
-      {tried && (
-        <p className="rounded-xl bg-accent-soft p-3 text-sm" data-testid="copies-end">
-          <strong>You can&apos;t catch an old value.</strong> Caches agree about one address. They promise nothing about the order of two, like our
-          len and the doorbell. (The four states are called MESI. Real chips add small variations.)
+      <div role="status" className="flex flex-col gap-3">
+        <p className="min-h-18" data-testid="copies-result">
+          <Inline>{said}</Inline>
         </p>
-      )}
+        {tried && (
+          <p className="rounded-xl bg-accent-soft p-3 text-sm" data-testid="copies-end">
+            <strong>You can&apos;t catch an old value.</strong> Caches agree about one address. They promise nothing about the order of two, like
+            our len and the doorbell. (The four states are called MESI. Real chips add small variations.)
+          </p>
+        )}
+      </div>
       <button type="button" className="btn-secondary self-start" onClick={reset}>
         Start again
       </button>
