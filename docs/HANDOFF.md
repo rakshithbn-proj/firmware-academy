@@ -1,6 +1,6 @@
 # Handoff — state of the work and how to continue
 
-Last updated: 2026-12-30 (interactive lessons for weeks 1 to 3; owner actions in §9). Read this first in a new session, together with `CLAUDE.md`,
+Last updated: 2026-12-31 (interactive lessons for weeks 1 to 4; owner actions in §9). Read this first in a new session, together with `CLAUDE.md`,
 `docs/PROGRESS.md` (history) and `docs/CURRICULUM.md` (generated coverage matrix).
 
 ## 1. Where things stand
@@ -14,9 +14,9 @@ The owner learns from short playable lessons at `/lessons/<slug>/play`, and want
 |---|---|---|
 | Week 1, C under scrutiny | 4 | Done (#46) |
 | Week 2, memory model | 5 | Done (#47, #48) |
-| Week 3, microarchitecture, caches and interrupts | 6 | Done |
-| Week 4, debugging method | 4 | **Next** |
-| Linux drivers and DMA | 7 | To do |
+| Week 3, microarchitecture, caches and interrupts | 6 | Done (#50) |
+| Week 4, debugging method | 4 | Done |
+| Linux drivers and DMA | 7 | **Next** |
 | GPU | 6 | To do |
 | Real-time and WCET | 5 | To do |
 | Safety | 5 | To do |
