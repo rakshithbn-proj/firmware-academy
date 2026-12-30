@@ -1,3 +1,5 @@
+import { latency } from "./alarm";
+import { microarchitecture } from "./bright";
 import { barriers } from "./doorbell";
 import { memoryModel } from "./flag";
 import { integerTypes } from "./integer-types";
@@ -6,8 +8,12 @@ import { volatileMmio } from "./mmio";
 import { priorityInversion } from "./priority";
 import { raceDebugging } from "./race";
 import { lockFree } from "./ring";
+import { cacheAware } from "./sharing";
+import { caches } from "./stale";
+import { interrupts } from "./storm";
 import type { PlayLesson } from "./types";
 import { undefinedBehaviour } from "./ub";
+import { trustZone } from "./worlds";
 
 export const playLessons: PlayLesson[] = [
   // Week 1
@@ -21,6 +27,13 @@ export const playLessons: PlayLesson[] = [
   barriers,
   priorityInversion,
   raceDebugging,
+  // Week 3
+  microarchitecture,
+  caches,
+  cacheAware,
+  latency,
+  interrupts,
+  trustZone,
 ];
 
 export function getPlayLesson(slug: string): PlayLesson | null {

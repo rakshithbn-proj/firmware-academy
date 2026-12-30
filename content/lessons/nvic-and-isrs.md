@@ -124,7 +124,8 @@ void USART2_IRQHandler(void)
         if (sr & USART_SR_ORE)
             rx_overruns++;
         uint32_t head = rx_head;
-        if (head - rx_tail < RX_SIZE) {            /* drop the byte if the buffer is full */
+        /* ORE alone: DR still holds the last byte, already stored. Buffer full: drop the byte. */
+        if ((sr & USART_SR_RXNE) && head - rx_tail < RX_SIZE) {
             rx_buf[head % RX_SIZE] = b;
             __DMB();                               /* data before index, also for a DMA or 2nd core */
             rx_head = head + 1;

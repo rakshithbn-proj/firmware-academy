@@ -696,6 +696,15 @@ check now waits up to 2 minutes.
 - Days, streaks and the plan follow India time. A quiz attempt is saved completely or not at all.
 - Stricter sign-in limit and a stricter check of the page opened after sign-in.
 
+### 2026-12-30 — Interactive lessons for week 3
+- All six week 3 lessons can now be played: "The sort that made it faster" (one loop), "The message that stayed old" (one receive buffer), "Two
+  counters, one line" (two threads), "The alarm that had to wait" (one power alarm), "The handler that never let go" (one serial port) and "The
+  request it trusted" (one request to the secure world).
+  Outlines and checked facts: `docs/superpowers/specs/2026-12-30-week-3-lesson-scripts.md`. No new kinds of screen.
+- Cold readers found two `lost` screens, both fixed: a question about a rule that had not been shown, and an interview question with an unexplained word.
+- Corrected the NVIC lesson's receive code: after an overrun it stored the last byte twice.
+- The owner asked for the remaining weeks one by one, with one PR each.
+
 ## Next up (backlog)
 
 - A QEMU-based kernel-module lab in the runner (the biggest practical-experience gap).

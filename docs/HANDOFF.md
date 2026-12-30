@@ -1,15 +1,45 @@
 # Handoff — state of the work and how to continue
 
-Last updated: 2026-12-23 (Phases 1–4 and PW-23 done; owner actions in §9). Read this first in a new session, together with `CLAUDE.md`,
+Last updated: 2026-12-30 (interactive lessons for weeks 1 to 3; owner actions in §9). Read this first in a new session, together with `CLAUDE.md`,
 `docs/PROGRESS.md` (history) and `docs/CURRICULUM.md` (generated coverage matrix).
 
 ## 1. Where things stand
+
+### Current work: interactive lessons ("stories"), one plan week per PR
+
+The owner learns from short playable lessons at `/lessons/<slug>/play`, and wants one for every lesson in the 90-day plan. They asked on
+2026-12-30 for the remaining weeks **week by week: one PR per week, merged before the next week starts** (a merge deploys, ADR-055).
+
+| Plan block (`src/lib/learning/plan.ts`) | Lessons | State |
+|---|---|---|
+| Week 1, C under scrutiny | 4 | Done (#46) |
+| Week 2, memory model | 5 | Done (#47, #48) |
+| Week 3, microarchitecture, caches and interrupts | 6 | Done |
+| Week 4, debugging method | 4 | **Next** |
+| Linux drivers and DMA | 7 | To do |
+| GPU | 6 | To do |
+| Real-time and WCET | 5 | To do |
+| Safety | 5 | To do |
+| System design | 5 | To do |
+| Data structures and maths | 4 | To do |
+| Week 11, behavioural | 1 | To do |
+
+Weeks 12 and 13 have no lessons. Weeks 5 to 10 come in an order that depends on the owner's scores, so call those PRs by their block.
+
+**How a week is built:** outline in `docs/superpowers/specs/`, then script, scenes, unit test and play test per lesson, then the `cold-read` skill,
+a fact check against the written lesson, `npm run verify` and the full E2E, docs, PR. The owner's rules are at the top of
+`docs/superpowers/specs/2026-12-29-week-1-lesson-scripts.md`. The one they care about most: **show an idea working before asking about it.**
+
+**On the owner's Windows computer** there's no Docker or Postgres service. Any PostgreSQL 16 `initdb`/`pg_ctl` works with a data folder outside the
+repo and `DATABASE_URL`/`DATABASE_URL_TEST` in `.env.local`. For parallel Playwright runs, see "Faster E2E locally" in §2.
+
+### Everything else
 
 **Audit (2026-12-21).** Read `docs/project-status-report.md` and `docs/pending-work-register.md` first.
 The live site was behind at the audit. The owner re-ran the installer on 2026-12-23 and it then served `b917452` (PR #35).
 Every later merge needs the installer again (§9, PW-01).
 
-**Next task: none that can be done without the owner.** The register's code tasks are done except PW-27 (QEMU driver labs), which
+**Next task in the audit register: none that can be done without the owner.** The register's code tasks are done except PW-27 (QEMU driver labs), which
 needs an owner decision on VPS capacity. The owner's next tasks are PW-03 (backups) and PW-07 (live AI test).
 Build independent items with the `parallel-batch` skill (ADR-051). Phase 4's AI features (PW-18, PW-20, PW-21) are built and tested
 with `AI_MOCK=1` only; they are verified against the real API once the owner runs the live smoke test
