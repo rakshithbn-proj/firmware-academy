@@ -660,3 +660,14 @@ Code shown in the source explorer and quoted in source lessons now carries attri
   It is bundled because the content security policy blocks CDNs.
 - **Reduced motion:** films become pictures you step through.
 - **Files in `play/scenes/` can't use Next.js route file names** such as `layout.tsx` or `page.tsx`: `next build` treats them as routes.
+
+## ADR-061 — Every interactive lesson passes a cold read
+- **Why:** the owner got lost on two screens of "Four slots, no lock" that had passed every test and review. Those checks asked if the lesson is
+  correct and fits the screen, never if a newcomer can follow it.
+- **A reader in its own `claude -p` process** gets only the lesson's pictures, in order, and must point to where each idea was explained and seen
+  working before it's needed. Subagents can't do this: they inherit the conversation. Skill: `.claude/skills/cold-read/`.
+- **Proof:** on the old lesson, three of three readers called exactly the owner's two screens `lost`. A plain "is it clear for a beginner?" review
+  called the first of them clear.
+- **No PR while a screen is `lost`.** `slowed` screens are improved when it's cheap, otherwise listed in the PR.
+- **The play tests take the pictures** (`LESSON_SHOTS`), so a new lesson needs no extra setup.
+- **Limits:** it runs on the Claude account, not in CI, takes about 3 minutes per round, and counts towards the account's usage limit, so only changed lessons are read. It's a stand-in: when the owner gets lost, the owner is right.

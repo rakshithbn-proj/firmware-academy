@@ -684,6 +684,13 @@ check now waits up to 2 minutes.
   rang too early" (one GPU job), "The urgent task that had to wait" (three tasks) and "The bug that hid when you looked" (one buffer pool).
   Outlines and checked facts: `docs/superpowers/specs/2026-12-29-week-2-lesson-scripts.md`. No change to the player itself.
 
+### 2026-12-29 — Every interactive lesson passes a cold read
+- The owner got lost on screens 6 and 7 of "Four slots, no lock". Both are rebuilt: the idea is shown first, then one small question follows.
+- A separate reader that sees only the pictures went through all nine lessons and found 13 more screens like that in seven of them. All are
+  fixed, and the last round has no `lost` screen.
+- New `cold-read` skill (ADR-061), required before a PR with an interactive lesson. The play tests can save a picture of every step.
+- After a tap, the player scrolls the answer into view.
+
 ## Next up (backlog)
 
 - A QEMU-based kernel-module lab in the runner (the biggest practical-experience gap).

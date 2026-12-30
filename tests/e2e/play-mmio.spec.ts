@@ -41,6 +41,12 @@ test("play lesson 3 from context to the lesson check", async ({ page }) => {
   await expect(page.getByText("no reason to read it twice")).toBeVisible();
   await next(page).click();
 
+  await expect(title(page)).toHaveText("Tell it to look every time");
+  await expect(page.getByTestId("step")).toContainText("before the star");
+  await tapNext(page, 3);
+  await expect(page.getByTestId("step")).toContainText("the next lw sees it");
+  await next(page).click();
+
   await expect(title(page)).toHaveText("Make it look every time");
   await page.getByTestId("choice-wrong").first().click();
   await expect(page.getByTestId("choice-result")).toContainText("Works by luck");
@@ -55,7 +61,8 @@ test("play lesson 3 from context to the lesson check", async ({ page }) => {
   await next(page).click();
   await expect(page.getByTestId("step")).toContainText("all ones");
   await expect(page.getByText("0xFFFFFFFF")).toBeVisible();
-  await tapNext(page, 2);
+  await tapNext(page, 3);
+  await expect(page.getByTestId("step")).toContainText("our engine is stuck");
   await expect(page.getByText("It still needs a way to give up.")).toBeVisible();
   await next(page).click();
 

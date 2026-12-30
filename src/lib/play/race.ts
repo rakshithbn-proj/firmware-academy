@@ -25,13 +25,13 @@ export const raceDebugging: PlayLesson = {
     {
       kind: "scene",
       title: "Make it happen",
-      md: "The print hid the bug, so run the threads by hand. `claim()` **checks** for a free buffer, then **marks** it as used. Tap to choose who runs next. Get both threads to take buffer 2.",
+      md: "The print hid the bug, so run the threads by hand. `claim()` **checks** for a free buffer, then **marks** it as used. Tap **A: next line** twice to see it once. Then start again, and mix the taps so that **both** threads take buffer 2.",
       scene: "race-schedule",
     },
     {
       kind: "scene",
       title: "Make it happen often",
-      md: "By hand, you could stop a thread in the **window**, the gap between check and mark. In the real program that gap is a few instructions long, and even a print can shift the timing and hide the bug. So make the gap longer.",
+      md: "By hand, you could stop a thread in the **window**, the gap between check and mark. In the real program that gap is a few instructions long, and even a print can shift the timing and hide the bug. So make the gap longer. Tap each of the three: nothing, `sched_yield()` (it lets the other thread go first), and a delay.",
       scene: "race-window",
     },
     {
@@ -57,16 +57,30 @@ export const raceDebugging: PlayLesson = {
           hex: "559072210138",
         },
         {
-          md: "In this run the images came out **right**. B marked buffer 2 first, so A saw that and took buffer 3. The tool can still report the race, because it looks for something that puts the two lines **in order**. Here, nothing does.",
+          md: "In this run the images came out **right**. B marked buffer 2 first, so A saw that and took buffer 3. The tool can still report the race, because nothing in the code puts the two lines **in order**, such as making B wait until A is done.",
           line: 1,
         },
       ],
       end: "The code has to run, but the bug doesn't have to happen.",
     },
     {
+      kind: "steps",
+      title: "One thread at a time",
+      md: "The report names two lines: check and mark. No other thread may get in between. A **lock** can do that. Here it is in `claim()`, shown for buffer 2 only.",
+      code: "lock(&pool_lock);\nif (!used[2])     /* check */\n    used[2] = 1;  /* mark */\nunlock(&pool_lock);",
+      steps: [
+        { md: "Thread A takes the **lock**. It's free, so A goes on to the check.", line: 1 },
+        { md: "B comes to the same line, but the lock is taken. So B **waits** here. It can't check yet.", line: 1 },
+        { md: "A checks and marks buffer 2. The window is still there, but nobody else can get into it.", line: 3 },
+        { md: "A **releases** the lock. Now B can take it.", line: 4 },
+        { md: "B checks buffer 2 and sees that it's in use. So B goes on to buffer 3.", line: 2 },
+      ],
+      end: "Whoever has the lock finishes both lines before anyone else starts.",
+    },
+    {
       kind: "fix",
       title: "Close the window",
-      md: "The report names the two lines: check and mark. A **lock** lets one thread in at a time. The others wait until it's released.\n\nWhich change makes sure only **one** thread gets buffer 2?",
+      md: "Colleagues suggest three fixes for `claim()`. Which one makes sure only **one** thread gets buffer 2?",
       choices: [
         {
           md: "Take the lock after the check, just for the mark",
@@ -92,13 +106,13 @@ export const raceDebugging: PlayLesson = {
       kind: "steps",
       title: "Same pool, one more trap",
       md: "Two threads can't get buffer 2 any more. Then a colleague makes `claim()` wipe the old pixels with `clear()`, and the program **hangs**: it stops and never goes on. Below `claim()` is thread A's **backtrace**, the calls it's inside.",
-      code: "lock(&pool_lock);\n/* check and mark, as before */\nclear(i);\nunlock(&pool_lock);\n\n#0 lock(&pool_lock)\n#1 clear(2)\n#2 claim()",
+      code: "lock(&pool_lock);\n/* check and mark, as before */\nclear(i);  /* locks pool_lock too */\nunlock(&pool_lock);\n\n#0 lock(&pool_lock)\n#1 clear(2)\n#2 claim()",
       steps: [
         {
           md: "Read a backtrace from the bottom. A is inside `claim()`. It took `pool_lock`, then checked and marked buffer 2. So far, so good.",
           line: 8,
         },
-        { md: "`claim()` then called `clear(2)`. It hasn't reached `unlock` yet, so A **still holds the lock**.", line: 7 },
+        { md: "`claim()` then called `clear(2)`, which wipes buffer 2. It hasn't reached `unlock` yet, so A **still holds the lock**.", line: 7 },
         {
           md: "Other code calls `clear()` too, so it takes `pool_lock` itself. The lock is taken, so A waits here for its owner to release it.",
           line: 6,
@@ -114,7 +128,7 @@ export const raceDebugging: PlayLesson = {
     {
       kind: "fix",
       title: "Get it moving again",
-      md: "A holds `pool_lock` and waits for it. Other code needs `clear()` to keep taking that lock.\n\nWhat do you change?",
+      md: "A holds `pool_lock` and waits for it. Other code needs `clear()` to keep taking that lock.\n\nWhat ends the hang and still gives buffer 2 to only **one** thread?",
       choices: [
         {
           md: "In `clear()`, stop waiting after 10 ms, then try again",

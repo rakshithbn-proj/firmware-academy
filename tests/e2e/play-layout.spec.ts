@@ -39,29 +39,32 @@ test("play lesson 4: one message, two maps, one struct", async ({ page }) => {
   await expect(note(page)).toContainText("That's little-endian");
   await next(page).click();
 
-  // A wrong row explains itself and keeps the field in hand.
+  // cmd and addr are placed already. A wrong row explains itself.
   await expect(title(page)).toHaveText("The firmware's map");
-  await row(page, 0).click();
-  await expect(note(page)).toContainText("makes the bug harder to spot");
-  await row(page, 8).click();
-  await expect(note(page)).toContainText("That's where the driver put it");
-  await row(page, 4).click();
   await expect(row(page, 4)).toContainText("addr 0x????????");
+  await row(page, 16).click();
+  await expect(note(page)).toContainText("That's where the driver put it");
   await row(page, 8).click();
   await expect(row(page, 8)).toContainText("len 0x23456000");
   await expect(note(page)).toContainText("two different maps");
   await next(page).click();
 
+  // One change at a time, each with its reason.
   await expect(title(page)).toHaveText("One map for both");
   await expect(page.getByTestId("maps-8")).toContainText("len");
-  await page.getByRole("button", { name: "Check the size" }).click();
-  await expect(note(page)).toContainText("its struct is 12 bytes, not 24");
+  await expect(page.getByRole("button", { name: "Name the gaps" })).toHaveCount(0);
   await page.getByRole("button", { name: "Make addr a u64" }).click();
   await expect(page.getByTestId("maps-8")).not.toContainText("len");
   await expect(note(page)).toContainText("so the maps match");
   await page.getByRole("button", { name: "Name the gaps" }).click();
   await expect(page.getByTestId("maps-4")).toContainText("00 00 00 00");
+  await page.getByRole("button", { name: "Check the size" }).click();
   await expect(page.getByRole("main")).toContainText("static_assert(sizeof(struct msg) == 24);");
+  await next(page).click();
+
+  await expect(title(page)).toHaveText("Why not squeeze the gaps out?");
+  for (let i = 0; i < 2; i++) await next(page).click();
+  await expect(page.getByTestId("step")).toContainText("4 isn't a multiple of 8");
   await next(page).click();
 
   await expect(title(page)).toHaveText("Pick the one you'd ship");

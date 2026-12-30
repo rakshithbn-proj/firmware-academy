@@ -90,15 +90,21 @@ test("play the doorbell lesson from context to the lesson check", async ({ page 
   await next(page).click();
   await expect(step).toContainText("may start a read early");
   await tapNext(page, 2);
-  await expect(step).toContainText("The guess was right");
+  await expect(step).toContainText("But it loaded that one too soon");
   await expect(page.getByText("The driver read out of order.")).toBeVisible();
+  await next(page).click();
+
+  await expect(title(page)).toHaveText("A barrier for reads");
+  await tapNext(page, 2);
+  await expect(step).toContainText("So the core reads copied now");
+  await expect(page.getByText("Coming back: status, barrier, result.")).toBeVisible();
   await next(page).click();
 
   await expect(title(page)).toHaveText("Read it in order");
   await page.getByTestId("choice-wrong").first().click();
-  await expect(result).toContainText("Still old, sometimes");
+  await expect(result).toContainText("before it knows the answer");
   await page.getByTestId("choice-wrong").last().click();
-  await expect(result).toContainText("No promise");
+  await expect(result).toContainText("Both reads are below the barrier");
   await page.getByTestId("choice-right").click();
   await expect(result).toContainText("In order");
   await next(page).click();

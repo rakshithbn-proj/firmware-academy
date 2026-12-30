@@ -4,7 +4,7 @@ import { useState } from "react";
 import { bytesOf, hex, joinBuggy } from "@/lib/play/address";
 import { Inline } from "../inline";
 
-const FOUND = "It breaks at `0x80000000`, when the top byte reaches `80`. That's when its highest bit becomes 1.";
+const FOUND = "It breaks at `0x80000000`, when the top byte reaches `80`. In ones and zeros, `7F` is `0111 1111` and `80` is `1000 0000`: the front one is 1 now.";
 const STEPS = 1023; // 4 MB per step, across 4 GB
 const EDGE = 512; // 2 GB
 

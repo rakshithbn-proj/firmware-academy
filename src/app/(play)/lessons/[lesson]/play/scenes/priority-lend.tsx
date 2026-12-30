@@ -3,8 +3,8 @@ import type { SceneProps } from "../beats";
 import { Film, type Build } from "../film";
 
 const CAPTIONS = [
-  "Our lock is a mutex now. The start is the same: Log takes it at 0 ms. Guard wakes at 1 ms and asks for it.",
-  "But now the mutex **lends** Guard's priority to Log. Until Log gives the lock back, it counts as **high**.",
+  "Here's a better lock, a **mutex**. It knows **who** has it. The start is the same: Log takes it at 0 ms, and Guard asks for it at 1 ms.",
+  "Now the mutex **lends** Guard's priority to Log. Until Log gives the lock back, it counts as high. That's **priority inheritance**.",
   "At 2 ms, Copy wakes up. It's only medium, so it can't interrupt Log. Copy is ready, but it has to wait.",
   "At 3 ms, Log gives the lock back and is low again. Guard gets the lock, 2 ms after asking.",
   "Now Guard only waits while Log uses the sensor. Copy's 12 ms don't count any more.",

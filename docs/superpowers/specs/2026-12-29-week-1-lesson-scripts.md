@@ -28,6 +28,16 @@ moves you on, and a "Context" button brings it back at any time.
 - **Key terms in green.**
 - **Nothing moves on by itself.** Films stop after each picture and wait for Next.
 
+### Changed by the cold read (2026-12-29, ADR-061)
+
+Every question now comes after a screen that shows its idea working. The scripts in `src/lib/play/` have the current order:
+
+- Lesson 1: "A middle that can't be negative" before "Pick the fix".
+- Lesson 2: "Be the compiler" is gone. "Another check that vanishes" shows the case, then "Pick the check that stays" asks about it.
+- Lesson 3: "Tell it to look every time" before the `volatile` question. The trap also shows a stuck engine that still answers.
+- Lesson 4: the learner places only `len` in the firmware's map, the struct is fixed one change at a time, and "Why not squeeze the gaps
+  out?" comes before the last question.
+
 ### Reworked outlines for lessons 2 to 4
 
 These replace the screen order in the original scripts further down. The facts there still apply.

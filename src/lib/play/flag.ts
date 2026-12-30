@@ -25,7 +25,7 @@ export const memoryModel: PlayLesson = {
     {
       kind: "scene",
       title: "Be the memory",
-      md: "The film showed one possible order. Now you pick it. Tap a write to make it **visible** to core 1, and let B look when you like. Can you get B to use the old size?",
+      md: "The film showed one possible order. Now you pick it. Tap a write to make it **visible** to core 1, and let B look when you like. Can you get B to use the old size? Once you have, tap **Release and acquire** and try again: `ready` now waits for `len`.",
       scene: "flag-order",
     },
     {
@@ -44,8 +44,8 @@ export const memoryModel: PlayLesson = {
           line: 8,
         },
         {
-          md: "Why does B need its own word? Without **acquire**, core 1 may read `len` early, before it has seen `ready`. Then B still gets the old size, even if A did everything right.",
-          line: 9,
+          md: "Why does B need its own word? Suppose this line had no **acquire**. Then core 1 may read `len` early, before it has seen `ready`. B gets the old size, even if A did everything right.",
+          line: 8,
           type: "B",
           hex: "0200",
           hot: 4,
@@ -89,7 +89,7 @@ export const memoryModel: PlayLesson = {
           md: "**volatile** makes the compiler do every read and write of `ready`. So B really looks each time. It promises nothing about `len`.",
           line: 1,
         },
-        { md: "`str` is Arm's plain store. This one writes `len`. The compiler kept it first here, though it didn't have to.", line: 4 },
+        { md: "`str` is Arm's plain store, and `w2` or `w3` holds the value it writes. This one writes `len`. The compiler kept it first here, though it didn't have to.", line: 4 },
         {
           md: "`ready` gets a plain `str` too. The core may make two plain stores visible in **either order**. So our bug is still there.",
           line: 5,

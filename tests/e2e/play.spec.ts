@@ -56,6 +56,11 @@ test("play the lesson from context to the lesson check", async ({ page }) => {
   await expect(page.getByText("The int in the middle could.")).toBeVisible();
   await next(page).click();
 
+  await expect(title(page)).toHaveText("A middle that can't be negative");
+  for (let i = 0; i < 3; i++) await next(page).click();
+  await expect(page.getByText("0x0000000080001000")).toBeVisible();
+  await next(page).click();
+
   // Wrong choices explain themselves and can be changed.
   await page.getByTestId("choice-wrong").first().click();
   await expect(page.getByTestId("choice-result")).toContainText("Too late");
