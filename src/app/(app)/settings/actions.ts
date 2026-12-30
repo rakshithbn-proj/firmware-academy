@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { createRecoveryCode } from "@/lib/auth/credential";
-import { clientIp, isLoginBlocked, recordLoginAttempt } from "@/lib/auth/rate-limit";
+import { clientIp, markLoginSucceeded, startLoginAttempt } from "@/lib/auth/rate-limit";
 import { requireSession } from "@/lib/auth/session";
 import { db } from "@/lib/db/client";
 import { resetStudyProfile, saveStudyProfile } from "@/lib/db/queries/plan";
@@ -37,11 +37,11 @@ export async function createRecoveryCodeAction(_prev: RecoveryState, formData: F
   const parsed = z.string().min(1).max(512).safeParse(formData.get("password"));
   if (!parsed.success) return { error: "Enter your current password." };
 
-  const ip = clientIp(await headers());
-  if (await isLoginBlocked(db(), ip)) return { error: "Too many failed attempts. Try again in 15 minutes." };
+  const attempt = await startLoginAttempt(db(), clientIp(await headers()));
+  if (attempt === null) return { error: "Too many failed attempts. Try again in 15 minutes." };
   const code = await createRecoveryCode(parsed.data);
-  await recordLoginAttempt(db(), ip, code !== null);
   if (!code) return { error: "Incorrect password." };
+  await markLoginSucceeded(db(), attempt);
 
   revalidatePath("/settings");
   return { code };

@@ -1,10 +1,33 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { CodeEditor } from "@/components/code-editor";
 import { Icon } from "@/components/icons";
 import { RUN_STATUS_LABEL, RunResult } from "@/components/run-result";
 import { runExerciseAction, saveDraftAction, type RunOutcome } from "./actions";
+
+const DRAFT_PREFIX = "fa-exercise-"; // settings/logout-button.tsx clears this prefix on sign-out
+const RETRY_MS = 10_000;
+
+/**
+ * Code the server doesn't hold yet: written on every edit, removed once a save goes through.
+ * shortcut: it wins over newer code saved from another device; compare save times if that ever happens.
+ */
+function readDraft(slug: string): string | null {
+  try {
+    return localStorage.getItem(DRAFT_PREFIX + slug);
+  } catch {
+    return null;
+  }
+}
+function writeDraft(slug: string, code: string | null) {
+  try {
+    if (code === null) localStorage.removeItem(DRAFT_PREFIX + slug);
+    else localStorage.setItem(DRAFT_PREFIX + slug, code);
+  } catch {
+    /* storage unavailable: autosave still works while online */
+  }
+}
 
 type Recent = { id: number; status: string; passed: number; total: number; at: string };
 
@@ -38,26 +61,54 @@ export function Workspace({
   const [savedCode, setSavedCode] = useState(initialCode); // the draft the server holds
   const saved = code === savedCode;
   const [pending, start] = useTransition();
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  // Autosave drafts a couple of seconds after typing stops.
+  const edit = (next: string) => {
+    latest.current = next;
+    setCode(next);
+    writeDraft(slug, next === savedCode ? null : next);
+  };
+  const markSaved = useCallback(
+    (sent: string) => {
+      setSavedCode(sent);
+      if (latest.current === sent) writeDraft(slug, null); // newer code has its own save coming
+    },
+    [slug],
+  );
+
+  // Restore code that never reached the server; the autosave below then sends it.
+  useEffect(() => {
+    const draft = readDraft(slug);
+    if (draft === null) return;
+    if (draft === latest.current) return writeDraft(slug, null); // the server has it after all
+    latest.current = draft;
+    setCode(draft);
+    setRevision((n) => n + 1);
+  }, [slug]);
+
+  // Autosave drafts a couple of seconds after typing stops, and keep trying while the connection is down.
   useEffect(() => {
     if (code === savedCode) return;
-    saveTimer.current = setTimeout(() => {
+    let left = false;
+    let timer = setTimeout(function save() {
       saveDraftAction(slug, code).then(
-        () => setSavedCode(code),
-        () => {},
+        () => markSaved(code),
+        () => {
+          if (!left) timer = setTimeout(save, RETRY_MS);
+        },
       );
     }, 2000);
-    return () => clearTimeout(saveTimer.current);
-  }, [code, savedCode, slug]);
+    return () => {
+      left = true;
+      clearTimeout(timer);
+    };
+  }, [code, savedCode, slug, markSaved]);
 
   const run = () => {
     const sent = latest.current;
     start(async () => {
       try {
         setResult(await runExerciseAction(slug, sent, sanitize)); // also saves the draft
-        setSavedCode(sent);
+        markSaved(sent);
       } catch {
         setResult({ ok: false, error: "Couldn't reach the server. Your code is still here." });
       }
@@ -75,10 +126,7 @@ export function Workspace({
           label="Code editor"
           value={code}
           revision={revision}
-          onChange={(next) => {
-            latest.current = next;
-            setCode(next);
-          }}
+          onChange={edit}
           onRun={() => runnerReady && run()}
         />
       </div>
@@ -92,8 +140,7 @@ export function Workspace({
           className="btn-secondary"
           onClick={() => {
             if (confirm("Reset the editor to the starter code?")) {
-              latest.current = starter;
-              setCode(starter);
+              edit(starter);
               setRevision((n) => n + 1);
             }
           }}

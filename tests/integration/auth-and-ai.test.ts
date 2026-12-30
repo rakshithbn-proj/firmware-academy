@@ -1,8 +1,8 @@
-import { count, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { BudgetExceededError, monthToDateSpend, recordUsage, usageSummary } from "@/lib/ai/budget";
 import { generateFlashcards, generateLesson, generateQuiz, tutorReply } from "@/lib/ai/features";
-import { isLoginBlocked, MAX_FAILURES, recordLoginAttempt, WINDOW_MS } from "@/lib/auth/rate-limit";
+import { markLoginSucceeded, MAX_FAILURES, startLoginAttempt, WINDOW_MS } from "@/lib/auth/rate-limit";
 import { aiUsage, loginAttempts } from "@/lib/db/schema";
 import { closeDb, db, freshDb } from "../support/db";
 
@@ -12,22 +12,35 @@ beforeEach(freshDb);
 const CTX = { trackTitle: "T", moduleTitle: "M", title: "SPI", summary: "s", objectives: ["o"], contentMd: "## x" };
 
 describe("login rate limiting", () => {
+  const ip = "203.0.113.7";
+  const attempts = (key: string) => db().select().from(loginAttempts).where(eq(loginAttempts.ip, key));
+
   it("blocks an IP after too many failures within the window", async () => {
-    const ip = "203.0.113.7";
-    for (let i = 0; i < MAX_FAILURES - 1; i++) await recordLoginAttempt(db(), ip, false);
-    expect(await isLoginBlocked(db(), ip)).toBe(false);
-    await recordLoginAttempt(db(), ip, false);
-    expect(await isLoginBlocked(db(), ip)).toBe(true);
-    expect(await isLoginBlocked(db(), "198.51.100.1")).toBe(false);
+    for (let i = 0; i < MAX_FAILURES; i++) expect(await startLoginAttempt(db(), ip)).not.toBeNull();
+    expect(await startLoginAttempt(db(), ip)).toBeNull();
+    expect(await attempts(ip)).toHaveLength(MAX_FAILURES); // refused tries don't make the block longer
+    expect(await startLoginAttempt(db(), "198.51.100.1")).not.toBeNull();
     // After the window passes the block lifts.
-    expect(await isLoginBlocked(db(), ip, new Date(Date.now() + WINDOW_MS + 1000))).toBe(false);
+    expect(await startLoginAttempt(db(), ip, new Date(Date.now() + WINDOW_MS + 1000))).not.toBeNull();
+  });
+
+  it("counts guesses sent at the same time", async () => {
+    const started = await Promise.all(Array.from({ length: 40 }, () => startLoginAttempt(db(), ip)));
+    expect(started.filter((id) => id !== null).length).toBeLessThanOrEqual(MAX_FAILURES);
+  });
+
+  it("does not count successful sign-ins", async () => {
+    for (let i = 0; i < MAX_FAILURES + 2; i++) {
+      const id = await startLoginAttempt(db(), ip);
+      expect(id).not.toBeNull();
+      await markLoginSucceeded(db(), id!);
+    }
   });
 
   it("prunes attempts older than a day", async () => {
-    await recordLoginAttempt(db(), "x", false, new Date(Date.now() - 2 * 86_400_000));
-    await recordLoginAttempt(db(), "x", true);
-    const [{ n }] = await db().select({ n: count() }).from(loginAttempts).where(eq(loginAttempts.ip, "x"));
-    expect(n).toBe(1);
+    await startLoginAttempt(db(), "x", new Date(Date.now() - 2 * 86_400_000));
+    await startLoginAttempt(db(), "x");
+    expect(await attempts("x")).toHaveLength(1);
   });
 });
 

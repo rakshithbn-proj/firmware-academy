@@ -107,6 +107,38 @@ test("a C++ exercise compiles as C++20 and passes", async ({ page }) => {
   await expect(page.getByTestId("run-result")).toContainText("All tests passed", { timeout: 15_000 });
 });
 
+test("exercise code survives losing the connection, leaving the page and a reload", async ({ page, context }) => {
+  const url = "/exercises/power-of-two-and-popcount";
+  const status = page.getByTestId("editor-status");
+  const editor = page.getByTestId("code-editor-cm").locator(".cm-content");
+  const drafts = () => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("fa-exercise-")).length);
+  await page.goto(url);
+
+  // Offline: the failed save is repeated by itself once the connection is back.
+  await replaceEditorCode(page, "// typed offline");
+  await context.setOffline(true);
+  await page.waitForTimeout(3000); // past the 2 s autosave, which fails
+  await expect(status).toHaveText("Editing…");
+  await context.setOffline(false);
+  await expect(status).toHaveText("Saved", { timeout: 15_000 });
+  expect(await drafts()).toBe(0);
+
+  // A reload before the autosave restores the code from this device, then saves it.
+  await replaceEditorCode(page, "// reloaded at once");
+  await page.reload();
+  await expect(editor).toHaveText("// reloaded at once");
+  await expect(status).toHaveText("Saved", { timeout: 10_000 });
+  expect(await drafts()).toBe(0);
+
+  // Signing out removes what was only on this device.
+  await replaceEditorCode(page, "// not saved yet");
+  await page.goto("/settings");
+  expect(await drafts()).toBe(1);
+  await page.getByTestId("logout").click();
+  await expect(page).toHaveURL(/\/login/);
+  expect(await drafts()).toBe(0);
+});
+
 test("the exercise editor keeps fast typing, autosaves edits back to the original, and resets", async ({ page }) => {
   const starter = seedExercises.find((e) => e.slug === "crc8-frame-check")!.starter;
   await page.goto("/exercises/crc8-frame-check");

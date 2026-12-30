@@ -284,7 +284,7 @@ export function schedule(depthOrder: string[] | null): Week[] {
   return [...FOUNDATION_WEEKS, ...ordered, ...SIMULATION_WEEKS];
 }
 
-/** 1-based plan day (may exceed PLAN_DAYS; 1 on the start day). Dates are ISO yyyy-mm-dd in UTC. */
+/** 1-based plan day (may exceed PLAN_DAYS; 1 on the start day). Dates are ISO yyyy-mm-dd, from isoDay(). */
 export function planDay(startedOn: string, today: string): number {
   const ms = Date.parse(`${today}T00:00:00Z`) - Date.parse(`${startedOn}T00:00:00Z`);
   return Math.floor(ms / 86_400_000) + 1;

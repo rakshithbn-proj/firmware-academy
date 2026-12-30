@@ -6,7 +6,7 @@ import { OUTBOX_KEY, readOutbox } from "@/lib/outbox";
 import { logout } from "../../login/actions";
 
 /**
- * Signs out and clears offline-cached and downloaded pages, saved quiz, drill and Studio drafts and the offline outbox, so
+ * Signs out and clears offline-cached and downloaded pages, saved quiz, drill, exercise and Studio drafts and the offline outbox, so
  * they don't outlive the session (ADR-017, ADR-033). Unsynced changes would be lost, so ask first.
  */
 export function LogoutButton() {
@@ -22,7 +22,7 @@ export function LogoutButton() {
         void clearOfflineData();
         try {
           Object.keys(localStorage)
-            .filter((k) => k.startsWith("fa-quiz-") || k.startsWith("fa-drill-") || k.startsWith("fa-studio-") || k.startsWith("fa-play-") || k === OUTBOX_KEY)
+            .filter((k) => /^fa-(quiz|drill|studio|exercise|play)-/.test(k) || k === OUTBOX_KEY)
             .forEach((k) => localStorage.removeItem(k));
         } catch {
           /* storage unavailable */

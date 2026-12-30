@@ -691,6 +691,11 @@ check now waits up to 2 minutes.
 - New `cold-read` skill (ADR-061), required before a PR with an interactive lesson. The play tests can save a picture of every step.
 - After a tap, the player scrolls the answer into view.
 
+### 2026-12-30 — Fixes from a code audit (ADR-062)
+- Exercise code survives a lost connection and a reload. Notes and quizzes done offline are kept even when the phone's clock is wrong.
+- Days, streaks and the plan follow India time. A quiz attempt is saved completely or not at all.
+- Stricter sign-in limit and a stricter check of the page opened after sign-in.
+
 ## Next up (backlog)
 
 - A QEMU-based kernel-module lab in the runner (the biggest practical-experience gap).

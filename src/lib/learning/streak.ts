@@ -1,15 +1,24 @@
-// Streak and XP helpers. Days are ISO dates (YYYY-MM-DD) in UTC.
+// Streak and XP helpers. Days are ISO dates (YYYY-MM-DD) in the learner's time zone.
 
 export const XP = { lessonCompleted: 50, cardReviewed: 2, quizTaken: 20, quizPerfectBonus: 30, exerciseSolved: 30, exerciseAttempt: 2, designSession: 40, drillAttempt: 25 } as const;
 
+// shortcut: a fixed offset is enough because India has no daylight saving; use Intl with a zone name if the learner moves.
+const INDIA_MS = 5.5 * 60 * 60 * 1000;
+
+/** The calendar day in India at this moment. */
 export function isoDay(d: Date = new Date()): string {
-  return d.toISOString().slice(0, 10);
+  return new Date(d.getTime() + INDIA_MS).toISOString().slice(0, 10);
+}
+
+/** The moment a day starts in India. */
+export function startOfDay(day: string): Date {
+  return new Date(Date.parse(`${day}T00:00:00Z`) - INDIA_MS);
 }
 
 function addDays(day: string, delta: number): string {
   const d = new Date(`${day}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + delta);
-  return isoDay(d);
+  return d.toISOString().slice(0, 10);
 }
 
 /**

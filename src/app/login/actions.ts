@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { checkPassword, resetPassword } from "@/lib/auth/credential";
 import { safeNext } from "@/lib/auth/redirect";
-import { clientIp, isLoginBlocked, recordLoginAttempt } from "@/lib/auth/rate-limit";
+import { clientIp, markLoginSucceeded, startLoginAttempt } from "@/lib/auth/rate-limit";
 import { endOtherSessions, endSession, requireSession, startSession } from "@/lib/auth/session";
 import { db } from "@/lib/db/client";
 
@@ -24,14 +24,10 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   if (!parsed.success) return { error: "Enter your password." };
 
   const h = await headers();
-  const ip = clientIp(h);
-  if (await isLoginBlocked(db(), ip)) {
-    return { error: "Too many failed attempts. Try again in 15 minutes." };
-  }
-
-  const ok = await checkPassword(parsed.data.password);
-  await recordLoginAttempt(db(), ip, ok);
-  if (!ok) return { error: "Incorrect password." };
+  const attempt = await startLoginAttempt(db(), clientIp(h));
+  if (attempt === null) return { error: "Too many failed attempts. Try again in 15 minutes." };
+  if (!(await checkPassword(parsed.data.password))) return { error: "Incorrect password." };
+  await markLoginSucceeded(db(), attempt);
 
   await startSession(h.get("user-agent"));
   redirect(safeNext(parsed.data.next));
@@ -51,14 +47,10 @@ export async function resetPasswordAction(_prev: LoginState, formData: FormData)
 
   const h = await headers();
   // Counted apart from sign-in, so failed password guesses don't lock out the reset.
-  const key = `reset:${clientIp(h)}`;
-  if (await isLoginBlocked(db(), key)) {
-    return { error: "Too many failed attempts. Try again in 15 minutes." };
-  }
-
-  const ok = await resetPassword(parsed.data.code, parsed.data.password);
-  await recordLoginAttempt(db(), key, ok);
-  if (!ok) return { error: "Incorrect recovery code." };
+  const attempt = await startLoginAttempt(db(), `reset:${clientIp(h)}`);
+  if (attempt === null) return { error: "Too many failed attempts. Try again in 15 minutes." };
+  if (!(await resetPassword(parsed.data.code, parsed.data.password))) return { error: "Incorrect recovery code." };
+  await markLoginSucceeded(db(), attempt);
 
   await startSession(h.get("user-agent"));
   redirect("/settings");

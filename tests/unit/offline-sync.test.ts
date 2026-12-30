@@ -16,12 +16,11 @@ const now = new Date("2026-12-21T12:00:00Z");
 
 describe("effectiveTime", () => {
   it("keeps the device's time, so offline work counts for the day it happened", () => {
-    expect(effectiveTime("2026-12-19T08:30:00Z", now)?.toISOString()).toBe("2026-12-19T08:30:00.000Z");
+    expect(effectiveTime("2026-12-19T08:30:00Z", now).toISOString()).toBe("2026-12-19T08:30:00.000Z");
   });
-  it("clamps small clock skew into the past and rejects large skew or very old entries", () => {
-    expect(effectiveTime("2026-12-21T12:03:00Z", now)?.toISOString()).toBe(now.toISOString());
-    expect(effectiveTime("2026-12-21T13:00:00Z", now)).toBeNull();
-    expect(effectiveTime("2026-11-01T00:00:00Z", now)).toBeNull();
+  it("never loses a change to a wrong clock or a long wait: it counts as happening now", () => {
+    for (const at of ["2026-12-21T12:03:00Z", "2026-12-23T12:00:00Z", "2026-11-01T00:00:00Z", "1970-01-01T00:00:00Z"])
+      expect(effectiveTime(at, now)).toEqual(now);
   });
 });
 

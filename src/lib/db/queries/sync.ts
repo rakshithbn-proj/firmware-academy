@@ -18,7 +18,6 @@ class Rejected extends Error {}
 export async function applySyncEntry(entry: SyncEntry, now = new Date()): Promise<SyncResult> {
   await requireSession();
   const at = effectiveTime(entry.at, now);
-  if (!at) return { id: entry.id, status: "rejected", error: "timestamp out of range" };
   try {
     return await inTransaction(async () => {
       const inserted = await db()

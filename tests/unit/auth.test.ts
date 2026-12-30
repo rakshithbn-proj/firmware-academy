@@ -64,10 +64,10 @@ describe("session tokens", () => {
 
 describe("safeNext", () => {
   it("allows relative paths", () => {
-    expect(safeNext("/lessons/uart-basics")).toBe("/lessons/uart-basics");
+    for (const ok of ["/lessons/uart-basics", "/search?q=a//b#top"]) expect(safeNext(ok)).toBe(ok);
   });
   it("blocks open redirects", () => {
-    for (const bad of ["https://evil.example", "//evil.example", "/\\evil.example", "", undefined, null, "javascript:alert(1)"]) {
+    for (const bad of ["https://evil.example", "//evil.example", "/\\evil.example", "/\t/evil.example", "/\n\\evil.example", "/.//evil.example", "//", "", undefined, null, "javascript:alert(1)"]) {
       expect(safeNext(bad)).toBe("/");
     }
   });
