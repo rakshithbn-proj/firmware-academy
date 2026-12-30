@@ -15,11 +15,11 @@ The owner learns from short playable lessons at `/lessons/<slug>/play`, and want
 | Week 1, C under scrutiny | 4 | Done (#46) |
 | Week 2, memory model | 5 | Done (#47, #48) |
 | Week 3, microarchitecture, caches and interrupts | 6 | Done (#50) |
-| Week 4, debugging method | 4 | Done |
+| Week 4, debugging method | 4 | Done (#51) |
 | Linux drivers and DMA | 7 | Done |
 | GPU | 6 | Done |
-| Real-time and WCET | 5 | **Next** |
-| Safety | 5 | To do |
+| Real-time and WCET | 5 | Done |
+| Safety | 5 | **Next** |
 | System design | 5 | To do |
 | Data structures and maths | 4 | To do |
 | Week 11, behavioural | 1 | To do |

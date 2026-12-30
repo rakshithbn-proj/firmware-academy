@@ -2,7 +2,9 @@ import type { ComponentType } from "react";
 import type { SceneProps } from "../beats";
 import { AddressJump } from "./address-jump";
 import { AddressSlider } from "./address-slider";
+import { airspeedScenes } from "./airspeed";
 import { alarmScenes } from "./alarm";
+import { armScenes } from "./arm";
 import { brightScenes } from "./bright";
 import { cameraScenes } from "./camera";
 import { doorbellScenes } from "./doorbell";
@@ -10,6 +12,7 @@ import { fanScenes } from "./fan";
 import { fenceScenes } from "./fence";
 import { flagScenes } from "./flag";
 import { gainScenes } from "./gain";
+import { jerkScenes } from "./jerk";
 import { lockScenes } from "./lock";
 import { layoutScenes } from "./memory-layout";
 import { mmioScenes } from "./mmio";
@@ -22,9 +25,11 @@ import { pumpScenes } from "./pump";
 import { raceScenes } from "./race";
 import { redScenes } from "./red";
 import { removeScenes } from "./remove";
+import { reportScenes } from "./report";
 import { ringScenes } from "./ring";
 import { roofScenes } from "./roof";
 import { sharingScenes } from "./sharing";
+import { slotScenes } from "./slot";
 import { slowScenes } from "./slow";
 import { staleScenes } from "./stale";
 import { stormScenes } from "./storm";
@@ -69,4 +74,9 @@ export const scenes: Record<string, ComponentType<SceneProps>> = {
   ...roofScenes,
   ...mouseScenes,
   ...fenceScenes,
+  ...jerkScenes,
+  ...reportScenes,
+  ...slotScenes,
+  ...airspeedScenes,
+  ...armScenes,
 };

@@ -696,6 +696,12 @@ check now waits up to 2 minutes.
 - Days, streaks and the plan follow India time. A quiz attempt is saved completely or not at all.
 - Stricter sign-in limit and a stricter check of the page opened after sign-in.
 
+### 2026-12-31 — Interactive lessons for Real-time and WCET
+- Five more lessons can be played: "The motor that jerked", "The report that was late on paper too", "The slot that was always long enough", "The
+  airspeed that was too old" and "The arm that twitched".
+  Outlines and checked facts: `docs/superpowers/specs/2026-12-31-real-time-lesson-scripts.md`. No new kinds of screen.
+- Cold readers found three `lost` screens, all fixed: each asked about something that first appeared in the question itself.
+
 ### 2026-12-31 — Interactive lessons for GPU
 - Six more lessons can be played: "The first job after sleep", "The filter that did everything twice", "The red that cost eight times too much",
   "The fast chip that had to wait", "The mouse that waited for the big job" and "The job that never said done".

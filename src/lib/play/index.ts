@@ -1,4 +1,6 @@
+import { arinc653 } from "./airspeed";
 import { latency } from "./alarm";
+import { preemptRt } from "./arm";
 import { microarchitecture } from "./bright";
 import { iommu } from "./camera";
 import { barriers } from "./doorbell";
@@ -7,6 +9,7 @@ import { gpuSync } from "./fence";
 import { memoryModel } from "./flag";
 import { memoryCorruption } from "./gain";
 import { integerTypes } from "./integer-types";
+import { tasksScheduling } from "./jerk";
 import { memoryLayout } from "./layout";
 import { kernelLocking } from "./lock";
 import { volatileMmio } from "./mmio";
@@ -19,9 +22,11 @@ import { debugMethod } from "./pump";
 import { raceDebugging } from "./race";
 import { gpuMemory } from "./red";
 import { managedResources } from "./remove";
+import { schedulability } from "./report";
 import { lockFree } from "./ring";
 import { gpuPerformance } from "./roof";
 import { cacheAware } from "./sharing";
+import { wcet } from "./slot";
 import { profiling } from "./slow";
 import { caches } from "./stale";
 import { interrupts } from "./storm";
@@ -71,6 +76,12 @@ export const playLessons: PlayLesson[] = [
   gpuPerformance,
   gpuSubmission,
   gpuSync,
+  // Real-time and WCET
+  tasksScheduling,
+  schedulability,
+  wcet,
+  arinc653,
+  preemptRt,
 ];
 
 export function getPlayLesson(slug: string): PlayLesson | null {
