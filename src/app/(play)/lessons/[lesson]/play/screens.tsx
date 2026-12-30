@@ -161,7 +161,7 @@ function Value({ step, now }: { step: StepValue; now: boolean }) {
   const hot = step.hot ?? 0;
   return (
     <li className={`flex items-baseline gap-3 rounded-xl bg-surface-2 px-3 py-2 border ${now ? "border-accent" : "border-transparent"}`}>
-      <span className="w-8 shrink-0 text-sm text-muted">{step.type}</span>
+      <span className="w-10 shrink-0 text-sm text-muted">{step.type}</span>
       <span className="font-mono text-lg">
         0x<span className="font-bold text-danger">{step.hex.slice(0, hot)}</span>
         {step.hex.slice(hot)}

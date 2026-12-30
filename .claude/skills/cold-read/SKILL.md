@@ -27,12 +27,12 @@ In the outline, give every question a line `Needs: <idea> (shown on screen N)`. 
 
 ```bash
 npm run build   # with the database from scripts/dev-setup.sh running
-CI=1 LESSON_SHOTS="$PWD/test-results/shots" npx playwright test play --project=mobile-chromium --grep "play (the|lesson|week)" --workers=5 --fully-parallel
+CI=1 LESSON_SHOTS="$PWD/test-results/shots" npx playwright test play --project=mobile-chromium --grep "play (the|lesson|week)" --workers=3 --fully-parallel
 node .claude/skills/cold-read/read.mjs test-results/shots [lesson-slug...]
 ```
 
 The lesson's own play test takes the pictures, one per tap, so a new lesson needs nothing extra: its test title starts with "play the", "play
-lesson" or "play week". It taps the wrong choices before the right one. Playwright empties `test-results/` at the start of a run, so copy reports you want to keep.
+lesson" or "play week". It taps the wrong choices before the right one. Keep it at three workers: sign-ins that run at the same time count against the limit of five (ADR-062). Playwright empties `test-results/` at the start of a run, so copy reports you want to keep.
 
 `read.mjs` starts one reader per lesson, all at once, for about 3 minutes. Each is a separate `claude -p` process that sees only its pictures.
 Readers count towards the owner's Claude usage limit, so name only
