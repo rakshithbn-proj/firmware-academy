@@ -681,3 +681,11 @@ Code shown in the source explorer and quoted in source lessons now carries attri
 - **A day starts at midnight in India,** for XP, streaks and the plan. A constant, not a setting: there is one learner, and India has no daylight
   saving. Days recorded before this change keep their UTC date. The monthly AI budget stays in UTC.
 - **A quiz attempt, its XP and the lesson's completion are saved together** or not at all.
+
+## ADR-063 — CI runs the interactive-lesson tests next to the other browser tests
+- **Why:** each lesson adds a play test and two accessibility sweeps. The browser tests took 10 of the 13 minutes with 19 lessons, and the job stops
+  after 25.
+- **Two groups at the same time, on one machine:** `tests/e2e/play*` with three workers, and everything else one by one as before. Each group has its
+  own server, port and database, because the other specs share state (ADR-036). The lesson tests don't depend on each other.
+- **Not Playwright's `--shard`:** it put all whole-lesson tests in the same part. A second CI job would repeat the setup and need another machine.
+- **Limit:** three workers is the most one server takes, because more sign-ins at once hit the sign-in limit (ADR-062).

@@ -2,13 +2,17 @@ import { latency } from "./alarm";
 import { microarchitecture } from "./bright";
 import { barriers } from "./doorbell";
 import { memoryModel } from "./flag";
+import { memoryCorruption } from "./gain";
 import { integerTypes } from "./integer-types";
 import { memoryLayout } from "./layout";
 import { volatileMmio } from "./mmio";
+import { hardfault } from "./note";
 import { priorityInversion } from "./priority";
+import { debugMethod } from "./pump";
 import { raceDebugging } from "./race";
 import { lockFree } from "./ring";
 import { cacheAware } from "./sharing";
+import { profiling } from "./slow";
 import { caches } from "./stale";
 import { interrupts } from "./storm";
 import type { PlayLesson } from "./types";
@@ -34,6 +38,11 @@ export const playLessons: PlayLesson[] = [
   latency,
   interrupts,
   trustZone,
+  // Week 4
+  debugMethod,
+  memoryCorruption,
+  hardfault,
+  profiling,
 ];
 
 export function getPlayLesson(slug: string): PlayLesson | null {

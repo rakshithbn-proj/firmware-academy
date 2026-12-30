@@ -57,7 +57,7 @@ jobs:
         run: npm run typecheck
 
       - name: Create test database
-        run: PGPASSWORD=fa_dev_password psql -h localhost -U fa -d firmware_academy -c "CREATE DATABASE firmware_academy_test"
+        run: PGPASSWORD=fa_dev_password psql -h localhost -U fa -d firmware_academy -c "CREATE DATABASE firmware_academy_test" -c "CREATE DATABASE firmware_academy_play"
 
       - name: Generate CI login password hash
         # Password "e2e-password" is only valid in this ephemeral CI run.
@@ -84,10 +84,17 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: E2E tests
+      - name: E2E tests (interactive lessons next to everything else, ADR-063)
         env:
           E2E_PASSWORD: e2e-password
-        run: npm run test:e2e
+        run: |
+          E2E_PORT=3300 DATABASE_URL_TEST="${DATABASE_URL_TEST%_test}_play" PLAYWRIGHT_HTML_OUTPUT_DIR=playwright-report/play \
+            npm run test:e2e -- 'e2e.play' --workers=3 --fully-parallel --output=test-results/play > play.log 2>&1 &
+          code=0
+          PLAYWRIGHT_HTML_OUTPUT_DIR=playwright-report/rest npm run test:e2e -- 'e2e.(?!play)' --output=test-results/rest || code=1
+          wait $! || code=1
+          cat play.log
+          exit $code
 
       - name: Upload Playwright report
         if: failure()

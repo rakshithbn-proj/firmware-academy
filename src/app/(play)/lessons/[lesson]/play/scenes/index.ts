@@ -6,12 +6,16 @@ import { alarmScenes } from "./alarm";
 import { brightScenes } from "./bright";
 import { doorbellScenes } from "./doorbell";
 import { flagScenes } from "./flag";
+import { gainScenes } from "./gain";
 import { layoutScenes } from "./memory-layout";
 import { mmioScenes } from "./mmio";
+import { noteScenes } from "./note";
 import { priorityScenes } from "./priority";
+import { pumpScenes } from "./pump";
 import { raceScenes } from "./race";
 import { ringScenes } from "./ring";
 import { sharingScenes } from "./sharing";
+import { slowScenes } from "./slow";
 import { staleScenes } from "./stale";
 import { stormScenes } from "./storm";
 import { ubScenes } from "./ub";
@@ -35,4 +39,8 @@ export const scenes: Record<string, ComponentType<SceneProps>> = {
   ...alarmScenes,
   ...stormScenes,
   ...worldsScenes,
+  ...pumpScenes,
+  ...gainScenes,
+  ...noteScenes,
+  ...slowScenes,
 };

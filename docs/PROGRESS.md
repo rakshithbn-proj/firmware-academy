@@ -696,6 +696,12 @@ check now waits up to 2 minutes.
 - Days, streaks and the plan follow India time. A quiz attempt is saved completely or not at all.
 - Stricter sign-in limit and a stricter check of the page opened after sign-in.
 
+### 2026-12-31 — Interactive lessons for week 4
+- The four debugging lessons can now be played: "The print that hid the bug" (one pump that resets), "The number nobody changed" (one variable), "The
+  crash that left a note" (one HardFault) and "The slow part nobody suspected" (one slow report).
+  Outlines and checked facts: `docs/superpowers/specs/2026-12-30-week-4-lesson-scripts.md`. No new kinds of screen.
+- Cold readers found no `lost` screen in the first round.
+
 ### 2026-12-30 — Interactive lessons for week 3
 - All six week 3 lessons can now be played: "The sort that made it faster" (one loop), "The message that stayed old" (one receive buffer), "Two
   counters, one line" (two threads), "The alarm that had to wait" (one power alarm), "The handler that never let go" (one serial port) and "The
