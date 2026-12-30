@@ -19,8 +19,8 @@ The owner learns from short playable lessons at `/lessons/<slug>/play`, and want
 | Linux drivers and DMA | 7 | Done |
 | GPU | 6 | Done |
 | Real-time and WCET | 5 | Done |
-| Safety | 5 | **Next** |
-| System design | 5 | To do |
+| Safety | 5 | Done |
+| System design | 5 | **Next** |
 | Data structures and maths | 4 | To do |
 | Week 11, behavioural | 1 | To do |
 

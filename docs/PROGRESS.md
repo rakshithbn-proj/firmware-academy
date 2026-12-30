@@ -696,6 +696,12 @@ check now waits up to 2 minutes.
 - Days, streaks and the plan follow India time. A quiz attempt is saved completely or not at all.
 - Stricter sign-in limit and a stricter check of the page opened after sign-in.
 
+### 2026-12-31 — Interactive lessons for Safety
+- Five more lessons can be played: "The brake that braked by itself", "The wheel that turned by itself", "The warning that passed every test",
+  "The check that came too rarely" and "The sensor that shouted".
+  Outlines and checked facts: `docs/superpowers/specs/2026-12-31-safety-lesson-scripts.md`. No new kinds of screen.
+- Cold readers found one `lost` screen, fixed: a question about a function that takes all the processor's time, before that had been shown.
+
 ### 2026-12-31 — Interactive lessons for Real-time and WCET
 - Five more lessons can be played: "The motor that jerked", "The report that was late on paper too", "The slot that was always long enough", "The
   airspeed that was too old" and "The arm that twitched".
