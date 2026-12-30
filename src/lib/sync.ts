@@ -8,10 +8,8 @@ import { z } from "zod";
 
 export const OUTBOX_MAX_ENTRIES = 200;
 export const SYNC_BATCH_MAX = 50;
-/** Changes older than this when they reach the server are rejected rather than back-dated. */
+/** Changes older than this when they reach the server count as happening now rather than being back-dated. */
 export const SYNC_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
-/** Device clocks drift; a timestamp up to this far in the future is accepted and clamped to now. */
-export const SYNC_MAX_SKEW_MS = 5 * 60 * 1000;
 
 const Id = z.string().regex(/^[A-Za-z0-9_-]{16,64}$/);
 const Slug = z.string().regex(/^[a-z0-9-]{1,100}$/);
@@ -38,14 +36,10 @@ export type SyncResult = { id: string; status: SyncStatus; error?: string };
 
 /**
  * When a change counts as having happened: the device's time, so a quiz taken offline on Monday still
- * counts for Monday's streak. Clamped to the server's clock if slightly in the future; null (reject)
- * if implausibly far in the future or too old.
+ * counts for Monday's streak. A time in the future or older than the limit counts as now: the device
+ * deletes a rejected change, so a wrong clock must never reject one.
  */
-export function effectiveTime(at: string, now: Date): Date | null {
-  const t = new Date(at).getTime();
-  if (!Number.isFinite(t)) return null;
-  const n = now.getTime();
-  if (t > n + SYNC_MAX_SKEW_MS) return null;
-  if (t < n - SYNC_MAX_AGE_MS) return null;
-  return new Date(Math.min(t, n));
+export function effectiveTime(at: string, now: Date): Date {
+  const age = now.getTime() - new Date(at).getTime();
+  return age >= 0 && age <= SYNC_MAX_AGE_MS ? new Date(at) : now;
 }

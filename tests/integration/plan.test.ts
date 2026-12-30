@@ -41,6 +41,16 @@ describe("90-day plan", () => {
     expect((await activePlan())!.depthOrder).toBeNull(); // not frozen before week 5
   });
 
+  it("counts work from the first minutes of the start day, which begins at midnight in India", async () => {
+    const start = new Date("2026-03-01T18:35:00Z"); // 00:05 on 2 March in India
+    await startPlan("safety-critical", start);
+    await scoredDrill("register-field-macros", 2, start);
+    const v = (await planView(start))!;
+    expect(v.day).toBe(1);
+    expect(v.weeks[0].items.find((i) => i.kind === "drill" && i.slug === "register-field-macros")!.done).toBe(true);
+    expect((await planView(new Date("2026-03-02T18:35:00Z")))!.day).toBe(2);
+  });
+
   it("freezes the depth order from readiness when week 5 starts", async () => {
     const start = new Date("2026-03-02T09:00:00Z");
     await startPlan("safety-critical", start);

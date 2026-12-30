@@ -67,7 +67,7 @@ owner_credential  (one row: password set by a reset, recovery code hash, ADR-056
   `quizzes-content.ts` (versioned by content hash, see ADR-010) and AI-generated quizzes validated by
   zod. Questions are JSON; attempts store answers + score. An attempt ≥ `PASS_PERCENT` (80 %)
   completes the lesson. Missed questions can be turned into flashcards. In-progress answers are kept
-  in `localStorage` (`fa-quiz-<id>`, cleared on submit and on sign-out; unsaved Design Studio text does the same in `fa-studio-<id>`).
+  in `localStorage` (`fa-quiz-<id>`, cleared on submit and on sign-out; unsaved Design Studio text does the same in `fa-studio-<id>`, and exercise code in `fa-exercise-<slug>`).
 
 ## 4. Authentication (single user)
 
@@ -83,8 +83,8 @@ owner_credential  (one row: password set by a reset, recovery code hash, ADR-056
   the `(app)` layout, Server Actions and Route Handlers (PW-16, ADR-031). Memoised per request.
 - Sign-out revokes the row (a copied cookie stops working); Settings lists signed-in devices and can
   sign out all others.
-- Brute-force protection: >5 failed attempts per IP in 15 min → login refused for that window
-  (`login_attempt` table). Constant-time compare; generic error message.
+- Brute-force protection: 5 failed attempts per IP in 15 min → login refused for that window
+  (`login_attempt` table; an attempt counts as failed until its password proves right, ADR-062). Constant-time compare; generic error message.
 - Password reset (ADR-056): Settings creates a one-time recovery code (needs the current password); `/login?reset=1`
   exchanges it for a new password, stored as a hash in `owner_credential`, and signs out every device. Changing
   `APP_PASSWORD_HASH` overrides that row.

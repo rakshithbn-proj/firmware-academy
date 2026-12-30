@@ -3,7 +3,7 @@ import { requireSession } from "@/lib/auth/session";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { missedQuestionCards, scoreQuiz, type QuizResult } from "@/lib/learning/quiz";
 import { XP } from "@/lib/learning/streak";
-import { db } from "../client";
+import { db, inTransaction } from "../client";
 import { quizAttempts, quizzes, type QuizQuestion } from "../schema";
 import { addCards, cardsForLesson } from "./flashcards";
 import { markLessonCompleted, recordActivity } from "./progress";
@@ -69,7 +69,7 @@ export type AttemptOutcome = QuizResult & { lessonCompleted: boolean; missedCoun
 
 /**
  * Record an attempt, award XP, and complete the lesson when the attempt passes (XP for completion is
- * awarded once, by markLessonCompleted).
+ * awarded once, by markLessonCompleted). All of it is saved, or none of it.
  */
 export async function submitAttempt(quizId: number, answers: number[], now = new Date(), confidence?: number[]): Promise<AttemptOutcome | null> {
   await requireSession();
@@ -77,10 +77,12 @@ export async function submitAttempt(quizId: number, answers: number[], now = new
   if (!quiz) return null;
   const result = scoreQuiz(quiz.questions, answers);
   const conf = confidence ? quiz.questions.map((_, i) => (confidence[i] === 0 || confidence[i] === 1 || confidence[i] === 2 ? confidence[i] : -1)) : null;
-  await db().insert(quizAttempts).values({ quizId, answers, confidence: conf, score: result.score, total: result.total, createdAt: now });
   const perfect = result.total > 0 && result.score === result.total;
-  await recordActivity({ xp: XP.quizTaken + (perfect ? XP.quizPerfectBonus : 0), quizzesTaken: 1 }, now);
-  const lessonCompleted = result.passed ? await markLessonCompleted(quiz.lessonId, now) : false;
+  const lessonCompleted = await inTransaction(async () => {
+    await db().insert(quizAttempts).values({ quizId, answers, confidence: conf, score: result.score, total: result.total, createdAt: now });
+    await recordActivity({ xp: XP.quizTaken + (perfect ? XP.quizPerfectBonus : 0), quizzesTaken: 1 }, now);
+    return result.passed ? markLessonCompleted(quiz.lessonId, now) : false;
+  });
   return { ...result, lessonCompleted, missedCount: result.total - result.score };
 }
 

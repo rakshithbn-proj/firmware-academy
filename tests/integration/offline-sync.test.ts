@@ -48,10 +48,17 @@ describe("replaying offline changes", () => {
 
     expect(await applySyncEntry({ id: id(4), kind: "note", at: now.toISOString(), slug: "no-such-lesson", body: "x" }, now)).toMatchObject({ status: "rejected", error: "lesson not found" });
     expect(await applySyncEntry({ id: id(5), kind: "quiz", at: now.toISOString(), quizId: 999999, answers: [0] }, now)).toMatchObject({ status: "rejected", error: "quiz not found" });
-    expect(await applySyncEntry({ id: id(6), kind: "complete", at: "2026-01-01T00:00:00Z", slug: "spi", completed: false }, now)).toMatchObject({ status: "rejected" });
 
     const recorded = (await db().select().from(clientMutations)).map((m) => m.id).sort();
     expect(recorded).toEqual([id(2), id(3)]);
+  });
+
+  it("keeps a note written with a fast phone clock or months ago", async () => {
+    for (const [n, at] of [[8, "2026-12-22T12:00:00Z"], [9, "2026-06-01T00:00:00Z"]] as const)
+      expect((await applySyncEntry({ id: id(n), kind: "note", at, slug: "spi", body: `note ${n}` }, now)).status).toBe("applied");
+    const notes = await notesForLesson((await getLesson("spi"))!.id);
+    expect(notes.map((n) => n.body).sort()).toEqual(["note 8", "note 9"]);
+    expect(notes.every((n) => n.createdAt.getTime() === now.getTime())).toBe(true);
   });
 
   it("rolls back the change and its record together when the transaction fails", async () => {

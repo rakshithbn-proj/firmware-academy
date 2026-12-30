@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { continueLesson, getLesson, getTrack, listTracks, overallProgress } from "@/lib/db/queries/curriculum";
 import { addCards, dueCards, dueCount, reviewCard } from "@/lib/db/queries/flashcards";
@@ -12,7 +12,7 @@ import {
   submitAttempt,
 } from "@/lib/db/queries/quizzes";
 import { cardsForLesson } from "@/lib/db/queries/flashcards";
-import { activityDays, lessonProgress } from "@/lib/db/schema";
+import { activityDays, lessonProgress, quizAttempts } from "@/lib/db/schema";
 import { isoDay, XP } from "@/lib/learning/streak";
 import { closeDb, db, freshDb } from "../support/db";
 
@@ -125,6 +125,17 @@ describe("quizzes", () => {
     expect(day.xp).toBe(XP.quizTaken + XP.quizPerfectBonus + XP.lessonCompleted);
     expect(day.quizzesTaken).toBe(1);
     expect(day.lessonsCompleted).toBe(1);
+  });
+
+  it("saves nothing when a step of saving an attempt fails", async () => {
+    const check = (await lessonQuizzes(await lessonId("uart-basics"))).check!;
+    await db().execute(sql`ALTER TABLE activity_day RENAME TO activity_day_gone`);
+    try {
+      await expect(submitAttempt(check.id, [])).rejects.toThrow();
+    } finally {
+      await db().execute(sql`ALTER TABLE activity_day_gone RENAME TO activity_day`);
+    }
+    expect(await db().select().from(quizAttempts)).toEqual([]);
   });
 
   it("every hand-written lesson has a seeded lesson check that is the default quiz", async () => {

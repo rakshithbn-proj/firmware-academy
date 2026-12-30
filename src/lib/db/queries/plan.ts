@@ -6,7 +6,7 @@ import { getScenario } from "@/lib/learning/design-scenarios";
 import { type DailyBudget, DEPTH_START_WEEK, orderDepth, planDay, type PlanItem, schedule, todayPlan, weekOf } from "@/lib/learning/plan";
 import { getRole, readinessReport } from "@/lib/learning/readiness";
 import { lessonHref } from "@/lib/play";
-import { isoDay } from "@/lib/learning/streak";
+import { isoDay, startOfDay } from "@/lib/learning/streak";
 import { db } from "../client";
 import {
   designSessions,
@@ -47,7 +47,7 @@ export async function planView(now = new Date()) {
   const role = getRole(plan.role);
   const day = planDay(plan.startedOn, isoDay(now));
   const week = weekOf(day);
-  const since = new Date(`${plan.startedOn}T00:00:00Z`);
+  const since = startOfDay(plan.startedOn);
 
   const [attempts, answers] = await Promise.all([attemptEvidence(now), answerEvidence(now)]);
   const report = readinessReport(drills, attempts, answers, role, now);

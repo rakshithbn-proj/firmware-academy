@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { currentStreak, isoDay, lastNDays, longestStreak } from "@/lib/learning/streak";
+import { currentStreak, isoDay, lastNDays, longestStreak, startOfDay } from "@/lib/learning/streak";
 
 describe("streaks", () => {
   it("counts consecutive days ending today", () => {
@@ -22,7 +22,10 @@ describe("streaks", () => {
   it("lists the last N days oldest first", () => {
     expect(lastNDays(3, "2026-01-02")).toEqual(["2025-12-31", "2026-01-01", "2026-01-02"]);
   });
-  it("formats ISO days in UTC", () => {
-    expect(isoDay(new Date("2026-05-04T23:59:59Z"))).toBe("2026-05-04");
+  it("starts the day at midnight in India", () => {
+    expect(isoDay(new Date("2026-05-04T18:29:59Z"))).toBe("2026-05-04"); // 23:59:59
+    expect(isoDay(new Date("2026-05-04T18:30:00Z"))).toBe("2026-05-05"); // 00:00
+    expect(isoDay(startOfDay("2026-05-05"))).toBe("2026-05-05");
+    expect(startOfDay("2026-05-05").toISOString()).toBe("2026-05-04T18:30:00.000Z");
   });
 });

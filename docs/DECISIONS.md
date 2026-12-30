@@ -296,9 +296,8 @@ not, and new notes.
   finds the id and does nothing; a change that fails leaves no record and can be retried. To avoid
   threading a transaction through every query function, `db()` returns the transaction while inside
   `inTransaction()` (AsyncLocalStorage), so existing queries join it unchanged.
-- **Time is the device's time**, so offline study counts for the day it happened (streaks, XP). It is
-  clamped if up to 5 minutes in the future; entries more than 5 minutes ahead or older than 30 days are
-  rejected rather than back-dated.
+- **Time is the device's time**, so offline study counts for the day it happened (streaks, XP). A time in
+  the future or older than 30 days counts as now (changed by ADR-062; these used to be rejected).
 - **Not covered:** deleting notes, bookmarks, flashcard reviews, drills and Design Studio offline; they
   still need a connection. Conflicts are not an issue for the covered kinds: attempts and notes only
   append, and the last completion toggle wins.
@@ -671,3 +670,14 @@ Code shown in the source explorer and quoted in source lessons now carries attri
 - **No PR while a screen is `lost`.** `slowed` screens are improved when it's cheap, otherwise listed in the PR.
 - **The play tests take the pictures** (`LESSON_SHOTS`), so a new lesson needs no extra setup.
 - **Limits:** it runs on the Claude account, not in CI, takes about 3 minutes per round, and counts towards the account's usage limit, so only changed lessons are read. It's a stand-in: when the owner gets lost, the owner is right.
+
+## ADR-062 — No lost work, days that start at midnight in India, stricter sign-in
+- **A sign-in attempt is stored as failed before the password is checked** and marked successful after, so attempts sent at the same time count
+  each other. A refused attempt isn't stored, so the block still ends 15 minutes after the failures. Same limit for the recovery code.
+- **The page to open after sign-in is resolved like a browser does it** before it is accepted, instead of only looking at its first characters.
+- **Exercise code the server doesn't have yet is kept on the device** (`fa-exercise-<slug>`, cleared on sign-out), like drills and Studio, and a
+  failed autosave is repeated every 10 seconds. Limit: this copy wins over newer code from another device.
+- **An offline change is never rejected for its time.** The device deletes rejected changes, so a wrong phone clock used to delete notes.
+- **A day starts at midnight in India,** for XP, streaks and the plan. A constant, not a setting: there is one learner, and India has no daylight
+  saving. Days recorded before this change keep their UTC date. The monthly AI budget stays in UTC.
+- **A quiz attempt, its XP and the lesson's completion are saved together** or not at all.
