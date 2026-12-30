@@ -1,6 +1,7 @@
 import { arinc653 } from "./airspeed";
 import { latency } from "./alarm";
 import { preemptRt } from "./arm";
+import { lowPower } from "./battery";
 import { safetyAnalysis } from "./brake";
 import { microarchitecture } from "./bright";
 import { iommu } from "./camera";
@@ -8,10 +9,12 @@ import { arp4754 } from "./check";
 import { barriers } from "./doorbell";
 import { platformDrivers } from "./fan";
 import { gpuSync } from "./fence";
+import { designInterviews } from "./field";
 import { memoryModel } from "./flag";
 import { memoryCorruption } from "./gain";
 import { integerTypes } from "./integer-types";
 import { tasksScheduling } from "./jerk";
+import { autoland } from "./land";
 import { memoryLayout } from "./layout";
 import { kernelLocking } from "./lock";
 import { volatileMmio } from "./mmio";
@@ -19,6 +22,7 @@ import { gpuSubmission } from "./mouse";
 import { hardfault } from "./note";
 import { oopsAnalysis } from "./oops";
 import { linuxDma } from "./packet";
+import { architectureMethod } from "./pedal";
 import { priorityInversion } from "./priority";
 import { debugMethod } from "./pump";
 import { raceDebugging } from "./race";
@@ -35,6 +39,7 @@ import { interrupts } from "./storm";
 import { linuxInterrupts } from "./touch";
 import type { PlayLesson } from "./types";
 import { undefinedBehaviour } from "./ub";
+import { bootloaders } from "./update";
 import { redundancy } from "./vote";
 import { gpuOverview } from "./wake";
 import { do178c } from "./warning";
@@ -93,6 +98,12 @@ export const playLessons: PlayLesson[] = [
   do178c,
   arp4754,
   redundancy,
+  // System design
+  architectureMethod,
+  designInterviews,
+  autoland,
+  bootloaders,
+  lowPower,
 ];
 
 export function getPlayLesson(slug: string): PlayLesson | null {

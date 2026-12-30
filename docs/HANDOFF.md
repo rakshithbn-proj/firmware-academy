@@ -16,12 +16,12 @@ The owner learns from short playable lessons at `/lessons/<slug>/play`, and want
 | Week 2, memory model | 5 | Done (#47, #48) |
 | Week 3, microarchitecture, caches and interrupts | 6 | Done (#50) |
 | Week 4, debugging method | 4 | Done (#51) |
-| Linux drivers and DMA | 7 | Done |
-| GPU | 6 | Done |
-| Real-time and WCET | 5 | Done |
-| Safety | 5 | Done |
-| System design | 5 | **Next** |
-| Data structures and maths | 4 | To do |
+| Linux drivers and DMA | 7 | Done (#52) |
+| GPU | 6 | Done (#53) |
+| Real-time and WCET | 5 | Done (#54) |
+| Safety | 5 | Done (#55) |
+| System design | 5 | Done |
+| Data structures and maths | 4 | **Next** |
 | Week 11, behavioural | 1 | To do |
 
 Weeks 12 and 13 have no lessons. Weeks 5 to 10 come in an order that depends on the owner's scores, so call those PRs by their block.

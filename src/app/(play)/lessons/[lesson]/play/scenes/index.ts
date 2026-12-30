@@ -5,6 +5,7 @@ import { AddressSlider } from "./address-slider";
 import { airspeedScenes } from "./airspeed";
 import { alarmScenes } from "./alarm";
 import { armScenes } from "./arm";
+import { batteryScenes } from "./battery";
 import { brakeScenes } from "./brake";
 import { brightScenes } from "./bright";
 import { cameraScenes } from "./camera";
@@ -12,9 +13,11 @@ import { checkScenes } from "./check";
 import { doorbellScenes } from "./doorbell";
 import { fanScenes } from "./fan";
 import { fenceScenes } from "./fence";
+import { fieldScenes } from "./field";
 import { flagScenes } from "./flag";
 import { gainScenes } from "./gain";
 import { jerkScenes } from "./jerk";
+import { landScenes } from "./land";
 import { lockScenes } from "./lock";
 import { layoutScenes } from "./memory-layout";
 import { mmioScenes } from "./mmio";
@@ -22,6 +25,7 @@ import { mouseScenes } from "./mouse";
 import { noteScenes } from "./note";
 import { oopsScenes } from "./oops";
 import { packetScenes } from "./packet";
+import { pedalScenes } from "./pedal";
 import { priorityScenes } from "./priority";
 import { pumpScenes } from "./pump";
 import { raceScenes } from "./race";
@@ -37,6 +41,7 @@ import { staleScenes } from "./stale";
 import { stormScenes } from "./storm";
 import { touchScenes } from "./touch";
 import { ubScenes } from "./ub";
+import { updateScenes } from "./update";
 import { voteScenes } from "./vote";
 import { wakeScenes } from "./wake";
 import { warningScenes } from "./warning";
@@ -89,4 +94,9 @@ export const scenes: Record<string, ComponentType<SceneProps>> = {
   ...warningScenes,
   ...checkScenes,
   ...voteScenes,
+  ...pedalScenes,
+  ...fieldScenes,
+  ...landScenes,
+  ...updateScenes,
+  ...batteryScenes,
 };
