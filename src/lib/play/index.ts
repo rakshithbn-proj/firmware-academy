@@ -3,20 +3,24 @@ import { microarchitecture } from "./bright";
 import { iommu } from "./camera";
 import { barriers } from "./doorbell";
 import { platformDrivers } from "./fan";
+import { gpuSync } from "./fence";
 import { memoryModel } from "./flag";
 import { memoryCorruption } from "./gain";
 import { integerTypes } from "./integer-types";
 import { memoryLayout } from "./layout";
 import { kernelLocking } from "./lock";
 import { volatileMmio } from "./mmio";
+import { gpuSubmission } from "./mouse";
 import { hardfault } from "./note";
 import { oopsAnalysis } from "./oops";
 import { linuxDma } from "./packet";
 import { priorityInversion } from "./priority";
 import { debugMethod } from "./pump";
 import { raceDebugging } from "./race";
+import { gpuMemory } from "./red";
 import { managedResources } from "./remove";
 import { lockFree } from "./ring";
+import { gpuPerformance } from "./roof";
 import { cacheAware } from "./sharing";
 import { profiling } from "./slow";
 import { caches } from "./stale";
@@ -24,6 +28,8 @@ import { interrupts } from "./storm";
 import { linuxInterrupts } from "./touch";
 import type { PlayLesson } from "./types";
 import { undefinedBehaviour } from "./ub";
+import { gpuOverview } from "./wake";
+import { gpuSimt } from "./warp";
 import { trustZone } from "./worlds";
 
 export const playLessons: PlayLesson[] = [
@@ -58,6 +64,13 @@ export const playLessons: PlayLesson[] = [
   iommu,
   kernelLocking,
   oopsAnalysis,
+  // GPU
+  gpuOverview,
+  gpuSimt,
+  gpuMemory,
+  gpuPerformance,
+  gpuSubmission,
+  gpuSync,
 ];
 
 export function getPlayLesson(slug: string): PlayLesson | null {
