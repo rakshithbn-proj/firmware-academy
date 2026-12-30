@@ -696,6 +696,13 @@ check now waits up to 2 minutes.
 - Days, streaks and the plan follow India time. A quiz attempt is saved completely or not at all.
 - Stricter sign-in limit and a stricter check of the page opened after sign-in.
 
+### 2026-12-31 — Interactive lessons for Linux drivers and DMA
+- Seven more lessons can be played: "The driver that was never called" (one fan), "The handler that outlived its clock" (the fan's driver being removed),
+  "The handler that fell asleep" (one touch sensor), "The packet with the old bytes" (one packet), "The camera that stopped after one picture" (one
+  camera), "The read that waited for itself" (one shared number) and "The crash that named its line" (one oops).
+  Outlines and checked facts: `docs/superpowers/specs/2026-12-31-linux-drivers-lesson-scripts.md`. No new kinds of screen.
+- Cold readers found no `lost` screen in the first round.
+
 ### 2026-12-31 — Interactive lessons for week 4
 - The four debugging lessons can now be played: "The print that hid the bug" (one pump that resets), "The number nobody changed" (one variable), "The
   crash that left a note" (one HardFault) and "The slow part nobody suspected" (one slow report).
