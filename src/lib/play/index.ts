@@ -12,10 +12,13 @@ import { gpuSync } from "./fence";
 import { designInterviews } from "./field";
 import { memoryModel } from "./flag";
 import { memoryCorruption } from "./gain";
+import { bitManipulation } from "./heat";
 import { integerTypes } from "./integer-types";
 import { tasksScheduling } from "./jerk";
 import { autoland } from "./land";
+import { kernelTimers } from "./late";
 import { memoryLayout } from "./layout";
+import { performanceMath } from "./link";
 import { kernelLocking } from "./lock";
 import { volatileMmio } from "./mmio";
 import { gpuSubmission } from "./mouse";
@@ -36,6 +39,7 @@ import { wcet } from "./slot";
 import { profiling } from "./slow";
 import { caches } from "./stale";
 import { interrupts } from "./storm";
+import { fixedFloat } from "./tick";
 import { linuxInterrupts } from "./touch";
 import type { PlayLesson } from "./types";
 import { undefinedBehaviour } from "./ub";
@@ -104,6 +108,11 @@ export const playLessons: PlayLesson[] = [
   autoland,
   bootloaders,
   lowPower,
+  // Data structures and maths
+  performanceMath,
+  fixedFloat,
+  bitManipulation,
+  kernelTimers,
 ];
 
 export function getPlayLesson(slug: string): PlayLesson | null {

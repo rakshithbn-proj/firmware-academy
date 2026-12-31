@@ -16,8 +16,11 @@ import { fenceScenes } from "./fence";
 import { fieldScenes } from "./field";
 import { flagScenes } from "./flag";
 import { gainScenes } from "./gain";
+import { heatScenes } from "./heat";
 import { jerkScenes } from "./jerk";
 import { landScenes } from "./land";
+import { lateScenes } from "./late";
+import { linkScenes } from "./link";
 import { lockScenes } from "./lock";
 import { layoutScenes } from "./memory-layout";
 import { mmioScenes } from "./mmio";
@@ -39,6 +42,7 @@ import { slotScenes } from "./slot";
 import { slowScenes } from "./slow";
 import { staleScenes } from "./stale";
 import { stormScenes } from "./storm";
+import { tickScenes } from "./tick";
 import { touchScenes } from "./touch";
 import { ubScenes } from "./ub";
 import { updateScenes } from "./update";
@@ -99,4 +103,8 @@ export const scenes: Record<string, ComponentType<SceneProps>> = {
   ...landScenes,
   ...updateScenes,
   ...batteryScenes,
+  ...linkScenes,
+  ...tickScenes,
+  ...heatScenes,
+  ...lateScenes,
 };

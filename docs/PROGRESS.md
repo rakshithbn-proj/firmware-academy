@@ -696,6 +696,13 @@ check now waits up to 2 minutes.
 - Days, streaks and the plan follow India time. A quiz attempt is saved completely or not at all.
 - Stricter sign-in limit and a stricter check of the page opened after sign-in.
 
+### 2026-12-31 — Interactive lessons for Data structures and maths
+- Four more lessons can be played: "The link that wasn't even full", "The clock that lost three hours", "The heater that went cold" and
+  "The alarm that wasn't allowed to wait".
+  Outlines and checked facts: `docs/superpowers/specs/2026-12-31-maths-lesson-scripts.md`. No new kinds of screen.
+- Cold readers needed four rounds. They found four questions whose key idea came up only in the question or was never shown (one in the link,
+  two in the clock, one in the heater), and a wrong explanation in the heater lesson. Those ideas are now shown one screen earlier. The last round found no `lost` screen.
+
 ### 2026-12-31 — Interactive lessons for System design
 - Five more lessons can be played: "The brake that was late once", "The 45 minutes that ran out", "The plane that lands alone", "The update that
   went silent" and "The sensor that died after four weeks".
