@@ -7,7 +7,7 @@ const CAPTIONS = [
   "At this moment, the processor is running some other program, a browser for example. It has nothing to do with your driver.",
   "The timer runs out. Your callback runs **in between**, right on top of the browser. The browser has to wait until it's finished.",
   "The callback starts the reset, and has to wait for the slow bus. Waiting means **sleeping**. Only a **thread** can do that, a piece of running code that the processor can put aside and go on with later. The callback isn't one, it only borrows the browser's time.",
-  "The kernel notices, and reports \"scheduling while atomic\". That means: **you may not sleep here**. And the computer stops.",
+  "The kernel reports a bug, \"scheduling while atomic\". That means: **you may not sleep here**. After that, anything can happen. This time, the whole computer hangs.",
 ];
 
 const build: Build = (tl) => {

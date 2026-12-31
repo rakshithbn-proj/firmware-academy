@@ -24,7 +24,7 @@ export const performanceMath: PlayLesson = {
     {
       kind: "scene",
       title: "Fill it up",
-      md: "A message takes 1 ms to send. How long is it in the box, with the waiting? Make the link fuller.",
+      md: "On average, a message takes 1 ms to send. How long is it in the box, with the waiting? Make the link fuller. (This is for messages of mixed sizes. If all were equally long, they'd wait about half as long.)",
       scene: "link-fill",
     },
     {
@@ -33,7 +33,7 @@ export const performanceMath: PlayLesson = {
       md: "How many messages are in the box at the same time? Multiply **how many come** by **how long each one stays**. This is called **Little's law**.",
       code: "come per second   stay     inside\n600               2.5 ms   1.5\n950               20 ms    19",
       steps: [
-        { md: "Before: 600 a second × 0.0025 seconds = **1.5**. There was hardly ever anybody waiting.", line: 2 },
+        { md: "Before, the link was 60 % full, and a message stayed 2.5 ms. 600 a second × 0.0025 seconds = **1.5**. There was hardly ever anybody waiting.", line: 2 },
         { md: "Now: 950 a second × 0.020 seconds = **19**. And that's only the average.", line: 3 },
         { md: "But the buffer has room for only **16**. When it's full, the next message finds no place, and is **lost**.", line: 3 },
       ],

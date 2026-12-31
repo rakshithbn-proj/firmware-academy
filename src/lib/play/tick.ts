@@ -11,7 +11,7 @@ export const fixedFloat: PlayLesson = {
       kind: "context",
       where: "A measuring device. Ten times a second, its program does this: `clock = clock + 0.1f;`",
       happening:
-        "After **100 hours**, the clock shows only a little more than 96. More than **three hours** are missing. But no tick was lost, somebody counted them. You'll follow this one clock through the whole lesson.",
+        "After **100 hours**, the clock shows only a little more than 96. More than **three hours** are missing. But no tick was lost, somebody counted them. You'll follow this clock, and at the end meet a real one with the same problem.",
       words: [
         { term: "Tick", meaning: "a small, regular signal. Here it comes every 0.1 seconds." },
         { term: "float", meaning: "the usual type for numbers with a decimal point, in 32 bits." },
@@ -74,7 +74,7 @@ export const fixedFloat: PlayLesson = {
           md: "`(float)b * 0.1f - (float)a * 0.1f`",
           verdict: "The same as the first one",
           right: false,
-          why: "The type is written down now. The rounding is still there.",
+          why: "`(float)` only turns the whole number into a float first. The rounding is still there.",
         },
       ],
     },
