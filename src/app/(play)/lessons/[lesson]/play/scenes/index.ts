@@ -5,8 +5,10 @@ import { AddressSlider } from "./address-slider";
 import { airspeedScenes } from "./airspeed";
 import { alarmScenes } from "./alarm";
 import { armScenes } from "./arm";
+import { brakeScenes } from "./brake";
 import { brightScenes } from "./bright";
 import { cameraScenes } from "./camera";
+import { checkScenes } from "./check";
 import { doorbellScenes } from "./doorbell";
 import { fanScenes } from "./fan";
 import { fenceScenes } from "./fence";
@@ -35,8 +37,11 @@ import { staleScenes } from "./stale";
 import { stormScenes } from "./storm";
 import { touchScenes } from "./touch";
 import { ubScenes } from "./ub";
+import { voteScenes } from "./vote";
 import { wakeScenes } from "./wake";
+import { warningScenes } from "./warning";
 import { warpScenes } from "./warp";
+import { wheelScenes } from "./wheel";
 import { worldsScenes } from "./worlds";
 
 /** Every film and activity a lesson script can name. */
@@ -79,4 +84,9 @@ export const scenes: Record<string, ComponentType<SceneProps>> = {
   ...slotScenes,
   ...airspeedScenes,
   ...armScenes,
+  ...brakeScenes,
+  ...wheelScenes,
+  ...warningScenes,
+  ...checkScenes,
+  ...voteScenes,
 };

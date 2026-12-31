@@ -1,8 +1,10 @@
 import { arinc653 } from "./airspeed";
 import { latency } from "./alarm";
 import { preemptRt } from "./arm";
+import { safetyAnalysis } from "./brake";
 import { microarchitecture } from "./bright";
 import { iommu } from "./camera";
+import { arp4754 } from "./check";
 import { barriers } from "./doorbell";
 import { platformDrivers } from "./fan";
 import { gpuSync } from "./fence";
@@ -33,8 +35,11 @@ import { interrupts } from "./storm";
 import { linuxInterrupts } from "./touch";
 import type { PlayLesson } from "./types";
 import { undefinedBehaviour } from "./ub";
+import { redundancy } from "./vote";
 import { gpuOverview } from "./wake";
+import { do178c } from "./warning";
 import { gpuSimt } from "./warp";
+import { iso26262 } from "./wheel";
 import { trustZone } from "./worlds";
 
 export const playLessons: PlayLesson[] = [
@@ -82,6 +87,12 @@ export const playLessons: PlayLesson[] = [
   wcet,
   arinc653,
   preemptRt,
+  // Safety
+  safetyAnalysis,
+  iso26262,
+  do178c,
+  arp4754,
+  redundancy,
 ];
 
 export function getPlayLesson(slug: string): PlayLesson | null {
