@@ -37,7 +37,7 @@ export const iso26262: PlayLesson = {
     {
       kind: "fix",
       title: "A slower switch",
-      md: "A cheaper switch needs **35 ms** to cut the motor off, not 12. You stay with 3 bad checks: 15 + 5 + 35 ms. What do you say?",
+      md: "A cheaper switch needs **35 ms** to cut the motor off, not 12. You stay with 3 bad checks, so that makes 15 + 5 + 35 ms. The motor must be off within 50. What do you say?",
       choices: [
         {
           md: "Fine, the software stays the same",
@@ -62,26 +62,26 @@ export const iso26262: PlayLesson = {
     { kind: "scene", title: "Same wheel, one more trap", scene: "wheel-heater" },
     {
       kind: "fix",
-      title: "The heater again",
-      md: "The heater can still take **all the processor's time**. What do you do about that?",
+      title: "One more function",
+      md: "A light on the steering wheel is added too, also QM, on the same chip. Its code was tested for weeks. What does it need before it may run next to the steering?",
       choices: [
         {
-          md: "Nothing more, the wall keeps the heater out",
-          verdict: "Only out of the memory",
+          md: "A wall around its memory. That's enough",
+          verdict: "Only half of it",
           right: false,
-          why: "The steering's numbers are fine. But its code doesn't get to run, so nobody checks anything.",
+          why: "The steering's numbers are safe then. But if the light gets stuck, the steering's code doesn't get to run, and nobody checks anything.",
         },
         {
-          md: "Give the heater a limit on its time, and stop it after that",
+          md: "A wall around its memory, and a limit on its time",
           verdict: "Two walls",
           right: true,
           why: "A simple function can disturb an important one through **memory**, through **time**, and through wrong messages. Each way needs its own wall.",
         },
         {
-          md: "Test the heater better",
+          md: "Nothing, it has been tested so well",
           verdict: "One bug is enough",
           right: false,
-          why: "Then you'd have to build the heater with as much care as the steering. The wall is there so that you don't have to.",
+          why: "Without walls, you'd have to build the light with as much care as the steering. The walls are there so that you don't have to.",
         },
       ],
     },

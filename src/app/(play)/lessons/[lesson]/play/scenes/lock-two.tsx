@@ -4,17 +4,19 @@ import { Film, type Build } from "../film";
 import { Box, OFF, ON, Txt } from "./draw";
 
 const CAPTIONS = [
-  "`pending` has the new events. On core 1, `read()` wants to take them out: read the number, then set it to 0. Nobody may come in between, so it takes the **lock** first.",
-  "At the same time, the device has a new event, and the handler starts on core 2. It wants to add it to `pending`, so it needs the lock too. It **waits**: free now? free now?",
+  "`pending` has the new events. On core 1, `read()` takes them out in two steps: **read** the number, then **set it to 0**. For now, nobody uses the lock.",
+  "Just between those two steps, the handler on core 2 adds a new event to `pending`. Then `read()` sets it to 0, and the new event is **lost**. Nobody has read it.",
+  "So `read()` takes the **lock** first. The handler needs it too, before it may touch `pending`. It **waits**: free now? free now?",
   "`read()` is done and frees the lock. That took less than a microsecond.",
   "Now the handler gets it, and adds its event. Nothing is lost, and nobody waited long.",
 ];
 
 const build: Build = (tl) => {
-  tl.addLabel("s0").to(".read", ON).to(".key1", ON, ">0.3");
-  tl.addLabel("s1").to(".handler", ON).to(".spin", ON, ">0.2");
-  tl.addLabel("s2").to(".key1", OFF).to(".free", ON);
-  tl.addLabel("s3").to(".free, .spin", OFF).to(".key2", ON).to(".added", ON, ">0.2");
+  tl.addLabel("s0").to(".read", ON).to(".unused", ON, ">0.2");
+  tl.addLabel("s1").to(".handler", ON).to(".lost", ON, ">0.3");
+  tl.addLabel("s2").to(".lost, .unused", OFF).to(".key1", ON).to(".spin", ON, ">0.2");
+  tl.addLabel("s3").to(".key1", OFF).to(".free", ON);
+  tl.addLabel("s4").to(".free, .spin", OFF).to(".key2", ON).to(".added", ON, ">0.2");
 };
 
 /** Lesson film: a reader on one core and the handler on another share a lock. */
@@ -33,12 +35,18 @@ export function OneAtATime({ beats }: SceneProps) {
         free now? free now?
       </Txt>
       <TheLock>
+        <Holder name="unused opacity-0" tone="fill-muted">
+          nobody uses it
+        </Holder>
         <Holder name="key1 opacity-0">read() has it</Holder>
         <Holder name="free opacity-0" tone="fill-muted">
           free
         </Holder>
         <Holder name="key2 opacity-0">the handler has it</Holder>
       </TheLock>
+      <Txt x={170} y={204} mid bold name="lost fill-danger opacity-0">
+        the new event is lost
+      </Txt>
       <Txt x={170} y={204} mid bold name="added fill-accent opacity-0">
         pending has the new event
       </Txt>

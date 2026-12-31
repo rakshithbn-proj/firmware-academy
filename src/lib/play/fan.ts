@@ -57,7 +57,7 @@ export const platformDrivers: PlayLesson = {
           md: "Check whether `0x40010000` is the right address",
           verdict: "Too early",
           right: false,
-          why: "The address is only used **inside** probe. A wrong one would give you an error there, not silence.",
+          why: "The address is only used **inside** probe. Probe hasn't run, so nobody has used it yet. First find out why.",
         },
       ],
     },

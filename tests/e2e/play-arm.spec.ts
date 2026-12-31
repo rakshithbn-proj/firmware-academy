@@ -13,7 +13,7 @@ test("play the PREEMPT_RT lesson from context to the lesson check", async ({ pag
   await expect(step).toContainText("50 times the average");
   await tapNext();
   await answer("Is that enough?", "slow ones are rare", "One late step", "after some hours");
-  await film("What PREEMPT_RT changes", 5, "stuck");
+  await film("What PREEMPT_RT changes", 6, "stuck");
   await on("Who goes first?");
   for (const [i, says] of ["The loop comes last", "waiting behind the network", "goes above the loop"].entries()) {
     await page.getByTestId(`prio-${i}`).click();

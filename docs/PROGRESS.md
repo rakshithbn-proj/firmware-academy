@@ -696,6 +696,13 @@ check now waits up to 2 minutes.
 - Days, streaks and the plan follow India time. A quiz attempt is saved completely or not at all.
 - Stricter sign-in limit and a stricter check of the page opened after sign-in.
 
+### 2026-12-31 — Review of every interactive lesson from week 3 on
+- The owner studies from these lessons later and doesn't want to see them first, so Claude reviewed all 43. Every number was worked out again, and
+  doubtful points were compared with the written lessons. Four things were wrong and are fixed: a second doorbell doesn't run a GPU job twice, a wrong
+  register address doesn't always give an error, the airspeed's write in the second window came 1 ms too late, and a coin battery doesn't give 3.3 V.
+- New cold readers read all 43. Two had a `lost` screen: the job number that isn't done yet, and the time limit for the heater. The films show both
+  first now. About 20 more lessons got a clearer sentence or one more film step.
+
 ### 2026-12-31 — Three corrections in the maths lessons
 - Compared with the written lessons: the link's waiting times are for messages of mixed sizes, sleeping in a timer callback is a reported bug that
   can hang the computer (it doesn't always), and the clock lesson's second trap is another clock. The spec now lists the checked facts.

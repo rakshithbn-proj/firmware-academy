@@ -108,7 +108,7 @@ export const tasksScheduling: PlayLesson = {
       kind: "aloud",
       question: "How does an RTOS decide what runs, and how do you make sure that every step comes in time?",
       answer:
-        "Of all tasks that aren't sleeping, the one with the **highest priority** runs. When a more urgent one wakes up, it interrupts the other. Tasks with the same priority take turns, tick by tick.\n\nI give the highest priority to the task with the **shortest time** to finish, not to the most important one.\n\nA task that waits must **sleep**, so that the others can run. And interrupts stay off for microseconds at most, because as long as they're off nobody can be woken.\n\nDelays are counted in **ticks** and rounded down. For exact times I use a hardware timer. In the end I measure whether every step comes in time.",
+        "Of all tasks that aren't sleeping, the one with the **highest priority** runs. When a more urgent one wakes up, it interrupts the other. Tasks with the same priority take turns, tick by tick.\n\nI give the highest priority to the task that has the **least time**, not to the most important one.\n\nA task that waits must **sleep**, so that the others can run. And interrupts stay off for microseconds at most, because as long as they're off nobody can be woken.\n\nDelays are counted in **ticks** and rounded down. For exact times I use a hardware timer. In the end I measure whether every step comes in time.",
       left: "the states of a task, how a switch works on a Cortex-M, how big a stack must be, and how to measure all this",
     },
   ],

@@ -8,7 +8,8 @@ const CAPTIONS = [
   "Linux can be built with **PREEMPT_RT**. Then nearly all of the kernel can be interrupted. The loop runs when it's due, and the kernel goes on afterwards.",
   "The same with **interrupt handlers**, the code that runs when a device has something new. In normal Linux, they go before every program.",
   "With PREEMPT_RT, a handler gets a **priority** like a program: 50, if you don't change it. Our loop has 80, so now a busy network has to wait for the loop.",
-  "One thing is left. The loop needs the **sensor's** value, and the sensor has a handler too, also at 50. If the network is busy, the sensor's handler has to wait, because both have the same priority. And the loop waits for the value.",
+  "One thing is left. The loop needs the **sensor's** value. The sensor's handler fetches it, and then the loop can calculate. That handler is at 50 too, like the network's.",
+  "So if the network is busy, the sensor's handler has to **wait**, because both have the same priority. And the loop waits for the value.",
 ];
 const X = (ms: number) => 84 + ms * 48;
 
@@ -17,7 +18,8 @@ const build: Build = (tl) => {
   tl.addLabel("s1").to(".whole, .waits, .after", OFF).to(".cut", { ...ON, stagger: 0.15 }).to(".on-time", { ...ON, stagger: 0.15 }).to(".good", ON);
   tl.addLabel("s2").to(".cut, .on-time, .good", OFF).to(".handler", ON).to(".waits", ON);
   tl.addLabel("s3").to(".handler, .waits", OFF).to(".h-cut", { ...ON, stagger: 0.15 }).to(".on-time", { ...ON, stagger: 0.15 }).to(".prio", ON);
-  tl.addLabel("s4").to(".h-cut, .on-time, .prio", OFF).to(".net-long", ON).to(".sensor-waits", ON).to(".sensor", ON).to(".waits", ON).to(".stuck", ON);
+  tl.addLabel("s4").to(".h-cut, .on-time, .prio", OFF).to(".fetch", ON).to(".uses", ON, ">0.2").to(".first", ON);
+  tl.addLabel("s5").to(".fetch, .uses, .first", OFF).to(".net-long", ON).to(".sensor-waits", ON).to(".sensor", ON).to(".waits", ON).to(".stuck", ON);
 };
 
 /** Lesson film: with PREEMPT_RT the kernel and the interrupt handlers give way to the loop. */
@@ -43,6 +45,11 @@ export function KernelGivesWay({ beats }: SceneProps) {
       <Piece row={3} x={X(1) + 84} w={32} name="sensor" />
       <Txt x={326} y={222} bold name="stuck fill-danger opacity-0 [text-anchor:end]">
         The loop waits for the sensor
+      </Txt>
+      <Piece row={3} x={X(1)} w={32} name="fetch" />
+      <Piece row={0} x={X(1) + 36} w={16} name="uses" />
+      <Txt x={326} y={222} bold name="first opacity-0 [text-anchor:end]">
+        First the sensor, then the loop
       </Txt>
       <Piece row={0} x={X(3.5)} w={16} name="after" />
       {[1, 2, 3, 4].map((ms) => (

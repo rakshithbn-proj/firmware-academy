@@ -8,7 +8,7 @@ const CAPTIONS = [
   "So a table gives each one fixed **windows** in a frame of 40 ms. Flight control has two of 8 ms, navigation one of 10, maintenance one of 4. Then the frame starts again.",
   "Now maintenance hangs in an endless loop. At the end of its window, the system **takes the processor away**, whatever it's doing. It only wastes its own time.",
   "It's the same with memory: each program can only touch **its own**. That's the idea of a **partition**. The others don't even notice the fault.",
-  "Is the time enough? Navigation needs 8 ms in every 40, and gets 10. Flight control needs 6 ms in **every 20**, so you check each half of the frame by itself: 8 on the left, 8 on the right.",
+  "Is the time enough? Flight control runs every 20 ms, and needs 6 ms **each time**. So you check each half of the frame by itself: 8 on the left, 8 on the right.",
 ];
 const X = (ms: number) => 80 + ms * 6.1;
 

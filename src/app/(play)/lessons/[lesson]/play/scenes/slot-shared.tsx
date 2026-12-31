@@ -7,7 +7,7 @@ const CAPTIONS = [
   "The step runs on core 1 and always fits its slot. That was tested, with **core 2 switched off**.",
   "Then the log job moves to core 2, to save time. It has nothing to do with the step. But it reads a lot of data, and both cores share **one memory**.",
   "When the step needs something from memory, it now has to **wait** for the log job's data. Measured: about **1.7 times** as slow.",
-  "So 413 µs can become about 700, and the slot has 500. If everything the step needs is in its **own cache**, it's as quick as before. That's why it only happens now and then.",
+  "So 413 µs can become about 700, and the slot has 500. If everything the step needs is in its **own cache**, it doesn't have to wait at all. That's why it only happens now and then.",
 ];
 
 const build: Build = (tl) => {
@@ -52,7 +52,7 @@ export function SharedMemory({ beats }: SceneProps) {
         1.7 times as slow
       </Txt>
       <Txt x={326} y={174} bold name="too-long fill-danger opacity-0 [text-anchor:end]">
-        Up to about 700 of 500 µs
+        Up to about 700 µs, the slot has 500
       </Txt>
     </Film>
   );

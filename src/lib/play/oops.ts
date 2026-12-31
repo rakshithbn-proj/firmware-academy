@@ -31,7 +31,7 @@ export const oopsAnalysis: PlayLesson = {
         { md: "The address that didn't work. It's tiny, because it's 0 plus the place of a field.", line: 2, type: "addr", hex: "0000000000000010" },
         { md: "It was a **write**, and it came from the kernel, not from a program.", line: 3 },
         { md: "`#1` means: the first oops since the computer started. That's the part to remember here.", line: 4 },
-        { md: "**Where** it happened: in the function `pump_read` of the module `pump`, `0xd` bytes from its start. The whole function has `0x28` bytes.", line: 5, type: "at", hex: "d" },
+        { md: "**Where** it happened: in the function `pump_read` of the module `pump` (that's your driver), `0xd` bytes from the function's start. The whole function has `0x28` bytes.", line: 5, type: "at", hex: "d" },
         { md: "And who called it. The newest is on top: a program's `read` went through the kernel to your driver.", line: 7 },
       ],
       end: "What, which address, and where. The rest of the thirty lines can wait.",

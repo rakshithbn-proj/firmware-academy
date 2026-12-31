@@ -4,8 +4,8 @@ import { Arrow, Box, ON, Txt } from "./draw";
 
 const CAPTIONS = [
   "Awake every 2 seconds, and the middle sleep in between: 12 µA on average. On paper that's **two years**. The boards are built.",
-  "On the board there's a **resistor** of 10,000 ohms, between the 3.3 V of the battery and a pin of the chip. While the chip sleeps, this pin is held **low**, at 0 V.",
-  "So a current flows, all the time: 3.3 V / 10,000 ohms = **330 µA**. The chip is asleep. The resistor isn't.",
+  "On the board there's a **resistor** of 10,000 ohms. One end is at the board's supply, 3.3 V. The other end is at a pin, one of the chip's connections. While the chip sleeps, it holds this pin **low**, at 0 V.",
+  "3.3 V at one end, 0 V at the other. So a current flows through the resistor, all the time: 3.3 V / 10,000 ohms = **330 µA**. The chip is asleep. The resistor isn't.",
   "330 + 12 = 342 µA, and the battery is empty after **27 days**. The code calculates everything correctly. One pin is set wrong.",
 ];
 

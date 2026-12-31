@@ -8,7 +8,7 @@ const CAPTIONS = [
   "Packet A arrives. The CPU reads it from memory. As always, its cache **keeps a copy**.",
   "Packet B arrives in the same buffer. The card writes it into memory. The CPU's cache isn't told, and still has A.",
   "The CPU reads the buffer, and gets **packet A** again. From its own cache.",
-  "So the driver has to say when the buffer changes sides, even if it stays mapped. That's a **sync**. The one for the CPU throws the old copy away, and the CPU reads packet B.",
+  "So the driver has to say when the buffer changes sides, even if it stays mapped. That's a **sync**. There's one for the CPU and one for the device, the card. The one **for the CPU** throws the old copy away, and the CPU reads packet B.",
 ];
 
 const build: Build = (tl) => {

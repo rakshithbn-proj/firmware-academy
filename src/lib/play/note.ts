@@ -76,10 +76,10 @@ export const hardfault: PlayLesson = {
     {
       kind: "steps",
       title: "Save the note, then restart",
-      md: "How did the note get off the mountain? With your own fault handler, in place of the endless loop. `f` points to what the core saved.",
+      md: "How did the note get off the mountain? With your own fault handler, in place of the endless loop. `f` points to what the core saved, and `frame_t` is just its layout.",
       code: "void on_fault(const frame_t *f)\n{\n    note.magic = 0xC0DE;\n    note.pc    = f->pc;\n    note.cfsr  = SCB->CFSR;\n    note.bfar  = SCB->BFAR;\n    NVIC_SystemReset();\n}",
       steps: [
-        { md: "`note` is in a piece of memory that a restart doesn't clear. The magic number says: there's a note in here.", line: 3, type: "magic", hex: "C0DE" },
+        { md: "`note` is our own copy, in a piece of memory that a restart doesn't clear. The magic number says: there's a note in here.", line: 3, type: "magic", hex: "C0DE" },
         { md: "The PC comes from the values that the core saved by itself.", line: 4, type: "pc", hex: "080031C4" },
         { md: "The kind and the address are read from the chip. `SCB` is where it keeps them.", line: 5, type: "cfsr", hex: "00008200" },
         { md: "That's the whole note.", line: 6, type: "bfar", hex: "0000000C" },
