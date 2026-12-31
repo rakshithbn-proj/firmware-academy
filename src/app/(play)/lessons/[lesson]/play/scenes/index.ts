@@ -7,25 +7,31 @@ import { brightScenes } from "./bright";
 import { cameraScenes } from "./camera";
 import { doorbellScenes } from "./doorbell";
 import { fanScenes } from "./fan";
+import { fenceScenes } from "./fence";
 import { flagScenes } from "./flag";
 import { gainScenes } from "./gain";
 import { lockScenes } from "./lock";
 import { layoutScenes } from "./memory-layout";
 import { mmioScenes } from "./mmio";
+import { mouseScenes } from "./mouse";
 import { noteScenes } from "./note";
 import { oopsScenes } from "./oops";
 import { packetScenes } from "./packet";
 import { priorityScenes } from "./priority";
 import { pumpScenes } from "./pump";
 import { raceScenes } from "./race";
+import { redScenes } from "./red";
 import { removeScenes } from "./remove";
 import { ringScenes } from "./ring";
+import { roofScenes } from "./roof";
 import { sharingScenes } from "./sharing";
 import { slowScenes } from "./slow";
 import { staleScenes } from "./stale";
 import { stormScenes } from "./storm";
 import { touchScenes } from "./touch";
 import { ubScenes } from "./ub";
+import { wakeScenes } from "./wake";
+import { warpScenes } from "./warp";
 import { worldsScenes } from "./worlds";
 
 /** Every film and activity a lesson script can name. */
@@ -57,4 +63,10 @@ export const scenes: Record<string, ComponentType<SceneProps>> = {
   ...cameraScenes,
   ...lockScenes,
   ...oopsScenes,
+  ...wakeScenes,
+  ...warpScenes,
+  ...redScenes,
+  ...roofScenes,
+  ...mouseScenes,
+  ...fenceScenes,
 };
