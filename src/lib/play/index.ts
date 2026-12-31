@@ -39,6 +39,7 @@ import { wcet } from "./slot";
 import { profiling } from "./slow";
 import { caches } from "./stale";
 import { interrupts } from "./storm";
+import { behavioural } from "./story";
 import { fixedFloat } from "./tick";
 import { linuxInterrupts } from "./touch";
 import type { PlayLesson } from "./types";
@@ -113,6 +114,8 @@ export const playLessons: PlayLesson[] = [
   fixedFloat,
   bitManipulation,
   kernelTimers,
+  // Week 11
+  behavioural,
 ];
 
 export function getPlayLesson(slug: string): PlayLesson | null {
