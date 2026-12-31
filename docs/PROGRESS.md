@@ -696,6 +696,11 @@ check now waits up to 2 minutes.
 - Days, streaks and the plan follow India time. A quiz attempt is saved completely or not at all.
 - Stricter sign-in limit and a stricter check of the page opened after sign-in.
 
+### 2026-12-31 — Interactive lesson for week 11
+- The behavioural interview lesson can be played: "The story without an "I"". With it, every lesson in the 90-day plan has an interactive version.
+  Outline: lesson 5 in `docs/superpowers/specs/2026-12-31-maths-lesson-scripts.md`. No new kinds of screen.
+- Cold readers found one `lost` screen: what counts in a disagreement came up only in the question. The film shows it first now. The last two rounds found none.
+
 ### 2026-12-31 — Interactive lessons for Data structures and maths
 - Four more lessons can be played: "The link that wasn't even full", "The clock that lost three hours", "The heater that went cold" and
   "The alarm that wasn't allowed to wait".

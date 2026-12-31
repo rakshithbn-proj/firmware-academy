@@ -42,6 +42,7 @@ import { slotScenes } from "./slot";
 import { slowScenes } from "./slow";
 import { staleScenes } from "./stale";
 import { stormScenes } from "./storm";
+import { storyScenes } from "./story";
 import { tickScenes } from "./tick";
 import { touchScenes } from "./touch";
 import { ubScenes } from "./ub";
@@ -107,4 +108,5 @@ export const scenes: Record<string, ComponentType<SceneProps>> = {
   ...tickScenes,
   ...heatScenes,
   ...lateScenes,
+  ...storyScenes,
 };
