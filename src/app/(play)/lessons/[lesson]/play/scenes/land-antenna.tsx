@@ -6,7 +6,7 @@ const CAPTIONS = [
   "The plane knows from satellites where it is, like your phone. That's so important that there are **two receivers**. One of them may fail.",
   "In the lab, somebody pulls out **one cable**, shortly before the landing. **Both** receivers go silent.",
   "Both are connected to the **same antenna**. There were two of them on paper, but only one cable.",
-  "The same goes for the two pairs. A computer fails once in 100,000 hours. If only 1 in 100 of these failures hits **both pairs**, that's once in 100 × 100,000 = 10 million hours.",
+  "The same goes for the two pairs. A computer fails once in 100,000 hours. If only 1 in 100 of these failures hits **both pairs**, that's once in 100 × 100,000 = 10 million hours. The limit is a **billion**.",
 ];
 
 const build: Build = (tl) => {

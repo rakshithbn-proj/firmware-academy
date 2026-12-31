@@ -6,7 +6,7 @@ const CAPTIONS = [
   "The driver chip has its second switch now. For the computer, somebody has an idea: calculate the braking force **twice** on the same core, and compare. If the two differ, stop.",
   "A disturbance hits the first calculation. 90 and 40 aren't the same, so it's **noticed**. Good.",
   "But now the core itself is broken. **Both** calculations run on it, and both give 90. They're the same, so nobody notices. The car brakes.",
-  "Then two separate chips? Not if they **share** something, such as the power supply. If only 5 in 100 failures have such a **common cause**, both fail together **far more often** than you'd think: for these chips, 50,000 times.",
+  "Then two separate chips? Not if they **share** something, such as the power supply. If only 5 in 100 failures have such a **common cause**, both fail together **far more often** than two chips that share nothing: here, 50,000 times as often.",
 ];
 
 const build: Build = (tl) => {

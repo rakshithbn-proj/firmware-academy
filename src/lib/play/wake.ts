@@ -100,7 +100,7 @@ export const gpuOverview: PlayLesson = {
           md: "At once, and then again to be safe",
           verdict: "Both can be too early",
           right: false,
-          why: "Nobody is listening to either of them. And if both arrive, the job may run twice.",
+          why: "Nobody is listening yet, so **both** rings can be lost. Then the job lies in the queue, and the screen is frozen again.",
         },
       ],
     },

@@ -103,7 +103,7 @@ export const latency: PlayLesson = {
         { md: "Every handler that is equal or more urgent counts here, with its full time. The alarm is the most urgent, and nobody is equal.", line: 3 },
         { md: "0.57 µs at worst, and the limit is 10.", line: 5 },
         {
-          md: "Then check it on the real board. The handler's first line sets a pin high, and you measure the time from the alarm to the pin, thousands of times. The **longest** one counts.",
+          md: "Then check it on the real board. The handler's first line sets a pin of the chip high, a wire that a measuring device can watch. You measure the time from the alarm to the pin, thousands of times. The **longest** one counts.",
           line: 5,
         },
       ],

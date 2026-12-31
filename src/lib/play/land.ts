@@ -83,7 +83,7 @@ export const autoland: PlayLesson = {
       kind: "aloud",
       question: "Design a system that lands a plane when the pilot can't. Begin with the two dangers: wrong, and gone.",
       answer:
-        "With what can go **wrong**, not with the computers. There are two big dangers: the system does something wrong and nobody notices, or it's suddenly gone. Nobody on board can take over, so either could cost the plane.\n\nAgainst **wrong**, I use pairs: one computer flies, one watches, and if they differ, the pair switches itself off. Against **gone**, I use a second pair that flies on.\n\nThen I look for what they **share**: antenna, power, cables, program. One shared part makes all my numbers worthless.\n\nThe clever route planner is too complicated to prove. So a simple program checks each of its routes. And I test it by breaking every part on purpose, first in the lab.",
+        "I begin with what can go **wrong**, not with the computers. There are two big dangers: the system does something wrong and nobody notices, or it's suddenly gone. Nobody on board can take over, so either could cost the plane.\n\nAgainst **wrong**, I use pairs: one computer flies, one watches, and if they differ, the pair switches itself off. Against **gone**, I use a second pair that flies on.\n\nThen I look for what they **share**: antenna, power, cables, program. One shared part makes all my numbers worthless.\n\nThe clever route planner is too complicated to prove. So a simple program checks each of its routes. And I test it by breaking every part on purpose, first in the lab.",
       left: "all the dangers with their classes, the timing of the control loop, the modes of the landing, and how it's certified",
     },
   ],

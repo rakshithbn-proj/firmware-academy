@@ -10,7 +10,7 @@ const at = (t: number) => `${((t - EARLIEST) / (LATEST - EARLIEST)) * 100}%`;
 const SAYS: Record<Outcome, string> = {
   there: "The answer is already there when the program looks. It doesn't sleep at all.",
   lost: "It looked too early, and it isn't asleep yet. The answer wakes nobody. It sleeps until the watchdog comes: **reset**.",
-  held: "The answer lands in the gap, but it's **held back** until the program sleeps, and then wakes it at once. In code, that's switching interrupts off from the look to the sleep.",
+  held: "The answer lands in the gap, but it's **held back** until the program sleeps, and then wakes it at once. The answer comes as an **interrupt**, a signal that breaks in. The fix switches interrupts off from the look to the sleep.",
   wakes: "The program is asleep, and the answer wakes it. That's the normal pass.",
 };
 

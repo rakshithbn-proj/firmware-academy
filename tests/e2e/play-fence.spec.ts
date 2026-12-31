@@ -20,7 +20,7 @@ test("play the GPU sync lesson from context to the lesson check", async ({ page 
     await expect(page.getByTestId("reset-says")).toContainText(says);
   }
   await tapNext();
-  await film("Same numbers, one more trap", 4, "right");
+  await film("Same numbers, one more trap", 5, "behind");
   await answer("Is my job done?", "looks smaller", "never equal again", "how far apart");
   await aloud("barrier");
 });

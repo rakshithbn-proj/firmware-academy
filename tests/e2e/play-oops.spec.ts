@@ -10,7 +10,7 @@ test("play the oops lesson from context to the lesson check", async ({ page }) =
   await film("What just happened", 5, "killed");
   await on("Read it from the top");
   await tapNext(4);
-  await expect(step).toContainText("0xd bytes from its start");
+  await expect(step).toContainText("0xd bytes from the function's start");
   await tapNext(2);
   await answer("Which line wrote?", "at the very start", "The report says 0x10", "which field");
   await on("From the place to the line");

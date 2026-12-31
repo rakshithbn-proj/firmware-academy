@@ -70,7 +70,7 @@ export const schedulability: PlayLesson = {
     {
       kind: "fix",
       title: "What helps?",
-      md: "Add up the work of all three tasks and of CAN: the processor is 93 % busy. And Report can be late. What do you do?",
+      md: "Add up the work of all three tasks and of CAN: the processor is 93 % busy. And still, Report can need 15 ms: 3 of its own, 4 for Motor, 6 for Sensor, 2 for CAN. What do you do?",
       choices: [
         {
           md: "Nothing: 7 % is still free",

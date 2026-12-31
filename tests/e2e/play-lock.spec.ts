@@ -7,7 +7,7 @@ test("play the kernel locking lesson from context to the lesson check", async ({
   await login(page);
   const { start, on, film, step, tapNext, answer, aloud } = player(page);
   await start("kernel-locking", "The read that waited for itself");
-  await film("One at a time", 4, "added");
+  await film("One at a time", 5, "added");
   await film("On the same core", 4, "stuck");
   await on("Lock, with interrupts off");
   await tapNext(2);

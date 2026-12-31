@@ -22,7 +22,7 @@ test("play the ISO 26262 lesson from context to the lesson check", async ({ page
   }
   await tapNext();
   await answer("A slower switch", "whole way", "come from the car", "fault put in on purpose");
-  await film("Same wheel, one more trap", 5, "nocheck");
-  await answer("The heater again", "nobody checks anything", "as much care", "needs its own wall");
+  await film("Same wheel, one more trap", 6, "goes-on");
+  await answer("One more function", "nobody checks anything", "as much care", "needs its own wall");
   await aloud("safe state");
 });

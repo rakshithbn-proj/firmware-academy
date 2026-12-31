@@ -18,6 +18,6 @@ test("play the GPU overview lesson from context to the lesson check", async ({ p
   await film("Where its firmware went", 4, "done");
   await answer("Where do you repair it?", "hides the mistake", "what sleep is for", "same as switching on");
   await film("Same job, one more trap", 4, "works");
-  await answer("When may the job go?", "it takes 11 ms", "may run twice", "waits for that message");
+  await answer("When may the job go?", "it takes 11 ms", "rings can be lost", "waits for that message");
   await aloud("command processor");
 });

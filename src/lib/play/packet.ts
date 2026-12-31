@@ -28,9 +28,9 @@ export const linuxDma: PlayLesson = {
       md: "The same thing in the driver. `buf` holds the new packet, `len` is its length, and `dev` is our card.",
       code: "dma = dma_map_single(dev, buf, len,\n                     DMA_TO_DEVICE);\nif (dma_mapping_error(dev, dma))\n    return -ENOMEM;\n\ncard_send(dma, len);\nwait_until_sent();\ndma_unmap_single(dev, dma, len,\n                 DMA_TO_DEVICE);",
       steps: [
-        { md: "The CPU knows the buffer by this address.", line: 1, type: "buf", hex: "FFFF000008A41000" },
+        { md: "The CPU knows the buffer by this address. The card may know **the same memory** by another one.", line: 1, type: "buf", hex: "FFFF000008A41000" },
         { md: "**Map** hands it over. `DMA_TO_DEVICE` says which way the bytes go. You get back the address that **the card** must use.", line: 1, type: "dma", hex: "88A41000" },
-        { md: "Mapping can fail, so always check.", line: 3 },
+        { md: "Mapping can fail, so always check. `-ENOMEM` is Linux's code for: out of memory.", line: 3 },
         { md: "The card gets its own address, and fetches the packet. The buffer is the card's now, so don't touch it.", line: 6 },
         { md: "Wait until the card has read all of it. Taking the buffer back earlier would be too early.", line: 7 },
         { md: "**Unmap** takes it back. Now the CPU may write the next packet into it.", line: 8 },

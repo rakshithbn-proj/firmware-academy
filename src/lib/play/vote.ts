@@ -9,7 +9,7 @@ export const redundancy: PlayLesson = {
   screens: [
     {
       kind: "context",
-      where: "A plane that is flown by computers. They need one number all the time: the angle between the wing and the air.",
+      where: "A plane that is flown by computers. They work with one number all the time: the angle between the wing and the air.",
       happening:
         "The right value is about **2 degrees**. Three sensors measure it. Suddenly one of them says **50**. If the computers believed it, they would push the nose down. You'll follow this angle through the whole lesson.",
       words: [
@@ -82,7 +82,7 @@ export const redundancy: PlayLesson = {
       kind: "aloud",
       question: "You have three sensors for the same value. How do you combine them?",
       answer:
-        "I take the **middle** value. One wild sensor can't pull it away, however wrong it is.\n\nThen I compare each sensor with the middle. If one is too far off several times **in a row**, I switch it off, and it stays off. A single spike doesn't count.\n\nWith two left, I can see that they disagree, but not who's right. So then the value is **lost**, and a backup takes over.\n\nVoting doesn't help if the same cause hits two sensors, such as ice. And I test **patterns** of faults, not just single ones. In 2008, two spikes 1.2 seconds apart got through.",
+        "I take the **middle** value. One wild sensor can't pull it away, however wrong it is.\n\nThen I compare each sensor with the middle. If one is too far off several times **in a row**, I switch it off, and it stays off. A single spike doesn't count.\n\nWith two left, I can see that they disagree, but not who's right. So then the value is **lost**. The plane flies on without it, and the pilots are told.\n\nVoting doesn't help if the same cause hits two sensors, such as ice. And I test **patterns** of faults, not just single ones. In 2008, two spikes 1.2 seconds apart got through.",
       left: "the voter in C, how to choose the limits, and sensors that tell each computer something different",
     },
   ],
