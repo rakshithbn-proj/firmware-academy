@@ -36,7 +36,7 @@ export function WhyAQueue({ beats }: SceneProps) {
       ))}
       <circle cx={X(1) + 10} cy="29" r="8" className="come fill-accent opacity-0" />
       {[0, 1, 2].map((i) => (
-        <circle key={i} cx={X(6) + 10 + i * 19} cy="29" r="8" className={`come opacity-0 ${i ? "fill-danger" : "fill-accent"}`} />
+        <circle key={i} cx={X(6) + 10} cy={17 + i * 12} r="5" className={`come opacity-0 ${i ? "fill-danger" : "fill-accent"}`} />
       ))}
       <Piece row={1} x={X(1)} w={22} name="send" />
       <Piece row={1} x={X(6)} w={22} name="send" />

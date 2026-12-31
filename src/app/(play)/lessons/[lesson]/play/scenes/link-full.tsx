@@ -3,7 +3,7 @@ import { Film, type Build } from "../film";
 import { Box, OFF, ON, Txt } from "./draw";
 
 const CAPTIONS = [
-  "One message has 125 bytes: 80 bytes of data, and a **header** of 45, with the address and so on. A link counts in **bits**. A byte has 8, so that's 1000 bits.",
+  "A message has 125 bytes **on average**: 80 bytes of data, and a **header** of 45, with the address and so on. A link counts in **bits**. A byte has 8, so that's 1000 bits.",
   "The link sends 1,000,000 bits a second. So one message takes **1 ms**, and at most 1000 fit into a second.",
   "600 messages a second: the link is 60 % full. 950 messages: **95 %**. It looks as if there's still room.",
   "And if you forget the 8? Then you get 12 %, and don't understand anything any more. So always ask: **bits or bytes?**",

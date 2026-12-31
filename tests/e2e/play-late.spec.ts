@@ -19,7 +19,7 @@ test("play the kernel timers lesson from context to the lesson check", async ({ 
     await expect(page.getByTestId("tools-values")).toContainText(value);
   }
   await tapNext();
-  await answer("The temperature", "stop the computer", "where the function runs", "slow and regular");
+  await answer("The temperature", "hang the computer", "where the function runs", "slow and regular");
   await film("Same driver, one more trap", 4, "again");
   await answer("In which order?", "queue the work again", "use it anyway", "starts the others");
   await aloud("work item");

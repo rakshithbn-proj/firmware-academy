@@ -71,3 +71,12 @@ Lessons 1 to 4 are the maths block, lesson 5 is week 11 (its own PR).
 6. Film, "Same story, one more trap": "Tell me about a mistake."
 7. Question: you disagreed with the hardware lead. Needs: your own part, no blame (6).
 8. Say it aloud: "Tell me about a time a project was at risk."
+
+## Facts checked against the written lessons
+
+- Link: 2, 5, 10 and 20 ms are sending time / (1 - how full), for messages of mixed sizes (M/M/1). Equal sizes wait half as long (M/D/1).
+- Clock: steps, drift and the 0.3125 are computed in the unit test. 1991: 0.34 s after 100 hours, 1676 m/s, more than 500 m (GAO/IMTEC-92-26).
+- Heater: a set register or a short time without interrupts protects `|=`.
+- Alarm: timer and hrtimer callbacks may not sleep, work items may. Sleeping there is a reported bug, a hang is one possible result.
+  Stop order: `timer_shutdown_sync()`, then `cancel_work_sync()`.
+- Story: 2 to 3 minutes, about 20 % situation and task, 60 % action, 20 % result and learning.

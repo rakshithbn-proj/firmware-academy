@@ -4,7 +4,7 @@ import { ON, Txt } from "./draw";
 
 const CAPTIONS = [
   "This really happened, in **1991**. A system that shoots down missiles counts its time in whole ticks of 0.1 seconds. The count is exact.",
-  "To get seconds, it multiplies by 0.1. This system keeps only the first digits of 0.1 and **drops the rest**, without rounding. So its 0.1 is a little too small, by 0.000000095.",
+  "To get seconds, it multiplies by 0.1. This system keeps only the first digits of 0.1 and **drops the rest**, without rounding. So its 0.1 is a little too small, by 0.000000095. Let's add up only this mistake.",
   "After 100 hours that's 3,600,000 ticks. Times this tiny mistake: **0.34 seconds**.",
   "A missile flies about 1700 m in a second. So the system looked more than **500 m** away from it. 28 people died. The count was right, the 0.1 wasn't.",
 ];

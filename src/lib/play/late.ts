@@ -11,7 +11,7 @@ export const kernelTimers: PlayLesson = {
       kind: "context",
       where: "Linux, and your driver for a small sensor chip. It sends commands to the chip, and the chip answers.",
       happening:
-        "Sometimes the chip gets stuck and **doesn't answer**. Then the driver should reset it after 500 ms. You write that. The first time it's needed, the whole computer **stops**. You'll follow this one missing answer through the whole lesson.",
+        "Sometimes the chip gets stuck and **doesn't answer**. Then the driver should reset it after 500 ms. You write that. The first time it's needed, the whole computer **hangs**. You'll follow this one missing answer through the whole lesson.",
       words: [
         { term: "Driver", meaning: "the part of Linux that knows how to talk to one device." },
         { term: "Sleep", meaning: "code waits, and the processor does something else in the meantime." },
@@ -51,7 +51,7 @@ export const kernelTimers: PlayLesson = {
           md: "An `hrtimer`, it's the most exact",
           verdict: "May not sleep",
           right: false,
-          why: "Reading over the slow bus would stop the computer, just like the reset did. And nobody needs a temperature exact to the microsecond.",
+          why: "Reading over the slow bus can hang the computer, just like the reset did. And nobody needs a temperature exact to the microsecond.",
         },
         {
           md: "A delayed work, which queues itself again each time",
